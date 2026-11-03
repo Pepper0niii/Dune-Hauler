@@ -2,11 +2,34 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v4 (current):** the v2 clamp, plus two tall, thin fingers. Each side's pad and finger are **one silicone
-  piece** with the squeeze pattern on both. Files: `cad/clamp_arm_v4.py`, `out_v4/`.
-- **v3:** a wide-paddle grommet gripper experiment. Files: `out_v3/`.
-- **v2:** the 3-axis arm and parallel clamp that v4 builds on. Files: `out_v2/`.
-- **v1:** 2 axes, PETG. Files: `out/`.
+- **v6 (current):** parallel clamp with a plain rigid jaw. One silicone piece **slides on from the front** and carries
+  an S-curved diamond pad and a **34 mm all-silicone finger** (no rigid core). Files: `cad/clamp_arm_v6.py`, `out_v6/`, `print_kit/`.
+- **v4:** tall fingers with a rigid core. **v3:** grommet paddles. **v2:** the 3-axis arm v6 builds on. **v1:** 2 axes, PETG.
+
+## v6: slide-on silicone, all-silicone fingers, S-curved diamond lattice
+
+![v6 pinching a small cube](docs/v6_render.png)
+
+Everything to print is in **`print_kit/`** (and `print_kit_v6.zip`). See `print_kit/PRINT_LIST.md`.
+
+- **Rigid jaw (tough resin):** the plain v2-style blade and spine, with no finger core. A groove with a 45° lower face runs along
+  the blade's outer face. It's open at the front and closed at the rear.
+- **Silicone piece (Tenacious Flex 70A), one per side:**
+  - **Fitting:** slide it onto the blade from the front. Its bead runs in the groove and stops at the closed end. The spine overhangs and
+    the silicone floor under the blade stop it moving up or down.
+  - **Pad:** four **S-curved diamond** cells, about 6.0 N/mm with 5.1 mm of travel. One more cell continues across the bridge.
+  - **Finger:** all silicone, 34 mm past the blade, 12 mm thick at the root tapering to 8 mm. The root is solid for stiffness, then two
+    diamond cells sit near the tip where it touches things (about 3.1 N/mm), then a solid fingertip. A 1 N pinch bends the tip about
+    1.8 mm, which suits light objects. The tips stand 1 mm proud, so they meet first.
+  - **Printing:** it prints standing up on its flat bottom with no supports. All walls are vertical and at least 1.0 mm.
+- **Why S-curves:** straight diamond walls get squashed end-on. A beam model of the pattern (`cad/lattice_fe.py`) puts the
+  v4 pad at **about 22 N/mm**. My earlier hand estimate of 2.9 N/mm ignored that and was wrong. Curving each wall into a
+  symmetric S makes it bend instead, so the v6 pad is about 3.6× softer and the servo can push it most of the way through its travel.
+- **Checks:** 534 part pairs across all three axes, 0 collisions. Silicone-on-jaw overlap: 0.0 mm³.
+  Lift torque is 15.5 kg·cm with a 500 ml bottle.
+- **Firmware:** `firmware/clamp_arm_v4/`, where `G` is the fingertip opening (0–81 mm).
+
+---
 
 ## v4: v2 clamp + two tall fingers, one silicone piece per side
 
