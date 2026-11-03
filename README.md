@@ -2,9 +2,33 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v6 (current):** parallel clamp with a plain rigid jaw. One silicone piece **slides on from the front** and carries
-  an S-curved diamond pad and a **34 mm all-silicone finger** (no rigid core). Files: `cad/clamp_arm_v6.py`, `out_v6/`, `print_kit/`.
-- **v4:** tall fingers with a rigid core. **v3:** grommet paddles. **v2:** the 3-axis arm v6 builds on. **v1:** 2 axes, PETG.
+- **v7 (current), two builds:**
+  - **Design A, with swivel (3 servos):** print kit in `print_kit/with_swivel/`.
+  - **Design B, no swivel (2 servos, fixed base):** print kit in `print_kit/no_swivel/`.
+  - **Both:** taller all-silicone fingers (35 mm tall, 38 mm long) with more holes, and slide-on silicone.
+    Source: `cad/clamp_arm_v7.py`.
+- Earlier: v6 (shorter silicone fingers), v4 (rigid finger cores), v3 (grommet paddles), v2 (3-axis base design), v1 (PETG).
+
+## v7: taller fingers, two builds
+
+![v7 design A pinching a small cube](docs/v7_A.png)
+
+| | Design A: with swivel | Design B: no swivel |
+|---|---|---|
+| Servos | 3 (swivel, lift, grip) | 2 (lift, grip) |
+| Mounting | pedestal on the car, ±67° swivel | fixed shoulder bolts to the car, 4 × M3 |
+| Extra parts | pedestal, turntable, pinion, spacer, 2 × 608ZZ, M8 bolt | none |
+| Resin (approx.) | 384 ml tough + 56 ml Tenacious Flex | 249 ml tough + 56 ml Tenacious Flex |
+
+- **Fingers:** all silicone, **34.9 mm tall all the way to the tip** (v6 tapered from 19.5 to 10.5) and 38 mm past the blade.
+  Each has **3 S-curved diamond cells** on the inner face and **4 slots** along the middle of the spine. The slots sit where they
+  cost almost no bending stiffness. A 1 N pinch bends the tip about 1.51 mm, stiffer than v6 despite more holes.
+- **Pad:** S-curved diamond lattice, about 6.0 N/mm (from the `cad/lattice_fe.py` beam model). The silicone slides onto the jaw from the front.
+- **Checks:** 574 part pairs across both builds, 0 collisions. Silicone-on-jaw overlap: 0.0 mm³.
+  Lift torque is 15.7 kg·cm with a 500 ml bottle.
+- **Firmware:** `firmware/clamp_arm_v7/`. Set `HAS_SWIVEL = false` for design B.
+
+---
 
 ## v6: slide-on silicone, all-silicone fingers, S-curved diamond lattice
 

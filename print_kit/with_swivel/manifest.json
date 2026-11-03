@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v6 (3-axis RC-car arm, parallel clamp, slide-on silicone with all-silicone fingers)",
+ "project": "Project Clamp v7 - Design A: with swivel (3 servos)",
  "units": "mm",
  "printer": "MSLA resin",
  "parts": [
@@ -7,7 +7,7 @@
    "file": "tough_resin/horn_test_disc.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - check it drops onto the servo's metal horn screws",
+   "purpose": "PRINT FIRST - must drop onto the servo's metal horn screws",
    "orientation": "flat on the plate",
    "watertight": true,
    "volume_cm3": 1.69,
@@ -21,8 +21,8 @@
    "file": "tough_resin/pedestal.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "fixed base, bolts to the car, holds the swivel servo + 2x 608 bearings",
-   "orientation": "floor down, tilt 15-30 deg, no supports inside the bearing bore",
+   "purpose": "fixed base on the car, holds the swivel servo + 2x 608 bearings",
+   "orientation": "floor down, tilt 15-30 deg, no supports in the bearing bore",
    "watertight": true,
    "volume_cm3": 76.74,
    "size_mm": [
@@ -64,7 +64,7 @@
    "quantity": 1,
    "resin": "tough",
    "purpose": "shoulder + 40T ring gear, holds the lift servo",
-   "orientation": "tilt 30-45 deg, supports off the gear teeth",
+   "orientation": "tilt 30-45 deg, supports off the teeth",
    "watertight": true,
    "volume_cm3": 81.41,
    "size_mm": [
@@ -77,7 +77,7 @@
    "file": "tough_resin/main_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "driven arm link (on lift servo horn)",
+   "purpose": "driven arm link (on the lift servo horn)",
    "orientation": "tilt 30-45 deg",
    "watertight": true,
    "volume_cm3": 15.96,
@@ -175,7 +175,7 @@
    "file": "tough_resin/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "left rigid jaw (blade + spine), silicone slides onto it",
+   "purpose": "left rigid jaw; the silicone slides onto it",
    "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove clean",
    "watertight": true,
    "volume_cm3": 16.3,
@@ -203,12 +203,12 @@
    "file": "flex_resin/FLEX_left.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + all-silicone finger, left",
+   "purpose": "one-piece silicone: pad lattice + tall finger, left",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
-   "volume_cm3": 17.57,
+   "volume_cm3": 22.37,
    "size_mm": [
-    77.0,
+    81.0,
     18.4,
     34.9
    ]
@@ -217,12 +217,12 @@
    "file": "flex_resin/FLEX_right.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + all-silicone finger, right",
+   "purpose": "one-piece silicone: pad lattice + tall finger, right",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
-   "volume_cm3": 17.57,
+   "volume_cm3": 22.37,
    "size_mm": [
-    77.0,
+    81.0,
     18.4,
     34.9
    ]
@@ -230,10 +230,6 @@
  ],
  "resin_needed_ml_estimate": {
   "tough": 384,
-  "tenacious_flex": 44
- },
- "print_settings": {
-  "tough": "your resin's profile; solid (do NOT hollow)",
-  "tenacious_flex": "layer >= 0.08 mm, resin 25-35 C, slow lift, Siraya profile; wash 2-3 min ethanol/IPA; cure 10-15 min under water"
+  "tenacious_flex": 56
  }
 }

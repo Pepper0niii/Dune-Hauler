@@ -1,0 +1,193 @@
+{
+ "project": "Project Clamp v7 - Design B: no swivel (2 servos, fixed base)",
+ "units": "mm",
+ "printer": "MSLA resin",
+ "parts": [
+  {
+   "file": "tough_resin/horn_test_disc.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "PRINT FIRST - must drop onto the servo's metal horn screws",
+   "orientation": "flat on the plate",
+   "watertight": true,
+   "volume_cm3": 1.69,
+   "size_mm": [
+    29.0,
+    29.0,
+    3.0
+   ]
+  },
+  {
+   "file": "tough_resin/base_fixed.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "shoulder that bolts straight to the car (4x M3), holds the lift servo",
+   "orientation": "floor down, tilt 15-30 deg",
+   "watertight": true,
+   "volume_cm3": 55.97,
+   "size_mm": [
+    80.0,
+    46.0,
+    81.5
+   ]
+  },
+  {
+   "file": "tough_resin/main_link.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "driven arm link (on the lift servo horn)",
+   "orientation": "tilt 30-45 deg",
+   "watertight": true,
+   "volume_cm3": 15.96,
+   "size_mm": [
+    127.0,
+    34.0,
+    7.0
+   ]
+  },
+  {
+   "file": "tough_resin/follower_link.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "passive arm link",
+   "orientation": "tilt 30-45 deg",
+   "watertight": true,
+   "volume_cm3": 8.91,
+   "size_mm": [
+    118.0,
+    20.3,
+    6.0
+   ]
+  },
+  {
+   "file": "tough_resin/gripper_head.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "head: grip servo deck, pivots, palm",
+   "orientation": "deck top down, tilt 15-30 deg",
+   "watertight": true,
+   "volume_cm3": 52.94,
+   "size_mm": [
+    83.0,
+    67.0,
+    56.0
+   ]
+  },
+  {
+   "file": "tough_resin/servo_cowl.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "cover over the grip servo",
+   "orientation": "open side down",
+   "watertight": true,
+   "volume_cm3": 11.46,
+   "size_mm": [
+    68.3,
+    30.8,
+    26.0
+   ]
+  },
+  {
+   "file": "tough_resin/gear_A_crank.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "gear + crank on the grip servo horn",
+   "orientation": "flat, supports off the teeth",
+   "watertight": true,
+   "volume_cm3": 7.02,
+   "size_mm": [
+    62.4,
+    33.7,
+    8.0
+   ]
+  },
+  {
+   "file": "tough_resin/gear_B_crank.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "gear + crank on the M4 axle",
+   "orientation": "flat, supports off the teeth",
+   "watertight": true,
+   "volume_cm3": 7.92,
+   "size_mm": [
+    62.4,
+    33.7,
+    8.0
+   ]
+  },
+  {
+   "file": "tough_resin/idler_link_x2.stl",
+   "quantity": 2,
+   "resin": "tough",
+   "purpose": "four-bar idler links (print TWO)",
+   "orientation": "flat",
+   "watertight": true,
+   "volume_cm3": 2.56,
+   "size_mm": [
+    50.0,
+    10.0,
+    6.5
+   ]
+  },
+  {
+   "file": "tough_resin/jaw_left.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "left rigid jaw; the silicone slides onto it",
+   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove clean",
+   "watertight": true,
+   "volume_cm3": 16.3,
+   "size_mm": [
+    69.5,
+    23.0,
+    43.0
+   ]
+  },
+  {
+   "file": "tough_resin/jaw_right.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "right rigid jaw",
+   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove clean",
+   "watertight": true,
+   "volume_cm3": 16.3,
+   "size_mm": [
+    69.5,
+    23.0,
+    43.0
+   ]
+  },
+  {
+   "file": "flex_resin/FLEX_left.stl",
+   "quantity": 1,
+   "resin": "Siraya Tech Tenacious Flex Black 70A",
+   "purpose": "one-piece silicone: pad lattice + tall finger, left",
+   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
+   "watertight": true,
+   "volume_cm3": 22.37,
+   "size_mm": [
+    81.0,
+    18.4,
+    34.9
+   ]
+  },
+  {
+   "file": "flex_resin/FLEX_right.stl",
+   "quantity": 1,
+   "resin": "Siraya Tech Tenacious Flex Black 70A",
+   "purpose": "one-piece silicone: pad lattice + tall finger, right",
+   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
+   "watertight": true,
+   "volume_cm3": 22.37,
+   "size_mm": [
+    81.0,
+    18.4,
+    34.9
+   ]
+  }
+ ],
+ "resin_needed_ml_estimate": {
+  "tough": 249,
+  "tenacious_flex": 56
+ }
+}
