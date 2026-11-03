@@ -2,10 +2,45 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v3 (current):** same 3-axis arm as v2, with wide paddle jaws carrying 40 snap-in flexible
-  grommets that squeeze and show the pressure. Files: `cad/clamp_arm_v3.py`, `out_v3/`.
-- **v2:** parallel fingers with diamond-cell sleeves. Files: `cad/clamp_arm_v2.py`, `out_v2/`.
-- **v1:** 2 axes, bottle-shaped jaws, PETG. Files: `cad/clamp_arm.py`, `out/`.
+- **v4 (current):** the v2 clamp, plus two tall, thin fingers. Each side's pad and finger are **one silicone
+  piece** with the squeeze pattern on both. Files: `cad/clamp_arm_v4.py`, `out_v4/`.
+- **v3:** a wide-paddle grommet gripper experiment. Files: `out_v3/`.
+- **v2:** the 3-axis arm and parallel clamp that v4 builds on. Files: `out_v2/`.
+- **v1:** 2 axes, PETG. Files: `out/`.
+
+## v4: v2 clamp + two tall fingers, one silicone piece per side
+
+![v4 pinching a small cube with the fingertips](docs/v4_render.png)
+
+**What stays from v2:** everything except the two fingers and their sleeves. That's the pedestal, swivel gears, turntable, lift links,
+head, cowl, the gears with 40 mm cranks, and the idlers.
+
+**What's new:**
+- **Rigid finger (tough resin):** the v2 blade and spine, plus a knuckle and a thin finger core (3.5 mm thick, 18 → 9 mm
+  tall) that runs **49 mm past the clamp pad**.
+- **One flexible piece per side (Tenacious Flex 70A):**
+  - **Pad:** three large diamond cells, about 2.9 N per mm with 5.1 mm of travel.
+  - **Bridge:** a solid section over the knuckle.
+  - **Finger:** three smaller diamond cells (about 2.4 N per mm, 1.5 mm of travel) and a solid fingertip pad.
+  - **Fingertips first:** the fingertip skin stands 1 mm proud of the pad skin, so the tips meet first and pinch small things.
+- **Printable:** the piece is an open-top U-channel with a flat bottom. Every wall is vertical and at least 1.0 mm, so it **prints standing
+  up with no supports**. Its flat bottom is the lowest point of the gripper, so the fingertips touch the floor first.
+- **Fitting:** push it up onto the finger from below. A 45° bead clicks into a groove on the blade and the finger core, and the
+  spine overhangs stop it at the top.
+- **Reading it:** from above, the open cell tops show the diamonds flattening. The spine edge with 4 mm ticks is the zero line for the pad.
+
+| | |
+|---|---|
+| Fingertip opening | 0–81 mm (pads 2 mm wider) |
+| Lift torque, arm level, 500 ml bottle | 15.7 kg·cm (servo 25 kg·cm at 6.8 V) |
+| Gripper head, all in | 256 g |
+| Checks | 534 part pairs across all three axes, 0 collisions. Silicone-on-finger overlap: 0.0 mm³. |
+
+**Print:** `out_v4/stl/finger_left/right` in tough resin, and `FLEX_left/right` in Tenacious Flex, upright on the flat bottom with
+no supports. Wash 2–3 min (ethanol preferred) and cure 10–15 min under water.
+**Firmware:** `firmware/clamp_arm_v4/` has the same commands as v2. `G` is now the fingertip opening in mm.
+
+---
 
 ## v3: pressure-mapping grommet jaws
 
