@@ -224,16 +224,18 @@ function pose(){
   $('theta').value = theta; $('alpha').value = alpha;
 }
 
+let PACK = null;
 async function stl(name){
-  const r = await fetch('viewer/'+name+'.stl'); if(!r.ok) throw new Error(name+' '+r.status);
-  const g = new THREE.STLLoader().parse(await r.arrayBuffer()); g.computeVertexNormals(); return g;
+  const bin = atob(PACK[name]); const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  const g = new THREE.STLLoader().parse(buf.buffer); g.computeVertexNormals(); return g;
 }
 function addMesh(parent, geo, mat, off){ const m = new THREE.Mesh(geo, mat); if(off) m.position.set(off[0],off[1],off[2]); parent.add(m); return m; }
 
 async function load(){
-  try{
-    const rr = await fetch('viewer/report.json'); if (rr.ok){ const j = await rr.json(); Object.assign(M,j); H0 = headOrigin(0); fillSheet(j.report); }
-  }catch(e){}
+  const rr = await fetch('viewer/parts.json'); if (!rr.ok) throw new Error('parts.json ' + rr.status);
+  PACK = await rr.json();
+  if (PACK.report){ Object.assign(M, PACK.report); H0 = headOrigin(0); fillSheet(PACK.report.report); }
   const names = ['base','main_link','follower_link','head','cowl','jaw_l','jaw_r','lift_servo','grip_servo'];
   const geos = {};
   await Promise.all(names.map(async n => { geos[n] = await stl(n); }));
