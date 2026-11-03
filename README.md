@@ -1,11 +1,76 @@
 # Project-Clamp
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
-There are two versions in this repo:
 
-- **v2 (current):** 3 axes (base swivel, arm lift, parallel gripper). Resin-printed, with
-  flexible-resin sleeves whose squeeze a camera can read. Files: `cad/clamp_arm_v2.py`, `out_v2/`.
-- **v1:** 2 axes with bottle-shaped jaws, printed in PETG. Files: `cad/clamp_arm.py`, `out/`. Its notes are further down.
+- **v3 (current):** same 3-axis arm as v2, with wide paddle jaws carrying 40 snap-in flexible
+  grommets that squeeze and show the pressure. Files: `cad/clamp_arm_v3.py`, `out_v3/`.
+- **v2:** parallel fingers with diamond-cell sleeves. Files: `cad/clamp_arm_v2.py`, `out_v2/`.
+- **v1:** 2 axes, bottle-shaped jaws, PETG. Files: `cad/clamp_arm.py`, `out/`.
+
+## v3: pressure-mapping grommet jaws
+
+![v3 gripping a ball](docs/v3_render.png)
+
+**What changed from v2:** only the gripper. The pedestal, swivel gears, turntable, links,
+head and cowl are the v2 parts.
+
+- **Wide jaws:** each jaw is a 65 × 45 mm honeycomb paddle (about 29 cm² of gripping face) on a 60 mm crank. Free
+  grommet tips open from 0 to **113 mm** (v2: 83 mm).
+- **20 grommets per jaw**, in Siraya Tech **Tenacious Flex 70A**. Each one is a hollow ring (Ø10, 1.1 mm wall) with a flat
+  8 mm contact cap. Two barbed feet snap through a 6.7 mm slot in the jaw's front plate.
+- **Pressure display:** a 1.4 mm strip runs from the inside of each ring's cap back through the jaw. When free, it sits
+  flush with the jaw's outer face. When the ring squashes, the strip pokes out by exactly the squeeze. The 40 strips
+  on the jaw backs are a pin-art pressure map: a bottle lights up the middle columns, a ball a round blob, and a box
+  all 20. The top row's open ring ends show the oval squash directly from above, and the outer top edge has 4 mm ticks for scale.
+- **Stiffness:** about 1 N per mm per grommet (estimated, thin-ring theory with E = 10 MPa from the data sheet), with up to
+  5 mm of travel. Grip ≈ k × the sum of all strip protrusions. When every grommet bottoms out, the fingers stop at a
+  safe distance, so squeezing with nothing in the jaws can't crash the cranks.
+- Lift torque is 15.9 kg·cm with a 500 ml bottle (servo: 25 kg·cm at 6.8 V).
+- The grip servo can push about 20–30 N per jaw depending on opening. A bottle (4 grommets per jaw) can use the full
+  5 mm of travel. A box (all 20) stalls the servo at about 1.3 mm. The strips show where it stopped.
+- Checked: 566 part pairs across all three axes, 0 collisions. Grommet-in-jaw fit: 0.08 mm³ overlap per grommet.
+
+![v3 jaws from above: squeezed grommets and their strips](docs/v3_jaws_top.png)
+
+### Material study: why the grommet looks like this
+
+| Tenacious Flex 70A (Siraya data sheet) | Value | Design response |
+|---|---|---|
+| Hardness, modulus | 70A, 10 MPa | Rubber-like, so the ring wall **bends** to give mm of travel. |
+| Elongation, tensile | 140 %, 5 MPa | Snap-fit barbs work. Every inside corner is filleted against tearing. |
+| Flexible-resin rules (Siraya design guide) | walls ≥ 1.0 mm, holes ≥ 1.0 mm, overhangs ≥ 45°, thin bellows "shift between layers" | No bellows. All walls are 1.1 mm and all gaps 1.0 mm, in a **constant profile through the height**: no overhangs and no supports. |
+| Printing | thicker supports (1.2 mm tips), layers ≥ 80 µm, resin 25–35 °C, flat sharp-edged base | Grommets print **flat on the plate with no supports**. They're only 9 mm tall, so 44 of them print fast. |
+| Post-processing | 2–3 min wash (ethanol preferred), 10–25 min UV under water | Short wash, then a 10–15 min cure under water. Don't over-cure, or they get stiffer. |
+| Water uptake | 2 % in 24 h | The slot fit has 0.05 mm per side, so slight swelling still snaps in. |
+
+**Calibrate once:** push one grommet with a 20 mm dowel and 100 / 200 / 300 / 400 g weights, and record how far
+the strip pokes out each time. Fit `k`. Expect roughly 1 N/mm.
+
+The v2 sleeves use 0.9 mm cell walls, slightly under the 1.0 mm guideline. If they tear or print poorly, set
+`CELL_T = 1.0` in `cad/clamp_arm_v2.py`.
+
+### v3 files
+
+```
+cad/clamp_arm_v3.py          v3 source (reuses v2/v1 modules)
+out_v3/stl/                  new parts: jaw_left, jaw_right, gear_A/B_crank_60, idler_link_60_x2, FLEX_grommet_x40
+out_v3/step_files.zip        new parts + full v3 assembly (with all 40 grommets) as STEP
+out_v3/report.json           collision checks, grommet fit, stiffness, masses, torque
+viewer/v3.html               3D viewer: each grommet deforms and its strip slides out; bottle / ball / box
+firmware/clamp_arm_v3/       same serial commands as v2 (G = free tip-to-tip mm, S = squeeze mm per side)
+```
+
+### v3 print and assembly
+
+- **Jaws, cranks, idlers:** tough resin. Tilt and support as in v2. The slots must stay clean and sharp, so
+  keep supports off the jaw's front plate.
+- **Grommets:** print **44** (40 + 4 spares) in Tenacious Flex, flat on the plate, rafts off, no supports.
+- **Fitting:** push each grommet's feet into its slot until the barbs click behind the front plate. The strip has to enter the
+  matching slot in the outer plate. If a strip sticks out at rest, the grommet isn't fully seated.
+- **Mounting:** cranks and idlers bolt up exactly as in v2 (M3×14 crank → jaw tab, M3×12 idler → tab, M3×12 idler → palm).
+- **Servo zero:** with the cranks pointing straight forward (1500 µs), the free tips are 4 mm apart.
+
+---
 
 ## v2: three axes, parallel fingers, squeeze sleeves
 

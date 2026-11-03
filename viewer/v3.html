@@ -1,0 +1,416 @@
+<title>Project Clamp v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: workbench — live arm with 40 deforming grommets, controls, then how it reads pressure, material notes, build sheet. */
+:root{
+  --bg:#eef0ee; --panel:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#d5dad7;
+  --accent:#0f7c86; --accent-ink:#ffffff; --heat:#e0702a; --flex:#2b2f2e; --warn:#a4570a;
+  --stage-top:#f7f8f7; --stage-bot:#dfe4e1;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431;
+  --accent:#3fb7c1; --accent-ink:#06191b; --heat:#f08a45; --flex:#c9d1cd; --warn:#e3a04e;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431;
+  --accent:#3fb7c1; --accent-ink:#06191b; --heat:#f08a45; --flex:#c9d1cd; --warn:#e3a04e;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font:600 clamp(26px,4vw,38px)/1.1 var(--f-display);letter-spacing:.01em;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.tag{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stage{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,var(--stage-top),var(--stage-bot));aspect-ratio:16/9;max-width:100%;min-height:300px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .hint{position:absolute;left:12px;bottom:10px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.stage .status{position:absolute;inset:0;display:grid;place-items:center;font:14px var(--f-mono);color:var(--muted)}
+.readout{position:absolute;right:12px;top:10px;display:grid;gap:2px;font:500 12.5px var(--f-mono);background:var(--panel);
+  border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-variant-numeric:tabular-nums;max-width:calc(100% - 24px)}
+.readout b{color:var(--accent);font-weight:500}
+.readout .bad{color:var(--warn)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.ctl{display:grid;gap:6px;min-width:0}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font:500 13px var(--f-body)}
+.ctl output{font:500 13px var(--f-mono);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{font:500 13px var(--f-body);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked + span{color:var(--accent)}
+.seg label:has(input:checked){border-color:var(--accent)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+button{font:600 14px var(--f-display);letter-spacing:.03em;border:1px solid var(--accent);background:var(--accent);
+  color:var(--accent-ink);padding:8px 16px;border-radius:4px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+section h2{font:600 18px var(--f-display);letter-spacing:.02em;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.fig b{display:block;font:600 22px var(--f-display);font-variant-numeric:tabular-nums}
+.fig span{font-size:12.5px;color:var(--muted)}
+ul,ol{margin:0;padding-left:18px;display:grid;gap:5px}
+code{font:13px var(--f-mono)}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;max-width:560px;height:auto}
+.diagram text{font:11px var(--f-mono);fill:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="tag">3 × DSServo RDS3225 · tough resin + 40 Tenacious Flex grommets</div>
+      <h1>Project Clamp v3</h1>
+    </div>
+    <p>Wide honeycomb paddles carry 40 snap-in flexible grommets. Each one squashes against whatever it touches and pushes a strip out of the back of the jaw by the same amount, so the jaw backs become a live pressure map.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="status" id="status">Loading parts…</div>
+    <div class="readout" id="readout">
+      <div>opening <b id="rGap">–</b></div>
+      <div>in contact <b id="rN">0 + 0</b> grommets</div>
+      <div>max squeeze <b id="rMax">0.0 mm</b> · grip <b id="rF">0 N</b></div>
+      <div>servo can push <b id="rMaxF">–</b> per jaw here</div>
+      <div class="bad" id="rBad" hidden>–</div>
+    </div>
+    <div class="hint">drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl">
+      <label for="yaw">Swivel servo <output id="yawOut">0°</output></label>
+      <input type="range" id="yaw" min="-67" max="67" step="0.5" value="0">
+    </div>
+    <div class="ctl">
+      <label for="theta">Lift servo <output id="thetaOut">0°</output></label>
+      <input type="range" id="theta" min="-45" max="45" step="0.5" value="-35">
+    </div>
+    <div class="ctl">
+      <label for="gap">Grip servo (free tip-to-tip opening) <output id="gapOut">–</output></label>
+      <input type="range" id="gap" min="-10" max="112" step="0.5" value="112">
+    </div>
+    <div class="ctl">
+      <span style="font:500 13px var(--f-body)">Object</span>
+      <div class="seg" role="radiogroup" aria-label="Object">
+        <label><input type="radio" name="obj" id="objBottle" value="bottle" checked><span>Bottle 65</span></label>
+        <label><input type="radio" name="obj" id="objBall" value="ball"><span>Ball 80</span></label>
+        <label><input type="radio" name="obj" id="objBox" value="box"><span>Box 100</span></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="row">
+        <button id="play">Play pick cycle</button>
+        <button class="ghost" id="reset">Reset view</button>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="showServo" checked> Servos</label>
+        <label class="chk"><input type="checkbox" id="showHeat" checked> Pressure colours</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>How a grommet shows pressure</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 560 200" role="img" aria-label="Grommet free and squeezed, with the indicator strip sliding out of the jaw back">
+          <g transform="translate(30,20)">
+            <text x="0" y="0">free</text>
+            <rect x="0" y="12" width="200" height="10" fill="var(--accent)" opacity=".8"/>
+            <rect x="0" y="40" width="200" height="8" fill="var(--accent)" opacity=".8"/>
+            <circle cx="100" cy="90" r="25" fill="none" stroke="var(--flex)" stroke-width="5.5"/>
+            <rect x="80" y="112" width="40" height="8" fill="var(--flex)"/>
+            <rect x="96" y="12" width="8" height="66" fill="var(--flex)"/>
+            <path d="M0 12 L200 12" stroke="var(--fg)" stroke-width="1"/>
+            <text x="120" y="8">jaw outer face</text>
+            <text x="135" y="100">ring Ø10</text>
+            <text x="130" y="126">contact cap</text>
+          </g>
+          <g transform="translate(300,20)">
+            <text x="0" y="0">squeezed 4 mm</text>
+            <rect x="0" y="12" width="200" height="10" fill="var(--accent)" opacity=".8"/>
+            <rect x="0" y="40" width="200" height="8" fill="var(--accent)" opacity=".8"/>
+            <ellipse cx="100" cy="82" rx="31" ry="17" fill="none" stroke="var(--heat)" stroke-width="5.5"/>
+            <rect x="80" y="96" width="40" height="8" fill="var(--heat)"/>
+            <rect x="96" y="-8" width="8" height="74" fill="var(--heat)"/>
+            <rect x="0" y="104" width="200" height="40" fill="var(--muted)" opacity=".18"/>
+            <path d="M0 12 L200 12" stroke="var(--fg)" stroke-width="1"/>
+            <text x="112" y="-2">strip out 4 mm</text>
+            <text x="140" y="132">object</text>
+          </g>
+        </svg>
+      </div>
+      <ol style="margin-top:10px">
+        <li>The ring squashes into an oval. Seen from above, the top row's open ring ends show this directly.</li>
+        <li>The centre strip is fixed to the ring's front and slides through the jaw. It sits flush with the outer face when free and pokes out by exactly the squeeze. The outer face has 4 mm ticks along its top edge for scale.</li>
+        <li>Each grommet pushes back about <span id="kTxt">1</span> N per mm, with up to 5 mm of travel. Grip ≈ k × the sum of all squeezes. Calibrate one grommet with weights, since flexible resin varies with cure.</li>
+        <li>The servo can push about 20–30 N per jaw depending on opening. A box presses all 20 grommets, so it stalls at about 1.3 mm of squeeze. A bottle presses 4 per jaw, so it can reach the full 5 mm. The strips show where the servo stopped.</li>
+        <li>A bottle lights up the middle columns, a ball makes a round blob, and a box presses all 20. A camera can tell what it's holding and how hard.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Material study: Tenacious Flex 70A</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Property</th><th>Value</th><th>Design response</th></tr></thead>
+        <tbody>
+          <tr><td>Hardness, modulus</td><td class="n">70A · 10 MPa</td><td>The ring wall bends, so 1.1 mm walls give about 1 N/mm with 5 mm of travel.</td></tr>
+          <tr><td>Elongation, tensile</td><td class="n">140 % · 5 MPa</td><td>Barbed feet snap through a 6.7 mm slot. Every inside corner is filleted against tearing.</td></tr>
+          <tr><td>Thin-wall guidance</td><td class="n">≥1.0 mm · holes ≥1.0</td><td>All walls 1.1 mm and all gaps 1.0 mm. No bellows, which shift between layers.</td></tr>
+          <tr><td>Overhangs</td><td class="n">≥45°</td><td>The profile is constant through its height, so there are no overhangs and no supports. It prints flat on the plate.</td></tr>
+          <tr><td>Wash, cure</td><td class="n">2–3 min · 10–15 min</td><td>Short ethanol wash, then cure under water. Small parts cure fast.</td></tr>
+          <tr><td>Water uptake</td><td class="n">2 % / 24 h</td><td>The slot fit allows 0.05 mm, so slight swelling still snaps in.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Numbers that matter</h2>
+      <div class="figs">
+        <div class="fig"><b id="fGap">–</b><span>tip-to-tip opening (v2 was 83)</span></div>
+        <div class="fig"><b id="fArea">–</b><span>gripping face per jaw, 20 grommets</span></div>
+        <div class="fig"><b id="fTorque">–</b><span>lift torque, arm level, 500 ml bottle (servo 25 at 6.8 V)</span></div>
+        <div class="fig"><b id="fClash">–</b><span>part collisions found across all three axes</span></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>New parts (rest from v2)</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>File (out_v3/stl/)</th><th>Qty</th><th>Size mm</th><th>Mass</th></tr></thead>
+        <tbody id="parts"></tbody>
+      </table></div>
+      <p style="margin:10px 0 0;color:var(--muted);font-size:13.5px">Pedestal, turntable, links, head, cowl, pinion and spacer are the v2 files. Print 44 grommets (40 plus spares) straight on the plate, no supports.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const stage = $('stage'), status = $('status');
+const D2R = Math.PI/180;
+let M = null, PACK = null;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16/9, 5, 6000);
+camera.up.set(0,0,1);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+function resetView(){ camera.position.set(420,-430,260); controls.target.set(110,0,-110); controls.update(); }
+resetView();
+scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x40403a, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(250,-300,500); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfe6ff, 0.45); rim.position.set(-400,300,150); scene.add(rim);
+
+const mats = {
+  frame: new THREE.MeshStandardMaterial({color:0x8e9893, roughness:0.55, metalness:0.05}),
+  link:  new THREE.MeshStandardMaterial({color:0x14808a, roughness:0.4, metalness:0.1}),
+  gear:  new THREE.MeshStandardMaterial({color:0xd9822b, roughness:0.45, metalness:0.05}),
+  servo: new THREE.MeshStandardMaterial({color:0x1d201f, roughness:0.4, metalness:0.3}),
+  obj:   new THREE.MeshPhysicalMaterial({color:0x9fd3f0, roughness:0.1, transparent:true, opacity:0.4, depthWrite:false}),
+};
+const FLEX = new THREE.Color(0x272a29), HEAT = new THREE.Color(0xf07a2e);
+
+const root = new THREE.Group(); scene.add(root);
+const yawG = new THREE.Group(), yawIn = new THREE.Group(); root.add(yawG); yawG.add(yawIn);
+const pinG = new THREE.Group(), pinIn = new THREE.Group(); root.add(pinG); pinG.add(pinIn);
+const mainPivot = new THREE.Group(); yawIn.add(mainPivot);
+const follPivot = new THREE.Group(), follIn = new THREE.Group(); yawIn.add(follPivot); follPivot.add(follIn);
+const head = new THREE.Group(); yawIn.add(head);
+function pivotGroup(parent, x, y){ const g = new THREE.Group(), c = new THREE.Group(); g.position.set(x,y,0); c.position.set(-x,-y,0); g.add(c); parent.add(g); return [g,c]; }
+let gA, gAc, gB, gBc, iL, iLc, iR, iRc;
+const jL = new THREE.Group(), jR = new THREE.Group(); head.add(jL, jR);
+const servos = [], grommets = [];   // {g, body, tail, side, mat}
+
+// objects (local origin = grip centre)
+const objects = {};
+function bottleMesh(){
+  const pr = [[0,-110],[27,-110],[31,-107],[32.5,-100],[32.5,-30],[31,-25],[32.5,-20],[32.5,40],[28,56],[18,72],[14,78],[14,96],[15.5,96],[15.5,108],[0,108]];
+  const g = new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[0],p[1])), 64); g.rotateX(Math.PI/2); return g;
+}
+objects.bottle = {geo: bottleMesh(), width: 65, bottom: 110, kind:'cyl', r:32.5, zmin:-100, zmax:40};
+objects.ball = {geo: new THREE.SphereGeometry(40, 48, 32), width: 80, bottom: 40, kind:'sphere', r:40};
+objects.box = {geo: new THREE.BoxGeometry(60, 100, 60), width: 100, bottom: 30, kind:'box', h:[30,50,30]};
+const obj = new THREE.Group(); scene.add(obj);
+const objMesh = new THREE.Mesh(objects.bottle.geo, mats.obj); objMesh.renderOrder = 2; obj.add(objMesh);
+let cur = 'bottle', held = false;
+
+const ground = new THREE.GridHelper(1400, 46, 0x7a8681, 0x9aa49f);
+ground.rotation.x = Math.PI/2; ground.material.transparent = true; ground.material.opacity = 0.35; scene.add(ground);
+
+let yaw = 0, theta = -35, gap = 112, H0 = [150,0,-28];
+const headOrigin = th => { const t = th*D2R; return [M.ARM_L*Math.cos(t)-M.HEAD_PX, 0, M.ARM_L*Math.sin(t)-M.HEAD_G1Z]; };
+const phiOf = g => Math.asin(Math.max(-1, Math.min(1, (2*(M.GEAR_A-M.TIP_IN) - g)/(2*M.LC))))/D2R;
+function pickSpot(){
+  const h = headOrigin(-35), o = objects[cur];
+  return new THREE.Vector3(h[0] + M.LC*Math.cos(phiOf(o.width)*D2R) + M.obj_u, 0, h[2] + M.obj_z);
+}
+function placeObject(){
+  if (held){ held = false; scene.attach(obj); }
+  obj.rotation.set(0,0,0); obj.position.copy(pickSpot());
+  objMesh.geometry = objects[cur].geo; ground.position.z = obj.position.z - objects[cur].bottom;
+}
+
+// ray from a point inside the object back along -d: how far until it leaves (= grommet squeeze)
+const tmpP = new THREE.Vector3(), tmpD = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+function exitDist(P, d){
+  const o = objects[cur];
+  if (o.kind === 'sphere'){
+    const pp = P.lengthSq(); if (pp >= o.r*o.r) return 0;
+    const pd = P.dot(d); return pd + Math.sqrt(pd*pd - pp + o.r*o.r);
+  }
+  if (o.kind === 'cyl'){
+    if (P.z < o.zmin || P.z > o.zmax) return 0;
+    const px=P.x, py=P.y, dx=d.x, dy=d.y, pp = px*px+py*py; if (pp >= o.r*o.r) return 0;
+    const a = dx*dx+dy*dy; if (a < 1e-9) return 0; const pd = px*dx+py*dy;
+    return (pd + Math.sqrt(pd*pd - a*(pp - o.r*o.r)))/a;
+  }
+  const h = o.h, p = [P.x,P.y,P.z], v = [-d.x,-d.y,-d.z];
+  for (let i=0;i<3;i++) if (Math.abs(p[i]) >= h[i]) return 0;
+  let t = Infinity; for (let i=0;i<3;i++){ if (Math.abs(v[i])>1e-9){ const ti = ((v[i]>0?h[i]:-h[i]) - p[i])/v[i]; if (ti>0) t = Math.min(t, ti); } }
+  return t;
+}
+
+function pose(){
+  yawG.rotation.z = yaw*D2R; pinG.rotation.z = -yaw*M.YAW_RATIO*D2R;
+  mainPivot.rotation.y = -theta*D2R; follPivot.rotation.y = -theta*D2R;
+  const h = headOrigin(theta); head.position.set(h[0]-H0[0], 0, h[2]-H0[2]);
+  const p = phiOf(gap)*D2R;
+  gA.rotation.z = p; gB.rotation.z = -p; iL.rotation.z = p; iR.rotation.z = -p;
+  const dx = M.LC*Math.cos(p) - M.LC, dy = M.LC*Math.sin(p);
+  jL.position.set(dx, dy, 0); jR.position.set(dx, -dy, 0);
+  root.updateMatrixWorld(true); obj.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
+  let n = [0,0], maxd = 0, sum = 0, bottomed = false;
+  const heat = $('showHeat').checked;
+  for (const G of grommets){
+    G.g.updateMatrixWorld(true);
+    tmpP.set(0, M.G_TIP, 0).applyMatrix4(G.g.matrixWorld).applyMatrix4(inv);
+    tmpD.set(0, 1, 0).transformDirection(G.g.matrixWorld);
+    obj.getWorldQuaternion(tmpQ); tmpD.applyQuaternion(tmpQ.invert());
+    let t = exitDist(tmpP, tmpD);
+    if (t > M.TRAVEL){ bottomed = true; t = M.TRAVEL; }
+    if (t > 0.05){ n[G.side]++; }
+    maxd = Math.max(maxd, t); sum += t;
+    G.body.scale.set(1 + 0.45*t/M.G_TIP, (M.G_TIP - t)/M.G_TIP, 1);
+    G.tail.position.y = -t;
+    G.mat.color.copy(FLEX).lerp(HEAT, heat ? t/M.TRAVEL : 0);
+  }
+  if (!held && n[0] > 0 && n[1] > 0){ held = true; head.attach(obj); }
+  if (held && (n[0] === 0 || n[1] === 0)){ held = false; scene.attach(obj); obj.rotation.set(0,0,0); obj.position.z = ground.position.z + objects[cur].bottom; }
+  $('yawOut').textContent = yaw.toFixed(1)+'°'; $('thetaOut').textContent = theta.toFixed(1)+'°';
+  $('gapOut').textContent = gap.toFixed(1)+' mm';
+  $('yaw').value = yaw; $('theta').value = theta; $('gap').value = gap;
+  $('rGap').textContent = gap.toFixed(1) + ' mm';
+  $('rN').textContent = n[0] + ' + ' + n[1];
+  $('rMax').textContent = maxd.toFixed(1) + ' mm';
+  const grip = sum*M.K_G/2, fmax = 2.45/(2*M.LC/1000*Math.cos(p));   // 25 kg·cm at 6.8 V, split over two jaws
+  $('rF').textContent = '≈' + Math.round(grip) + ' N per jaw';
+  $('rMaxF').textContent = '≈' + Math.round(fmax) + ' N';
+  const over = grip > fmax;
+  $('rBad').hidden = !(bottomed || over);
+  $('rBad').textContent = bottomed ? 'grommets bottomed: hard stop' : 'past the servo limit: it stalls before this point';
+}
+
+function stl(name){
+  const bin = atob(PACK[name]); const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  const g = new THREE.STLLoader().parse(buf.buffer); g.computeVertexNormals(); return g;
+}
+const add = (parent, name, mat) => { const m = new THREE.Mesh(stl(name), mat); parent.add(m); return m; };
+
+async function load(){
+  const r = await fetch('viewer/parts.json'); if(!r.ok) throw new Error('parts.json '+r.status);
+  PACK = await r.json(); M = PACK.report; H0 = M.head_origin_0;
+  const [yx, yy] = M.YAW_XY, [px, py] = M.PIN_XY;
+  yawG.position.set(yx, yy, 0); yawIn.position.set(-yx, -yy, 0);
+  pinG.position.set(px, py, 0); pinIn.position.set(-px, -py, 0);
+  follPivot.position.set(0,0,M.S2[1]); follIn.position.set(0,0,-M.S2[1]);
+  [gA,gAc] = pivotGroup(head, H0[0], -M.GEAR_A); [gB,gBc] = pivotGroup(head, H0[0], M.GEAR_A);
+  [iL,iLc] = pivotGroup(head, H0[0]+M.I_L[0], M.I_L[1]); [iR,iRc] = pivotGroup(head, H0[0]+M.I_L[0], -M.I_L[1]);
+  add(root, 'pedestal', mats.frame); servos.push(add(root, 'yaw_servo', mats.servo)); add(pinIn, 'pinion', mats.gear);
+  add(yawIn, 'base', mats.frame); servos.push(add(yawIn, 'lift_servo', mats.servo));
+  add(mainPivot, 'main_link', mats.link); add(follIn, 'follower_link', mats.link);
+  add(head, 'head', mats.frame); add(head, 'cowl', mats.link); servos.push(add(head, 'grip_servo', mats.servo));
+  add(gAc, 'gear_a', mats.gear); add(gBc, 'gear_b', mats.gear); add(iLc, 'idler_l', mats.link); add(iRc, 'idler_r', mats.link);
+  add(jL, 'jaw_l', mats.frame); add(jR, 'jaw_r', mats.frame);
+  const bodyGeo = stl('grommet_body'), tailGeo = stl('grommet_tail');
+  [[M.sites_l, jL, 0], [M.sites_r, jR, 1]].forEach(([sites, parent, side]) => sites.forEach(s => {
+    const g = new THREE.Group(); g.position.set(H0[0] + s[0], s[1], H0[2] + s[2]); if (side) g.rotation.z = Math.PI;
+    const mat = new THREE.MeshStandardMaterial({color:0x272a29, roughness:0.85});
+    const body = new THREE.Mesh(bodyGeo, mat), tail = new THREE.Mesh(tailGeo, mat);
+    g.add(body, tail); parent.add(g); grommets.push({g, body, tail, side, mat});
+  }));
+  fill(M.report); placeObject(); status.hidden = true; pose();
+}
+
+function fill(r){
+  $('fGap').textContent = '0–' + Math.round(r.gap_open_mm) + ' mm';
+  $('fArea').textContent = Math.round(r.contact_area_per_jaw_mm2/100) + ' cm²';
+  $('fTorque').textContent = r.lift_torque_kgcm_500ml + ' kg·cm';
+  $('fClash').textContent = r.collisions.length + ' of ' + (r.grip.length + r.arm.length + r.yaw.length);
+  $('kTxt').textContent = r.grommet_k_N_per_mm_est;
+  const rows = [['jaw_left','jaw_l','1'],['jaw_right','jaw_l','1'],['gear_A_crank_60','gear_a','1'],['gear_B_crank_60','gear_b','1'],
+                ['idler_link_60_x2','idler_l','2'],['FLEX_grommet_x40','grommet','40 (+4)']];
+  $('parts').innerHTML = rows.map(([f,m,q]) => `<tr><td>${f}.stl</td><td class="n">${q}</td><td class="n">${(r.part_size_mm[f]||[]).join(' × ')}</td><td class="n">${r.mass_g[m]!=null?r.mass_g[m]+' g':'–'}</td></tr>`).join('');
+}
+
+// pick cycle [t, yaw, theta, gap]; gap closes 2.5 mm per side past the object's width
+function seq(){
+  const w = objects[cur].width, sq = w - 5;
+  return [[0,45,25,112],[1.8,0,25,112],[3.4,0,-35,112],[4.8,0,-35,sq],[6.8,0,25,sq],[8.6,-50,25,sq],
+          [10.2,-50,-35,sq],[11.2,-50,-35,112],[12.8,-50,25,112],[14.6,0,-35,112]];
+}
+let playing = false, t0 = 0, S = null;
+const ease = x => x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
+function sample(t){ for(let i=1;i<S.length;i++){ if(t<=S[i][0]){ const a=S[i-1], b=S[i], f=ease((t-a[0])/(b[0]-a[0]));
+  return [1,2,3].map(j => a[j]+(b[j]-a[j])*f); } } return null; }
+function stop(){ playing=false; $('play').textContent='Play pick cycle'; }
+$('play').onclick = () => { if (playing) return stop(); S = seq(); playing = true; t0 = performance.now(); $('play').textContent = 'Stop'; placeObject(); };
+$('reset').onclick = resetView;
+$('yaw').oninput = e => { stop(); yaw = +e.target.value; pose(); };
+$('theta').oninput = e => { stop(); theta = +e.target.value; pose(); };
+$('gap').oninput = e => { stop(); gap = +e.target.value; pose(); };
+document.querySelectorAll('input[name=obj]').forEach(el => el.onchange = () => { stop(); cur = el.value; gap = 112; placeObject(); pose(); });
+$('showServo').onchange = e => servos.forEach(s => s.visible = e.target.checked);
+$('showHeat').onchange = () => pose();
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+const slow = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.6 : 1;
+function frame(now){
+  if (playing && M){ const s = sample((now-t0)/1000*slow); if (s){ [yaw,theta,gap] = s; pose(); } else stop(); }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+load().catch(e => { status.textContent = 'Could not load the 3D parts: ' + e.message; });
+})();
+</script>
