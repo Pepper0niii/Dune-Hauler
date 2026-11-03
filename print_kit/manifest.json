@@ -1,0 +1,239 @@
+{
+ "project": "Project Clamp v4 (3-axis RC-car arm, v2 clamp + two tall fingers)",
+ "units": "mm",
+ "printer": "MSLA resin",
+ "parts": [
+  {
+   "file": "tough_resin/horn_test_disc.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "PRINT FIRST - check it drops onto the servo's metal horn screws",
+   "orientation": "flat on the plate",
+   "size_mm": [
+    29.0,
+    29.0,
+    3.0
+   ],
+   "volume_cm3": 1.69,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/pedestal.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "fixed base, bolts to the car, holds the swivel servo + 2x 608 bearings",
+   "orientation": "floor down, tilt 15-30 deg, no supports inside the bearing bore",
+   "size_mm": [
+    102.0,
+    79.0,
+    52.0
+   ],
+   "volume_cm3": 76.74,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/yaw_pinion.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "20T swivel gear on the swivel servo horn",
+   "orientation": "flat, supports off the teeth",
+   "size_mm": [
+    32.7,
+    32.7,
+    7.5
+   ],
+   "volume_cm3": 4.15,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/yaw_spacer.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "tube between the two 608 bearings",
+   "orientation": "upright",
+   "size_mm": [
+    11.5,
+    11.5,
+    18.0
+   ],
+   "volume_cm3": 0.9,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/base_turntable.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "shoulder + 40T ring gear, holds the lift servo",
+   "orientation": "tilt 30-45 deg, supports off the gear teeth",
+   "size_mm": [
+    80.0,
+    63.5,
+    89.5
+   ],
+   "volume_cm3": 81.41,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/main_link.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "driven arm link (on lift servo horn)",
+   "orientation": "tilt 30-45 deg",
+   "size_mm": [
+    127.0,
+    34.0,
+    7.0
+   ],
+   "volume_cm3": 15.96,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/follower_link.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "passive arm link",
+   "orientation": "tilt 30-45 deg",
+   "size_mm": [
+    118.0,
+    20.3,
+    6.0
+   ],
+   "volume_cm3": 8.91,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/gripper_head.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "head: grip servo deck, pivots, palm",
+   "orientation": "deck top down, tilt 15-30 deg",
+   "size_mm": [
+    83.0,
+    67.0,
+    56.0
+   ],
+   "volume_cm3": 52.94,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/servo_cowl.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "cover over the grip servo",
+   "orientation": "open side down",
+   "size_mm": [
+    68.3,
+    30.8,
+    26.0
+   ],
+   "volume_cm3": 11.46,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/gear_A_crank.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "gear + crank on the grip servo horn",
+   "orientation": "flat, supports off the teeth",
+   "size_mm": [
+    62.4,
+    33.7,
+    8.0
+   ],
+   "volume_cm3": 7.02,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/gear_B_crank.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "gear + crank on the M4 axle",
+   "orientation": "flat, supports off the teeth",
+   "size_mm": [
+    62.4,
+    33.7,
+    8.0
+   ],
+   "volume_cm3": 7.92,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/idler_link_x2.stl",
+   "quantity": 2,
+   "resin": "tough",
+   "purpose": "four-bar idler links (print TWO)",
+   "orientation": "flat",
+   "size_mm": [
+    50.0,
+    10.0,
+    6.5
+   ],
+   "volume_cm3": 2.56,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/finger_left.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "left finger: blade + 40 mm thin finger core",
+   "orientation": "tilt 30-45 deg, supports on the outer face only",
+   "size_mm": [
+    114.5,
+    23.0,
+    43.0
+   ],
+   "volume_cm3": 19.38,
+   "watertight": true
+  },
+  {
+   "file": "tough_resin/finger_right.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "right finger",
+   "orientation": "tilt 30-45 deg, supports on the outer face only",
+   "size_mm": [
+    114.5,
+    23.0,
+    43.0
+   ],
+   "volume_cm3": 19.38,
+   "watertight": true
+  },
+  {
+   "file": "flex_resin/FLEX_left.stl",
+   "quantity": 1,
+   "resin": "Siraya Tech Tenacious Flex Black 70A",
+   "purpose": "one-piece silicone pad + finger, left",
+   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
+   "size_mm": [
+    95.2,
+    18.4,
+    34.9
+   ],
+   "volume_cm3": 22.69,
+   "watertight": true
+  },
+  {
+   "file": "flex_resin/FLEX_right.stl",
+   "quantity": 1,
+   "resin": "Siraya Tech Tenacious Flex Black 70A",
+   "purpose": "one-piece silicone pad + finger, right",
+   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
+   "size_mm": [
+    95.2,
+    18.4,
+    34.9
+   ],
+   "volume_cm3": 22.69,
+   "watertight": true
+  }
+ ],
+ "resin_needed_ml_estimate": {
+  "tough": 391,
+  "tenacious_flex": 57
+ },
+ "print_settings": {
+  "tough": "use your resin's profile; solid (do NOT hollow) - small loaded parts; 0.05 mm layers fine",
+  "tenacious_flex": "layer >= 0.08 mm (Siraya), resin warmed to 25-35 C, slow lift, Siraya Chitubox/Lychee profile for your printer; wash 2-3 min ethanol/IPA; cure 10-15 min under water"
+ }
+}
