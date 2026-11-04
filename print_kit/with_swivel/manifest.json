@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v12 - Design A: with swivel (3 servos)",
+ "project": "Project Clamp v13 - Design A: with swivel (3 servos)",
  "units": "mm",
  "printer": "MSLA resin",
  "resins": {
@@ -8,83 +8,111 @@
  },
  "parts": [
   {
-   "file": "tough_resin/spline_test.stl",
+   "file": "tough_resin/fit_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v12 uses 0.15 (2 notches)",
-   "orientation": "sockets up, on 3-5 mm supports, none inside the sockets",
+   "purpose": "PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, and three 623ZZ pockets (1-3 notches = 10.05/10.15/10.25 mm); v13 uses 2 notches",
+   "orientation": "fork pads flat on the plate, on 3-5 mm supports",
    "watertight": true,
-   "volume_cm3": 7.26,
+   "volume_cm3": 10.12,
    "size_mm": [
-    62.0,
-    16.0,
-    8.0
+    75.0,
+    57.6,
+    24.0
    ]
   },
   {
    "file": "tough_resin/pedestal.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "holds the swivel servo (2 x M2.5 ear screws); screws to the car with 4 x M2.5",
+   "purpose": "holds the swivel servo's far end in a cup (1 x M3 set screw); 4 x M3 to the car",
    "orientation": "floor down, tilt 10-15 deg",
    "watertight": true,
-   "volume_cm3": 17.21,
+   "volume_cm3": 25.21,
    "size_mm": [
+    70.0,
     60.0,
-    30.0,
-    30.5
+    59.0
    ]
   },
   {
    "file": "tough_resin/base.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder cradle for the lift servo (2 x M2.5 ear screws). Swivel kit: spline hub on the swivel servo. Fixed kit: 4 x M2.5 to the car",
-   "orientation": "floor down, tilt 10-15 deg, no supports inside the spline socket",
+   "purpose": "shoulder: cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: a fork bolted to BOTH swivel-servo discs. Fixed kit: 4 x M3 to the car",
+   "orientation": "floor down, tilt 10-15 deg, keep supports out of the cup and the clevis",
    "watertight": true,
-   "volume_cm3": 21.64,
+   "volume_cm3": 30.12,
    "size_mm": [
-    65.0,
-    49.0,
-    37.5
+    49.5,
+    48.0,
+    125.3
    ]
   },
   {
    "file": "tough_resin/arm.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "ONE piece: shoulder hub (on the lift servo spline), swan-neck beam, gripper deck (grip servo, 2 x M2.5) and the pin for jaw_right",
-   "orientation": "lying on its side as exported, tilt 15-30 deg, supports on the flat outer face, none in the socket or on the pin",
+   "purpose": "main link: a fork bolted to BOTH lift-servo discs (4 x M3 each) -> beam -> G1 boss with 2 x 623ZZ",
+   "orientation": "lying flat as exported, tilt 15 deg, supports on the outer face",
    "watertight": true,
-   "volume_cm3": 31.34,
+   "volume_cm3": 27.07,
    "size_mm": [
-    172.0,
-    98.7,
-    53.1
+    121.5,
+    26.0,
+    61.6
+   ]
+  },
+  {
+   "file": "tough_resin/follower.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "parallel link S2 -> G2, 2 x 623ZZ in each end (keeps the gripper level)",
+   "orientation": "lying flat as exported",
+   "watertight": true,
+   "volume_cm3": 10.99,
+   "size_mm": [
+    117.0,
+    17.0,
+    14.0
+   ]
+  },
+  {
+   "file": "tough_resin/head.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "gripper body: cup for the grip servo (1 x M3 set screw), clevis for G1/G2, column for jaw_right with a nut slot",
+   "orientation": "cup opening up, tilt 15-30 deg",
+   "watertight": true,
+   "volume_cm3": 30.16,
+   "size_mm": [
+    66.0,
+    54.5,
+    77.5
    ]
   },
   {
    "file": "tough_resin/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "left claw: toothed knuckle + 25T spline hub on the grip servo + a lip that holds jaw_right up",
-   "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep teeth, socket and the blade groove clean",
+   "purpose": "left claw: toothed knuckle bolted to the grip servo's output disc (4 x M3 x 10 from below)",
+   "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean",
    "watertight": true,
-   "volume_cm3": 23.96,
+   "volume_cm3": 21.49,
    "size_mm": [
-    93.0,
-    59.3,
-    57.0
+    92.9,
+    56.8,
+    51.5
    ]
   },
   {
    "file": "tough_resin/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "right claw: toothed knuckle that turns on the arm's printed pin (no screw)",
-   "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep teeth, bore and the blade groove clean",
+   "purpose": "right claw: toothed knuckle on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut)",
+   "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep teeth, the bearing pocket and the blade groove clean",
    "watertight": true,
-   "volume_cm3": 22.8,
+   "volume_cm3": 22.31,
    "size_mm": [
     94.3,
     56.5,
@@ -121,11 +149,13 @@
   }
  ],
  "hardware": {
-  "M2.5 screws": 10,
-  "servo centre screws (from the servo box)": 3
+  "623ZZ bearing 3x10x4": 8,
+  "M3 socket-head screws": 31,
+  "M3 nuts": 11,
+  "M3 washers": 4
  },
  "resin_needed_ml_estimate": {
-  "tough": 155,
+  "tough": 222,
   "tenacious_flex": 55
  }
 }

@@ -2,14 +2,90 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v12 (current):** the simple build.
-  - **Parts:** 5 printed parts plus 2 silicone pieces.
-  - **Hardware:** M2.5 screws instead of snap tabs. No bearings.
-  - **Gearing:** loose, low-friction.
+- **v13 (current):** built around the real RDS3225 and hardware sold in Doha.
+  - **Servo mounting:** parts bolt to the servo's metal discs, using both sides of each servo.
+  - **Arm:** a parallelogram that keeps the gripper level.
+  - **Pivots:** M3 bolts with 623ZZ bearings.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v12.py`. Firmware: `firmware/clamp_arm_v12/`.
-- Earlier: v11 (pattern language), v10 (TR300 fits, rack and pinion), v9 (snap fits), v8, v7, v6, v4, v3, v2, v1.
+  - Source: `cad/clamp_arm_v13.py`. Firmware: `firmware/clamp_arm_v13/`.
+- Earlier: v12 (simplest, one-piece arm), v11 (pattern language), v10 (TR300 fits), v9 (snap fits), v8, v7, v6, v4, v3, v2, v1.
+
+## v13: real servo, real hardware, level gripper
+
+![v13 lifted and swivelled, gripper still level](docs/v13_A.png)
+
+### The servo, as it really is
+
+Source: the seller's dimension drawing on the [kitsguru RDS3225 page](https://kitsguru.com/products/rds3225-180-degree-servo-motor), and the disc size from [Mathaelectronics](https://www.mathaelectronics.com/product/aluminum-metal-servo-arm-25t-metal-horns-round-type-disc/).
+
+- **Body:** the RDS3225 is a plain 40 × 20 × 40 mm box with **no ears**. Its shaft is 10 mm from one end.
+- **Discs:** a round metal disc sits on the 25T output spline. A matching disc sits on the idler shaft on the opposite face, on the same axis.
+- **Disc faces:** the two outer faces are about 51.6 mm apart (55.6 mm bracket assembly minus 2 × 2 mm of bracket).
+- **v13 never touches the spline.** Moving parts bolt to the discs with 4 M3 screws. Every printed interface has 8 holes on a 14 mm circle, so the disc can go on the spline in any position.
+- **The shoulder and the swivel use both discs**, so each servo carries its load on both of its bearings.
+- **Servo bodies sit in printed cups** that hold their far end, each with one M3 set screw.
+
+### Hardware from Doha
+
+Both items are from [SmartQat](https://smartqat.com/collections/bearings-springs) (Gulf Market, Gharaffa, Doha):
+
+| Item | Qty | Price |
+|---|---|---|
+| 623ZZ bearing, 3 × 10 × 4 mm | 8 | QAR 5 each |
+| M3 socket-head screw + nut box, 340 pieces, 4–25 mm | 1 | QAR 45 |
+
+- **Every passive pivot is the same joint.** An M3 bolt passes through **two 623ZZ** pressed into the moving part. The bolt clamps only the bearings' inner rings between two printed cheeks, and a nut closes it.
+- **The joints:**
+  - **S2:** base to follower.
+  - **G1:** arm to head.
+  - **G2:** follower to head.
+  - **jaw_right:** turns on two bearings, with the nut trapped in the head's column.
+- **Screw count:**
+
+  | Build | M3 screws | Nuts |
+  |---|---|---|
+  | A (swivel) | 31 | 11 |
+  | B (fixed) | 22 | 10 |
+
+  `PRINT_LIST.md` gives every length.
+
+### Parts
+
+| Part | What it is |
+|---|---|
+| `arm` | a fork bolted to both lift-servo discs, a beam, and the G1 boss with 2 bearings |
+| `follower` | the parallel bar, 2 bearings in each end; it keeps the gripper level |
+| `head` | grip-servo cup, the G1/G2 clevis, and the column for jaw_right |
+| `jaw_left`, `jaw_right` | v12's claws with the loose mesh (0.25 mm thin teeth, centres 0.3 mm apart). jaw_left bolts to the grip servo's output disc. |
+| `base` | lift-servo cup and the S2 clevis. Swivel kit: a fork bolted to both swivel-servo discs. Fixed kit: 4 holes to the car. |
+| `pedestal` | swivel build only: a cup for the swivel servo's far end, screwed to the car |
+| `fit_test` | print first |
+| `FLEX_left`, `FLEX_right` | the same silicone pads and fingers |
+
+- **TR300 resin:**
+
+  | Build | v13 | v12 | v9 |
+  |---|---|---|---|
+  | A (swivel) | **168 cm³** | 118 | 314 |
+  | B (fixed) | **137 cm³** | 100 | 201 |
+
+- **Lift torque:** 15.2 kg·cm with a 500 ml bottle, against the servo's 25.
+- **Checks:** 447 part pairs, **0 collisions**, across both builds.
+  - **Grip:** 5 claw angles, plus the bottle.
+  - **Lift:** −45°, −35°, 0°, +25° and +45°.
+  - **Swivel:** −90°, 0° and +90°, with the arm fully down.
+  - **Disc joints:** all three sit face-to-face on their discs (0 mm³ overlap).
+  - **STLs:** every file is watertight.
+
+### Before printing everything
+
+The disc numbers come from the drawing and seller listings, not from your servo. Print `fit_test` first:
+
+- **Disc gauge:** a fork that must sit flat on both discs of a servo with its holes lining up. If it doesn't, measure the face-to-face distance and the hole circle, set `DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py`, and re-run it.
+- **Bearing pockets:** three pockets at 10.05, 10.15 and 10.25 mm. v13 uses 10.15; pick the one that holds a 623ZZ with a firm push.
+
+---
 
 ## v12: simple, screwed together, loose gears
 
