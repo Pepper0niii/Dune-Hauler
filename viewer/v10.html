@@ -1,0 +1,316 @@
+<title>Project Clamp v10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: workbench — live 3-axis assembly, operating controls, then the squeeze gauge and build sheet. */
+:root{
+  --bg:#eef0ee; --panel:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#d5dad7;
+  --accent:#0f7c86; --accent-ink:#ffffff; --flex:#2b2f2e; --warn:#a4570a; --ok:#2f7d46;
+  --stage-top:#f7f8f7; --stage-bot:#dfe4e1;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431;
+  --accent:#3fb7c1; --accent-ink:#06191b; --flex:#c9d1cd; --warn:#e3a04e; --ok:#6cc488;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431;
+  --accent:#3fb7c1; --accent-ink:#06191b; --flex:#c9d1cd; --warn:#e3a04e; --ok:#6cc488;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font:600 clamp(26px,4vw,38px)/1.1 var(--f-display);letter-spacing:.01em;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.tag{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stage{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,var(--stage-top),var(--stage-bot));aspect-ratio:16/9;max-width:100%;min-height:300px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .hint{position:absolute;left:12px;bottom:10px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.stage .status{position:absolute;inset:0;display:grid;place-items:center;font:14px var(--f-mono);color:var(--muted)}
+.readout{position:absolute;right:12px;top:10px;font:500 13px var(--f-mono);background:var(--panel);
+  border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent);font-weight:500}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.ctl{display:grid;gap:6px;min-width:0}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font:500 13px var(--f-body)}
+.ctl output{font:500 13px var(--f-mono);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 14px var(--f-display);letter-spacing:.03em;border:1px solid var(--accent);background:var(--accent);
+  color:var(--accent-ink);padding:8px 16px;border-radius:4px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+section h2{font:600 18px var(--f-display);letter-spacing:.02em;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.flexrow td:first-child{font-weight:500}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.fig b{display:block;font:600 22px var(--f-display);font-variant-numeric:tabular-nums}
+.fig span{font-size:12.5px;color:var(--muted)}
+ul,ol{margin:0;padding-left:18px;display:grid;gap:5px}
+.warn{color:var(--warn)}
+code{font:13px var(--f-mono)}
+.gauge{overflow-x:auto}
+.gauge svg{display:block;width:100%;max-width:560px;height:auto}
+.gauge text{font:11px var(--f-mono);fill:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="tag">Design A: 3 servos with swivel · Design B: 2 servos, fixed base</div>
+      <h1>Project Clamp v10</h1>
+    </div>
+    <p>Designed for Phrozen TR300. The gripper is now rack and pinion: one gear drives two sliding rack-jaws, so there are no hinges and nothing has to bend. The arm uses twist-lock pins, fits allow for resin shrinkage, and Voronoi cut-outs make the plates lighter. Use the switch to compare the swivel and fixed-base builds.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="status" id="status">Loading parts…</div>
+    <div class="readout" id="readout">tips <b id="rGap">–</b> · <span id="rWhere">no contact</span> · squeeze <b id="rSq">0.0 mm</b> · <b id="rF">0 N</b></div>
+    <div class="hint">drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl">
+      <label for="yaw">Swivel servo (design A only) <output id="yawOut">0°</output></label>
+      <input type="range" id="yaw" min="-67" max="67" step="0.5" value="0">
+    </div>
+    <div class="ctl">
+      <label for="theta">Lift servo (arm angle) <output id="thetaOut">0°</output></label>
+      <input type="range" id="theta" min="-45" max="45" step="0.5" value="0">
+    </div>
+    <div class="ctl">
+      <label for="gap">Grip servo (fingertip opening) <output id="gapOut">–</output></label>
+      <input type="range" id="gap" min="0" max="81" step="0.5" value="81">
+    </div>
+    <div class="ctl">
+      <div class="row">
+        <button id="play">Play pick cycle</button>
+        <button class="ghost" id="reset">Reset view</button>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="swivel" checked> Design A: with swivel</label>
+        <label class="chk"><input type="checkbox" id="showServo" checked> Servos</label>
+        <label class="chk"><input type="radio" name="obj" id="objBottle" value="bottle" checked> Bottle 65 (pads)</label>
+        <label class="chk"><input type="radio" name="obj" id="objCube" value="cube"> Cube 12 (fingertips)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>One silicone piece per side</h2>
+      <ul>
+        <li><b>Pad:</b> four S-curved diamond cells between a back layer and a flat skin. Travel is about 5 mm at roughly <span id="kPad">6</span> N per mm, from the beam model in <code>cad/lattice_fe.py</code>. v4's straight diamonds were about 22 N/mm.</li>
+        <li><b>Finger:</b> all silicone, 55 mm past the jaw. Height tapers from 19.5 to 11 mm. It's 17 mm thick at the root, which takes the bending, and 8 mm at the tip, which stays thin for small things. Three diamond cells sit near the tip on the inner face (about <span id="kTip">4</span> N/mm), with slots along the middle of the root. A 1 N pinch bends the tip about <span id="kBend">3.2</span> mm, fine for light objects. The tips stand 1 mm proud and meet first.</li>
+        <li><b>Shape:</b> an open-top U-channel with a flat bottom, so every wall is vertical and at least 1.0 mm. It prints standing up with no supports and is the lowest point of the gripper, so the fingertips reach the floor first.</li>
+        <li><b>Rack and pinion gripper:</b> a 16-tooth pinion on the grip servo drives two racks in opposite directions. Each rack, its arm and its jaw are one printed part sliding in a dovetail rail, with 0.3 mm clearance per side. There are no hinges in the gripper, the jaws move in a straight line, and the opening is proportional to the servo angle. Each jaw arm is an L-section: a 3 mm upright web plus a 16 mm-wide Voronoi flange, deep in the squeeze direction, so a stalled servo loads the resin to about half its strength.</li>
+        <li><b>Twist-lock arm pivots:</b> each pin has two small lugs that pass through slots in its hole only with the arm held straight up. Lower it into the ±45° working range and it's locked. Nothing flexes, which suits brittle TR300.</li>
+        <li><b>Swivel:</b> a plain post in a plain bore, held by a Tenacious Flex clip from below. The clip sits with 0.1 mm play, so the rubber adds no drag. The arm's weight keeps the turntable down and the clip only stops it lifting off.</li>
+        <li><b>Fits:</b> 0.3 mm clearance for moving parts, 0.15 mm on the spline sockets and a slip-fit cover, because resin holes print small and thick walls shrink holes more. Print the two <code>fit_test</code> coupons and <code>spline_test</code> first.</li>
+        <li><b>Fitting:</b> slide it onto the blade from the front. A bead on the inside of its outer wall runs in a groove along the blade and stops at the closed rear end. The spine overhangs and the silicone floor under the blade stop it moving up or down.</li>
+        <li><b>Reading it:</b> from above, the open cell tops show the diamonds flattening. The spine's inner edge with its 4 mm ticks is the zero line for the pad, as in v2.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Numbers that matter</h2>
+      <div class="figs">
+        <div class="fig"><b id="fGap">–</b><span>fingertip opening (pads 2 mm wider)</span></div>
+        <div class="fig"><b id="fReach">55 mm</b><span>finger length past the blade (v6: 34)</span></div>
+        <div class="fig"><b id="fTorque">–</b><span>lift torque, arm level, 500 ml bottle (servo 25 at 6.8 V)</span></div>
+        <div class="fig"><b id="fClash">–</b><span>part collisions found across all three axes</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Parts to print: <span id="kitName">design A (with swivel)</span></h2>
+    <div class="tbl"><table>
+      <thead><tr><th>File</th><th>Qty</th><th>Resin</th><th>Size mm</th><th>Mass</th></tr></thead>
+      <tbody id="parts"></tbody>
+    </table></div>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:13.5px">Kits: <code>print_kit/with_swivel</code> and <code>print_kit/no_swivel</code>. Design B drops the swivel servo, pedestal, swivel gear and clip. Its fixed shoulder screws or zip-ties to the car through 4 holes.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const stage = $('stage'), status = $('status');
+const D2R = Math.PI/180;
+let M = null, PACK = null;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16/9, 5, 6000);
+camera.up.set(0,0,1);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+function resetView(){ camera.position.set(430,-470,230); controls.target.set(120,0,-120); controls.update(); }
+resetView();
+scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x40403a, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(250,-300,500); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfe6ff, 0.45); rim.position.set(-400,300,150); scene.add(rim);
+const mats = {
+  frame: new THREE.MeshStandardMaterial({color:0x8e9893, roughness:0.55, metalness:0.05}),
+  link:  new THREE.MeshStandardMaterial({color:0x14808a, roughness:0.4, metalness:0.1}),
+  gear:  new THREE.MeshStandardMaterial({color:0xd9822b, roughness:0.45, metalness:0.05}),
+  flex:  new THREE.MeshStandardMaterial({color:0x2a2d2c, roughness:0.85, metalness:0}),
+  servo: new THREE.MeshStandardMaterial({color:0x1d201f, roughness:0.4, metalness:0.3}),
+  obj:   new THREE.MeshPhysicalMaterial({color:0x9fd3f0, roughness:0.08, transparent:true, opacity:0.4, depthWrite:false}),
+  cube:  new THREE.MeshStandardMaterial({color:0xd9822b, roughness:0.6}),
+};
+const root = new THREE.Group(); scene.add(root);
+const yawG = new THREE.Group(), yawIn = new THREE.Group(); root.add(yawG); yawG.add(yawIn);
+const pinG = new THREE.Group(), pinIn = new THREE.Group(); root.add(pinG); pinG.add(pinIn);
+const mainPivot = new THREE.Group(); yawIn.add(mainPivot);
+const follPivot = new THREE.Group(), follIn = new THREE.Group(); yawIn.add(follPivot); follPivot.add(follIn);
+const head = new THREE.Group(); yawIn.add(head);
+function pivotGroup(parent, x, y){ const g = new THREE.Group(), c = new THREE.Group(); g.position.set(x,y,0); c.position.set(-x,-y,0); g.add(c); parent.add(g); return [g,c]; }
+let pG, pGc;
+const fL = new THREE.Group(), fR = new THREE.Group(); head.add(fL, fR);
+const sL = new THREE.Group(), sLc = new THREE.Group(), sR = new THREE.Group(), sRc = new THREE.Group();
+fL.add(sL); sL.add(sLc); fR.add(sR); sR.add(sRc);
+const servos = []; let swivelParts = [], fixedParts = [];
+
+function bottleGeo(){
+  const pr = [[0,-122],[27,-122],[31,-119],[32.5,-112],[32.5,-50],[31,-45],[32.5,-40],[32.5,46],[28,62],[18,78],[14,84],[14,90],[15.5,90],[15.5,100],[0,100]];
+  const g = new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[0],p[1])), 64); g.rotateX(Math.PI/2); return g;
+}
+// contact = fingertip opening when the object is first touched; at = anchor offset along the jaw from the crank joint
+let OBJ = null;
+const obj = new THREE.Group(); scene.add(obj);
+const objMesh = new THREE.Mesh(bottleGeo(), mats.obj); obj.add(objMesh);
+let cur = 'bottle', held = false;
+const ground = new THREE.GridHelper(1400, 46, 0x7a8681, 0x9aa49f);
+ground.rotation.x = Math.PI/2; ground.material.transparent = true; ground.material.opacity = 0.35; scene.add(ground);
+
+let yaw = 0, theta = -35, gap = 81, H0 = [150,0,-28];
+const headOrigin = th => { const t = th*D2R; return [M.ARM_L*Math.cos(t)-M.HEAD_PX, 0, M.ARM_L*Math.sin(t)-M.HEAD_G1Z]; };
+const sOf = g => (g + 2 - M.PAD_GAP0) / 2;
+function anchorLocal(gp){ const o = OBJ[cur]; return new THREE.Vector3(H0[0] + o.at, 0, H0[2] + o.z); }
+function pickSpot(){ const o = OBJ[cur], h = headOrigin(-35); return new THREE.Vector3(h[0] + o.at, 0, h[2] + o.z); }
+function placeObject(){
+  if (held){ held = false; scene.attach(obj); }
+  const o = OBJ[cur]; objMesh.geometry = o.geo; objMesh.material = o.mat;
+  obj.rotation.set(0,0,0); obj.position.copy(pickSpot()); ground.position.z = obj.position.z - o.bottom;
+}
+
+function pose(){
+  yawG.rotation.z = yaw*D2R; pinG.rotation.z = -yaw*M.YAW_RATIO*D2R;
+  mainPivot.rotation.y = -theta*D2R; follPivot.rotation.y = -theta*D2R;
+  const h = headOrigin(theta); head.position.set(h[0]-H0[0], 0, h[2]-H0[2]);
+  const o = OBJ[cur], s = sOf(gap);
+  pG.rotation.z = s / M.R_P;
+  fL.position.set(0, -s, 0); fR.position.set(0, s, 0);
+  head.updateMatrixWorld(true);
+  const a = head.localToWorld(anchorLocal(gap));
+  if (!held && gap <= o.contact + 0.5 && a.distanceTo(obj.position) < 14){ held = true; head.attach(obj); }
+  if (held && gap > o.contact + 1){ held = false; scene.attach(obj); obj.rotation.set(0,0,0); obj.position.z = ground.position.z + o.bottom; }
+  const sq = held ? Math.min(o.travel, Math.max(0, (o.contact - gap)/2)) : 0;
+  const sc = 1 - sq / o.skin; sL.scale.y = sc; sR.scale.y = sc;
+  $('yawOut').textContent = yaw.toFixed(1)+'°'; $('thetaOut').textContent = theta.toFixed(1)+'°'; $('gapOut').textContent = gap.toFixed(1)+' mm';
+  $('yaw').value = yaw; $('theta').value = theta; $('gap').value = gap;
+  $('rGap').textContent = (held ? o.contact : gap).toFixed(1) + ' mm';
+  $('rWhere').textContent = held ? (cur === 'bottle' ? 'pads on bottle' : 'fingertips on cube') : 'no contact';
+  $('rSq').textContent = sq.toFixed(1) + ' mm'; $('rF').textContent = '≈' + Math.round(sq*o.k) + ' N/side';
+}
+
+function stl(name){
+  const bin = atob(PACK[name]); const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  const g = new THREE.STLLoader().parse(buf.buffer); g.computeVertexNormals(); return g;
+}
+const add = (parent, name, mat) => { const m = new THREE.Mesh(stl(name), mat); parent.add(m); return m; };
+
+async function load(){
+  const [r1, r2] = await Promise.all([fetch('viewer/parts1.json'), fetch('viewer/parts2.json')]);
+  if (!r1.ok || !r2.ok) throw new Error('parts ' + r1.status + '/' + r2.status);
+  PACK = Object.assign(await r1.json(), await r2.json()); M = PACK.report; H0 = M.head_origin_0;
+  const R = M.report, padMid = (M.X_PAD[0]+M.X_PAD[1])/2, tipMid = M.X_FING[1] - 6, zPad = (M.B - 10.1)/2, YB = -(M.PAD_GAP0/2) - 10;
+  OBJ = {
+    bottle: {geo: bottleGeo(), mat: mats.obj, contact: M.BOTTLE - 2, at: padMid, z: zPad, bottom: 122 + zPad*0 + 0, skin: M.PAD_SKIN, travel: R.pad_travel_mm, k: R.pad_k_N_per_mm_est},
+    cube:   {geo: new THREE.BoxGeometry(12,12,12), mat: mats.cube, contact: 12, at: tipMid, z: M.B + 6, bottom: 6, skin: M.FING_SKIN, travel: R.tip_travel_mm, k: R.tip_k_N_per_mm_est},
+  };
+  const [yx, yy] = M.YAW_XY, [px, py] = M.PIN_XY;
+  yawG.position.set(yx, yy, 0); yawIn.position.set(-yx, -yy, 0);
+  pinG.position.set(px, py, 0); pinIn.position.set(-px, -py, 0);
+  follPivot.position.set(0,0,M.S2[1]); follIn.position.set(0,0,-M.S2[1]);
+  [pG,pGc] = pivotGroup(head, H0[0], 0);
+  sL.position.set(0, YB, 0); sLc.position.set(0, -YB, 0);
+  sR.position.set(0, -YB, 0); sRc.position.set(0, YB, 0);
+  const ped = add(root, 'pedestal', mats.frame), ysv = add(root, 'yaw_servo', mats.servo), pin = add(pinIn, 'yaw_pinion', mats.gear);
+  servos.push(ysv); swivelParts = [ped, ysv, pin, add(yawIn, 'base', mats.frame)];
+  fixedParts = [add(root, 'base_fixed', mats.frame)]; fixedParts[0].visible = false;
+  servos.push(add(yawIn, 'lift_servo', mats.servo));
+  add(mainPivot, 'main_link', mats.link); add(follIn, 'follower_link', mats.link);
+  add(head, 'head', mats.frame); add(head, 'cowl', mats.link); servos.push(add(head, 'grip_servo', mats.servo));
+  add(pGc, 'pinion', mats.gear);
+  add(fL, 'jaw_l', mats.frame); add(fR, 'jaw_r', mats.frame); add(sLc, 'flex_l', mats.flex); add(sRc, 'flex_r', mats.flex);
+  fill(R); placeObject(); status.hidden = true; pose();
+}
+
+function fill(r){
+  $('fTorque').textContent = r.lift_torque_kgcm_500ml + ' kg·cm';
+  $('fGap').textContent = '0–' + Math.round(r.tip_gap_range_mm[1]) + ' mm';
+  $('fClash').textContent = r.collisions.length + ' of ' + (r.grip.length + r.arm.length + r.yaw.length + (r.no_swivel ? r.no_swivel.length : 0));
+  $('kPad').textContent = r.pad_k_N_per_mm_est; $('kTip').textContent = r.tip_k_N_per_mm_est; if (r.finger_bend_mm_per_N) $('kBend').textContent = r.finger_bend_mm_per_N;
+  const A = $('swivel').checked;
+  const rows = [['fit_test_A_holes',null,'1','TR300, print first'],['fit_test_B_pins',null,'1','TR300, print first'],['spline_test',null,'1','TR300, print first']].concat(A ? [['pedestal','pedestal','1','TR300'],['yaw_pinion','yaw_pinion','1','TR300'],['base_turntable','base','1','TR300']] : [['base_fixed','base_fixed','1','TR300']],
+    [['main_link','main_link','1','TR300'],['follower_link','follower_link','1','TR300'],['gripper_head','head','1','TR300'],['servo_cowl','cowl','1','TR300'],
+     ['grip_pinion','pinion','1','TR300'],['rack_jaw_left','jaw_l','1','TR300'],['rack_jaw_right','jaw_r','1','TR300'],
+     ['FLEX_left','flex_l','1','Tenacious Flex'],['FLEX_right','flex_l','1','Tenacious Flex']].concat(A ? [['FLEX_swivel_clip',null,'1','Tenacious Flex']] : []));
+  $('parts').innerHTML = rows.map(([f,m,q,res]) => `<tr><td>${f}.stl</td><td class="n">${q}</td><td>${res}</td><td class="n">${(r.part_size_mm[f]||[]).join(' × ')}</td><td class="n">${r.mass_g[m]!=null?r.mass_g[m]+' g':'–'}</td></tr>`).join('');
+}
+
+function seq(){ const o = OBJ[cur], c = o.contact, sq = c - 2*Math.min(2, o.travel*0.8);
+  return [[0,45,25,81],[1.8,0,25,81],[3.4,0,-35,81],[4.8,0,-35,sq],[6.8,0,25,sq],[8.6,-50,25,sq],
+          [10.2,-50,-35,sq],[11.2,-50,-35,81],[12.8,-50,25,81],[14.6,0,-35,81]]; }
+let playing = false, t0 = 0, S = null;
+const ease = x => x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
+function sample(t){ for(let i=1;i<S.length;i++){ if(t<=S[i][0]){ const a=S[i-1], b=S[i], f=ease((t-a[0])/(b[0]-a[0]));
+  return [1,2,3].map(j => a[j]+(b[j]-a[j])*f); } } return null; }
+function stop(){ playing=false; $('play').textContent='Play pick cycle'; }
+$('play').onclick = () => { if (playing) return stop(); S = seq(); if (!$('swivel').checked) S = S.map(r => [r[0], 0, r[2], r[3]]); playing = true; t0 = performance.now(); $('play').textContent = 'Stop'; placeObject(); };
+$('reset').onclick = resetView;
+$('yaw').oninput = e => { stop(); yaw = +e.target.value; pose(); };
+$('theta').oninput = e => { stop(); theta = +e.target.value; pose(); };
+$('gap').oninput = e => { stop(); gap = +e.target.value; pose(); };
+document.querySelectorAll('input[name=obj]').forEach(el => el.onchange = () => { stop(); cur = el.value; gap = 81; placeObject(); pose(); });
+$('showServo').onchange = e => { servos.forEach(s => s.visible = e.target.checked); applyDesign(); };
+function applyDesign(){ const a = $('swivel').checked; swivelParts.forEach(m => m.visible = a); fixedParts.forEach(m => m.visible = !a);
+  if (!$('showServo').checked) servos.forEach(s => s.visible = false); else if (!a) servos[0].visible = false;
+  $('yaw').disabled = !a; if (!a){ yaw = 0; } $('kitName').textContent = a ? 'design A (with swivel)' : 'design B (no swivel)'; if (M) { fill(M.report); pose(); } }
+$('swivel').onchange = () => { stop(); applyDesign(); };
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+const slow = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.6 : 1;
+function frame(now){
+  if (playing && M){ const s = sample((now-t0)/1000*slow); if (s){ [yaw,theta,gap] = s; pose(); } else stop(); }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+load().catch(e => { status.textContent = 'Could not load the 3D parts: ' + e.message; });
+})();
+</script>

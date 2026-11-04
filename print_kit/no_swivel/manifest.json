@@ -1,18 +1,50 @@
 {
- "project": "Project Clamp v9 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v10 - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
  "printer": "MSLA resin",
+ "resins": {
+  "tough": "Phrozen TR300 (rigid)",
+  "flex": "Siraya Tech Tenacious Flex Black 70A"
+ },
  "parts": [
+  {
+   "file": "tough_resin/fit_test_A_holes.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "PRINT FIRST - holes for the test pin at 0.20/0.25/0.30/0.40 mm clearance (1-4 notches), one twist-lock hole, two rail grooves (0.25 / 0.35)",
+   "orientation": "flat on 3-5 mm supports (not straight on the plate: first-layer bleed closes holes)",
+   "watertight": true,
+   "volume_cm3": 14.01,
+   "size_mm": [
+    96.0,
+    28.0,
+    6.0
+   ]
+  },
+  {
+   "file": "tough_resin/fit_test_B_pins.stl",
+   "quantity": 1,
+   "resin": "tough",
+   "purpose": "PRINT FIRST - the 6 mm test pin, a twist-lock pin and a rack tongue sample for coupon A",
+   "orientation": "flat, pins up, on 3-5 mm supports",
+   "watertight": true,
+   "volume_cm3": 3.69,
+   "size_mm": [
+    46.0,
+    16.0,
+    13.0
+   ]
+  },
   {
    "file": "tough_resin/spline_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - 3 servo-shaft sockets (1/2/3 notches = 0.00/0.05/0.10 mm clearance); pick the one that pushes on snugly",
-   "orientation": "flat on the plate",
+   "purpose": "PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v10 uses 0.15 (2 notches)",
+   "orientation": "sockets up, on 3-5 mm supports, none inside the sockets",
    "watertight": true,
-   "volume_cm3": 5.68,
+   "volume_cm3": 7.26,
    "size_mm": [
-    48.0,
+    62.0,
     16.0,
     8.0
    ]
@@ -21,13 +53,13 @@
    "file": "tough_resin/base_fixed.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo; S2 snap pin",
+   "purpose": "shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo",
    "orientation": "floor down, tilt 15-30 deg",
    "watertight": true,
-   "volume_cm3": 56.19,
+   "volume_cm3": 50.02,
    "size_mm": [
     80.0,
-    52.7,
+    46.0,
     81.5
    ]
   },
@@ -35,10 +67,10 @@
    "file": "tough_resin/main_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "driven arm link; spline hub pushes onto the lift servo shaft",
-   "orientation": "tilt 30-45 deg, no supports inside the spline socket",
+   "purpose": "driven arm link (Voronoi web); spline hub pushes onto the lift servo; twist-lock hole at the head",
+   "orientation": "flat as exported, pivot holes vertical, supports on the flat face only",
    "watertight": true,
-   "volume_cm3": 17.3,
+   "volume_cm3": 12.1,
    "size_mm": [
     127.0,
     34.0,
@@ -49,27 +81,27 @@
    "file": "tough_resin/follower_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "passive arm link",
-   "orientation": "tilt 30-45 deg",
+   "purpose": "passive arm link; twist-lock hole at the head, twist-lock pin into the shoulder",
+   "orientation": "flat as exported, pivot holes vertical, supports on the flat face only",
    "watertight": true,
-   "volume_cm3": 8.82,
+   "volume_cm3": 6.67,
    "size_mm": [
     118.0,
     20.3,
-    6.0
+    15.3
    ]
   },
   {
    "file": "tough_resin/gripper_head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "head: grip servo deck, snap pins for the arm, idlers and gear B, cowl groove",
-   "orientation": "deck top down, tilt 15-30 deg, keep supports off the snap pins",
+   "purpose": "head: grip servo deck, two T-section dovetail rails underneath, two twist-lock pins for the arm, cowl groove",
+   "orientation": "deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs",
    "watertight": true,
-   "volume_cm3": 52.97,
+   "volume_cm3": 54.11,
    "size_mm": [
-    83.0,
-    80.4,
+    92.8,
+    81.6,
     56.0
    ]
   },
@@ -77,91 +109,63 @@
    "file": "tough_resin/servo_cowl.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "cover over the grip servo; presses into the deck groove",
+   "purpose": "cover over the grip servo; slips into the deck groove",
    "orientation": "open side down",
    "watertight": true,
-   "volume_cm3": 11.83,
+   "volume_cm3": 8.57,
    "size_mm": [
-    67.3,
-    28.8,
+    66.1,
+    27.6,
     28.0
    ]
   },
   {
-   "file": "tough_resin/gear_A_crank.stl",
+   "file": "tough_resin/grip_pinion.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gear + crank; spline hub pushes onto the grip servo shaft",
-   "orientation": "flat, supports off the teeth and out of the socket",
+   "purpose": "16T module-2 pinion; spline hub pushes onto the grip servo shaft and drives both racks",
+   "orientation": "hub down as exported, supports off the teeth and out of the socket",
    "watertight": true,
-   "volume_cm3": 8.45,
+   "volume_cm3": 6.2,
    "size_mm": [
-    62.4,
-    33.7,
+    36.0,
+    36.0,
     13.5
    ]
   },
   {
-   "file": "tough_resin/gear_B_crank.stl",
+   "file": "tough_resin/rack_jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gear + crank; snaps up onto the head's 6 mm pin",
-   "orientation": "flat, supports off the teeth",
+   "purpose": "left jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part",
+   "orientation": "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean",
    "watertight": true,
-   "volume_cm3": 7.75,
+   "volume_cm3": 25.75,
    "size_mm": [
-    62.4,
-    33.7,
-    8.0
+    122.0,
+    83.5,
+    54.5
    ]
   },
   {
-   "file": "tough_resin/idler_link_x2.stl",
-   "quantity": 2,
-   "resin": "tough",
-   "purpose": "four-bar idler links (print TWO)",
-   "orientation": "flat",
-   "watertight": true,
-   "volume_cm3": 2.47,
-   "size_mm": [
-    50.0,
-    10.0,
-    6.5
-   ]
-  },
-  {
-   "file": "tough_resin/jaw_left.stl",
+   "file": "tough_resin/rack_jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "left rigid jaw with 2 snap pins (crank, idler); the silicone slides onto it",
-   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean",
+   "purpose": "right jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part",
+   "orientation": "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean",
    "watertight": true,
-   "volume_cm3": 16.53,
+   "volume_cm3": 22.9,
    "size_mm": [
-    69.5,
-    23.0,
-    53.2
-   ]
-  },
-  {
-   "file": "tough_resin/jaw_right.stl",
-   "quantity": 1,
-   "resin": "tough",
-   "purpose": "right rigid jaw with 2 snap pins",
-   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean",
-   "watertight": true,
-   "volume_cm3": 16.53,
-   "size_mm": [
-    69.5,
-    23.0,
-    53.2
+    82.0,
+    83.5,
+    54.5
    ]
   },
   {
    "file": "flex_resin/FLEX_left.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + long finger, left",
+   "purpose": "one-piece silicone: pad lattice + 55 mm finger, left",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
    "volume_cm3": 22.05,
@@ -175,7 +179,7 @@
    "file": "flex_resin/FLEX_right.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + long finger, right",
+   "purpose": "one-piece silicone: pad lattice + 55 mm finger, right",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
    "volume_cm3": 22.05,
@@ -187,7 +191,7 @@
   }
  ],
  "resin_needed_ml_estimate": {
-  "tough": 259,
+  "tough": 264,
   "tenacious_flex": 55
  }
 }

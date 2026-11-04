@@ -1,0 +1,3149 @@
+{
+ "ARM_L": 100.0,
+ "HEAD_PX": -50.0,
+ "HEAD_G1Z": 28.0,
+ "S2": [
+  0.0,
+  -40.0
+ ],
+ "R_P": 16.0,
+ "PAD_GAP0": 41.5,
+ "S_RANGE": [
+  -21.5,
+  21.0
+ ],
+ "YAW_XY": [
+  -14.0,
+  3.0
+ ],
+ "PIN_XY": [
+  -59.0,
+  3.0
+ ],
+ "YAW_RATIO": 2.0,
+ "YAW_MAX": 67.0,
+ "X_PAD": [
+  51.0,
+  92.0
+ ],
+ "X_FING": [
+  102.0,
+  149.0
+ ],
+ "B": -45.0,
+ "PAD_SKIN": 10.0,
+ "FING_SKIN": 11.0,
+ "BOTTLE": 65.0,
+ "head_origin_0": [
+  150.0,
+  0.0,
+  -28.0
+ ],
+ "report": {
+  "grip": [
+   {
+    "s": -21.5,
+    "a": "head",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "head",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "head",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "cowl",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "s": -21.5,
+    "a": "cowl",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "s": -21.5,
+    "a": "cowl",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "s": -21.5,
+    "a": "cowl",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "s": -21.5,
+    "a": "cowl",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "s": -21.5,
+    "a": "grip_servo",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "grip_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "grip_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "pinion",
+    "b": "jaw_r",
+    "mm3": 0.04
+   },
+   {
+    "s": -21.5,
+    "a": "pinion",
+    "b": "jaw_l",
+    "mm3": 0.04
+   },
+   {
+    "s": -21.5,
+    "a": "pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "jaw_r",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "jaw_r",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "jaw_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "jaw_l",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -21.5,
+    "a": "jaw_l",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "head",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "head",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "head",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "cowl",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "s": -19.75,
+    "a": "cowl",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "s": -19.75,
+    "a": "cowl",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "s": -19.75,
+    "a": "cowl",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "s": -19.75,
+    "a": "cowl",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "s": -19.75,
+    "a": "grip_servo",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "grip_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "grip_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "jaw_r",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "jaw_r",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "jaw_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "jaw_l",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": -19.75,
+    "a": "jaw_l",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "head",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "cowl",
+    "b": "bottle",
+    "mm3": 0.0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "grip_servo",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "pinion",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_r",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_r",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_r",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_l",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_l",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "jaw_l",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "flex_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "flex_r",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 11.75,
+    "a": "flex_l",
+    "b": "bottle",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "head",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "head",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "head",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "cowl",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "s": 0.0,
+    "a": "cowl",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 0.0,
+    "a": "cowl",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 0.0,
+    "a": "cowl",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 0.0,
+    "a": "cowl",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 0.0,
+    "a": "grip_servo",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "grip_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "grip_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "jaw_r",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "jaw_r",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "jaw_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "jaw_l",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "jaw_l",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 0.0,
+    "a": "flex_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "head",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "head",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "head",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "cowl",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "s": 21.0,
+    "a": "cowl",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 21.0,
+    "a": "cowl",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 21.0,
+    "a": "cowl",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "s": 21.0,
+    "a": "cowl",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "s": 21.0,
+    "a": "grip_servo",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "grip_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "grip_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "jaw_r",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "jaw_r",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "jaw_r",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "jaw_l",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "jaw_l",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "s": 21.0,
+    "a": "flex_r",
+    "b": "flex_l",
+    "mm3": 0
+   }
+  ],
+  "arm": [
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "main_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "follower_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "main_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "follower_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "cowl",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "grip_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "pinion",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "main_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "follower_link",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   }
+  ],
+  "yaw": [
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "base",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "lift_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "base",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "lift_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "base",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "lift_servo",
+    "mm3": 0.0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "base",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": -67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 0.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "main_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "follower_link",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "head",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "jaw_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_l",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "pedestal",
+    "b": "flex_r",
+    "mm3": 0.0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_servo",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "yaw": 67.0,
+    "a": "yaw_pinion",
+    "b": "flex_r",
+    "mm3": 0
+   }
+  ],
+  "no_swivel": [
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": -45.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 0.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "main_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "follower_link",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "lift_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "cowl",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "pinion",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "flex_r",
+    "mm3": 0
+   },
+   {
+    "theta": 45.0,
+    "a": "base",
+    "b": "flex_l",
+    "mm3": 0
+   }
+  ],
+  "collisions": [],
+  "material": {
+   "tensile_MPa": 59.9,
+   "elongation_pct": 3.9,
+   "modulus_MPa": 3443.7,
+   "izod_J_per_m": 22.1,
+   "shore_D": 80,
+   "density": 1.17
+  },
+  "fits": {
+   "CLR_ROT": 0.3,
+   "CLR_SLIDE": 0.3,
+   "CLR_AX": 0.3,
+   "CLR_BEARING": 0.2,
+   "CLR_SLIP": 0.1,
+   "SPLINE_CLR": 0.15,
+   "BL_GEAR": 0.2,
+   "EAR_PILOT": 2.6
+  },
+  "volumes_cm3": {
+   "head": 53.8,
+   "cowl": 8.38,
+   "pinion": 6.2,
+   "jaw_r": 22.99,
+   "jaw_l": 25.81,
+   "main_link": 12.4,
+   "follower_link": 6.72,
+   "base": 75.57,
+   "base_fixed": 50.02,
+   "pedestal": 69.36,
+   "yaw_pinion": 5.57,
+   "flex_clip": 0.52,
+   "fit_holes": 14.01,
+   "fit_pins": 3.69,
+   "spline_test": 7.26,
+   "flex_l": 22.05,
+   "flex_r": 22.05
+  },
+  "tough_parts_cm3": {
+   "with_swivel": 286.8,
+   "no_swivel": 186.3
+  },
+  "mass_g": {
+   "head": 62.9,
+   "cowl": 9.8,
+   "pinion": 7.3,
+   "jaw_r": 26.9,
+   "jaw_l": 30.2,
+   "main_link": 14.5,
+   "follower_link": 7.9,
+   "base": 88.4,
+   "base_fixed": 58.5,
+   "pedestal": 81.2,
+   "yaw_pinion": 6.5,
+   "flex_l": 26.5
+  },
+  "head_group_g": 250,
+  "lift_torque_kgcm_500ml": 16.5,
+  "tip_gap_range_mm": [
+   -3.5,
+   81.5
+  ],
+  "pinion_deg_per_mm_gap": 1.79,
+  "flex_fit_mm3": [
+   0,
+   0
+  ],
+  "pad_k_N_per_mm_est": 6.0,
+  "pad_travel_mm": 5.2,
+  "tip_k_N_per_mm_est": 3.8,
+  "tip_travel_mm": 1.45,
+  "finger_bend_mm_per_N": 3.16,
+  "finger_reach_beyond_pad_mm": 55.0,
+  "part_size_mm": {
+   "fit_test_A_holes": [
+    96.0,
+    28.0,
+    6.0
+   ],
+   "fit_test_B_pins": [
+    46.0,
+    16.0,
+    13.0
+   ],
+   "spline_test": [
+    62.0,
+    16.0,
+    8.0
+   ],
+   "main_link": [
+    127.0,
+    34.0,
+    12.5
+   ],
+   "follower_link": [
+    118.0,
+    20.3,
+    15.3
+   ],
+   "gripper_head": [
+    92.8,
+    81.6,
+    56.0
+   ],
+   "servo_cowl": [
+    66.1,
+    27.6,
+    28.0
+   ],
+   "grip_pinion": [
+    36.0,
+    36.0,
+    13.5
+   ],
+   "rack_jaw_left": [
+    122.0,
+    83.5,
+    54.5
+   ],
+   "rack_jaw_right": [
+    82.0,
+    83.5,
+    54.5
+   ],
+   "pedestal": [
+    102.0,
+    79.0,
+    53.0
+   ],
+   "yaw_pinion": [
+    32.7,
+    32.7,
+    13.0
+   ],
+   "base_turntable": [
+    80.0,
+    63.5,
+    116.0
+   ],
+   "FLEX_left": [
+    98.0,
+    18.4,
+    34.9
+   ],
+   "FLEX_right": [
+    98.0,
+    18.4,
+    34.9
+   ],
+   "FLEX_swivel_clip": [
+    22.0,
+    22.0,
+    5.8
+   ],
+   "base_fixed": [
+    80.0,
+    46.0,
+    81.5
+   ]
+  }
+ }
+}

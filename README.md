@@ -2,11 +2,128 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v9 (current):** v8 with **no bolts, nuts, rods or bearings**. Every joint is a printed male/female snap fit.
+- **v10 (current):** redesigned for **Phrozen TR300**. Joints that fit, nothing that has to bend, about 9 % less resin.
+  - **Gripper:** rack and pinion instead of the four-bar, so there are no hinges in the gripper.
+  - **Arm pivots:** twist-lock pins.
+  - **Swivel:** a silicone clip.
+  - **Fit test coupons:** print these first.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v9.py`.
-- Earlier: v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+  - Source: `cad/clamp_arm_v10.py`. Firmware: `firmware/clamp_arm_v10/`.
+- Earlier: v9 (snap fits), v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+
+## v10: made for TR300, joints that fit
+
+![v10 gripper close-up](docs/v10_A.png)
+
+### The material
+
+Phrozen TR300 datasheet, 30 min UV cure:
+
+| Tensile | Elongation at break | Modulus | Notched Izod | Hardness | Density | HDT |
+|---|---|---|---|---|---|---|
+| 59.9 MPa | 3.9 % | 3444 MPa | 22.1 J/m | 80 Shore D | 1.17 g/cm³ | 160 °C |
+
+- **Strong and stiff but brittle:** it breaks at 3.9 % stretch.
+- **Why the v9 snap barbs failed:** a barb has to bend 1.5–3 % to click in. That's most of TR300's limit, before counting print error, so the barbs either cracked or didn't close.
+- **v10 rule:** no printed TR300 feature flexes during assembly. Wherever something must bend, it's Tenacious Flex.
+- **Skip the heat post-cure:** it drops the elongation to about 2.6 %.
+- **Your 15 min cure is fine.** Cure dry, not under water.
+
+### Why resin fits come out tight
+
+- **Holes print small, pins print big.** Light bleeds past the edge of each layer and the resin shrinks as it cures.
+- **Thick walls shrink holes more.** More material contracts around them, so a hole in a big boss closes more than the same hole in a thin plate.
+- **First layers close holes.** They are over-exposed, so a hole printed straight on the plate gets smaller. Print on supports.
+- **Hole direction matters.** Holes standing upright in the slicer come out round. Holes lying flat go slightly oval, and support marks make it worse.
+- **Leftover resin glues joints.** Resin left in a hole cures solid during post-cure. Clear every hole with a pick after the wash, before curing.
+
+### v10 fits
+
+| Fit | v9 | v10 |
+|---|---|---|
+| Moving pins, radial | 0.10 mm (hole = pin + 0.2) | **0.30 mm** (hole = pin + 0.6) |
+| Axial play at pivots | 0.20 mm | 0.30 mm |
+| Rack tongue in rail, per side | n/a | 0.30 mm |
+| Swivel post in bore | snap post | 0.20 mm, plain |
+| Servo spline sockets | 0.05 mm | **0.15 mm** |
+| Gear backlash, gripper | 0.20 mm per gear | 0.20 mm on the pinion + 0.20 mm on each rack |
+| Cowl in deck groove | 0.05 mm press | 0.10 mm slip |
+| Servo ear pilot holes | 2.5 mm | 2.6 mm |
+| Swivel gears | 0.12 mm per gear | unchanged (0.24 mm total is enough at module 1.5) |
+
+Your printer and exposure decide the real numbers, so **print `fit_test_A_holes`, `fit_test_B_pins` and `spline_test` first**.
+
+**Coupon A:**
+- **Pin holes:** four holes for the 6 mm pin at 0.20, 0.25, 0.30 and 0.40 mm, marked with 1–4 notches.
+- **Twist-lock hole:** one, matching the arm pivots.
+- **Rail grooves:** two, at 0.25 and 0.35 mm.
+
+**Coupon B:**
+- **Test pin:** the 6 mm pin for coupon A's holes.
+- **Twist-lock pin:** one, to try in the twist-lock hole.
+- **Rack tongue:** one sample, to slide in the rail grooves.
+
+`PRINT_LIST.md` says which value to change in `cad/clamp_arm_v10.py` if your result is different.
+
+### Joints (all printed, no hardware)
+
+| Joint | v9 | v10 |
+|---|---|---|
+| **Gripper** | four-bar: 2 gears, 2 idlers, 8 snap pins | **rack and pinion**: a 16-tooth module-2 pinion on the grip servo drives two racks in opposite directions. Each rack, its arm and its jaw are **one part** with a dovetail tongue, sliding in a rail under the deck. |
+| **Arm pivots G1, G2, S2** | 5 mm snap pins with barbs | **6 mm twist-lock pins.** Two lugs pass through two keyways with the link held straight up (90°). The working range is ±45°, so the lugs can't line up with the keyways again. |
+| **Swivel** | four-finger snap post | **plain 16 mm post** in a plain bore. A **Tenacious Flex clip** stretches over the post end from below. |
+| **Servo outputs** | 25T spline hubs | same hubs at 0.15 mm, held by each servo's centre screw |
+
+- **Why rack and pinion:**
+  - **v9 couldn't be assembled.** Its gripper idler sat between the jaw tab and the palm and needed to go in from two directions at once.
+  - **The gripper goes together one way:**
+    1. Slide the racks into the rails from the ends, flush with the rail ends (the centre position).
+    2. Push the pinion up between them onto the servo shaft.
+    3. Fit the centre screw.
+  - **The jaws move in a straight line:** fingertip gap = 39.5 + 2·s and the pinion turns s/16 rad. The firmware's grip mapping is linear.
+- **Swivel clip:**
+  - **Fits the access hole:** it's Ø22 mm and passes through the 25 mm hole under the pedestal.
+  - **No drag:** it sits with 0.1 mm play, so the rubber adds no friction. The arm's weight keeps the turntable down, and the clip only stops it lifting off.
+- **No resin traps:** every pocket is open, including the pedestal hub's annular slot and the head's cross ties.
+
+### Lighter and stronger where it counts
+
+Volume of tough resin per part. Fit tests are not included.
+
+| Part | v9 | v10 |
+|---|---|---|
+| Main link | 17.3 | **12.4** (Voronoi web, thick bosses only at the joints) |
+| Follower link | 8.8 | **6.7** |
+| Pedestal | 79.1 | **69.4** (Voronoi floor and deck, open hub slot) |
+| Swivel turntable | 84.9 | **75.6** (5-spoke ring gear, 5.5 mm tooth face, Voronoi floor) |
+| Fixed shoulder | 56.2 | **50.0** (windows in every strut) |
+| Head + cowl | 64.8 | **62.2** (T-section rails, Voronoi cheeks, open cross ties, 1.8 mm cowl) |
+| Gripper moving parts | 49.7 | **55.0** (pinion + two rack-jaws, vs 2 gears + 2 idlers + 2 jaws) |
+| **Total, design A** | **313.9** | **286.8 cm³ (−8.6 %)** |
+| **Total, design B** | **201.3** | **186.3 cm³ (−7.5 %)** |
+
+- **The jaws are slightly heavier on purpose.**
+  - **The stall load:** at full stall the servo pushes each rack with up to about 76 N. The left jaw reaches 93 mm across the pinion.
+  - **The new arm shape:** each arm is an L-section, a 3 mm upright web plus a horizontal Voronoi flange 16 mm wide at the rack, deep in the squeeze direction.
+  - **The result:** a stalled servo now loads the arm root to about half of TR300's tensile strength. A normal 2 mm squeeze is about 10 %.
+- **Spine windows:** the spines have windows through them. Their top and bottom chords carry the squeeze.
+- **Lift torque:** 16.5 kg·cm with a 500 ml bottle, against a servo rating of 25. The jaws sit 6 mm further forward than in v9.
+
+### Checks and files
+
+- **Collisions:** 455 part pairs, 0 collisions, across grip, arm and swivel positions in both builds.
+  - **Grip:** fully open, bottle at 65 mm, centre, and fully closed with the tips 3.5 mm past touching.
+  - **Arm:** −45°, 0° and +45°.
+  - **Swivel:** ±67°.
+- **Silicone on the jaws:** 0.00 mm³ overlap.
+- **STLs:** every file is watertight.
+- **Firmware:** `firmware/clamp_arm_v10/clamp_arm_v10.ino`.
+  - **Build switch:** `HAS_SWIVEL = false` for design B.
+  - **Grip command:** `G <mm>` is the fingertip gap.
+  - **Before assembly:** centre the grip servo, then fit the pinion with both racks flush with their rail ends.
+
+---
 
 ## v9: snap-fit everything
 

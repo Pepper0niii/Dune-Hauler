@@ -7,27 +7,26 @@ import sys
 
 import trimesh
 
-VER = sys.argv[1] if len(sys.argv) > 1 else "v8"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v10"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
-    "spline_test": ("PRINT FIRST - 3 servo-shaft sockets (1/2/3 notches = 0.00/0.05/0.10 mm clearance); pick the one that pushes on snugly", "flat on the plate"),
-    "horn_test_disc": ("PRINT FIRST - must drop onto the servo's metal horn screws", "flat on the plate"),
-    "pedestal": ("fixed base on the car; swivel servo + plain bore the turntable post snaps into", "floor down, tilt 15-30 deg, no supports in the bore"),
-    "yaw_pinion": ("20T swivel gear; spline socket pushes onto the swivel servo shaft", "hub down, supports off the teeth and out of the socket"),
-    "yaw_spacer": ("tube between the two 608 bearings", "upright"),
-    "base_turntable": ("shoulder + 40T ring gear + snap post underneath; holds the lift servo; S2 snap pin", "tilt 30-45 deg, supports off the teeth and the post fingers"),
-    "base_fixed": ("shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo; S2 snap pin", "floor down, tilt 15-30 deg"),
-    "main_link": ("driven arm link; spline hub pushes onto the lift servo shaft", "tilt 30-45 deg, no supports inside the spline socket"),
-    "follower_link": ("passive arm link", "tilt 30-45 deg"),
-    "gripper_head": ("head: grip servo deck, snap pins for the arm, idlers and gear B, cowl groove", "deck top down, tilt 15-30 deg, keep supports off the snap pins"),
-    "servo_cowl": ("cover over the grip servo; presses into the deck groove", "open side down"),
-    "gear_A_crank": ("gear + crank; spline hub pushes onto the grip servo shaft", "flat, supports off the teeth and out of the socket"),
-    "gear_B_crank": ("gear + crank; snaps up onto the head's 6 mm pin", "flat, supports off the teeth"),
-    "idler_link_x2": ("four-bar idler links (print TWO)", "flat"),
-    "jaw_left": ("left rigid jaw with 2 snap pins (crank, idler); the silicone slides onto it", "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean"),
-    "jaw_right": ("right rigid jaw with 2 snap pins", "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean"),
-    "FLEX_left": ("one-piece silicone: pad lattice + long finger, left", "UPRIGHT on its flat bottom, NO supports, rafts off"),
-    "FLEX_right": ("one-piece silicone: pad lattice + long finger, right", "UPRIGHT on its flat bottom, NO supports, rafts off"),
+    "fit_test_A_holes": ("PRINT FIRST - holes for the test pin at 0.20/0.25/0.30/0.40 mm clearance (1-4 notches), one twist-lock hole, two rail grooves (0.25 / 0.35)", "flat on 3-5 mm supports (not straight on the plate: first-layer bleed closes holes)"),
+    "fit_test_B_pins": ("PRINT FIRST - the 6 mm test pin, a twist-lock pin and a rack tongue sample for coupon A", "flat, pins up, on 3-5 mm supports"),
+    "spline_test": ("PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v10 uses 0.15 (2 notches)", "sockets up, on 3-5 mm supports, none inside the sockets"),
+    "pedestal": ("fixed base on the car: swivel servo + plain bore for the turntable post, Voronoi-lightened floor and deck", "floor down, tilt 10-15 deg, keep supports out of the post bore"),
+    "yaw_pinion": ("20T swivel gear; spline socket pushes onto the swivel servo shaft", "hub down as exported, supports off the teeth and out of the socket"),
+    "base_turntable": ("shoulder + 5-spoke 40T ring gear + hollow post; holds the lift servo; twist-lock hole for the follower", "tilt 30-45 deg, supports off the ring teeth and the post groove"),
+    "base_fixed": ("shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo", "floor down, tilt 15-30 deg"),
+    "main_link": ("driven arm link (Voronoi web); spline hub pushes onto the lift servo; twist-lock hole at the head", "flat as exported, pivot holes vertical, supports on the flat face only"),
+    "follower_link": ("passive arm link; twist-lock hole at the head, twist-lock pin into the shoulder", "flat as exported, pivot holes vertical, supports on the flat face only"),
+    "gripper_head": ("head: grip servo deck, two T-section dovetail rails underneath, two twist-lock pins for the arm, cowl groove", "deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs"),
+    "servo_cowl": ("cover over the grip servo; slips into the deck groove", "open side down"),
+    "grip_pinion": ("16T module-2 pinion; spline hub pushes onto the grip servo shaft and drives both racks", "hub down as exported, supports off the teeth and out of the socket"),
+    "rack_jaw_left": ("left jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
+    "rack_jaw_right": ("right jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
+    "FLEX_left": ("one-piece silicone: pad lattice + 55 mm finger, left", "UPRIGHT on its flat bottom, NO supports, rafts off"),
+    "FLEX_right": ("one-piece silicone: pad lattice + 55 mm finger, right", "UPRIGHT on its flat bottom, NO supports, rafts off"),
+    "FLEX_swivel_clip": ("silicone retaining ring for the swivel post (replaces the v9 barbs)", "flat, lugs up, NO supports"),
 }
 ORDER = list(INFO)
 for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3),
@@ -39,51 +38,69 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
             continue
         m = trimesh.load(fl[0])
         rel = os.path.relpath(fl[0], os.path.join(ROOT, "print_kit", kit))
-        resin = "Siraya Tech Tenacious Flex Black 70A" if rel.startswith("flex_resin") else "tough"
-        rows.append({"file": rel, "quantity": 2 if n == "idler_link_x2" else 1, "resin": resin, "purpose": INFO[n][0],
+        resin = "Siraya Tech Tenacious Flex Black 70A" if rel.startswith("flex_resin") else "tough"  # tough = Phrozen TR300
+        rows.append({"file": rel, "quantity": 1, "resin": resin, "purpose": INFO[n][0],
                      "orientation": INFO[n][1], "watertight": bool(m.is_watertight), "volume_cm3": round(float(m.volume) / 1000, 2),
                      "size_mm": [round(float(x), 1) for x in m.bounding_box.extents]})
     bad = [r["file"] for r in rows if not r["watertight"]]
     vt = sum(r["volume_cm3"] * r["quantity"] for r in rows if r["resin"] == "tough")
     vf = sum(r["volume_cm3"] * r["quantity"] for r in rows if r["resin"] != "tough")
     d = os.path.join(ROOT, "print_kit", kit)
-    json.dump({"project": f"Project Clamp {VER} - {title}", "units": "mm", "printer": "MSLA resin", "parts": rows,
+    json.dump({"project": f"Project Clamp {VER} - {title}", "units": "mm", "printer": "MSLA resin",
+               "resins": {"tough": "Phrozen TR300 (rigid)", "flex": "Siraya Tech Tenacious Flex Black 70A"}, "parts": rows,
                "resin_needed_ml_estimate": {"tough": round(vt * 1.25), "tenacious_flex": round(vf * 1.25)}},
               open(os.path.join(d, "manifest.json"), "w"), indent=1)
     hw = ["- " + ("3 × DSServo RDS3225 (270° version recommended for the swivel)" if servos == 3 else "2 × DSServo RDS3225"),
-          "- From the servo box only: each servo's centre screw (holds the printed spline hub) and its 4 ear screws (self-tap into the 2.5 mm pilot holes). The metal horns are not used.",
-          "- No bolts, nuts, rods or bearings: every joint is a printed snap fit.",
+          "- From the servo box only: each servo's centre screw (holds the printed spline hub) and its 4 ear screws (self-tap into the 2.6 mm pilot holes). The metal horns are not used.",
+          "- No bolts, nuts, rods, bearings or metal pins. Pivots are printed twist-lock pins, the gripper slides on printed dovetail rails"
+          + (", the swivel is held by the printed silicone clip." if servos == 3 else "."),
           "- To fix the base to the car: 4 screws or zip ties through the base holes.",
-          "- A dab of grease on the swivel post and the pivot pins (optional).",
-          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v7/clamp_arm_v7.ino` "
+          "- Optional: a little PTFE dry lube or silicone grease on the rails and pins.",
+          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v10/clamp_arm_v10.ino` "
           f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`)"]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
          f"{'' if not bad else ' (except: ' + ', '.join(bad) + ')'}. Units: mm.",
-         "Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile.", "",
-         "| # | File | Qty | Resin | Size (mm) | What it is | Orientation |", "|---|---|---|---|---|---|---|"]
+         "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
+         "Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.", "",
+         "| # | File | Resin | Size (mm) | What it is | Orientation |", "|---|---|---|---|---|---|"]
     for i, r in enumerate(rows, 1):
-        L.append(f"| {i} | `{r['file']}` | **{r['quantity']}** | {r['resin']} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")
-    L += ["", f"Total: about {round(vt*1.25)} ml of tough resin and {round(vf*1.25)} ml of Tenacious Flex, including supports.", "",
-          "## Order", "", "1. `spline_test` first: push it onto a servo shaft and use the snuggest socket. If none fits, change `SPLINE_CLR` in `cad/clamp_arm_v9.py` and re-export.", "2. The rigid parts.",
-          "3. The two `FLEX_*` pieces in Tenacious Flex, upright, no supports.", "",
-          "## Fitting the silicone", "", "Slide each `FLEX` piece onto its jaw **from the front**. The bead runs in the groove and stops at the closed end.", "",
-          "## Snap-fit assembly (no tools)", "",
-          "1. Servos: screw the ears into the pilot holes with the servo's own screws. Centre all servos (1500 µs).",
-          "2. Push the main link's spline hub onto the lift servo shaft with the arm level, and fit the servo's centre screw. Do the same for gear A on the grip servo" + (" and the pinion on the swivel servo." if servos == 3 else "."),
-          "3. Gear B: slide it in under gear A and push it UP onto the head's 6 mm pin until the barb clicks below it. Mesh it with both cranks pointing forward.",
-          "4. Idlers: press each one down onto the palm pins. Jaws: press the crank pin up through the crank and the idler pin down through the idler.",
-          "5. Arm: press the main link onto the head's upper pin (G1), and the follower onto the head's lower pin (G2) and the shoulder pin (S2)." + (" Swivel: push the turntable's post down into the pedestal until it clicks, with the ring meshed to the pinion." if servos == 3 else ""),
-          "6. Press the cowl into the deck groove, then slide the silicone pieces onto the jaws.",
-          "To take a snap joint apart, pinch the two halves of the barb together and pull.", "",
-          "## Post-processing", "", "- Tough resin: wash and cure fully. Clean any resin out of the slots in the snap pins so they can flex.",
-          "- Tenacious Flex: 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.", "",
+        L.append(f"| {i} | `{r['file']}` | {'TR300' if r['resin'] == 'tough' else 'Tenacious Flex'} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")
+    L += ["", f"One of each. Total: about {round(vt*1.25)} ml of TR300 and {round(vf*1.25)} ml of Tenacious Flex, including supports.", "",
+          "## 1. Fit test first (one small plate, about 20 min)", "",
+          "Print `fit_test_A_holes`, `fit_test_B_pins` and `spline_test` together, wash, and cure them **the same way you will cure the real parts** (TR300: 15 min, dry, no heat). Then:",
+          "",
+          "| Test | v10 is drawn for | If it is too tight | If it is loose |", "|---|---|---|---|",
+          "| 6 mm pin in holes 1-4 notches (0.20/0.25/0.30/0.40) | **3 notches** (0.30) turns freely (a little play is normal) | if only 4 notches turns: set `CLR_ROT = 0.40` | if 2 notches already turns freely: set `CLR_ROT = 0.25` |",
+          "| twist-lock pin in the keyed hole | drops in, turns 90°, can't pull out | clean the keyways, then raise `CLR_ROT` | it's fine: the lugs carry the load, not the fit |",
+          "| tongue in rail groove 1 notch (0.25) / 2 notches (0.35) | slides in **both**; snug in 1, free in 2 (v10 uses 0.30) | set `CLR_SLIDE = 0.35` | set `CLR_SLIDE = 0.25` |",
+          "| spline sockets 1-4 notches (0.10/0.15/0.20/0.25) | **2 notches** pushes on firmly | set `SPLINE_CLR` to the snug one | set `SPLINE_CLR` to the snug one |",
+          "", "If you change a value, edit it near the top of `cad/clamp_arm_v10.py`, run `python cad/clamp_arm_v10.py`, and use the new kit. Your printer and exposure set the real numbers.", "",
+          "## 2. Print", "", "The TR300 parts, then the `FLEX_*` pieces in Tenacious Flex on their own plate (upright, no supports).", "",
+          "## 3. Assembly (no tools except a screwdriver for the servo screws)", "",
+          "1. **Servos:** screw the ears into the pilot holes with the servo's own screws. Centre all servos (1500 µs) before you put anything on a shaft.",
+          "2. **Gripper:** slide the right rack's tongue into the front rail and the left rack's tongue into the rear rail, from either end. Line each rack up flush with the end of its rail (that is the centre position, fingertips 39.5 mm apart). "
+          "Then push `grip_pinion` UP between the two racks onto the grip servo shaft (the straight teeth slide in axially) and fit the servo's centre screw from below.",
+          "3. **Silicone:** slide each `FLEX` piece onto its jaw blade **from the front**. The bead runs in the groove and stops at the closed end.",
+          "4. **Arm:** push the main link's spline hub onto the lift servo with the arm level, and fit the centre screw. "
+          "Twist-locks: hold the **link pointing straight up (90° from level)**, push its keyed hole over the head's pin so the two lugs pass the keyways, then lower the arm. "
+          "In use the arm only moves ±45°, so the lugs never line up with the keyways again. Do G1 (main link), G2 (follower), then the follower's own pin into the shoulder the same way.",
+          ("5. **Swivel:** put the yaw pinion on the swivel servo. Lower the turntable straight down, post into the pedestal bore, with the ring gear meshed on the pinion. "
+           "From underneath, stretch the silicone clip over the end of the post until it drops into the groove (lugs facing you). Pull the lugs to remove it." if servos == 3 else
+           "5. **Base:** screw or zip-tie `base_fixed` to the car."),
+          "6. Slip the cowl into the deck groove.", "",
+          "To take a twist-lock apart: raise the link to vertical and pull.", "",
+          "## Post-processing", "",
+          "- **TR300:** wash, dry completely, then cure **15 min, dry (not under water), no heat**. Phrozen's data: 59.9 MPa tensile but only 3.9 % elongation, so it is strong and stiff but brittle. That is why v10 has no snap barbs. Heat post-curing makes it more brittle (2.6 %), so skip it.",
+          "- Remove supports after washing and before curing, while the resin is a little softer. Clean every hole, groove and spline with a pick before you cure.",
+          "- **Tenacious Flex:** 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.", "",
           "## Hardware (not printed)", "", *hw, "",
           "## Prompt for the session that runs the printer", "", "```",
           f"I have a resin (MSLA) 3D printer. Attached is print_kit_{VER}_{kit}.zip with STL files and manifest.json.",
-          "1. Unzip it and read manifest.json (quantity, resin and orientation for each part).",
-          "2. Ask me for my printer, slicer and resin profiles, and confirm the build-plate size.",
-          "3. Put tough-resin parts and Tenacious Flex parts on SEPARATE plates, as few plates as fit. idler_link_x2 = print 2. Do not hollow anything.",
-          "4. Tough parts: tilt 30-45 deg and auto-support, with supports off gear teeth, bearing bores and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.",
-          "5. Slice, show me each plate and its print time, and only send to the printer after I confirm. Print horn_test_disc first as its own job.", "```", ""]
+          "1. Unzip it and read manifest.json (resin and orientation for each part; one of each).",
+          "2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.",
+          "3. First job: fit_test_A_holes, fit_test_B_pins and spline_test only, flat on 3-5 mm supports. Wait for my fit results before the rest.",
+          "4. Then put tough_resin parts and flex_resin parts on SEPARATE plates, as few plates as fit. Do not hollow anything.",
+          "5. Tough parts: tilt as manifest.json says and auto-support, with supports off gear teeth, rail grooves, rack tongues, twist-lock pins, spline sockets and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.",
+          "6. Slice, show me each plate and its print time, and only send to the printer after I confirm.", "```", ""]
     open(os.path.join(d, "PRINT_LIST.md"), "w").write("\n".join(L))
     print(kit, len(rows), "files, non-watertight:", bad, "| tough ml", round(vt * 1.25), "| flex ml", round(vf * 1.25))
