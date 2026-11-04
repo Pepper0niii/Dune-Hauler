@@ -1,90 +1,76 @@
 {
- "project": "Project Clamp v8 - Design A: with swivel (3 servos)",
+ "project": "Project Clamp v9 - Design A: with swivel (3 servos)",
  "units": "mm",
  "printer": "MSLA resin",
  "parts": [
   {
-   "file": "tough_resin/horn_test_disc.stl",
+   "file": "tough_resin/spline_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - must drop onto the servo's metal horn screws",
+   "purpose": "PRINT FIRST - 3 servo-shaft sockets (1/2/3 notches = 0.00/0.05/0.10 mm clearance); pick the one that pushes on snugly",
    "orientation": "flat on the plate",
    "watertight": true,
-   "volume_cm3": 1.69,
+   "volume_cm3": 5.68,
    "size_mm": [
-    29.0,
-    29.0,
-    3.0
+    48.0,
+    16.0,
+    8.0
    ]
   },
   {
    "file": "tough_resin/pedestal.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "fixed base on the car, holds the swivel servo + 2x 608 bearings",
-   "orientation": "floor down, tilt 15-30 deg, no supports in the bearing bore",
+   "purpose": "fixed base on the car; swivel servo + plain bore the turntable post snaps into",
+   "orientation": "floor down, tilt 15-30 deg, no supports in the bore",
    "watertight": true,
-   "volume_cm3": 76.74,
+   "volume_cm3": 79.13,
    "size_mm": [
     102.0,
     79.0,
-    52.0
+    53.0
    ]
   },
   {
    "file": "tough_resin/yaw_pinion.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "20T swivel gear on the swivel servo horn",
-   "orientation": "flat, supports off the teeth",
+   "purpose": "20T swivel gear; spline socket pushes onto the swivel servo shaft",
+   "orientation": "hub down, supports off the teeth and out of the socket",
    "watertight": true,
-   "volume_cm3": 4.15,
+   "volume_cm3": 4.77,
    "size_mm": [
     32.7,
     32.7,
-    7.5
-   ]
-  },
-  {
-   "file": "tough_resin/yaw_spacer.stl",
-   "quantity": 1,
-   "resin": "tough",
-   "purpose": "tube between the two 608 bearings",
-   "orientation": "upright",
-   "watertight": true,
-   "volume_cm3": 0.9,
-   "size_mm": [
-    11.5,
-    11.5,
-    18.0
+    13.0
    ]
   },
   {
    "file": "tough_resin/base_turntable.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder + 40T ring gear, holds the lift servo",
-   "orientation": "tilt 30-45 deg, supports off the teeth",
+   "purpose": "shoulder + 40T ring gear + snap post underneath; holds the lift servo; S2 snap pin",
+   "orientation": "tilt 30-45 deg, supports off the teeth and the post fingers",
    "watertight": true,
-   "volume_cm3": 81.41,
+   "volume_cm3": 84.93,
    "size_mm": [
     80.0,
-    63.5,
-    89.5
+    68.7,
+    110.0
    ]
   },
   {
    "file": "tough_resin/main_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "driven arm link (on the lift servo horn)",
-   "orientation": "tilt 30-45 deg",
+   "purpose": "driven arm link; spline hub pushes onto the lift servo shaft",
+   "orientation": "tilt 30-45 deg, no supports inside the spline socket",
    "watertight": true,
-   "volume_cm3": 15.96,
+   "volume_cm3": 17.3,
    "size_mm": [
     127.0,
     34.0,
-    7.0
+    12.5
    ]
   },
   {
@@ -94,7 +80,7 @@
    "purpose": "passive arm link",
    "orientation": "tilt 30-45 deg",
    "watertight": true,
-   "volume_cm3": 8.91,
+   "volume_cm3": 8.82,
    "size_mm": [
     118.0,
     20.3,
@@ -105,13 +91,13 @@
    "file": "tough_resin/gripper_head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "head: grip servo deck, pivots, palm",
-   "orientation": "deck top down, tilt 15-30 deg",
+   "purpose": "head: grip servo deck, snap pins for the arm, idlers and gear B, cowl groove",
+   "orientation": "deck top down, tilt 15-30 deg, keep supports off the snap pins",
    "watertight": true,
-   "volume_cm3": 52.94,
+   "volume_cm3": 52.97,
    "size_mm": [
     83.0,
-    67.0,
+    80.4,
     56.0
    ]
   },
@@ -119,38 +105,38 @@
    "file": "tough_resin/servo_cowl.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "cover over the grip servo",
+   "purpose": "cover over the grip servo; presses into the deck groove",
    "orientation": "open side down",
    "watertight": true,
-   "volume_cm3": 11.46,
+   "volume_cm3": 11.83,
    "size_mm": [
-    68.3,
-    30.8,
-    26.0
+    67.3,
+    28.8,
+    28.0
    ]
   },
   {
    "file": "tough_resin/gear_A_crank.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gear + crank on the grip servo horn",
-   "orientation": "flat, supports off the teeth",
+   "purpose": "gear + crank; spline hub pushes onto the grip servo shaft",
+   "orientation": "flat, supports off the teeth and out of the socket",
    "watertight": true,
-   "volume_cm3": 7.02,
+   "volume_cm3": 8.45,
    "size_mm": [
     62.4,
     33.7,
-    8.0
+    13.5
    ]
   },
   {
    "file": "tough_resin/gear_B_crank.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gear + crank on the M4 axle",
+   "purpose": "gear + crank; snaps up onto the head's 6 mm pin",
    "orientation": "flat, supports off the teeth",
    "watertight": true,
-   "volume_cm3": 7.92,
+   "volume_cm3": 7.75,
    "size_mm": [
     62.4,
     33.7,
@@ -164,7 +150,7 @@
    "purpose": "four-bar idler links (print TWO)",
    "orientation": "flat",
    "watertight": true,
-   "volume_cm3": 2.56,
+   "volume_cm3": 2.47,
    "size_mm": [
     50.0,
     10.0,
@@ -175,28 +161,28 @@
    "file": "tough_resin/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "left rigid jaw; the silicone slides onto it",
-   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove clean",
+   "purpose": "left rigid jaw with 2 snap pins (crank, idler); the silicone slides onto it",
+   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean",
    "watertight": true,
-   "volume_cm3": 16.3,
+   "volume_cm3": 16.53,
    "size_mm": [
     69.5,
     23.0,
-    43.0
+    53.2
    ]
   },
   {
    "file": "tough_resin/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "right rigid jaw",
-   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove clean",
+   "purpose": "right rigid jaw with 2 snap pins",
+   "orientation": "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean",
    "watertight": true,
-   "volume_cm3": 16.3,
+   "volume_cm3": 16.53,
    "size_mm": [
     69.5,
     23.0,
-    43.0
+    53.2
    ]
   },
   {
@@ -229,7 +215,7 @@
   }
  ],
  "resin_needed_ml_estimate": {
-  "tough": 384,
+  "tough": 400,
   "tenacious_flex": 55
  }
 }

@@ -10,21 +10,22 @@ import trimesh
 VER = sys.argv[1] if len(sys.argv) > 1 else "v8"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
+    "spline_test": ("PRINT FIRST - 3 servo-shaft sockets (1/2/3 notches = 0.00/0.05/0.10 mm clearance); pick the one that pushes on snugly", "flat on the plate"),
     "horn_test_disc": ("PRINT FIRST - must drop onto the servo's metal horn screws", "flat on the plate"),
-    "pedestal": ("fixed base on the car, holds the swivel servo + 2x 608 bearings", "floor down, tilt 15-30 deg, no supports in the bearing bore"),
-    "yaw_pinion": ("20T swivel gear on the swivel servo horn", "flat, supports off the teeth"),
+    "pedestal": ("fixed base on the car; swivel servo + plain bore the turntable post snaps into", "floor down, tilt 15-30 deg, no supports in the bore"),
+    "yaw_pinion": ("20T swivel gear; spline socket pushes onto the swivel servo shaft", "hub down, supports off the teeth and out of the socket"),
     "yaw_spacer": ("tube between the two 608 bearings", "upright"),
-    "base_turntable": ("shoulder + 40T ring gear, holds the lift servo", "tilt 30-45 deg, supports off the teeth"),
-    "base_fixed": ("shoulder that bolts straight to the car (4x M3), holds the lift servo", "floor down, tilt 15-30 deg"),
-    "main_link": ("driven arm link (on the lift servo horn)", "tilt 30-45 deg"),
+    "base_turntable": ("shoulder + 40T ring gear + snap post underneath; holds the lift servo; S2 snap pin", "tilt 30-45 deg, supports off the teeth and the post fingers"),
+    "base_fixed": ("shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo; S2 snap pin", "floor down, tilt 15-30 deg"),
+    "main_link": ("driven arm link; spline hub pushes onto the lift servo shaft", "tilt 30-45 deg, no supports inside the spline socket"),
     "follower_link": ("passive arm link", "tilt 30-45 deg"),
-    "gripper_head": ("head: grip servo deck, pivots, palm", "deck top down, tilt 15-30 deg"),
-    "servo_cowl": ("cover over the grip servo", "open side down"),
-    "gear_A_crank": ("gear + crank on the grip servo horn", "flat, supports off the teeth"),
-    "gear_B_crank": ("gear + crank on the M4 axle", "flat, supports off the teeth"),
+    "gripper_head": ("head: grip servo deck, snap pins for the arm, idlers and gear B, cowl groove", "deck top down, tilt 15-30 deg, keep supports off the snap pins"),
+    "servo_cowl": ("cover over the grip servo; presses into the deck groove", "open side down"),
+    "gear_A_crank": ("gear + crank; spline hub pushes onto the grip servo shaft", "flat, supports off the teeth and out of the socket"),
+    "gear_B_crank": ("gear + crank; snaps up onto the head's 6 mm pin", "flat, supports off the teeth"),
     "idler_link_x2": ("four-bar idler links (print TWO)", "flat"),
-    "jaw_left": ("left rigid jaw; the silicone slides onto it", "tilt 30-45 deg, supports on the outer face, keep the groove clean"),
-    "jaw_right": ("right rigid jaw", "tilt 30-45 deg, supports on the outer face, keep the groove clean"),
+    "jaw_left": ("left rigid jaw with 2 snap pins (crank, idler); the silicone slides onto it", "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean"),
+    "jaw_right": ("right rigid jaw with 2 snap pins", "tilt 30-45 deg, supports on the outer face, keep the groove and pins clean"),
     "FLEX_left": ("one-piece silicone: pad lattice + long finger, left", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "FLEX_right": ("one-piece silicone: pad lattice + long finger, right", "UPRIGHT on its flat bottom, NO supports, rafts off"),
 }
@@ -49,11 +50,11 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
     json.dump({"project": f"Project Clamp {VER} - {title}", "units": "mm", "printer": "MSLA resin", "parts": rows,
                "resin_needed_ml_estimate": {"tough": round(vt * 1.25), "tenacious_flex": round(vf * 1.25)}},
               open(os.path.join(d, "manifest.json"), "w"), indent=1)
-    hw = ["- 3 × DSServo RDS3225 (270° version recommended for the swivel)" if servos == 3 else "- 2 × DSServo RDS3225",
-          *(["- 2 × 608ZZ bearings, 1 × M8×60 bolt, M8 nylock nut, 2 washers", "- 4 × M4 + nuts (pedestal to car)"]
-            if servos == 3 else ["- 4 × M3 + nuts (fixed shoulder to car)"]),
-          "- M4: 3 × M4×20 (arm pivots), 1 × M4×40 (gear-B axle)",
-          f"- M3: {4*servos} × M3×12 + nuts (servo ears), {4*servos} × M3×8 (horns), 2 × M3×14 (crank to jaw), 4 × M3×12 (idler links)",
+    hw = ["- " + ("3 × DSServo RDS3225 (270° version recommended for the swivel)" if servos == 3 else "2 × DSServo RDS3225"),
+          "- From the servo box only: each servo's centre screw (holds the printed spline hub) and its 4 ear screws (self-tap into the 2.5 mm pilot holes). The metal horns are not used.",
+          "- No bolts, nuts, rods or bearings: every joint is a printed snap fit.",
+          "- To fix the base to the car: 4 screws or zip ties through the base holes.",
+          "- A dab of grease on the swivel post and the pivot pins (optional).",
           f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v7/clamp_arm_v7.ino` "
           f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`)"]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
@@ -63,11 +64,18 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
     for i, r in enumerate(rows, 1):
         L.append(f"| {i} | `{r['file']}` | **{r['quantity']}** | {r['resin']} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")
     L += ["", f"Total: about {round(vt*1.25)} ml of tough resin and {round(vf*1.25)} ml of Tenacious Flex, including supports.", "",
-          "## Order", "", "1. `horn_test_disc` first: check it against your RDS3225 metal horn.", "2. The rigid parts.",
+          "## Order", "", "1. `spline_test` first: push it onto a servo shaft and use the snuggest socket. If none fits, change `SPLINE_CLR` in `cad/clamp_arm_v9.py` and re-export.", "2. The rigid parts.",
           "3. The two `FLEX_*` pieces in Tenacious Flex, upright, no supports.", "",
           "## Fitting the silicone", "", "Slide each `FLEX` piece onto its jaw **from the front**. The bead runs in the groove and stops at the closed end.", "",
-          "## Post-processing", "", "- Tough resin: tap the **2.5 mm holes M3** and the **3.3 mm holes M4**."
-          + (" Press the 608ZZ bearings into the pedestal." if servos == 3 else ""),
+          "## Snap-fit assembly (no tools)", "",
+          "1. Servos: screw the ears into the pilot holes with the servo's own screws. Centre all servos (1500 µs).",
+          "2. Push the main link's spline hub onto the lift servo shaft with the arm level, and fit the servo's centre screw. Do the same for gear A on the grip servo" + (" and the pinion on the swivel servo." if servos == 3 else "."),
+          "3. Gear B: slide it in under gear A and push it UP onto the head's 6 mm pin until the barb clicks below it. Mesh it with both cranks pointing forward.",
+          "4. Idlers: press each one down onto the palm pins. Jaws: press the crank pin up through the crank and the idler pin down through the idler.",
+          "5. Arm: press the main link onto the head's upper pin (G1), and the follower onto the head's lower pin (G2) and the shoulder pin (S2)." + (" Swivel: push the turntable's post down into the pedestal until it clicks, with the ring meshed to the pinion." if servos == 3 else ""),
+          "6. Press the cowl into the deck groove, then slide the silicone pieces onto the jaws.",
+          "To take a snap joint apart, pinch the two halves of the barb together and pull.", "",
+          "## Post-processing", "", "- Tough resin: wash and cure fully. Clean any resin out of the slots in the snap pins so they can flex.",
           "- Tenacious Flex: 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.", "",
           "## Hardware (not printed)", "", *hw, "",
           "## Prompt for the session that runs the printer", "", "```",

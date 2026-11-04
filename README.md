@@ -2,11 +2,37 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v8 (current), two builds:**
-  - **Design A, with swivel (3 servos):** print kit in `print_kit/with_swivel/`.
-  - **Design B, no swivel (2 servos, fixed base):** print kit in `print_kit/no_swivel/`.
-  - **Both:** longer all-silicone fingers (55 mm) and slide-on silicone. Source: `cad/clamp_arm_v8.py`.
-- Earlier: v7 (taller fingers), v6 (34 mm fingers), v4 (rigid finger cores), v3 (grommet paddles), v2, v1.
+- **v9 (current):** v8 with **no bolts, nuts, rods or bearings**. Every joint is a printed male/female snap fit.
+  - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
+  - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
+  - Source: `cad/clamp_arm_v9.py`.
+- Earlier: v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+
+## v9: snap-fit everything
+
+![v9 gripper close-up](docs/v9_A.png)
+
+| Joint | v8 | v9 |
+|---|---|---|
+| Arm pivots G1, G2, S2 | M4 bolts | 5 mm snap pins built into the head and shoulder cheeks, with a 1 mm collar as the spacer |
+| Finger four-bar (4 joints) | M3 bolts | 4 mm snap pins built into the jaws (crank pin up, idler pin down) and the palm |
+| Gear B axle | M4×40 bolt | 6 mm snap pin hanging from the head column. Gear B slides in under gear A and pushes up until it clicks. |
+| Swivel | M8 bolt + 2 × 608ZZ + spacer | 16 mm four-finger snap post under the turntable, in a plain 20 mm-long bore in the pedestal. The ring gear sits on the hub top as the thrust face. Grease it lightly. |
+| Servo outputs | metal horns + 12 M3 screws | printed 25T spline hubs on the main link, gear A and the pinion, held by each servo's own centre screw |
+| Servo ears | M3 screws + nuts | the screws from the servo box, self-tapped into 2.5 mm pilot holes |
+| Servo cowl | tape | presses into a groove in the deck |
+
+- **How a snap pin works:** a slotted pin (male) with a barb at the tip. The slot lets the barb squeeze through the plain hole (female, 0.2 mm larger than the pin),
+  then it springs open behind the part. The joint still rotates. Tines are 8–10 mm long, so the resin flexes only about 1.5 %.
+  To take a joint apart, pinch the barb and pull.
+- **Non-printed parts left:** the servos and the screws in their box, plus whatever holds the base to the car (4 screws or zip ties).
+- **Print `spline_test` first.** It has three servo-shaft sockets (1, 2 and 3 notches = 0.00, 0.05 and 0.10 mm clearance). Use the snuggest one that
+  pushes on. If none fits, set `SPLINE_CLR` (or `SPLINE_OD` / `SPLINE_ROOT`) in `cad/clamp_arm_v9.py` and re-export. The 25T spline size is assumed, not measured.
+- **Checks:** 574 part pairs across both builds with the new pins, hubs and post, 0 collisions. All print files are watertight.
+  The cowl presses into its groove with 0.05 mm of grip per side.
+- **Firmware:** unchanged, `firmware/clamp_arm_v7/` (`HAS_SWIVEL = false` for design B). Centre the servos before pushing the hubs on.
+
+---
 
 ## v8: longer fingers, two builds
 
