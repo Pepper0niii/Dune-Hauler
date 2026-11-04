@@ -2,15 +2,49 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v10 (current):** redesigned for **Phrozen TR300**. Joints that fit, nothing that has to bend, about 9 % less resin.
-  - **Gripper:** rack and pinion instead of the four-bar, so there are no hinges in the gripper.
-  - **Arm pivots:** twist-lock pins.
-  - **Swivel:** a silicone clip.
-  - **Fit test coupons:** print these first.
+- **v11 (current):** v10's TR300 mechanics, redrawn in one pattern language.
+  - **The pattern:** S-curved diamonds, the silicone pads' motif, in every rigid panel. Crossing-spiral rosettes on round parts.
+  - **The shapes:** full and broad instead of thin struts.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v10.py`. Firmware: `firmware/clamp_arm_v10/`.
-- Earlier: v9 (snap fits), v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+  - Source: `cad/clamp_arm_v11.py` and `cad/patterns.py`. Firmware: `firmware/clamp_arm_v10/` (unchanged).
+- Earlier: v10 (TR300 fits, rack and pinion), v9 (snap fits), v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+
+## v11: one pattern language, full shapes
+
+![v11 close-up](docs/v11_A.png)
+
+You picked style C from this board (`docs/v11_style_board.png`):
+
+![style board](docs/v11_style_board.png)
+
+| Part | v10 | v11 |
+|---|---|---|
+| Arm links | bowed "bone" bars with Voronoi holes | **leaf-shaped bodies** (32 mm and 26 mm wide), a diamond field in the web and a 4 mm rim standing proud on the outer face |
+| Head deck | an H of narrow strips | **one broad deck** spanning both rails, with a diamond field around the servo and cowl |
+| Head cheeks | struts with a window | **shield-shaped plates** with diamonds |
+| Rails | T-section | full 12 mm plates with diamond windows |
+| Jaw arms | 16 mm flange, a few holes | **28 → 16 mm wing-shaped flange** with a long diamond lattice. The jaw spines carry a row of diamond windows. |
+| Cowl | 4 slots | diamond lattice on both sides |
+| Base walls (both builds) | struts with slots | **full shield-shaped plate, cheek and rear wall** with diamond fields |
+| Floors, pedestal deck | Voronoi | diamonds |
+| Turntable ring gear | 5 spokes | **crossing-spiral rosette**, cut through the floor where no wall stands |
+| Grip pinion | 6 round holes | rosette web |
+
+- **Rules for every pattern:**
+  - Webs of at least 3 mm.
+  - Solid rims of 3–4.5 mm.
+  - Every window corner rounded, because TR300 is notch-sensitive.
+  - Every pocket open, so no resin traps.
+- **Mechanics are v10's:** the rack-and-pinion gripper, twist-lock pins, flex-clip swivel and resin fits are unchanged.
+- **Print the fit-test coupons first**, as in v10.
+- **Resin use:** full shapes cost material. TR300 for design A is 307 cm³ (v10: 287, v9: 314) and for design B 211 cm³ (v10: 186).
+- **Lift torque:** 16.9 kg·cm with a 500 ml bottle, against a servo rating of 25.
+- **Checks:** 455 part pairs, 0 collisions, across grip, arm (−45°, 0°, +45°) and swivel (±67°) in both builds.
+  - **Fixed shoulder floor:** trimmed to the cheek face, so the wider follower clears it at full arm-down.
+  - **STLs:** every file is watertight.
+
+---
 
 ## v10: made for TR300, joints that fit
 

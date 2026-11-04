@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v10 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v11 - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
  "printer": "MSLA resin",
  "resins": {
@@ -53,27 +53,27 @@
    "file": "tough_resin/base_fixed.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo",
+   "purpose": "shoulder fixed to the car (4 holes for screws or zip ties): diamond-lattice shield walls; holds the lift servo",
    "orientation": "floor down, tilt 15-30 deg",
    "watertight": true,
-   "volume_cm3": 50.02,
+   "volume_cm3": 49.78,
    "size_mm": [
     80.0,
-    46.0,
-    81.5
+    44.4,
+    80.0
    ]
   },
   {
    "file": "tough_resin/main_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "driven arm link (Voronoi web); spline hub pushes onto the lift servo; twist-lock hole at the head",
+   "purpose": "driven arm link: leaf shape, diamond lattice, raised rim; spline hub pushes onto the lift servo; twist-lock hole at the head",
    "orientation": "flat as exported, pivot holes vertical, supports on the flat face only",
    "watertight": true,
-   "volume_cm3": 12.1,
+   "volume_cm3": 14.47,
    "size_mm": [
-    127.0,
-    34.0,
+    123.0,
+    32.2,
     12.5
    ]
   },
@@ -81,13 +81,13 @@
    "file": "tough_resin/follower_link.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "passive arm link; twist-lock hole at the head, twist-lock pin into the shoulder",
+   "purpose": "passive arm link: leaf shape, diamond lattice, raised rim; twist-lock hole at the head, twist-lock pin into the shoulder",
    "orientation": "flat as exported, pivot holes vertical, supports on the flat face only",
    "watertight": true,
-   "volume_cm3": 6.67,
+   "volume_cm3": 10.63,
    "size_mm": [
-    118.0,
-    20.3,
+    120.5,
+    26.0,
     15.3
    ]
   },
@@ -95,24 +95,24 @@
    "file": "tough_resin/gripper_head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "head: grip servo deck, two T-section dovetail rails underneath, two twist-lock pins for the arm, cowl groove",
+   "purpose": "head: one broad diamond-lattice deck, shield cheeks, two dovetail rails underneath, two twist-lock pins for the arm, cowl groove",
    "orientation": "deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs",
    "watertight": true,
-   "volume_cm3": 54.11,
+   "volume_cm3": 68.9,
    "size_mm": [
-    92.8,
+    90.3,
     81.6,
-    56.0
+    56.5
    ]
   },
   {
    "file": "tough_resin/servo_cowl.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "cover over the grip servo; slips into the deck groove",
+   "purpose": "diamond-lattice cover over the grip servo; slips into the deck groove",
    "orientation": "open side down",
    "watertight": true,
-   "volume_cm3": 8.57,
+   "volume_cm3": 8.79,
    "size_mm": [
     66.1,
     27.6,
@@ -123,10 +123,10 @@
    "file": "tough_resin/grip_pinion.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "16T module-2 pinion; spline hub pushes onto the grip servo shaft and drives both racks",
+   "purpose": "16T module-2 pinion with a rosette web; spline hub pushes onto the grip servo shaft and drives both racks",
    "orientation": "hub down as exported, supports off the teeth and out of the socket",
    "watertight": true,
-   "volume_cm3": 6.2,
+   "volume_cm3": 6.17,
    "size_mm": [
     36.0,
     36.0,
@@ -137,13 +137,13 @@
    "file": "tough_resin/rack_jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "left jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part",
+   "purpose": "left jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part",
    "orientation": "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean",
    "watertight": true,
-   "volume_cm3": 25.75,
+   "volume_cm3": 27.71,
    "size_mm": [
     122.0,
-    83.5,
+    95.5,
     54.5
    ]
   },
@@ -151,13 +151,13 @@
    "file": "tough_resin/rack_jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "right jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part",
+   "purpose": "right jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part",
    "orientation": "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean",
    "watertight": true,
-   "volume_cm3": 22.9,
+   "volume_cm3": 24.27,
    "size_mm": [
     82.0,
-    83.5,
+    95.5,
     54.5
    ]
   },
@@ -191,7 +191,7 @@
   }
  ],
  "resin_needed_ml_estimate": {
-  "tough": 264,
+  "tough": 295,
   "tenacious_flex": 55
  }
 }

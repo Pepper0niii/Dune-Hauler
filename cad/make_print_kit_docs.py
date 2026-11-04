@@ -7,23 +7,23 @@ import sys
 
 import trimesh
 
-VER = sys.argv[1] if len(sys.argv) > 1 else "v10"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v11"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
     "fit_test_A_holes": ("PRINT FIRST - holes for the test pin at 0.20/0.25/0.30/0.40 mm clearance (1-4 notches), one twist-lock hole, two rail grooves (0.25 / 0.35)", "flat on 3-5 mm supports (not straight on the plate: first-layer bleed closes holes)"),
     "fit_test_B_pins": ("PRINT FIRST - the 6 mm test pin, a twist-lock pin and a rack tongue sample for coupon A", "flat, pins up, on 3-5 mm supports"),
     "spline_test": ("PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v10 uses 0.15 (2 notches)", "sockets up, on 3-5 mm supports, none inside the sockets"),
-    "pedestal": ("fixed base on the car: swivel servo + plain bore for the turntable post, Voronoi-lightened floor and deck", "floor down, tilt 10-15 deg, keep supports out of the post bore"),
+    "pedestal": ("fixed base on the car: swivel servo + plain bore for the turntable post, diamond-lattice floor and deck", "floor down, tilt 10-15 deg, keep supports out of the post bore"),
     "yaw_pinion": ("20T swivel gear; spline socket pushes onto the swivel servo shaft", "hub down as exported, supports off the teeth and out of the socket"),
-    "base_turntable": ("shoulder + 5-spoke 40T ring gear + hollow post; holds the lift servo; twist-lock hole for the follower", "tilt 30-45 deg, supports off the ring teeth and the post groove"),
-    "base_fixed": ("shoulder fixed to the car (4 holes for screws or zip ties); holds the lift servo", "floor down, tilt 15-30 deg"),
-    "main_link": ("driven arm link (Voronoi web); spline hub pushes onto the lift servo; twist-lock hole at the head", "flat as exported, pivot holes vertical, supports on the flat face only"),
-    "follower_link": ("passive arm link; twist-lock hole at the head, twist-lock pin into the shoulder", "flat as exported, pivot holes vertical, supports on the flat face only"),
-    "gripper_head": ("head: grip servo deck, two T-section dovetail rails underneath, two twist-lock pins for the arm, cowl groove", "deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs"),
-    "servo_cowl": ("cover over the grip servo; slips into the deck groove", "open side down"),
-    "grip_pinion": ("16T module-2 pinion; spline hub pushes onto the grip servo shaft and drives both racks", "hub down as exported, supports off the teeth and out of the socket"),
-    "rack_jaw_left": ("left jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
-    "rack_jaw_right": ("right jaw: rack + dovetail tongue + Voronoi arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
+    "base_turntable": ("shoulder: diamond-lattice shield walls, 40T ring gear with a spiral rosette, hollow post; holds the lift servo; twist-lock hole for the follower", "tilt 30-45 deg, supports off the ring teeth and the post groove"),
+    "base_fixed": ("shoulder fixed to the car (4 holes for screws or zip ties): diamond-lattice shield walls; holds the lift servo", "floor down, tilt 15-30 deg"),
+    "main_link": ("driven arm link: leaf shape, diamond lattice, raised rim; spline hub pushes onto the lift servo; twist-lock hole at the head", "flat as exported, pivot holes vertical, supports on the flat face only"),
+    "follower_link": ("passive arm link: leaf shape, diamond lattice, raised rim; twist-lock hole at the head, twist-lock pin into the shoulder", "flat as exported, pivot holes vertical, supports on the flat face only"),
+    "gripper_head": ("head: one broad diamond-lattice deck, shield cheeks, two dovetail rails underneath, two twist-lock pins for the arm, cowl groove", "deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs"),
+    "servo_cowl": ("diamond-lattice cover over the grip servo; slips into the deck groove", "open side down"),
+    "grip_pinion": ("16T module-2 pinion with a rosette web; spline hub pushes onto the grip servo shaft and drives both racks", "hub down as exported, supports off the teeth and out of the socket"),
+    "rack_jaw_left": ("left jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
+    "rack_jaw_right": ("right jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part", "tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean"),
     "FLEX_left": ("one-piece silicone: pad lattice + 55 mm finger, left", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "FLEX_right": ("one-piece silicone: pad lattice + 55 mm finger, right", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "FLEX_swivel_clip": ("silicone retaining ring for the swivel post (replaces the v9 barbs)", "flat, lugs up, NO supports"),
@@ -56,7 +56,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           + (", the swivel is held by the printed silicone clip." if servos == 3 else "."),
           "- To fix the base to the car: 4 screws or zip ties through the base holes.",
           "- Optional: a little PTFE dry lube or silicone grease on the rails and pins.",
-          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v10/clamp_arm_v10.ino` "
+          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v10/clamp_arm_v10.ino` (unchanged in v11) "
           f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`)"]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
          f"{'' if not bad else ' (except: ' + ', '.join(bad) + ')'}. Units: mm.",
@@ -74,7 +74,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "| twist-lock pin in the keyed hole | drops in, turns 90°, can't pull out | clean the keyways, then raise `CLR_ROT` | it's fine: the lugs carry the load, not the fit |",
           "| tongue in rail groove 1 notch (0.25) / 2 notches (0.35) | slides in **both**; snug in 1, free in 2 (v10 uses 0.30) | set `CLR_SLIDE = 0.35` | set `CLR_SLIDE = 0.25` |",
           "| spline sockets 1-4 notches (0.10/0.15/0.20/0.25) | **2 notches** pushes on firmly | set `SPLINE_CLR` to the snug one | set `SPLINE_CLR` to the snug one |",
-          "", "If you change a value, edit it near the top of `cad/clamp_arm_v10.py`, run `python cad/clamp_arm_v10.py`, and use the new kit. Your printer and exposure set the real numbers.", "",
+          "", "If you change a value, edit it near the top of `cad/clamp_arm_v10.py` (v11 uses the same fits), run `python cad/clamp_arm_v11.py`, and use the new kit. Your printer and exposure set the real numbers.", "",
           "## 2. Print", "", "The TR300 parts, then the `FLEX_*` pieces in Tenacious Flex on their own plate (upright, no supports).", "",
           "## 3. Assembly (no tools except a screwdriver for the servo screws)", "",
           "1. **Servos:** screw the ears into the pilot holes with the servo's own screws. Centre all servos (1500 µs) before you put anything on a shaft.",

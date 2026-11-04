@@ -257,6 +257,7 @@ def make_jaw_body_left():
 
 ARM_WEB = 3.0            # jaw arm: 3 mm vertical web ...
 ARM_FL_D = (16.0, 10.0)  # ... + horizontal flange this deep (y) at the rack / at the jaw ...
+ARM_ROOT_KEEP, ARM_JOIN_KEEP, ARM_FL_CELL = 3.0, 9.0, 8.0   # flange solid zones / pattern cell
 ARM_FL_T = 4.0           # ... and this thick: an L-section that is deep in the squeeze direction
 
 
@@ -285,10 +286,10 @@ def make_rack_jaw(side):
     ya, yb = (yi, yi + ARM_WEB) if side > 0 else (-yi - ARM_WEB, -yi)
     arm = xz_poly(arm_profile(x0, x_end, att), ya, yb)                 # vertical web
     d0, d1 = ARM_FL_D                                                  # horizontal flange, deep at the rack, Voronoi truss
-    xa = att[1] + 3.0
+    xa = att[1] + ARM_ROOT_KEEP
     fl = smooth(Polygon([(x0, 0), (x0, d0), (xa, d0), (x_end - 6, d1), (x_end, d1), (x_end, 0)]), 0, 2.5)
-    fkeep = unary_union([sbox(x0 - 1, -1, xa, d0 + 1), sbox(x_end - 9, -1, x_end + 1, d0 + 1), sbox(x0 - 1, -1, x_end + 1, ARM_WEB + 0.6)])
-    fh = voronoi_holes(fl, fkeep, cell=8.0, web=2.4, rim=2.2, round_r=1.3, seed=9, min_area=4.0)
+    fkeep = unary_union([sbox(x0 - 1, -1, xa, d0 + 1), sbox(x_end - ARM_JOIN_KEEP, -1, x_end + 1, d0 + 1), sbox(x0 - 1, -1, x_end + 1, ARM_WEB + 0.6)])
+    fh = voronoi_holes(fl, fkeep, cell=ARM_FL_CELL, web=2.4, rim=2.2, round_r=1.3, seed=9, min_area=4.0)
     fl = fl.difference(unary_union(fh)) if fh else fl
     rack_end = RACK_YR[1] - yi                                          # rack reaches this far outward from yi (both sides)
     fl = unary_union([fl, sbox(att[0], 0, att[1], min(d0, rack_end))])
