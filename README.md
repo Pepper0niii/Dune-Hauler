@@ -2,13 +2,76 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v11 (current):** v10's TR300 mechanics, redrawn in one pattern language.
-  - **The pattern:** S-curved diamonds, the silicone pads' motif, in every rigid panel. Crossing-spiral rosettes on round parts.
-  - **The shapes:** full and broad instead of thin struts.
+- **v12 (current):** the simple build.
+  - **Parts:** 5 printed parts plus 2 silicone pieces.
+  - **Hardware:** M2.5 screws instead of snap tabs. No bearings.
+  - **Gearing:** loose, low-friction.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v11.py` and `cad/patterns.py`. Firmware: `firmware/clamp_arm_v10/` (unchanged).
-- Earlier: v10 (TR300 fits, rack and pinion), v9 (snap fits), v8 (bolted, longer fingers), v7, v6, v4, v3, v2, v1.
+  - Source: `cad/clamp_arm_v12.py`. Firmware: `firmware/clamp_arm_v12/`.
+- Earlier: v11 (pattern language), v10 (TR300 fits, rack and pinion), v9 (snap fits), v8, v7, v6, v4, v3, v2, v1.
+
+## v12: simple, screwed together, loose gears
+
+![v12 holding a bottle](docs/v12_A.png)
+
+| | v9 (what you printed) | v12 |
+|---|---|---|
+| TR300 parts, swivel build | 13 | **5**: arm, jaw_left, jaw_right, base, pedestal |
+| TR300 parts, fixed build | 10 | **4**: arm, jaw_left, jaw_right, base |
+| Silicone parts | 2 | 2 (the same pads and fingers) |
+| Joints | 9 snap joints | **one printed pin** (jaw_right) and the servo shafts |
+| Gears | 4 (2 grip + 2 swivel) | **2 toothed claw knuckles**, nothing else |
+| Hardware | none (snap fits) | **10 × M2.5** (8 for the fixed build) + each servo's centre screw |
+| TR300 resin, swivel build | 314 cm³ | **118 cm³** (−62 %) |
+| TR300 resin, fixed build | 201 cm³ | **100 cm³** (−50 %) |
+
+### What changed
+
+- **Gripper:**
+  - **Two claws, each one piece.** A claw is a toothed knuckle, a talon-shaped arm and the blade the silicone slides onto.
+  - **Left claw:** sits on the grip servo's spline.
+  - **Right claw:** turns on a printed pin under the deck. The left claw's thin lip holds it up, so it needs no screw.
+  - **The two knuckles mesh directly.** Gears, idlers, racks and rails are all gone.
+- **The friction fix:** v9's gears were cut with only 0.12 mm backlash per gear and no extra room between centres, and resin teeth print fat.
+  - **Thinner teeth:** v12 cuts each knuckle's teeth 0.25 mm thinner.
+  - **Wider spacing:** it sets the knuckles 0.3 mm further apart. That's about 0.7 mm of total backlash, roughly 3× v9.
+  - **Other clearances:** the pin has 0.35 mm radial clearance, with 0.35–0.4 mm gaps above and below the claw.
+  - **The cost:** the pads can wobble about ±1.3 mm when nothing is in the grip. It disappears once they squeeze.
+- **Arm:** one swan-neck piece from the shoulder hub to the gripper deck. The parallelogram follower link is gone.
+  - **The gripper is level at the pick angle (−35°)** and tips up as the arm rises: at +10° it holds a bottle tilted 45°.
+  - If you want it level all the way up, one extra link can be added back later.
+- **Swivel:** the base sits straight on the swivel servo's spline.
+  - **Gone:** the ring gear, pinion, post and silicone clip.
+  - **Range:** ±90°.
+  - **The catch:** the servo's own output bearings carry the arm, so swing with the bottle held low.
+- **Hardware:** M2.5 throughout.
+  - **Servo ears:** 2 diagonal screws per servo into 2.2 mm pilot holes.
+  - **Car mounting:** 4 screws to the car.
+  - **Servo outputs:** each servo's own centre screw holds its printed spline hub.
+- **Look:** a swan-neck arm, talon-shaped claws and a few large S-curved diamond windows (the silicone's motif). No busy lattices.
+- **Grip range:**
+
+  | | Range |
+  |---|---|
+  | Pad opening | 36–87 mm |
+  | Fingertip opening | 0–116 mm |
+  | Pad force | about 20 N each, at the servo's full torque |
+
+  The pads are parallel at a 65 mm bottle and tilt a little either side.
+
+### Checks
+
+- **Collisions:** 311 part pairs, 0 collisions, across both builds.
+  - **Grip:** fully open, −6°, bottle, +7° and fingertips pressed.
+  - **Arm:** −45°, −35°, 0°, +25° and +45°.
+  - **Swivel:** −90°, 0° and +90°.
+- **Silicone on the claws:** 0.00 mm³ overlap.
+- **STLs:** every file is watertight.
+- **Lift torque:** 15.8 kg·cm with a 500 ml bottle, against a servo rating of 25.
+- **Print `spline_test` first.** v12 is drawn for its 2-notch socket (0.15 mm).
+
+---
 
 ## v11: one pattern language, full shapes
 

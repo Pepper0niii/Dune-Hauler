@@ -1,81 +1,65 @@
-# Project Clamp v11 - Design A: with swivel (3 servos)
+# Project Clamp v12 - Design A: with swivel (3 servos)
 
-All 16 STL files are checked watertight. Units: mm.
+All 8 STL files are checked watertight. Units: mm.
 Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.
 Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.
 
 | # | File | Resin | Size (mm) | What it is | Orientation |
 |---|---|---|---|---|---|
-| 1 | `tough_resin/fit_test_A_holes.stl` | TR300 | 96.0 × 28.0 × 6.0 | PRINT FIRST - holes for the test pin at 0.20/0.25/0.30/0.40 mm clearance (1-4 notches), one twist-lock hole, two rail grooves (0.25 / 0.35) | flat on 3-5 mm supports (not straight on the plate: first-layer bleed closes holes) |
-| 2 | `tough_resin/fit_test_B_pins.stl` | TR300 | 46.0 × 16.0 × 13.0 | PRINT FIRST - the 6 mm test pin, a twist-lock pin and a rack tongue sample for coupon A | flat, pins up, on 3-5 mm supports |
-| 3 | `tough_resin/spline_test.stl` | TR300 | 62.0 × 16.0 × 8.0 | PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v10 uses 0.15 (2 notches) | sockets up, on 3-5 mm supports, none inside the sockets |
-| 4 | `tough_resin/pedestal.stl` | TR300 | 102.0 × 79.0 × 53.0 | fixed base on the car: swivel servo + plain bore for the turntable post, diamond-lattice floor and deck | floor down, tilt 10-15 deg, keep supports out of the post bore |
-| 5 | `tough_resin/yaw_pinion.stl` | TR300 | 32.7 × 32.7 × 13.0 | 20T swivel gear; spline socket pushes onto the swivel servo shaft | hub down as exported, supports off the teeth and out of the socket |
-| 6 | `tough_resin/base_turntable.stl` | TR300 | 80.0 × 63.5 × 116.0 | shoulder: diamond-lattice shield walls, 40T ring gear with a spiral rosette, hollow post; holds the lift servo; twist-lock hole for the follower | tilt 30-45 deg, supports off the ring teeth and the post groove |
-| 7 | `tough_resin/main_link.stl` | TR300 | 123.0 × 32.2 × 12.5 | driven arm link: leaf shape, diamond lattice, raised rim; spline hub pushes onto the lift servo; twist-lock hole at the head | flat as exported, pivot holes vertical, supports on the flat face only |
-| 8 | `tough_resin/follower_link.stl` | TR300 | 120.5 × 26.0 × 15.3 | passive arm link: leaf shape, diamond lattice, raised rim; twist-lock hole at the head, twist-lock pin into the shoulder | flat as exported, pivot holes vertical, supports on the flat face only |
-| 9 | `tough_resin/gripper_head.stl` | TR300 | 90.3 × 81.6 × 56.5 | head: one broad diamond-lattice deck, shield cheeks, two dovetail rails underneath, two twist-lock pins for the arm, cowl groove | deck top down as exported, tilt 10-15 deg, no supports in the rail grooves or on the twist-lock lugs |
-| 10 | `tough_resin/servo_cowl.stl` | TR300 | 66.1 × 27.6 × 28.0 | diamond-lattice cover over the grip servo; slips into the deck groove | open side down |
-| 11 | `tough_resin/grip_pinion.stl` | TR300 | 36.0 × 36.0 × 13.5 | 16T module-2 pinion with a rosette web; spline hub pushes onto the grip servo shaft and drives both racks | hub down as exported, supports off the teeth and out of the socket |
-| 12 | `tough_resin/rack_jaw_left.stl` | TR300 | 122.0 × 95.5 × 54.5 | left jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part | tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean |
-| 13 | `tough_resin/rack_jaw_right.stl` | TR300 | 82.0 × 95.5 × 54.5 | right jaw: rack + dovetail tongue + diamond-lattice arm + silicone blade in ONE part | tilt 30-45 deg with the tongue up, supports on the outer jaw face only; keep teeth, tongue and groove clean |
-| 14 | `flex_resin/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, left | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 15 | `flex_resin/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, right | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 16 | `flex_resin/FLEX_swivel_clip.stl` | Tenacious Flex | 22.0 × 22.0 × 5.8 | silicone retaining ring for the swivel post (replaces the v9 barbs) | flat, lugs up, NO supports |
+| 1 | `tough_resin/spline_test.stl` | TR300 | 62.0 × 16.0 × 8.0 | PRINT FIRST - 4 servo-shaft sockets at 0.10/0.15/0.20/0.25 mm (1-4 notches); v12 uses 0.15 (2 notches) | sockets up, on 3-5 mm supports, none inside the sockets |
+| 2 | `tough_resin/pedestal.stl` | TR300 | 60.0 × 30.0 × 30.5 | holds the swivel servo (2 x M2.5 ear screws); screws to the car with 4 x M2.5 | floor down, tilt 10-15 deg |
+| 3 | `tough_resin/base.stl` | TR300 | 65.0 × 49.0 × 37.5 | shoulder cradle for the lift servo (2 x M2.5 ear screws). Swivel kit: spline hub on the swivel servo. Fixed kit: 4 x M2.5 to the car | floor down, tilt 10-15 deg, no supports inside the spline socket |
+| 4 | `tough_resin/arm.stl` | TR300 | 172.0 × 98.7 × 53.1 | ONE piece: shoulder hub (on the lift servo spline), swan-neck beam, gripper deck (grip servo, 2 x M2.5) and the pin for jaw_right | lying on its side as exported, tilt 15-30 deg, supports on the flat outer face, none in the socket or on the pin |
+| 5 | `tough_resin/jaw_left.stl` | TR300 | 93.0 × 59.3 × 57.0 | left claw: toothed knuckle + 25T spline hub on the grip servo + a lip that holds jaw_right up | knuckle up, tilt 30 deg, supports on the outer face; keep teeth, socket and the blade groove clean |
+| 6 | `tough_resin/jaw_right.stl` | TR300 | 94.3 × 56.5 × 51.5 | right claw: toothed knuckle that turns on the arm's printed pin (no screw) | knuckle up, tilt 30 deg, supports on the outer face; keep teeth, bore and the blade groove clean |
+| 7 | `flex_resin/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, left | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 8 | `flex_resin/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, right | UPRIGHT on its flat bottom, NO supports, rafts off |
 
-One of each. Total: about 413 ml of TR300 and 56 ml of Tenacious Flex, including supports.
+One of each. Total: about 155 ml of TR300 and 55 ml of Tenacious Flex, including supports.
 
-## 1. Fit test first (one small plate, about 20 min)
+## 1. Spline test first (10 minutes)
 
-Print `fit_test_A_holes`, `fit_test_B_pins` and `spline_test` together, wash, and cure them **the same way you will cure the real parts** (TR300: 15 min, dry, no heat). Then:
-
-| Test | v10 is drawn for | If it is too tight | If it is loose |
-|---|---|---|---|
-| 6 mm pin in holes 1-4 notches (0.20/0.25/0.30/0.40) | **3 notches** (0.30) turns freely (a little play is normal) | if only 4 notches turns: set `CLR_ROT = 0.40` | if 2 notches already turns freely: set `CLR_ROT = 0.25` |
-| twist-lock pin in the keyed hole | drops in, turns 90°, can't pull out | clean the keyways, then raise `CLR_ROT` | it's fine: the lugs carry the load, not the fit |
-| tongue in rail groove 1 notch (0.25) / 2 notches (0.35) | slides in **both**; snug in 1, free in 2 (v10 uses 0.30) | set `CLR_SLIDE = 0.35` | set `CLR_SLIDE = 0.25` |
-| spline sockets 1-4 notches (0.10/0.15/0.20/0.25) | **2 notches** pushes on firmly | set `SPLINE_CLR` to the snug one | set `SPLINE_CLR` to the snug one |
-
-If you change a value, edit it near the top of `cad/clamp_arm_v10.py` (v11 uses the same fits), run `python cad/clamp_arm_v11.py`, and use the new kit. Your printer and exposure set the real numbers.
+Print `spline_test`, wash and cure it like the real parts, and push each socket onto a servo shaft. v12 is drawn for the **2-notch** socket (0.15 mm). If a different one is the snug push fit, set `SPLINE_CLR` in `cad/clamp_arm_v10.py` (v12 uses it) and run `python cad/clamp_arm_v12.py`.
 
 ## 2. Print
 
-The TR300 parts, then the `FLEX_*` pieces in Tenacious Flex on their own plate (upright, no supports).
+The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no supports).
 
-## 3. Assembly (no tools except a screwdriver for the servo screws)
+## 3. Assembly
 
-1. **Servos:** screw the ears into the pilot holes with the servo's own screws. Centre all servos (1500 µs) before you put anything on a shaft.
-2. **Gripper:** slide the right rack's tongue into the front rail and the left rack's tongue into the rear rail, from either end. Line each rack up flush with the end of its rail (that is the centre position, fingertips 39.5 mm apart). Then push `grip_pinion` UP between the two racks onto the grip servo shaft (the straight teeth slide in axially) and fit the servo's centre screw from below.
-3. **Silicone:** slide each `FLEX` piece onto its jaw blade **from the front**. The bead runs in the groove and stops at the closed end.
-4. **Arm:** push the main link's spline hub onto the lift servo with the arm level, and fit the centre screw. Twist-locks: hold the **link pointing straight up (90° from level)**, push its keyed hole over the head's pin so the two lugs pass the keyways, then lower the arm. In use the arm only moves ±45°, so the lugs never line up with the keyways again. Do G1 (main link), G2 (follower), then the follower's own pin into the shoulder the same way.
-5. **Swivel:** put the yaw pinion on the swivel servo. Lower the turntable straight down, post into the pedestal bore, with the ring gear meshed on the pinion. From underneath, stretch the silicone clip over the end of the post until it drops into the groove (lugs facing you). Pull the lugs to remove it.
-6. Slip the cowl into the deck groove.
-
-To take a twist-lock apart: raise the link to vertical and pull.
+1. **Centre every servo** (1500 µs) before anything goes on a shaft.
+2. **Swivel:** drop the swivel servo into the pedestal (shaft up), ears on the plate, 2 × M2.5. Push the base's hub straight down onto the shaft with the base pointing forward and fit the servo's centre screw from above, through the floor. Screw the pedestal to the car.
+3. **Lift servo:** slide it into the base's plate from the outside (shaft side out) until its ears sit on the plate; 2 × M2.5.
+4. **Grip servo:** push it up into the arm's deck from below, ears against the underside of the deck; 2 × M2.5 from below.
+5. **Claws:** push jaw_right up onto its pin under the deck. Then push jaw_left up onto the grip servo shaft so the teeth mesh with the two claws mirror-image (pads parallel, about 65 mm apart). Its thin lip slides under jaw_right's teeth and holds it up. Fit the grip servo's centre screw from below.
+6. **Arm:** push the arm's hub onto the lift servo shaft with the beam about level, and fit the centre screw.
+7. **Silicone:** slide each `FLEX` piece onto its claw's blade **from the front**. The bead runs in the groove and stops at the closed end.
 
 ## Post-processing
 
-- **TR300:** wash, dry completely, then cure **15 min, dry (not under water), no heat**. Phrozen's data: 59.9 MPa tensile but only 3.9 % elongation, so it is strong and stiff but brittle. That is why v10 has no snap barbs. Heat post-curing makes it more brittle (2.6 %), so skip it.
-- Remove supports after washing and before curing, while the resin is a little softer. Clean every hole, groove and spline with a pick before you cure.
+- **TR300:** wash, remove supports, clear every hole, the spline sockets and the gear teeth with a pick, then cure 15 min dry, no heat.
+- **Claws:** after curing, rock them through their full range by hand a few times. They should swing freely with a little play: the teeth are cut 0.25 mm thin each and the knuckles sit 0.3 mm further apart than a tight mesh.
 - **Tenacious Flex:** 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.
 
 ## Hardware (not printed)
 
-- 3 × DSServo RDS3225 (270° version recommended for the swivel)
-- From the servo box only: each servo's centre screw (holds the printed spline hub) and its 4 ear screws (self-tap into the 2.6 mm pilot holes). The metal horns are not used.
-- No bolts, nuts, rods, bearings or metal pins. Pivots are printed twist-lock pins, the gripper slides on printed dovetail rails, the swivel is held by the printed silicone clip.
-- To fix the base to the car: 4 screws or zip ties through the base holes.
-- Optional: a little PTFE dry lube or silicone grease on the rails and pins.
-- 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v10/clamp_arm_v10.ino` (unchanged in v11) (set `HAS_SWIVEL = true`)
+- 3 × DSServo RDS3225 (270° version recommended)
+- **10 × M2.5 screws** (pan or socket head, with a washer under each head):
+  - 6 × M2.5 × 10: two diagonal ear screws per servo, self-tapping into the 2.2 mm pilot holes. Drive them gently: TR300 is brittle.
+  - 4 × M2.5 × 12: the pedestal to the car (with nuts, or into threads in the car's deck).
+- From the servo box: each servo's centre screw (3): lift servo → arm hub, grip servo → jaw_left, swivel servo → base.
+- No bearings, nuts in the arm, pins, rods or snap tabs.
+- Optional: a little PTFE dry lube or silicone grease on the claw teeth and the jaw_right pin.
+- 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v12/clamp_arm_v12.ino` (set `HAS_SWIVEL = true`)
 
 ## Prompt for the session that runs the printer
 
 ```
-I have a resin (MSLA) 3D printer. Attached is print_kit_v11_with_swivel.zip with STL files and manifest.json.
+I have a resin (MSLA) 3D printer. Attached is print_kit_v12_with_swivel.zip with STL files and manifest.json.
 1. Unzip it and read manifest.json (resin and orientation for each part; one of each).
 2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.
-3. First job: fit_test_A_holes, fit_test_B_pins and spline_test only, flat on 3-5 mm supports. Wait for my fit results before the rest.
+3. First job: spline_test only, sockets up on 3-5 mm supports. Wait for my result before the rest.
 4. Then put tough_resin parts and flex_resin parts on SEPARATE plates, as few plates as fit. Do not hollow anything.
-5. Tough parts: tilt as manifest.json says and auto-support, with supports off gear teeth, rail grooves, rack tongues, twist-lock pins, spline sockets and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.
+5. Tough parts: orient as manifest.json says and auto-support, with supports off gear teeth, spline sockets, the pin and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.
 6. Slice, show me each plate and its print time, and only send to the printer after I confirm.
 ```
