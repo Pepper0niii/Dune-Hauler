@@ -34,6 +34,7 @@ from clamp_arm_v4 import B, FING_SKIN, OUT_SKIN, PAD_SKIN, SIL_TOP, X_PAD, W, xz
 from shapely.geometry import Polygon  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = "out_v7"
 X_BLADE_TIP = v6.X_BLADE_TIP
 FING_LEN = 38.0
 FING_OUT = (-1.0, 3.0)                       # outer face w, root -> tip (inner skin at w = 11): 12 -> 8 mm
@@ -120,7 +121,7 @@ def arm_checks(P, base, extra_rot):
 
 
 def main():
-    os.makedirs(os.path.join(ROOT, "out_v7", "viewer"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, OUT, "viewer"), exist_ok=True)
     t0 = time.time()
     v4.make_finger_left = v6.make_jaw_left
     v4.make_flex_left = make_flex_left
@@ -178,11 +179,11 @@ def main():
     for n in ("gear_a", "gear_b", "idler_l", "idler_r", "finger_l", "finger_r", "sleeve_l", "sleeve_r"):
         world[n] = h0 * P[n]
     for n, s in world.items():
-        export_stl(s, os.path.join(ROOT, "out_v7", "viewer", f"{n}.stl"), tolerance=0.05, angular_tolerance=0.25)
+        export_stl(s, os.path.join(ROOT, OUT, "viewer", f"{n}.stl"), tolerance=0.05, angular_tolerance=0.25)
     common = [n for n in world if n not in ("pedestal", "yaw_servo", "pinion", "base", "base_fixed")]
     for tag, extra in (("with_swivel", ["pedestal", "yaw_servo", "pinion", "base"]), ("no_swivel", ["base_fixed"])):
         export_step(Compound(children=[world[n].moved(Location()) for n in common + extra]),
-                    os.path.join(ROOT, "out_v7", f"assembly_{tag}.step"))
+                    os.path.join(ROOT, OUT, f"assembly_{tag}.step"))
 
     # ---- print kits ----
     shared = {"horn_test_disc": P["horn_test"], "main_link": Rot(-90, 0, 0) * P["main_link"],
@@ -213,7 +214,7 @@ def main():
             "LC": v2.LC, "I_L": v2.I_L, "Y_BLADE_IN": v2.Y_BLADE_IN, "FA0": v2.FA0, "PHI_OPEN": v4.PHI_OPEN,
             "PHI_TIPS": v4.PHI_TIPS, "X_PAD": X_PAD, "X_FING": (X_FING[0], X_TIP), "B": B, "PAD_SKIN": PAD_SKIN,
             "FING_SKIN": FING_SKIN, "BOTTLE": v4.BOTTLE, "head_origin_0": head_origin(0), "report": rep}
-    with open(os.path.join(ROOT, "out_v7", "report.json"), "w") as f:
+    with open(os.path.join(ROOT, OUT, "report.json"), "w") as f:
         json.dump(meta, f, indent=1)
     print(f"done in {time.time()-t0:.1f}s")
 

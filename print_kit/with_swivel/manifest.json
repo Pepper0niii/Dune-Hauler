@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v7 - Design A: with swivel (3 servos)",
+ "project": "Project Clamp v8 - Design A: with swivel (3 servos)",
  "units": "mm",
  "printer": "MSLA resin",
  "parts": [
@@ -203,12 +203,12 @@
    "file": "flex_resin/FLEX_left.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + tall finger, left",
+   "purpose": "one-piece silicone: pad lattice + long finger, left",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
-   "volume_cm3": 22.37,
+   "volume_cm3": 22.05,
    "size_mm": [
-    81.0,
+    98.0,
     18.4,
     34.9
    ]
@@ -217,12 +217,12 @@
    "file": "flex_resin/FLEX_right.stl",
    "quantity": 1,
    "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "one-piece silicone: pad lattice + tall finger, right",
+   "purpose": "one-piece silicone: pad lattice + long finger, right",
    "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
    "watertight": true,
-   "volume_cm3": 22.37,
+   "volume_cm3": 22.05,
    "size_mm": [
-    81.0,
+    98.0,
     18.4,
     34.9
    ]
@@ -230,6 +230,6 @@
  ],
  "resin_needed_ml_estimate": {
   "tough": 384,
-  "tenacious_flex": 56
+  "tenacious_flex": 55
  }
 }

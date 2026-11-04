@@ -1,4 +1,4 @@
-# Print kits (v7)
+# Print kits (v8)
 
 | Folder | Build | Servos |
 |---|---|---|

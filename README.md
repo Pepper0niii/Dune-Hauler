@@ -2,12 +2,28 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v7 (current), two builds:**
+- **v8 (current), two builds:**
   - **Design A, with swivel (3 servos):** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel (2 servos, fixed base):** print kit in `print_kit/no_swivel/`.
-  - **Both:** taller all-silicone fingers (35 mm tall, 38 mm long) with more holes, and slide-on silicone.
-    Source: `cad/clamp_arm_v7.py`.
-- Earlier: v6 (shorter silicone fingers), v4 (rigid finger cores), v3 (grommet paddles), v2 (3-axis base design), v1 (PETG).
+  - **Both:** longer all-silicone fingers (55 mm) and slide-on silicone. Source: `cad/clamp_arm_v8.py`.
+- Earlier: v7 (taller fingers), v6 (34 mm fingers), v4 (rigid finger cores), v3 (grommet paddles), v2, v1.
+
+## v8: longer fingers, two builds
+
+![v8 design A pinching a small cube](docs/v8_A.png)
+
+- **Fingers:** all silicone, **55 mm past the rigid jaw** (v6: 34 mm). The height is back to the low taper, 19.5 mm at the root
+  to 11 mm at the tip. They're 17 mm thick at the root, which takes the bending, and 8 mm at the tip, which stays thin for small things.
+  - **Holes:** three S-curved diamond cells near the tip on the inner face, and slots along the middle of the root.
+  - **Stiffness:** a 1 N pinch bends the tip about 3.16 mm, fine for light objects. The tips stand 1 mm proud, so they meet first.
+- **Pad:** S-curved diamond lattice, about 6.0 N/mm. The silicone slides onto the jaw from the front.
+- **Builds:** A has the swivel (3 servos, pedestal, about 384 ml tough resin). B has no swivel (2 servos, fixed shoulder, 4 × M3, about 249 ml).
+  Both use about 55 ml of Tenacious Flex.
+- **Checks:** 574 part pairs across both builds, 0 collisions. Silicone-on-jaw overlap: 0.0 mm³.
+  Lift torque is 15.6 kg·cm with a 500 ml bottle.
+- **Firmware:** `firmware/clamp_arm_v7/` (set `HAS_SWIVEL = false` for design B). `cad/make_print_kit_docs.py` rebuilds the print lists.
+
+---
 
 ## v7: taller fingers, two builds
 

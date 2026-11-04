@@ -1,4 +1,4 @@
-# Project Clamp v7 - Design A: with swivel (3 servos)
+# Project Clamp v8 - Design A: with swivel (3 servos)
 
 All 16 STL files are checked watertight. Units: mm.
 Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile.
@@ -19,10 +19,10 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 | 12 | `tough_resin/idler_link_x2.stl` | **2** | tough | 50.0 × 10.0 × 6.5 | four-bar idler links (print TWO) | flat |
 | 13 | `tough_resin/jaw_left.stl` | **1** | tough | 69.5 × 23.0 × 43.0 | left rigid jaw; the silicone slides onto it | tilt 30-45 deg, supports on the outer face, keep the groove clean |
 | 14 | `tough_resin/jaw_right.stl` | **1** | tough | 69.5 × 23.0 × 43.0 | right rigid jaw | tilt 30-45 deg, supports on the outer face, keep the groove clean |
-| 15 | `flex_resin/FLEX_left.stl` | **1** | Siraya Tech Tenacious Flex Black 70A | 81.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + tall finger, left | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 16 | `flex_resin/FLEX_right.stl` | **1** | Siraya Tech Tenacious Flex Black 70A | 81.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + tall finger, right | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 15 | `flex_resin/FLEX_left.stl` | **1** | Siraya Tech Tenacious Flex Black 70A | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + long finger, left | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 16 | `flex_resin/FLEX_right.stl` | **1** | Siraya Tech Tenacious Flex Black 70A | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + long finger, right | UPRIGHT on its flat bottom, NO supports, rafts off |
 
-Total: about 384 ml of tough resin and 56 ml of Tenacious Flex, including supports.
+Total: about 384 ml of tough resin and 55 ml of Tenacious Flex, including supports.
 
 ## Order
 
@@ -46,12 +46,12 @@ Slide each `FLEX` piece onto its jaw **from the front**. The bead runs in the gr
 - 4 × M4 + nuts (pedestal to car)
 - M4: 3 × M4×20 (arm pivots), 1 × M4×40 (gear-B axle)
 - M3: 12 × M3×12 + nuts (servo ears), 12 × M3×8 (horns), 2 × M3×14 (crank to jaw), 4 × M3×12 (idler links)
-- 6.0–6.8 V BEC rated at least 8 A, and an Arduino/ESP32 with `firmware/clamp_arm_v7/clamp_arm_v7.ino` (set `HAS_SWIVEL = true`)
+- 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v7/clamp_arm_v7.ino` (set `HAS_SWIVEL = true`)
 
 ## Prompt for the session that runs the printer
 
 ```
-I have a resin (MSLA) 3D printer. Attached is print_kit_v7_with_swivel.zip with STL files and manifest.json.
+I have a resin (MSLA) 3D printer. Attached is print_kit_v8_with_swivel.zip with STL files and manifest.json.
 1. Unzip it and read manifest.json (quantity, resin and orientation for each part).
 2. Ask me for my printer, slicer and resin profiles, and confirm the build-plate size.
 3. Put tough-resin parts and Tenacious Flex parts on SEPARATE plates, as few plates as fit. idler_link_x2 = print 2. Do not hollow anything.
