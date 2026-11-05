@@ -1,4 +1,4 @@
-# Print kits (v15)
+# Print kits (v16)
 
 | Folder | Build | Servos |
 |---|---|---|
@@ -11,4 +11,4 @@ Each kit has:
   (2 toothed jaws in TR300, no silicone). Same head, bearings and screws for both.
 - `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware by length, printer-session prompt) and `manifest.json`.
 
-Hardware: ONE shop, SmartQat (Gulf Market, Gharaffa, Doha) - the M3 screw-and-nut box and 8 × 623ZZ. No washers. Print `fit_test` first.
+Hardware: ONE online shop, Voltaat (voltaat.com, Doha): 8 × 3×8×3 bearings, M3 countersunk (flat-head) screws in 8 / 12 / 20 mm 5-piece packs, M3 nuts in 5-piece packs - about QAR 33. No washers. Print `fit_test` first.
