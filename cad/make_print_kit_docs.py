@@ -70,7 +70,10 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           f"  - {packs['M3 nuts']} × [Hex Nuts Kit – 5 Pcs, **M3**](https://www.voltaat.com/products/m2-m3-m4-nut-5-pcs?variant=39571347964006) (VT-1327), QAR 1 per pack.",
           "- **No washers, no other screw type.** Every screw is a countersunk (flat-head) M3; every head sits in a printed cone and every nut in a printed hex pocket. "
           "No screw head or nut ever touches a bearing: printed rings press the bearings' inner rings.",
-          "- **Tools:** a Phillips #1 screwdriver and pliers (or a 5.5 mm spanner) to hold a nut.",
+          "- **Tool from [Al Annabi Electronics](https://alannabi.qa) (Salwa Road, Doha):** a long Phillips #1, e.g. the "
+          "[Stanley Phillips screwdriver PH1 × 150 mm](https://alannabi.qa/product/stanley-powerful-phillips-screwdriver-ph1x150mm/), QR 16. "
+          "The long shaft reaches the floor screws past the servo cup. Also pliers to hold a nut. "
+          "(Al Annabi has no ball bearings or loose M3 screws, and its M3–M6 screw-and-washer kit is out of stock, so the hardware comes from Voltaat.)",
           f"- **Screws** ({n_bolts}) **and nuts** ({n_nuts}) by job:",
           f"  - {n_disc} × M3 × 8: printed parts to the servo discs, 4 per disc ("
           + ("both lift discs and the swivel servo's bottom (output) disc" if servos == 3 else "both lift discs") + "). Each part has 4 holes; they line up with 4 alternate holes of the disc.",
