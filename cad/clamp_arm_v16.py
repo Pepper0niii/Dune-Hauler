@@ -19,6 +19,8 @@ never lets a nut or screw head touch a bearing:
     servo goes into the pedestal). On the top (idler) disc it only sits in a centring collar - no screws to reach.
   * Fixed base: the car holes are moved out from under the servo cup, so a straight screwdriver reaches all four.
   * Left claw: 4 x M3 x 12 countersunk from below into the grip servo's output disc.
+  * Fix: v14/v15 cut the arm's G1 boss and both follower bosses before joining the link, so the link's web plugged the
+    bolt bore. v16 re-cuts them after, and checks every screw path in every part (bolt_paths in report.json).
 Geometry, grippers and checks otherwise as v14/v15.
 
     python clamp_arm_v16.py      # writes out_v16/ and print_kit/with_swivel, print_kit/no_swivel
@@ -125,18 +127,35 @@ def disc_hub(part, cx, cz, face, sg, plate_t=Y.PLATE_T):
     return part
 
 
+def clear_boss(part, c):
+    """Re-cut a boss's bearing pockets and bore AFTER the link is joined to it. (v14/v15 cut them before the union,
+    so the link's web plugged the bore of the arm's G1 boss and both follower bosses.)"""
+    x, z = c
+    part = part - cyl_y(x, z, BRG_D / 2, -Y.BOSS_W / 2 - 1, -Y.BOSS_W / 2 + BRG_W) - cyl_y(x, z, BRG_D / 2, Y.BOSS_W / 2 - BRG_W, Y.BOSS_W / 2 + 1)
+    return part - cyl_y(x, z, SHOULDER_R, -Y.BOSS_W, Y.BOSS_W)
+
+
 # ============================== ARM ==============================
 _arm_v14 = Y.make_arm
+_foll_v14 = Y.make_follower
 
 
 def make_arm():
-    a = _arm_v14()
+    a = clear_boss(_arm_v14(), (Y.ARM_L, 0.0))
     for sg in (1, -1):
         a = disc_hub(a, Y.S1[0], Y.S1[1], Y.FACE, sg)
     return a
 
 
+def make_follower():
+    f = _foll_v14()
+    for c in (Y.S2, (Y.ARM_L, Y.S2[1])):
+        f = clear_boss(f, c)
+    return f
+
+
 Y.make_arm = make_arm
+Y.make_follower = make_follower
 
 # ============================== HEAD ==============================
 _head_v14 = Y.make_head
@@ -282,6 +301,63 @@ def make_fit_test():
 
 
 Y.make_fit_test = make_fit_test
+
+
+# ============================== BOLT PATHS ==============================
+def bolt_paths():
+    """Every screw's path (r 1.4) in the part it passes through: must be empty. (part, label, solid)."""
+    B, yx, yy = 1.4, *Y.YAW_XY
+    c = Y.CUP_CLR
+    out = [("arm", "G1 bore", cyl_y(Y.ARM_L, 0, B, -Y.BOSS_W / 2 - 0.5, Y.BOSS_W / 2 + 0.5))]
+    for sg in (1, -1):
+        for k, (x, z) in enumerate(disc_pts(*Y.S1)):
+            out.append(("arm", f"disc screw {'+' if sg > 0 else '-'}y {k}", cyl_y(x, z, B, *sorted((sg * Y.FACE, sg * (Y.FACE + Y.PLATE_T + HUB_T + 0.5))))))
+    for cc in (Y.S2, (Y.ARM_L, Y.S2[1])):
+        out.append(("follower", f"bore {cc}", cyl_y(*cc, B, -Y.BOSS_W / 2 - 0.5, Y.BOSS_W / 2 + 0.5)))
+    for g in (Y.G1H, Y.G2H):
+        out.append(("head", f"hinge {g}", cyl_y(*g, B, -CY1 - H_NUT - 0.5, CY1 + H_HEAD + 0.5)))
+    out.append(("head", "jaw_right screw", cyl_z(*Y.PB, B, LA_Z[0] - 0.5, COL_NUT[1] + 0.5)))
+    yb0 = Y.PA[1] - 10 - c
+    out.append(("head", "set screw", cyl_y(-23.5, Y.GRIP_C, B, yb0 - 6.1, yb0)))
+    for base in ("base", "base_fixed"):
+        out.append((base, "S2 hinge", cyl_y(*Y.S2, B, -CY1 - H_NUT - 0.5, CY1 + H_HEAD + 0.5)))
+        out.append((base, "set screw", cyl_z(-23.5, 0.0, B, 10 + c, 10 + c + 6.1)))
+    for x, y in [(-37.5, -16.0), (-37.5, 16.0), (-14.0, -18.0), (-14.0, 18.0)]:
+        out.append(("base_fixed", f"car {x},{y}", cyl_z(x, y, B, Y.FLOOR_Z[0] - 0.5, Y.FLOOR_Z[1] + 0.5)))
+    zb = Y.YAW_BOT - 3.5 - HUB_T
+    for k, (x, y) in enumerate(disc_pts(yx, yy)):
+        out.append(("base", f"swivel disc screw {k}", cyl_z(x, y, B, zb - 0.5, Y.YAW_BOT)))
+    for x, y in [(yx - 36.0, yy - 22.0), (yx - 36.0, yy + 22.0), (yx + 18.0, yy - 22.0), (yx + 18.0, yy + 22.0)]:
+        out.append(("pedestal", f"car {x},{y}", cyl_z(x, y, B, Y.PED_FLOOR[0] - 0.5, Y.PED_FLOOR[1] + 0.5)))
+    y1 = yy + 10 + c
+    out.append(("pedestal", "set screw", cyl_y(yx - 23.5, Y.YAW_C, B, y1, y1 + 6.1)))
+    for jl in ("jaw_l", "jaw_l_t"):
+        for k, (x, y) in enumerate(disc_pts(*Y.PA)):
+            out.append((jl, f"disc screw {k}", cyl_z(x, y, B, -1.2, Y.GEAR_T)))
+    for jr in ("jaw_r", "jaw_r_t"):
+        out.append((jr, "pivot", cyl_z(*Y.PB, B, CLAW_Z0 - 0.5, Y.GEAR_T + 0.5)))
+    return out
+
+
+_run_checks = Y.run_checks
+
+
+def run_checks(P):
+    rep = _run_checks(P)
+    res = []
+    for part, label, sol in bolt_paths():
+        v = (P[part] & sol).volume
+        res.append({"part": part, "path": label, "blocked_mm3": round(v, 3)})
+    bad = [r for r in res if r["blocked_mm3"] > 0.01]
+    print(f"bolt paths: {len(res)} checked, {len(bad)} blocked", flush=True)
+    for r in bad:
+        print("   BLOCKED", r)
+    rep["bolt_paths"] = res
+    rep["bolt_paths_blocked"] = bad
+    return rep
+
+
+Y.run_checks = run_checks
 
 if __name__ == "__main__":
     Y.main()
