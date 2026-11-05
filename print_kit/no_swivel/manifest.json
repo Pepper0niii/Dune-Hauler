@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v15 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v16 - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
  "printer": "MSLA resin",
  "resins": {
@@ -11,10 +11,10 @@
    "file": "tough_resin/fit_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, and three 623ZZ pockets (1-3 notches = 10.05/10.15/10.25 mm); v14 uses 2 notches",
+   "purpose": "PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v16 uses 2 notches), and a block with a nut pocket + countersink",
    "orientation": "fork pads flat on the plate, on 3-5 mm supports",
    "watertight": true,
-   "volume_cm3": 4.73,
+   "volume_cm3": 4.49,
    "size_mm": [
     69.0,
     56.6,
@@ -25,12 +25,12 @@
    "file": "tough_resin/base.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: a fork on BOTH swivel-servo discs. Fixed kit: 4 x M3 to the car",
+   "purpose": "shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car",
    "orientation": "floor down, tilt 10-15 deg, keep supports out of the cup and the clevis",
    "watertight": true,
-   "volume_cm3": 15.84,
+   "volume_cm3": 15.97,
    "size_mm": [
-    42.1,
+    49.0,
     46.0,
     66.8
    ]
@@ -39,52 +39,52 @@
    "file": "tough_resin/arm.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "main link: fork on BOTH lift-servo discs (4 x M3 each) -> I-section beam with diamond windows -> G1 boss with 2 x 623ZZ",
+   "purpose": "main link: fork on BOTH lift-servo discs (4 x countersunk M3 x 8 each, in a hub ring) -> I-section beam with diamond windows -> G1 boss with 2 x 3x8x3 bearings",
    "orientation": "lying flat as exported, tilt 15 deg",
    "watertight": true,
-   "volume_cm3": 11.42,
+   "volume_cm3": 11.35,
    "size_mm": [
-    119.6,
+    118.5,
     24.0,
-    58.6
+    61.6
    ]
   },
   {
    "file": "tough_resin/follower.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 623ZZ in each end",
+   "purpose": "parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end",
    "orientation": "lying flat as exported",
    "watertight": true,
-   "volume_cm3": 6.08,
+   "volume_cm3": 4.33,
    "size_mm": [
-    115.2,
-    15.2,
-    14.0
+    113.0,
+    13.0,
+    10.0
    ]
   },
   {
    "file": "tough_resin/head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, column for jaw_right with a nut slot",
-   "orientation": "cup opening up, tilt 15-30 deg",
+   "purpose": "gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right (column with a nut slot above, thin lower arm below)",
+   "orientation": "cup opening up, tilt 15-30 deg; keep supports off the two small rings at jaw_right's pivot",
    "watertight": true,
-   "volume_cm3": 19.81,
+   "volume_cm3": 20.44,
    "size_mm": [
-    65.1,
+    64.0,
     53.1,
-    76.1
+    75.0
    ]
   },
   {
    "file": "gripper_silicone/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x M3 x 10), blade for the silicone",
+   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x countersunk M3 x 12 from below), blade for the silicone",
    "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean",
    "watertight": true,
-   "volume_cm3": 19.87,
+   "volume_cm3": 20.65,
    "size_mm": [
     92.9,
     56.8,
@@ -95,10 +95,10 @@
    "file": "gripper_silicone/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - right claw on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut)",
-   "orientation": "knuckle up, tilt 30 deg, supports on the outer face",
+   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)",
+   "orientation": "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets",
    "watertight": true,
-   "volume_cm3": 20.55,
+   "volume_cm3": 20.91,
    "size_mm": [
     94.3,
     56.5,
@@ -137,10 +137,10 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x M3 x 10)",
+   "purpose": "TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
    "orientation": "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean",
    "watertight": true,
-   "volume_cm3": 10.34,
+   "volume_cm3": 11.11,
    "size_mm": [
     101.7,
     39.4,
@@ -151,10 +151,10 @@
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "TOOTHED CLAMP - right jaw on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut)",
-   "orientation": "knuckle up, tilt 30 deg, supports on the outer face",
+   "purpose": "TOOTHED CLAMP - right jaw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)",
+   "orientation": "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets",
    "watertight": true,
-   "volume_cm3": 11.01,
+   "volume_cm3": 11.38,
    "size_mm": [
     103.1,
     39.1,
@@ -163,18 +163,23 @@
   }
  ],
  "hardware": {
-  "shop": "SmartQat, Gulf Market Gharaffa, Doha (smartqat.com)",
-  "623ZZ bearing 3x10x4": 8,
-  "M3 socket-head screws": 22,
-  "M3 nuts": 11,
+  "shop": "Voltaat, Doha (voltaat.com) - online, delivers in Qatar",
+  "bearing 3x8x3 (VT-1666)": 8,
+  "M3 stainless flat-head (countersunk) Phillips screws": 22,
+  "M3 nuts": 10,
   "washers": 0,
   "screws_by_length": {
-   "M3x6": 8,
+   "M3x8": 10,
+   "M3x12": 8,
+   "M3x20": 4
+  },
+  "voltaat_5pc_packs": {
    "M3x8": 2,
-   "M3x10": 4,
-   "M3x12": 4,
-   "M3x25": 4
-  }
+   "M3x12": 2,
+   "M3x20": 1,
+   "M3 nuts": 2
+  },
+  "approx_cost_QAR": 31
  },
  "resin_needed_ml_estimate": {
   "tough": 123,

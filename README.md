@@ -2,13 +2,62 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v15 (current):** v14 with its hardware redesigned so everything comes from ONE shop, SmartQat in Doha, with no washers.
+- **v16 (current):** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
   - **Gripper:** each kit has both, silicone or toothed; you print one.
-  - Source: `cad/clamp_arm_v15.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v14/` (unchanged).
-- Earlier: v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
+  - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
+- Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v16: one online shop (Voltaat), countersunk screws, no washers
+
+![v16](docs/v16_teeth.png)
+
+SmartQat is closed until Saturday, so v16 is re-cut for hardware you can order online today. All of it comes from [Voltaat](https://www.voltaat.com) (Doha, delivers in Qatar), about QAR 33:
+
+| Item | Swivel build | Fixed build | Link | Price |
+|---|---|---|---|---|
+| Ball bearing 3 × 8 × 3 mm (VT-1666) | 8 | 8 | [3x8x3 ball bearing](https://www.voltaat.com/products/3x8x3-ball-bearing) | QAR 3 each |
+| M3 flat-head (countersunk) screws, 8 mm, 5-pc pack (VT-4025) | 3 packs | 2 packs | [M3 flat head, 8 mm](https://www.voltaat.com/products/m3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528158013) | QAR 1 a pack |
+| Same, 12 mm (VT-4026) | 2 packs | 2 packs | [12 mm](https://www.voltaat.com/products/m3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528190781) | QAR 1 a pack |
+| Same, 20 mm (VT-4028) | 1 pack | 1 pack | [20 mm](https://www.voltaat.com/products/m3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528256317) | QAR 1 a pack |
+| M3 hex nuts, 5-pc pack (VT-1327) | 3 packs | 2 packs | [M3 nuts](https://www.voltaat.com/products/m2-m3-m4-nut-5-pcs?variant=39571347964006) | QAR 1 a pack |
+
+Tool: a long Phillips #1, for example the [Stanley PH1 × 150 mm](https://alannabi.qa/product/stanley-powerful-phillips-screwdriver-ph1x150mm/) from Al Annabi Electronics (QR 16). Al Annabi stocks no ball bearings and no loose M3 screws or nuts, and its M3 screw-and-washer kit is out of stock, so all the hardware comes from Voltaat.
+
+### What changed
+
+- **Bearings: 3 × 8 × 3 instead of 623ZZ.** Each hinge boss is now 10 mm wide (two 3 mm bearings and a 4 mm shoulder) instead of 14.
+- **No washers, and nothing metal touches a bearing.** The 3 × 8 × 3's inner ring is smaller than an M3 nut, so printed 4.4 mm rings on the cheeks press only the inner rings.
+  - **Hinges** (S2, G1, G2): a countersunk M3 × 20 sits flush in a printed cone on one cheek and threads into a nut in a hex pocket on the other.
+  - **Right claw:** now a clevis like the hinges. One bearing sits in the bottom of its knuckle and one in the top. A thin printed arm of the head runs under it, so a printed ring presses each inner ring. The M3 × 20 goes up from below into a nut in the column.
+- **Every screw is a countersunk M3 in one of three lengths:**
+
+  | Job | Screw | Swivel build | Fixed build |
+  |---|---|---|---|
+  | Printed parts to the servo discs (hub rings keep the tip 3 mm into the disc) | M3 × 8 | 12 | 8 |
+  | Set screws in the servo cups | M3 × 8 | 3 | 2 |
+  | Left claw to the grip servo's disc | M3 × 12 | 4 | 4 |
+  | Base or pedestal to the car | M3 × 12 | 4 | 4 |
+  | Hinges and right claw | M3 × 20 | 4 | 4 |
+  | **Total screws** | | **27** | **22** |
+  | **Nuts** | | **11** | **10** |
+
+- **Swivel servo upside down** (output disc at the bottom). The base screws to the output disc from below, before the servo slides into the pedestal. On the top disc it only sits in a centring collar, so there are no screws you can't reach. Firmware: `firmware/clamp_arm_v16/` (`YAW_DIR = -1`).
+- **Fixed base:** the four car holes are moved out from under the servo cup, so a straight screwdriver reaches them.
+- **Fix for v14 and v15:** the arm's G1 boss and both ends of the follower had their bolt bore plugged by the link's 2 mm web. v16 cuts the bores after joining the link. If you printed a v14 or v15 arm or follower, drill each boss through with a 3.5 mm bit.
+- **Checks:** 754 part pairs, **0 collisions**, for both grippers and both builds. **42 screw paths** checked through the parts they pass, **0 blocked**. Every STL is watertight.
+- **Resin** is about the same as v15:
+
+  | Build | Silicone gripper | Toothed clamp |
+  |---|---|---|
+  | Swivel | 111 cm³ | 92 cm³ |
+  | Fixed | 94 cm³ | 75 cm³ |
+
+- **`fit_test`:** three 3 × 8 × 3 pockets (8.05 / 8.15 / 8.25 mm), a countersink and a nut pocket. The disc gauge has the same 4 countersunk holes as the parts.
+
+---
 
 ## v15: one shop, no washers
 
