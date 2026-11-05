@@ -7,7 +7,7 @@ import sys
 
 import trimesh
 
-VER = sys.argv[1] if len(sys.argv) > 1 else "v14"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v15"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
     "tough_resin/fit_test.stl": ("PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, and three 623ZZ pockets (1-3 notches = 10.05/10.15/10.25 mm); v14 uses 2 notches",
@@ -48,29 +48,32 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
     d = os.path.join(ROOT, "print_kit", kit)
     n_disc8 = 16 if servos == 3 else 8
     n_set = servos
-    n_bolts = n_disc8 + 4 + 4 + n_set + 4
-    n_nuts = 4 + n_set + 4
+    n_bolts = n_disc8 + n_set + 4 + 4 + 4
+    n_nuts = 3 + 2 + n_set + 4
     json.dump({"project": f"Project Clamp {VER} - {title}", "units": "mm", "printer": "MSLA resin",
                "resins": {"tough": "Phrozen TR300 (rigid)", "flex": "Siraya Tech Tenacious Flex Black 70A"}, "parts": rows,
-               "hardware": {"623ZZ bearing 3x10x4": 8, "M3 socket-head screws": n_bolts, "M3 nuts": n_nuts, "M3 washers": 8,
-                            "screws_by_length": {"M3x6": n_disc8, "M3x8": n_set, "M3x10": 4, "M3x12": 4, "M3x20": 1, "M3x25": 3}},
+               "hardware": {"shop": "SmartQat, Gulf Market Gharaffa, Doha (smartqat.com)",
+                            "623ZZ bearing 3x10x4": 8, "M3 socket-head screws": n_bolts, "M3 nuts": n_nuts, "washers": 0,
+                            "screws_by_length": {"M3x6": n_disc8, "M3x8": n_set, "M3x10": 4, "M3x12": 4, "M3x25": 4}},
                "resin_needed_ml_estimate": {"tough": round(vt * 1.25), "tenacious_flex": round(vf * 1.25)}},
               open(os.path.join(d, "manifest.json"), "w"), indent=1)
     hw = ["- " + ("3 × DSServo RDS3225, each with its two round metal discs (output disc on the spline, idler disc on the other side)"
                   if servos == 3 else "2 × DSServo RDS3225, each with its two round metal discs"),
-          "- **8 × 623ZZ bearings** (3 × 10 × 4 mm). SmartQat, Gulf Market Gharaffa, Doha: QAR 5 each.",
-          f"- **M3 socket-head screws and nuts**: the SmartQat M3 box (340 pieces, 4–25 mm, QAR 45) covers all of it: {n_bolts} screws, {n_nuts} nuts.",
+          "- **Everything else comes from ONE shop: SmartQat, Gulf Market, Gharaffa, Doha:**",
+          "  - 1 × [Screw and nuts box M3 (340 PC)](https://smartqat.com/collections/3d-printer-spare-parts-qatar/products/screw-and-nuts-box-m3), QAR 45. It has every length below and the nuts.",
+          "  - 8 × [Ball Bearing 623ZZ 3x10x4mm](https://smartqat.com/products/ball-bearing-624zz-3x10x4mm-qatar), QAR 5 each.",
+          "- **No washers.** The printed parts have a pocket for every bolt head and nut.",
+          f"- **Screws** ({n_bolts}) **and nuts** ({n_nuts}) by job:",
           f"  - {n_disc8} × M3 × 6: printed parts to the servo discs, 4 per disc ("
           + ("both lift discs and both swivel discs" if servos == 3 else "both lift discs") + "). Use 4 of the 8 holes.",
           "  - 4 × M3 × 10: jaw_left to the grip servo's output disc, from below.",
-          "  - 3 × M3 × 25 + 3 nuts + 3 washers: the clevis pivots S2, G1, G2 (washer under the head).",
-          "  - 1 × M3 × 20 + 1 nut + 1 washer: jaw_right (the nut drops into the slot in the head's column).",
+          "  - 3 × M3 × 25 + 3 nuts: the hinges S2, G1, G2. The head sits in the counterbore on one cheek; the nut drops into the hex pocket on the other cheek.",
+          "  - 1 × M3 × 25 + 2 nuts: jaw_right. One nut runs up against the bolt head as a spacer; the other drops into the slot in the head's column.",
           f"  - {n_set} × M3 × 8 + {n_set} nuts: one set screw per servo cup (nut in the slot, screw presses on the case). Snug, not tight.",
-          "  - 4 × M3 × 12–16 + nuts: " + ("the pedestal" if servos == 3 else "the base") + " to the car.",
+          "  - 4 × M3 × 12 + 4 nuts: " + ("the pedestal" if servos == 3 else "the base") + " to the car.",
           "- From the servo box: each disc's own centre screw.",
-          "- 8 × M3 washers (4 at the pivots, 4 under the car screws). The SmartQat M3 box lists screws and nuts only; buy washers separately if it has none.",
           "- Optional: a little PTFE dry lube or silicone grease on the claw teeth.",
-          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v14/clamp_arm_v14.ino` "
+          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v14/clamp_arm_v14.ino` (unchanged in v15) "
           f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`, and `TEETH = true` if you fit the toothed clamp)"]
     steps = ["1. **Bearings:** press two 623ZZ into each end of the follower, two into the arm's G1 boss, two into jaw_right. "
              "Push them in straight with a flat bolt head; a drop of CA glue if one is loose.",
@@ -83,11 +86,11 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
         steps += ["3. **Base:** screw it to the car with 4 × M3."]
     steps += ["4. **Lift servo:** slide its far end into the base's cup and tighten the set screw. Bolt the arm's two plates to the "
               "two discs (4 × M3 × 6 each) with the arm horizontal.",
-              "5. **Follower:** M3 × 25 through the base's S2 cheeks and the follower's bearings, nut. Snug: the bearings turn, the bolt doesn't.",
+              "5. **Follower:** drop a nut into the hex pocket on the S2 cheek, then push an M3 × 25 through the counterbore on the other cheek and the follower's bearings, and tighten into the nut. Snug: the bearings turn, the bolt doesn't.",
               "6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: hold it under its "
-              "column, M3 × 20 + washer from below through its bearings into the nut in the column's slot. jaw_left: line it up mirror-image "
+              "column. Run a nut all the way up an M3 × 25 to its head, drop a second nut into the column's slot, then push the bolt up through jaw_right's bearings and tighten into it. jaw_left: line it up mirror-image "
               "to jaw_right (pads parallel, about 65 mm apart) and bolt it to the output disc with 4 × M3 × 10 from below.",
-              "7. **Head onto the arm:** M3 × 25 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the "
+              "7. **Head onto the arm:** nuts in the hex pockets, then M3 × 25 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the "
               "follower's bearings, nuts.",
               "8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more."]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
@@ -103,10 +106,11 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           f"toothed clamp build about {round(vt_teeth*1.25)} ml TR300 and no silicone.", "",
           "## 1. Fit test first (15 minutes)", "",
           "Print `fit_test`, wash and cure it like the real parts, then:", "",
+          "- **Nut pocket and head counterbore** (the small block): an M3 nut must drop into the hex pocket and stay, and a screw head must sit flush in the counterbore. If the nut is loose, glue it in when you assemble; if it won't go in, file the pocket.",
           "- **Disc gauge:** put both discs on a servo and slide the gauge over it. Both pads must sit flat on both discs with the holes lining up. "
           "If the gap is wrong or the holes don't line up, measure your discs (outer face to outer face, and the hole circle) and set "
-          "`DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py`, then run `python cad/clamp_arm_v13.py`.",
-          "- **Bearing pockets:** push a 623ZZ into each. v14 is drawn for the **2-notch** pocket (10.15 mm). If that one is too loose or too tight, "
+          "`DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py` (v15 uses them), then run `python cad/clamp_arm_v15.py`.",
+          "- **Bearing pockets:** push a 623ZZ into each. v15 is drawn for the **2-notch** pocket (10.15 mm). If that one is too loose or too tight, "
           "set `BRG_D` to the one that is a firm push.", "",
           "## 2. Print", "", "The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no supports).", "",
           "## 3. Assembly", "", *steps, "",

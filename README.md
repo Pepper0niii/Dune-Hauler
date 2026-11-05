@@ -2,13 +2,52 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v14 (current):** v13 slimmed for its real job (one water bottle), plus a choice of two grippers.
-  - **Grippers:** silicone pads with long fingers, or a simple toothed bottle clamp.
+- **v15 (current):** v14 with its hardware redesigned so everything comes from ONE shop, SmartQat in Doha, with no washers.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v14/`.
-- Earlier: v13 (disc-mounted, level parallelogram), v12 (simplest), v11 (pattern language), v10 (TR300 fits), v9 (snap fits), v8 and older.
-- New design sessions: six ready prompts in `docs/session_prompts.md`.
+  - **Gripper:** each kit has both, silicone or toothed; you print one.
+  - Source: `cad/clamp_arm_v15.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v14/` (unchanged).
+- Earlier: v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
+- New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v15: one shop, no washers
+
+![v15](docs/v15_teeth.png)
+
+Everything comes from SmartQat (Gulf Market, Gharaffa, Doha):
+
+| Item | Qty | Link | Price |
+|---|---|---|---|
+| M3 socket-head screw + nut box, 340 pcs, 4–25 mm | 1 | [Screw and nuts box M3 (340 PC)](https://smartqat.com/collections/3d-printer-spare-parts-qatar/products/screw-and-nuts-box-m3) | QAR 45 |
+| 623ZZ bearing, 3 × 10 × 4 mm | 8 | [Ball Bearing 623ZZ 3x10x4mm](https://smartqat.com/products/ball-bearing-624zz-3x10x4mm-qatar) | QAR 5 each |
+
+### What changed in the hardware
+
+- **No washers anywhere.**
+  - **Hinges** (S2, G1, G2): each cheek has a printed boss. One boss has a counterbore the bolt head sits in; the other has a hex pocket that holds the nut, so you don't need a wrench on it.
+  - **Right claw:** a second M3 nut, run up to the bolt head, is the spacer that presses the bearings' inner rings.
+- **Only five screw lengths,** all in the box. All four hinge bolts are now M3 × 25 (v14's right claw used × 20).
+
+  | Job | Screw | Swivel build | Fixed build |
+  |---|---|---|---|
+  | Printed parts to the servo discs | M3 × 6 | 16 | 8 |
+  | Set screws in the servo cups | M3 × 8 | 3 | 2 |
+  | Left claw to the grip servo's disc | M3 × 10 | 4 | 4 |
+  | Base or pedestal to the car | M3 × 12 | 4 | 4 |
+  | Hinges | M3 × 25 | 4 | 4 |
+  | **Total screws** | | **31** | **22** |
+  | **Nuts** | | **12** | **11** |
+
+- **`fit_test`** gains a nut pocket and a head counterbore, so you can check both before printing the rest.
+- **Checks:** 754 part pairs, **0 collisions**, for both grippers and both builds. Every STL is watertight.
+- **Resin:** TR300 is about the same as v14:
+
+  | Build | Silicone gripper | Toothed clamp |
+  |---|---|---|
+  | Swivel | 110 cm³ | 91 cm³ |
+  | Fixed | 94 cm³ | 75 cm³ |
+
+---
 
 ## v14: slim, windowed, two grippers
 
