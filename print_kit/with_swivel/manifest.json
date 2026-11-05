@@ -180,7 +180,15 @@
   "623ZZ bearing 3x10x4": 8,
   "M3 socket-head screws": 31,
   "M3 nuts": 11,
-  "M3 washers": 4
+  "M3 washers": 8,
+  "screws_by_length": {
+   "M3x6": 16,
+   "M3x8": 3,
+   "M3x10": 4,
+   "M3x12": 4,
+   "M3x20": 1,
+   "M3x25": 3
+  }
  },
  "resin_needed_ml_estimate": {
   "tough": 142,

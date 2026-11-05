@@ -38,10 +38,10 @@ The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no su
 
 1. **Bearings:** press two 623ZZ into each end of the follower, two into the arm's G1 boss, two into jaw_right. Push them in straight with a flat bolt head; a drop of CA glue if one is loose.
 2. **Centre every servo** (1500 µs), then fit both discs on each one with their centre screws.
-3. **Swivel:** bolt the base's floor to the swivel servo's top disc and the base's bottom fork arm to its bottom disc (4 × M3 × 8 each; reach the top screws from the side with an L-key), base pointing forward. Slide the servo's far end into the pedestal's cup, tighten its set screw, and screw the pedestal to the car.
-4. **Lift servo:** slide its far end into the base's cup and tighten the set screw. Bolt the arm's two plates to the two discs (4 × M3 × 8 each) with the arm horizontal.
+3. **Swivel:** bolt the base's floor to the swivel servo's top disc and the base's bottom fork arm to its bottom disc (4 × M3 × 6 each; reach the top screws from the side with an L-key), base pointing forward. Slide the servo's far end into the pedestal's cup, tighten its set screw, and screw the pedestal to the car.
+4. **Lift servo:** slide its far end into the base's cup and tighten the set screw. Bolt the arm's two plates to the two discs (4 × M3 × 6 each) with the arm horizontal.
 5. **Follower:** M3 × 25 through the base's S2 cheeks and the follower's bearings, nut. Snug: the bearings turn, the bolt doesn't.
-6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: hold it under its column, M3 × 16 + washer from below through its bearings into the nut in the column's slot. jaw_left: line it up mirror-image to jaw_right (pads parallel, about 65 mm apart) and bolt it to the output disc with 4 × M3 × 10 from below.
+6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: hold it under its column, M3 × 20 + washer from below through its bearings into the nut in the column's slot. jaw_left: line it up mirror-image to jaw_right (pads parallel, about 65 mm apart) and bolt it to the output disc with 4 × M3 × 10 from below.
 7. **Head onto the arm:** M3 × 25 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the follower's bearings, nuts.
 8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.
 
@@ -56,13 +56,14 @@ The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no su
 - 3 × DSServo RDS3225, each with its two round metal discs (output disc on the spline, idler disc on the other side)
 - **8 × 623ZZ bearings** (3 × 10 × 4 mm). SmartQat, Gulf Market Gharaffa, Doha: QAR 5 each.
 - **M3 socket-head screws and nuts**: the SmartQat M3 box (340 pieces, 4–25 mm, QAR 45) covers all of it: 31 screws, 11 nuts.
-  - 16 × M3 × 8: printed parts to the servo discs, 4 per disc (both lift discs and both swivel discs). Use 4 of the 8 holes.
+  - 16 × M3 × 6: printed parts to the servo discs, 4 per disc (both lift discs and both swivel discs). Use 4 of the 8 holes.
   - 4 × M3 × 10: jaw_left to the grip servo's output disc, from below.
-  - 3 × M3 × 25 + 3 nuts: the clevis pivots S2, G1, G2 (one washer under each head).
-  - 1 × M3 × 16 + 1 nut + 1 washer: jaw_right (the nut drops into the slot in the head's column).
-  - 3 × M3 × 10 + 3 nuts: one set screw per servo cup (nut in the slot, screw presses on the case). Snug, not tight.
+  - 3 × M3 × 25 + 3 nuts + 3 washers: the clevis pivots S2, G1, G2 (washer under the head).
+  - 1 × M3 × 20 + 1 nut + 1 washer: jaw_right (the nut drops into the slot in the head's column).
+  - 3 × M3 × 8 + 3 nuts: one set screw per servo cup (nut in the slot, screw presses on the case). Snug, not tight.
   - 4 × M3 × 12–16 + nuts: the pedestal to the car.
 - From the servo box: each disc's own centre screw.
+- 8 × M3 washers (4 at the pivots, 4 under the car screws). The SmartQat M3 box lists screws and nuts only; buy washers separately if it has none.
 - Optional: a little PTFE dry lube or silicone grease on the claw teeth.
 - 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v14/clamp_arm_v14.ino` (set `HAS_SWIVEL = true`, and `TEETH = true` if you fit the toothed clamp)
 
