@@ -2,14 +2,85 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v13 (current):** built around the real RDS3225 and hardware sold in Doha.
-  - **Servo mounting:** parts bolt to the servo's metal discs, using both sides of each servo.
-  - **Arm:** a parallelogram that keeps the gripper level.
-  - **Pivots:** M3 bolts with 623ZZ bearings.
+- **v14 (current):** v13 slimmed for its real job (one water bottle), plus a choice of two grippers.
+  - **Grippers:** silicone pads with long fingers, or a simple toothed bottle clamp.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - Source: `cad/clamp_arm_v13.py`. Firmware: `firmware/clamp_arm_v13/`.
-- Earlier: v12 (simplest, one-piece arm), v11 (pattern language), v10 (TR300 fits), v9 (snap fits), v8, v7, v6, v4, v3, v2, v1.
+  - Source: `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v14/`.
+- Earlier: v13 (disc-mounted, level parallelogram), v12 (simplest), v11 (pattern language), v10 (TR300 fits), v9 (snap fits), v8 and older.
+- New design sessions: six ready prompts in `docs/session_prompts.md`.
+
+## v14: slim, windowed, two grippers
+
+| Toothed bottle clamp | Silicone gripper |
+|---|---|
+| ![teeth](docs/v14_teeth.png) | ![silicone](docs/v14_silicone.png) |
+
+### What changed
+
+- **Thinner, and hollowed with one window language.** Every part uses S-curved diamond windows, down to the small follower link.
+
+  | Part | v13 | v14 |
+  |---|---|---|
+  | Fork plates | 5 mm | 3.5 mm |
+  | Servo cups | 3 mm walls | 2 mm walls, windows in every wall |
+  | Clevis cheeks | 3 mm | 2.5 mm |
+  | Pivot bosses | | 2.5 mm walls around the bearings |
+  | Arm and follower | solid | I-sections: a solid rim around a windowed web |
+  | Floors | 4 mm | 3 mm, with windows |
+  | Pedestal | solid block | two thin legs |
+
+- **Sized for the real load.** A full 500 ml bottle is 0.56 kg.
+  - **Arm beam:** 5.7 MPa at three times that load.
+  - **Shoulder fork:** 6.6 MPa even with the servo stalled.
+  - **Follower link:** 1.4 MPa.
+  - **For scale:** TR300 breaks at about 60 MPa.
+
+### Resin per part (cm³)
+
+| Part | v13 | v14 |
+|---|---|---|
+| arm | 27.1 | **11.4** |
+| follower | 11.0 | **6.1** |
+| head | 30.2 | **19.1** |
+| base (swivel / fixed) | 30.1 / 24.4 | **19.4 / 15.5** |
+| pedestal | 25.2 | **12.5** |
+| silicone claws, each | 21.8–22.7 | **20.0–20.6** (the blade must keep its size for the silicone) |
+| toothed jaws, each | – | **10.3–11.0** |
+
+### Resin per build (TR300, cm³)
+
+| Build | Silicone gripper | Toothed clamp |
+|---|---|---|
+| A, with swivel | **109** (v13: 168) | **90** |
+| B, no swivel | **93** (v13: 137) | **74** |
+
+### The two grippers
+
+Both use the same head, knuckles, bearings and screws.
+
+- **Silicone** (`gripper_silicone/`): the pads and 55 mm fingers, with a squeeze the camera can read.
+- **Toothed clamp** (`gripper_teeth/`): simple and rigid, made for bottles.
+  - **Shape:** each jaw is two C-shaped rings of teeth (1.3 mm teeth, 3.2 mm apart), 31 mm apart vertically and joined by three ribs.
+  - **Grip:** together the jaws wrap about 240° of a 65 mm bottle. The teeth bite the label, so the bottle can't slide down.
+  - **Small things:** the front ends meet to pinch them.
+  - **Opening:** 0–86 mm at the tips.
+  - **Firmware:** set `TEETH = true`.
+
+### Checks
+
+- **Collisions:** 754 part pairs, **0 collisions**, for BOTH grippers and both builds.
+  - **Grip:** 5 claw angles each, plus the bottle.
+  - **Arm:** −45°, −35°, 0°, +25° and +45°.
+  - **Swivel:** −90°, 0° and +90°, with the arm down.
+- **Disc joints:** all sit face-to-face (0 mm³).
+- **STLs:** every file is watertight.
+- **Lift torque:** 14.8 kg·cm with a bottle, against a servo rating of 25.
+- **The collision checks now run in 3 worker processes.** An earlier run filled memory and crashed the machine.
+
+Print `fit_test` first, as in v13 (disc gauge plus 623ZZ pockets).
+
+---
 
 ## v13: real servo, real hardware, level gripper
 

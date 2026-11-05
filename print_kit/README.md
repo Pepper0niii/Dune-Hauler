@@ -1,12 +1,14 @@
-# Print kits (v13)
+# Print kits (v14)
 
-| Folder | Build | Servos | Printed parts |
-|---|---|---|---|
-| `with_swivel/` | Design A: arm on a swivel pedestal (±90°) | 3 | arm, follower, head, jaw_left, jaw_right, base, pedestal + 2 silicone |
-| `no_swivel/` | Design B: base screwed to the car | 2 | arm, follower, head, jaw_left, jaw_right, base + 2 silicone |
+| Folder | Build | Servos |
+|---|---|---|
+| `with_swivel/` | Design A: arm on a swivel pedestal (±90°) | 3 |
+| `no_swivel/` | Design B: base screwed to the car | 2 |
 
-Each folder has `tough_resin/` (Phrozen TR300), `flex_resin/` (Siraya Tech Tenacious Flex 70A), `PRINT_LIST.md`
-(fit test, bearings, orientation, assembly, the M3 hardware list with lengths, and a prompt for the printer session)
-and `manifest.json`. Print `fit_test` first and check it on a real servo with both discs on.
+Each kit has:
+- `tough_resin/`: arm, follower, head, base (+ pedestal) and `fit_test` - always print these.
+- **one gripper of your choice**: `gripper_silicone/` (2 claws in TR300 + 2 FLEX pieces in Tenacious Flex) or `gripper_teeth/`
+  (2 toothed jaws in TR300, no silicone). Same head, bearings and screws for both.
+- `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware list, printer-session prompt) and `manifest.json`.
 
-Hardware is M3 + 623ZZ, all from SmartQat (Gulf Market, Gharaffa, Doha): the 340-piece M3 screw-and-nut box and 8 bearings.
+Hardware: M3 + 623ZZ from SmartQat (Gulf Market, Gharaffa, Doha). Print `fit_test` first.

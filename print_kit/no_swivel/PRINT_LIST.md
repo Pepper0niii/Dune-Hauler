@@ -1,29 +1,33 @@
-# Project Clamp v13 - Design B: no swivel (2 servos, fixed base)
+# Project Clamp v14 - Design B: no swivel (2 servos, fixed base)
 
-All 9 STL files are checked watertight. Units: mm.
+All 11 STL files are checked watertight. Units: mm.
 Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.
 Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.
 
+**Pick ONE gripper**: print `tough_resin/` plus EITHER `gripper_silicone/` (pads + long fingers, camera-readable squeeze) OR `gripper_teeth/` (simple rigid toothed bottle clamp, no silicone). Both use the same head, knuckles and hardware.
+
 | # | File | Resin | Size (mm) | What it is | Orientation |
 |---|---|---|---|---|---|
-| 1 | `tough_resin/fit_test.stl` | TR300 | 75.0 × 57.6 × 24.0 | PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, and three 623ZZ pockets (1-3 notches = 10.05/10.15/10.25 mm); v13 uses 2 notches | fork pads flat on the plate, on 3-5 mm supports |
-| 2 | `tough_resin/base.stl` | TR300 | 43.5 × 48.0 × 68.7 | shoulder: cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: a fork bolted to BOTH swivel-servo discs. Fixed kit: 4 x M3 to the car | floor down, tilt 10-15 deg, keep supports out of the cup and the clevis |
-| 3 | `tough_resin/arm.stl` | TR300 | 121.5 × 26.0 × 61.6 | main link: a fork bolted to BOTH lift-servo discs (4 x M3 each) -> beam -> G1 boss with 2 x 623ZZ | lying flat as exported, tilt 15 deg, supports on the outer face |
-| 4 | `tough_resin/follower.stl` | TR300 | 117.0 × 17.0 × 14.0 | parallel link S2 -> G2, 2 x 623ZZ in each end (keeps the gripper level) | lying flat as exported |
-| 5 | `tough_resin/head.stl` | TR300 | 66.0 × 54.5 × 77.5 | gripper body: cup for the grip servo (1 x M3 set screw), clevis for G1/G2, column for jaw_right with a nut slot | cup opening up, tilt 15-30 deg |
-| 6 | `tough_resin/jaw_left.stl` | TR300 | 92.9 × 56.8 × 51.5 | left claw: toothed knuckle bolted to the grip servo's output disc (4 x M3 x 10 from below) | knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean |
-| 7 | `tough_resin/jaw_right.stl` | TR300 | 94.3 × 56.5 × 51.5 | right claw: toothed knuckle on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut) | knuckle up, tilt 30 deg, supports on the outer face; keep teeth, the bearing pocket and the blade groove clean |
-| 8 | `flex_resin/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, left | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 9 | `flex_resin/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | one-piece silicone: pad lattice + 55 mm finger, right | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 1 | `tough_resin/fit_test.stl` | TR300 | 63.6 × 56.6 × 22.0 | PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, and three 623ZZ pockets (1-3 notches = 10.05/10.15/10.25 mm); v14 uses 2 notches | fork pads flat on the plate, on 3-5 mm supports |
+| 2 | `tough_resin/base.stl` | TR300 | 42.1 × 46.0 × 66.8 | shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: a fork on BOTH swivel-servo discs. Fixed kit: 4 x M3 to the car | floor down, tilt 10-15 deg, keep supports out of the cup and the clevis |
+| 3 | `tough_resin/arm.stl` | TR300 | 119.6 × 24.0 × 58.6 | main link: fork on BOTH lift-servo discs (4 x M3 each) -> I-section beam with diamond windows -> G1 boss with 2 x 623ZZ | lying flat as exported, tilt 15 deg |
+| 4 | `tough_resin/follower.stl` | TR300 | 115.2 × 15.2 × 14.0 | parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 623ZZ in each end | lying flat as exported |
+| 5 | `tough_resin/head.stl` | TR300 | 65.1 × 53.1 × 76.1 | gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, column for jaw_right with a nut slot | cup opening up, tilt 15-30 deg |
+| 6 | `gripper_silicone/jaw_left.stl` | TR300 | 92.9 × 56.8 × 51.5 | SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x M3 x 10), blade for the silicone | knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean |
+| 7 | `gripper_silicone/jaw_right.stl` | TR300 | 94.3 × 56.5 × 51.5 | SILICONE GRIPPER - right claw on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut) | knuckle up, tilt 30 deg, supports on the outer face |
+| 8 | `gripper_silicone/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 9 | `gripper_silicone/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
+| 10 | `gripper_teeth/jaw_left.stl` | TR300 | 101.7 × 39.4 × 42.0 | TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x M3 x 10) | knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean |
+| 11 | `gripper_teeth/jaw_right.stl` | TR300 | 103.1 × 39.1 × 42.0 | TOOTHED CLAMP - right jaw on 2 x 623ZZ (M3 x 16 from below into the head's trapped nut) | knuckle up, tilt 30 deg, supports on the outer face |
 
-One of each. Total: about 183 ml of TR300 and 55 ml of Tenacious Flex, including supports.
+One of each. Resin including supports: silicone gripper build about 121 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 97 ml TR300 and no silicone.
 
 ## 1. Fit test first (15 minutes)
 
 Print `fit_test`, wash and cure it like the real parts, then:
 
 - **Disc gauge:** put both discs on a servo and slide the gauge over it. Both pads must sit flat on both discs with the holes lining up. If the gap is wrong or the holes don't line up, measure your discs (outer face to outer face, and the hole circle) and set `DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py`, then run `python cad/clamp_arm_v13.py`.
-- **Bearing pockets:** push a 623ZZ into each. v13 is drawn for the **2-notch** pocket (10.15 mm). If that one is too loose or too tight, set `BRG_D` to the one that is a firm push.
+- **Bearing pockets:** push a 623ZZ into each. v14 is drawn for the **2-notch** pocket (10.15 mm). If that one is too loose or too tight, set `BRG_D` to the one that is a firm push.
 
 ## 2. Print
 
@@ -38,12 +42,12 @@ The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no su
 5. **Follower:** M3 × 25 through the base's S2 cheeks and the follower's bearings, nut. Snug: the bearings turn, the bolt doesn't.
 6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: hold it under its column, M3 × 16 + washer from below through its bearings into the nut in the column's slot. jaw_left: line it up mirror-image to jaw_right (pads parallel, about 65 mm apart) and bolt it to the output disc with 4 × M3 × 10 from below.
 7. **Head onto the arm:** M3 × 25 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the follower's bearings, nuts.
-8. **Silicone:** slide each `FLEX` piece onto its claw's blade **from the front**.
+8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.
 
 ## Post-processing
 
 - **TR300:** wash, remove supports, clear every hole, the bearing pockets and the gear teeth with a pick, then cure 15 min dry, no heat.
-- **Claws:** after curing, rock them through their full range by hand a few times. They should swing freely with a little play: the teeth are cut 0.25 mm thin each and the knuckles sit 0.3 mm further apart than a tight mesh.
+- **Claws / jaws:** after curing, rock them through their full range by hand a few times. They should swing freely with a little play: the teeth are cut 0.25 mm thin each and the knuckles sit 0.3 mm further apart than a tight mesh.
 - **Tenacious Flex:** 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.
 
 ## Hardware (not printed)
@@ -59,16 +63,16 @@ The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no su
   - 4 × M3 × 12–16 + nuts: the base to the car.
 - From the servo box: each disc's own centre screw.
 - Optional: a little PTFE dry lube or silicone grease on the claw teeth.
-- 6.0–6.8 V BEC rated at least 6 A; Arduino/ESP32 with `firmware/clamp_arm_v13/clamp_arm_v13.ino` (set `HAS_SWIVEL = false`)
+- 6.0–6.8 V BEC rated at least 6 A; Arduino/ESP32 with `firmware/clamp_arm_v14/clamp_arm_v14.ino` (set `HAS_SWIVEL = false`, and `TEETH = true` if you fit the toothed clamp)
 
 ## Prompt for the session that runs the printer
 
 ```
-I have a resin (MSLA) 3D printer. Attached is print_kit_v13_no_swivel.zip with STL files and manifest.json.
+I have a resin (MSLA) 3D printer. Attached is print_kit_v14_no_swivel.zip with STL files and manifest.json.
 1. Unzip it and read manifest.json (resin and orientation for each part; one of each).
 2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.
 3. First job: fit_test only, on 3-5 mm supports. Wait for my result before the rest.
-4. Then put tough_resin parts and flex_resin parts on SEPARATE plates, as few plates as fit. Do not hollow anything.
+4. Print tough_resin/ plus the gripper folder I choose. TR300 parts and FLEX parts go on SEPARATE plates, as few plates as fit. Do not hollow anything.
 5. Tough parts: orient as manifest.json says and auto-support, with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.
 6. Slice, show me each plate and its print time, and only send to the printer after I confirm.
 ```
