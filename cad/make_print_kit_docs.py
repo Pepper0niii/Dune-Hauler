@@ -72,7 +72,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "No screw head or nut ever touches a bearing: printed rings press the bearings' inner rings.",
           "- **Tool from [Al Annabi Electronics](https://alannabi.qa) (Salwa Road, Doha):** a long Phillips #1, e.g. the "
           "[Stanley Phillips screwdriver PH1 × 150 mm](https://alannabi.qa/product/stanley-powerful-phillips-screwdriver-ph1x150mm/), QR 16. "
-          "The long shaft reaches the floor screws past the servo cup. Also pliers to hold a nut. "
+          "Its long shaft reaches the car screws next to the servo cup. Also pliers to hold a nut. "
           "(Al Annabi has no ball bearings or loose M3 screws, and its M3–M6 screw-and-washer kit is out of stock, so the hardware comes from Voltaat.)",
           f"- **Screws** ({n_bolts}) **and nuts** ({n_nuts}) by job:",
           f"  - {n_disc} × M3 × 8: printed parts to the servo discs, 4 per disc ("
