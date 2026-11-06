@@ -27,16 +27,35 @@ INFO = {
     "gripper_teeth/jaw_right.stl": ("TOOTHED CLAMP - right jaw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
 ORDER = list(INFO)
+HINT = {  # support notes for the pre-oriented files
+    "tough_resin/fit_test.stl": "supports under the crossbar and the block; none inside the bearing rings",
+    "tough_resin/pedestal.stl": "keep supports out of the cup",
+    "tough_resin/base.stl": "keep supports out of the cup and the S2 clevis",
+    "tough_resin/arm.stl": "supports off the hub faces and the G1 pockets",
+    "tough_resin/follower.stl": "supports off the bearing pockets",
+    "tough_resin/head.stl": "supports off the two small rings at jaw_right's pivot and out of the cup",
+    "gripper_silicone/jaw_left.stl": "supports on the outer face; keep the teeth and the blade groove clean",
+    "gripper_silicone/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
+    "gripper_teeth/jaw_left.stl": "supports on the outer face; keep the teeth clean",
+    "gripper_teeth/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
+}
+_hw = os.path.join(ROOT, f"out_{VER}", "viewer", "hardware.json")
+FITROWS = [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in json.load(open(_hw))["fits"]] if os.path.exists(_hw) else []
 for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3),
                            ("no_swivel", "Design B: no swivel (2 servos, fixed base)", 2)):
     rows = []
+    op = os.path.join(ROOT, "print_kit", kit, "orientation.json")
+    ORI = json.load(open(op)) if os.path.exists(op) else {}
     for rel in ORDER:
         fp = os.path.join(ROOT, "print_kit", kit, rel)
         if not os.path.exists(fp):
             continue
         m = trimesh.load(fp)
         resin = "Siraya Tech Tenacious Flex Black 70A" if "FLEX_" in rel else "tough"  # tough = Phrozen TR300
-        rows.append({"file": rel, "quantity": 1, "resin": resin, "purpose": INFO[rel][0], "orientation": INFO[rel][1],
+        o = ORI.get(rel)
+        orient = (f"pre-oriented ({', '.join(f'{a} {g}°' for a, g in o['rotations'])}), {o['height_mm']} mm tall: import as is; {HINT[rel]}"
+                  if o else INFO[rel][1])
+        rows.append({"file": rel, "quantity": 1, "resin": resin, "purpose": INFO[rel][0], "orientation": orient,
                      "watertight": bool(m.is_watertight), "volume_cm3": round(float(m.volume) / 1000, 2),
                      "size_mm": [round(float(x), 1) for x in m.bounding_box.extents]})
     bad = [r["file"] for r in rows if not r["watertight"]]
@@ -105,7 +124,8 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
               "to jaw_right (pads parallel, about 65 mm apart) and screw it to the output disc with 4 × M3 × 12 from below.",
               "7. **Head onto the arm:** nuts in the hex pockets, then M3 × 20 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the "
               "follower's bearings, nuts.",
-              "8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more."]
+              "8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.",
+              "", "The 3D assembly guide (`viewer/assembly_v16.html`) shows every one of these steps with each screw, nut and bearing in place."]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
          f"{'' if not bad else ' (except: ' + ', '.join(bad) + ')'}. Units: mm.",
          "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
@@ -117,15 +137,25 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
         L.append(f"| {i} | `{r['file']}` | {'TR300' if r['resin'] == 'tough' else 'Tenacious Flex'} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")
     L += ["", f"One of each. Resin including supports: silicone gripper build about {round(vt_sil*1.25)} ml TR300 + {round(vf*1.25)} ml Tenacious Flex; "
           f"toothed clamp build about {round(vt_teeth*1.25)} ml TR300 and no silicone.", "",
-          "## 1. Fit test first (15 minutes)", "",
-          "Print `fit_test`, wash and cure it like the real parts, then:", "",
-          "- **Nut pocket and countersink** (the small block): an M3 nut must drop into the hex pocket and stay, and a countersunk M3 head must sit flush in the cone. If the nut is loose, glue it in when you assemble; if it won't go in, file the pocket.",
-          "- **Disc gauge:** put both discs on a servo and slide the gauge over it. Both pads must sit flat on both discs with the holes lining up. "
-          "If the gap is wrong or the holes don't line up, measure your discs (outer face to outer face, and the hole circle) and set "
-          "`DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py` (v16 uses them), then run `python cad/clamp_arm_v16.py`. The 4 gauge holes have the same cones as the parts: try an M3 × 8.",
-          "- **Bearing pockets:** push a 3×8×3 into each. v16 is drawn for the **2-notch** pocket (8.15 mm). If that one is too loose or too tight, "
-          "set `BRG_D` at the top of `cad/clamp_arm_v16.py` to the one that is a firm push.", "",
-          "## 2. Print", "", "The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no supports).", "",
+          "## 1. Fit test and shrinkage calibration first (15 minutes)", "",
+          "Phrozen doesn't publish a shrinkage figure for TR300, so measure your own. Print `fit_test` exactly as the parts will be printed "
+          "(as oriented in the file, same layer height, wash and 15 min dry cure), then check it with calipers:", "",
+          "- **Shrinkage, X/Y:** crossbar back face to the end of the block is drawn **62.00 mm**. If you measure M, set the slicer's X and Y scale to 62.00 / M × 100 %.",
+          "- **Shrinkage, Z:** the outside of the two gauge pads is drawn **56.60 mm**. If you measure M, set Z scale = 56.60 / M × 100 %.",
+          "- **Disc gauge:** the pads are 51.60 mm apart inside. Put both discs on a servo and slide the gauge over them: both pads must sit flat with the 4 holes lining up. "
+          "Try an M3 × 8 in a hole: the head sits flush in the cone.",
+          "- **Bearing pockets** (1-3 notches = 8.05 / 8.15 / 8.25 mm): the parts use the **2-notch** pocket. Push a 3×8×3 into each with a flat screwdriver handle and note the one that is a firm push.",
+          "- **Nut pockets** (1-3 dimples = 5.6 / 5.7 / 5.8 mm across flats): the parts use **5.7**. A nut must drop in and stay.",
+          "- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.",
+          "",
+          "If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide "
+          "(`viewer/assembly_v16.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
+          "## 2. Print", "",
+          "**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. "
+          "Import them without rotating, add auto supports (medium), and follow the support note in the table. "
+          "The two `FLEX_*` pieces go on their own plate (upright, no supports).", "",
+          "## Measurements and fits", "",
+          "| Interface | Printed | Takes | Note |", "|---|---|---|---|", *FITROWS, "",
           "## 3. Assembly", "", *steps, "",
           "## Post-processing", "",
           "- **TR300:** wash, remove supports, clear every hole, the bearing pockets and the gear teeth with a pick, then cure 15 min dry, no heat.",
@@ -139,7 +169,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.",
           "3. First job: fit_test only, on 3-5 mm supports. Wait for my result before the rest.",
           "4. Print tough_resin/ plus the gripper folder I choose. TR300 parts and FLEX parts go on SEPARATE plates, as few plates as fit. Do not hollow anything.",
-          "5. Tough parts: orient as manifest.json says and auto-support, with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.",
+          "5. Tough parts are pre-oriented: keep their orientation and auto-support (medium), with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. Apply the X/Y and Z scale I give you from the fit test. FLEX parts: upright on the flat bottom, no supports, rafts off.",
           "6. Slice, show me each plate and its print time, and only send to the printer after I confirm.", "```", ""]
     open(os.path.join(d, "PRINT_LIST.md"), "w").write("\n".join(L))
     print(kit, len(rows), "files, non-watertight:", bad, "| tough ml", round(vt * 1.25), "| flex ml", round(vf * 1.25))

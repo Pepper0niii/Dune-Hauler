@@ -45,7 +45,7 @@ Y.CHECK_DIR = os.path.join(Y.OUT, "_check_parts")
 
 # ============================== VOLTAAT HARDWARE ==============================
 BRG_D, BRG_W = 8.15, 3.0        # 3 x 8 x 3 pocket (light push fit; a drop of CA glue if loose)
-IR_R = 2.2                      # printed ring that touches only the bearing's inner ring (inner ring ~4.5 mm)
+IR_R = 2.1                      # printed ring (4.2 mm) that touches only the bearing's inner ring, clear of its shield
 SHOULDER_R = 3.3                # bore between two bearings: clears the shields, holds the outer rings
 CS_R, CS_D = 3.15, 1.45         # 90 deg countersink for an M3 flat head (6.0 x 1.65)
 NUT_AF, NUT_T = 5.7, 2.6        # hex pocket for a DIN 934 M3 nut (5.5 AF x 2.4)
@@ -86,9 +86,21 @@ def countersink(p, d, axis):
     return cyl + cone
 
 
-def hex_xz(x, z, af):
+def hex_xz(x, z, af, flats_tb=False):
     r = af / 2 / math.cos(math.pi / 6)
-    return Polygon([(x + r * math.cos(math.pi / 6 + k * math.pi / 3), z + r * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)])
+    a0 = 0.0 if flats_tb else math.pi / 6
+    return Polygon([(x + r * math.cos(a0 + k * math.pi / 3), z + r * math.sin(a0 + k * math.pi / 3)) for k in range(6)])
+
+
+CHAMF = 0.4                     # 45 deg lead-in at every bearing-pocket mouth: the bearing starts straight
+
+
+def pocket_chamfer(p, d, axis, r):
+    """Lead-in cone at a pocket mouth: p on the mouth face, d = +1/-1 into the pocket along axis, r = pocket radius."""
+    a = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[axis]
+    v = tuple(d * c for c in a)
+    o = tuple(p[i] - v[i] * 0.05 for i in range(3))
+    return Solid.make_cone(r + CHAMF + 0.05, r, CHAMF + 0.05, Plane(origin=o, z_dir=v))
 
 
 # ============================== HINGES ==============================
@@ -132,6 +144,8 @@ def clear_boss(part, c):
     so the link's web plugged the bore of the arm's G1 boss and both follower bosses.)"""
     x, z = c
     part = part - cyl_y(x, z, BRG_D / 2, -Y.BOSS_W / 2 - 1, -Y.BOSS_W / 2 + BRG_W) - cyl_y(x, z, BRG_D / 2, Y.BOSS_W / 2 - BRG_W, Y.BOSS_W / 2 + 1)
+    for sg in (1, -1):
+        part = part - pocket_chamfer((x, sg * Y.BOSS_W / 2, z), -sg, "y", BRG_D / 2)
     return part - cyl_y(x, z, SHOULDER_R, -Y.BOSS_W, Y.BOSS_W)
 
 
@@ -201,6 +215,7 @@ def finish_claw(k, side):
     k = k - prism(old, -0.01, Y.GEAR_T + 0.01, spline=False) + prism(teeth_b.intersection(old.buffer(0.5)), 0, Y.GEAR_T, spline=False)
     px, py = Y.PB
     k = k - cyl_z(px, py, BRG_D / 2, Y.GEAR_T - BRG_W, Y.GEAR_T + 1) - cyl_z(px, py, BRG_D / 2, CLAW_Z0 - 1, CLAW_Z0 + BRG_W)
+    k = k - pocket_chamfer((px, py, Y.GEAR_T), -1, "z", BRG_D / 2) - pocket_chamfer((px, py, CLAW_Z0), 1, "z", BRG_D / 2)
     return k - cyl_z(px, py, SHOULDER_R, CLAW_Z0, Y.GEAR_T)
 
 
@@ -239,6 +254,7 @@ def make_base(swivel):
     # top (idler) disc: centring collar, no screws
     b = b + (cyl_z(yx, yy, Z.DISC_R + 0.2 + 2.0, FLOOR_Z[0] - 1.2, FLOOR_Z[0] + 0.01) - cyl_z(yx, yy, Z.DISC_R + 0.2, FLOOR_Z[0] - 2, FLOOR_Z[0]))
     b = b - cyl_z(yx, yy, Z.DISC_SCREW_HEAD, FLOOR_Z[0] - 1, FLOOR_Z[0] + 2.0)
+    b = b - cyl_z(yx, yy, 2.0, FLOOR_Z[0] - 1, FLOOR_Z[1] + 0.5)     # vent: no suction cup under the floor when printing
     # bottom (output) disc: web down the front + an arm under it, 4 countersunk M3 x 8 from below
     web = smooth(sbox(yy - 8.0, Y.YAW_BOT - 3.5, yy + 8.0, FLOOR_Z[0] + 0.5), 0, 3)
     web = Y.cut(web, Y.win(web, None, pitch=9.0, rim=2.4, axis=90.0))
@@ -278,9 +294,16 @@ Y.make_pedestal = make_pedestal
 
 
 # ============================== FIT TEST ==============================
+CAL_X = (8.0, 70.0)             # fit_test: crossbar back face .. block end = 62.00 mm (calibrates X/Y shrinkage)
+NUT_TRY = (5.6, 5.7, 5.8)       # nut pockets on the fit test (the parts use NUT_AF)
+HOLE_TRY = (3.3, 3.4, 3.5)      # M3 clearance holes on the fit test (the parts use M3_FREE)
+
+
 def make_fit_test():
-    """Disc gauge (sits on both discs of a real servo, 4 countersunk holes), three 3x8x3 pockets (8.05 / 8.15 / 8.25,
-    1-3 notches), and a block with a nut pocket + countersink, same sizes as the hinges."""
+    """Calibration coupon. Disc gauge (sits on both discs of a real servo, 4 countersunk holes; pad faces 51.60 apart
+    inside, 56.60 outside), three 3x8x3 pockets (8.05 / 8.15 / 8.25 = 1-3 notches), and a block with three nut pockets
+    (5.6 / 5.7 / 5.8 AF) with countersinks and three M3 holes (3.3 / 3.4 / 3.5), rows marked 1-3 dimples.
+    Crossbar back face to block end = 62.00 mm."""
     g = None
     pad = circ(0, 0, 11.0).difference(disc_pattern(0, 0))
     for sg in (1, -1):
@@ -288,16 +311,21 @@ def make_fit_test():
         for x, z in disc_pts(0, 0):
             p = p - countersink((x, sg * (Y.FACE + 2.5), z), -sg, "y")
         g = p if g is None else g + p
-    g = g + box(8.0, 13.0, -Y.FACE - 2.5, Y.FACE + 2.5, -3.5, 3.5)
+    g = g + box(CAL_X[0], 13.0, -Y.FACE - 2.5, Y.FACE + 2.5, -3.5, 3.5)
+    g = g + box(13.0 - 0.01, 48.5, -1.75, 1.75, -2.5, 2.5)
     for k, d in enumerate((8.05, 8.15, 8.25)):
         x = 20.0 + 11 * k
-        g = g + cyl_y(x, 0, 5.6, -1.75, 1.75) - cyl_y(x, 0, d / 2, -3, 3)
+        g = g + cyl_y(x, 0, 5.6, -1.75, 1.75) - cyl_y(x, 0, d / 2, -3, 3) - pocket_chamfer((x, 1.75, 0), -1, "y", d / 2)
         for n in range(k + 1):
             g = g - box(x - 2.5 + 1.6 * n, x - 2.0 + 1.6 * n, -3, 3, 4.6, 6.0)
-    blk = box(48.0, 58.0, -H_NUT, H_HEAD, -5.0, 5.0)
-    blk = blk - cyl_y(53.0, 0.0, FREE_R, -H_NUT - 1, H_HEAD + 1) - countersink((53.0, H_HEAD, 0.0), -1, "y")
-    blk = blk - Y.xz_poly(hex_xz(53.0, 0.0, NUT_AF), -H_NUT - 1, -H_NUT + NUT_T)
-    return g + blk + box(13.0, 48.5, -1.75, 1.75, -2.5, 2.5)
+    blk = box(48.0, CAL_X[1], -H_NUT, H_HEAD, -11.0, 11.0)
+    for k, (zr, af, hd) in enumerate(zip((7.0, 0.0, -7.0), NUT_TRY, HOLE_TRY)):
+        blk = blk - cyl_y(54.0, zr, FREE_R, -H_NUT - 1, H_HEAD + 1) - countersink((54.0, H_HEAD, zr), -1, "y")
+        blk = blk - Y.xz_poly(hex_xz(54.0, zr, af, flats_tb=True), -H_NUT - 1, -H_NUT + NUT_T)
+        blk = blk - cyl_y(64.0, zr, hd / 2, -H_NUT - 1, H_HEAD + 1)
+        for n in range(k + 1):
+            blk = blk - box(48.9 + 1.2 * n, 49.5 + 1.2 * n, H_HEAD - 0.6, H_HEAD + 1, zr - 0.5, zr + 0.5)
+    return g + blk
 
 
 Y.make_fit_test = make_fit_test
@@ -359,5 +387,141 @@ def run_checks(P):
 
 Y.run_checks = run_checks
 
+
+# ============================== HARDWARE PLACEMENT (assembly guide) ==============================
+CAR_T = 3.0                     # RC car deck under the base / pedestal, for the guide only
+
+
+def hardware_list():
+    """Every screw, nut and bearing at the assembled pose (theta 0, phi 0, swivel 0), world frame, mm.
+    screw: p = head top centre, d = unit vector head -> tip, L = length. nut: p = centre, d = axis, ins = direction
+    it moves while going in. bearing: p = centre, d = axis, ins = press direction."""
+    ho = Y.head_origin(0.0)
+    c = Y.CUP_CLR
+    out = []
+
+    def tr(p, frame):
+        return [round(p[i] + (ho[i] if frame == "head" else 0.0), 3) for i in range(3)]
+
+    def add(kind, step, p, d, label, frame="world", build="AB", grip="both", **kw):
+        out.append({"kind": kind, "step": step, "p": tr(p, frame), "d": list(d), "label": label, "build": build, "grip": grip,
+                    "frame": frame, **kw})
+
+    yx, yy = Y.YAW_XY
+    # 1 bearings
+    for cc, frame, nm in (((Y.ARM_L, 0.0), "world", "arm G1 boss"), (Y.S2, "world", "follower S2 end"), ((Y.ARM_L, Y.S2[1]), "world", "follower G2 end")):
+        for sg in (1, -1):
+            add("bearing", "bearings", (cc[0], sg * (Y.BOSS_W / 2 - BRG_W / 2), cc[1]), (0, -sg, 0), f"3x8x3 bearing, {nm}", frame, ins=[0, -sg, 0])
+    px, py = Y.PB
+    add("bearing", "bearings", (px, py, Y.GEAR_T - BRG_W / 2), (0, 0, 1), "3x8x3 bearing, jaw_right top", "head", ins=[0, 0, -1])
+    add("bearing", "bearings", (px, py, CLAW_Z0 + BRG_W / 2), (0, 0, 1), "3x8x3 bearing, jaw_right bottom", "head", ins=[0, 0, 1])
+    # 3A pedestal + swivel
+    car_a = Y.PED_FLOOR[0]
+    for x, y in [(yx - 36.0, yy - 22.0), (yx - 36.0, yy + 22.0), (yx + 18.0, yy - 22.0), (yx + 18.0, yy + 22.0)]:
+        add("screw", "pedestal", (x, y, Y.PED_FLOOR[1]), (0, 0, -1), "M3 x 12 countersunk, pedestal to car", L=12, build="A")
+        add("nut", "pedestal", (x, y, car_a - CAR_T - 1.2), (0, 0, 1), "M3 nut, under the car", build="A", ins=[0, 0, 1])
+    zb = Y.YAW_BOT - 3.5 - HUB_T
+    for x, y in disc_pts(yx, yy):
+        add("screw", "swivel", (x, y, zb), (0, 0, 1), "M3 x 8 countersunk, base to the swivel servo's output disc", L=8, build="A")
+    y1 = yy + 10 + c
+    add("screw", "swivel", (yx - 23.5, y1 - 0.2 + 8.0, Y.YAW_C), (0, -1, 0), "M3 x 8, set screw (pedestal cup)", L=8, build="A")
+    add("nut", "swivel", (yx - 23.5, y1 + 2.3 + 1.2, Y.YAW_C), (0, 1, 0), "M3 nut in the pedestal cup's slot", build="A", ins=[0, 0, -1])
+    # 3B fixed base
+    for x, y in [(-37.5, -16.0), (-37.5, 16.0), (-14.0, -18.0), (-14.0, 18.0)]:
+        add("screw", "base_fixed", (x, y, Y.FLOOR_Z[1]), (0, 0, -1), "M3 x 12 countersunk, base to car", L=12, build="B")
+        add("nut", "base_fixed", (x, y, Y.FLOOR_Z[0] - CAR_T - 1.2), (0, 0, 1), "M3 nut, under the car", build="B", ins=[0, 0, 1])
+    # 4 lift servo + arm
+    add("screw", "lift", (-23.5, 0.0, 10.0 + 8.0), (0, 0, -1), "M3 x 8, set screw (base cup)", L=8)
+    add("nut", "lift", (-23.5, 0.0, 10 + c + 2.3 + 1.2), (0, 0, 1), "M3 nut in the base cup's slot", ins=[-1, 0, 0])
+    for sg in (1, -1):
+        for x, z in disc_pts(*Y.S1):
+            add("screw", "lift", (x, sg * (Y.FACE + Y.PLATE_T + HUB_T), z), (0, -sg, 0), "M3 x 8 countersunk, arm to lift-servo disc", L=8)
+    # 5 follower at S2
+    add("screw", "follower", (Y.S2[0], CY1 + H_HEAD, Y.S2[1]), (0, -1, 0), "M3 x 20 countersunk, hinge S2", L=20)
+    add("nut", "follower", (Y.S2[0], -CY1 - 1.2, Y.S2[1]), (0, 1, 0), "M3 nut in the S2 hex pocket", ins=[0, 1, 0])
+    # 6 head sub-assembly
+    yb0 = Y.PA[1] - 10 - c
+    add("screw", "head", (-23.5, Y.PA[1] - 10.0 - 8.0, Y.GRIP_C), (0, 1, 0), "M3 x 8, set screw (head cup)", "head", L=8)
+    add("nut", "head", (-23.5, yb0 - 2.3 - 1.2, Y.GRIP_C), (0, 1, 0), "M3 nut in the head cup's slot", "head", ins=[0, 0, -1])
+    add("nut", "head", (px, py, COL_NUT[0] + 1.2), (0, 0, 1), "M3 nut in the column slot", "head", ins=[-1, 0, 0])
+    add("screw", "head", (px, py, LA_Z[0]), (0, 0, 1), "M3 x 20 countersunk, jaw_right pivot", "head", L=20)
+    for x, y in disc_pts(*Y.PA):
+        add("screw", "head", (x, y, -1.0), (0, 0, 1), "M3 x 12 countersunk, jaw_left to grip-servo disc", "head", L=12)
+    # 7 head onto arm
+    for g, nm in ((Y.G1H, "G1"), (Y.G2H, "G2")):
+        add("screw", "head_on_arm", (g[0], CY1 + H_HEAD, g[1]), (0, -1, 0), f"M3 x 20 countersunk, hinge {nm}", "head", L=20)
+        add("nut", "head_on_arm", (g[0], -CY1 - 1.2, g[1]), (0, 1, 0), f"M3 nut in the {nm} hex pocket", "head", ins=[0, 1, 0])
+    return {"items": out, "head_origin": list(ho), "car": {"A_top": Y.PED_FLOOR[0], "B_top": Y.FLOOR_Z[0], "t": CAR_T},
+            "fits": FITS}
+
+
+FITS = [  # (what, printed size, hardware size, note)
+    ["Bearing pocket", f"Ø{BRG_D:.2f} x {BRG_W:.1f} deep, 0.4 mm lead-in", "3x8x3 bearing, Ø8.00 x 3", "light press; fit_test 1-3 notches = 8.05 / 8.15 / 8.25"],
+    ["Bore between bearings", f"Ø{2 * SHOULDER_R:.1f}", "outer ring ID ~6.7", "clears the shields, stops the outer rings"],
+    ["Inner-ring rings", f"Ø{2 * IR_R:.1f} x {Y.PIV_GAP:.1f} high", "inner ring ~Ø4.4-5", "press only the inner ring"],
+    ["Side gap at every pivot", f"{Y.PIV_GAP:.1f} mm", "", "moving part never rubs the cheek"],
+    ["M3 clearance hole", f"Ø{Y.M3_FREE:.1f}", "M3 screw Ø3.0", "fit_test rows: 3.3 / 3.4 / 3.5"],
+    ["Countersink", f"Ø{2 * CS_R:.1f} top, 90°", "flat head Ø5.5-6.0", "head sits flush"],
+    ["Nut pocket", f"{NUT_AF:.1f} across flats x {NUT_T:.1f} deep", "M3 nut 5.5 AF x 2.4", "fit_test rows: 5.6 / 5.7 / 5.8"],
+    ["Servo cup", f"{40 + 2 * Y.CUP_CLR:.1f} x {20 + 2 * Y.CUP_CLR:.1f}", "RDS3225 case 40 x 20", f"{Y.CUP_CLR:.1f} mm per side"],
+    ["Disc gauge, inside", f"{2 * Y.FACE:.2f}", "servo disc face to disc face", "must match your servo"],
+    ["Gear mesh", "teeth 0.25 thin, centres +0.3", "", "about 0.7 mm backlash"],
+]
+
+ORIENT = {  # kit file -> rotations (axis, deg) applied in order to the exported STL; then dropped to z = 0
+    "tough_resin/fit_test.stl": [("x", 90), ("x", 15)],
+    "tough_resin/arm.stl": [("y", 30), ("x", 15)],
+    "tough_resin/follower.stl": [("y", 30), ("x", 15)],
+    "tough_resin/head.stl": [("y", -90), ("x", 20)],
+    "tough_resin/base.stl": [("y", -90), ("x", 15)],
+    "tough_resin/pedestal.stl": [("y", -90), ("x", 15)],
+    "gripper_silicone/jaw_left.stl": [("x", 30)],
+    "gripper_silicone/jaw_right.stl": [("x", 30)],
+    "gripper_teeth/jaw_left.stl": [("x", 30)],
+    "gripper_teeth/jaw_right.stl": [("x", 30)],
+}
+
+
+def orient_kits():
+    """Re-save the kit STLs pre-oriented for a resin printer: tilted, every blind cavity opening upward, lowest point at
+    z = 0, centred. Records height, footprint and largest layer area per file."""
+    import json
+    import numpy as np
+    import trimesh
+    ax = {"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}
+    info = {}
+    for kit in ("with_swivel", "no_swivel"):
+        d = os.path.join(Y.ROOT, "print_kit", kit)
+        for rel, rots in ORIENT.items():
+            fp = os.path.join(d, rel)
+            if not os.path.exists(fp):
+                continue
+            m = trimesh.load(fp)
+            for a, deg in rots:
+                m.apply_transform(trimesh.transformations.rotation_matrix(math.radians(deg), ax[a]))
+            lo, hi = m.bounds
+            m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+            m.export(fp)
+            h = float(m.bounds[1][2])
+            areas = []
+            for z in np.arange(0.5, h, 1.0):
+                s = m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
+                if s is not None:
+                    try:
+                        areas.append(float(s.to_planar()[0].area))
+                    except Exception:
+                        pass
+            info[rel] = {"rotations": rots, "height_mm": round(h, 1), "footprint_mm": [round(float(x), 1) for x in m.extents[:2]],
+                         "max_layer_area_mm2": round(max(areas), 0) if areas else None, "watertight": bool(m.is_watertight)}
+        json.dump(info, open(os.path.join(d, "orientation.json"), "w"), indent=1)
+    return info
+
+
 if __name__ == "__main__":
+    import json
     Y.main()
+    info = orient_kits()
+    for k, v in info.items():
+        print(f"oriented {k:34s} h={v['height_mm']:6.1f} foot={v['footprint_mm']} max layer {v['max_layer_area_mm2']} mm2 wt={v['watertight']}")
+    json.dump(hardware_list(), open(os.path.join(Y.OUT, "viewer", "hardware.json"), "w"), indent=0)
+    print("hardware.json written")
