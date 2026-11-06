@@ -224,16 +224,16 @@ def finish_claw(k, side):
 Y.finish_claw = finish_claw
 
 
-# ============================== VERSATILE TOOTHED JAWS ==============================
-# Each claw carries a 120 deg toothed V (two levels, 31 mm apart) and a flat toothed fingertip pad. Two opposed V's
-# centre any round thing: every diameter from 36 to 110 mm is held on 4 lines (8 counting both levels) somewhere in
-# the claws' travel; the pads pinch anything narrower and meet when fully closed; a 90 deg notch in each pad makes a
-# small diamond for pens and cables. Claw frame = left claw at phi 0 (head frame), pivot PA.
-VJ_APEX, VJ_THB, VJ_AL, VJ_L = (66.0, -22.0), 90.0, 60.0, 36.0     # apex, bisector and half-angle (deg), face length
+# ============================== TOOTHED V-JAWS (standard V-block fingers) ==============================
+# The usual industrial answer for round parts: two V-shaped fingers facing each other hold a cylinder on four lines and
+# centre it. Each claw is one tall solid block (z -34..3) with a 90 deg toothed V, like a machinist's V-block, and a
+# short flat toothed fingertip. Sized for 200 ml bottles (46-50 mm) and 330 ml bottles (58-61 mm): it centres anything
+# from 44 to 66 mm, and the fingertips pinch smaller things. Claw frame = left claw at phi 0 (head frame), pivot PA.
+VJ_APEX, VJ_THB, VJ_AL, VJ_L = (46.0, -32.0), 88.0, 45.0, 37.0     # apex, bisector and half-angle (deg), face length
 VJ_TH, VJ_TP, VJ_BAND = 1.3, 3.2, 3.8                               # teeth height / pitch, solid band behind them
-PAD_L, PAD_T, PAD_TH, PAD_TP, NOTCH = 14.0, 6.0, 0.8, 2.4, 4.0      # fingertip pad
-VJ_RANGE = (36, 110)                                                # diameters it centres
-PHI_OPEN = -34.0
+PAD_L, PAD_T, PAD_TH, PAD_TP, NOTCH = 8.0, 5.0, 0.8, 2.4, 0.0       # fingertip (no notch)
+VJ_RANGE = (44, 66)                                                 # diameters it centres
+PHI_OPEN = -30.0
 
 
 def _u(deg):
@@ -309,7 +309,8 @@ def vj_plans():
     npad = (up[1], -up[0])
     pad = toothed_strip(_add(f0, up, -1.0), _add(f0, up, PAD_L), npad, PAD_TH, PAD_TP, PAD_T - PAD_TH)
     c = _add(f0, up, PAD_L / 2)
-    pad = pad.difference(Polygon([_add(c, up, -NOTCH), _add(c, up, NOTCH), _add(c, npad, NOTCH)]))
+    if NOTCH > 0:
+        pad = pad.difference(Polygon([_add(c, up, -NOTCH), _add(c, up, NOTCH), _add(c, npad, NOTCH)]))
     pad = unary_union([pad, MultiPoint([f0, _add(f0, nf, w), _add(f0, npad, PAD_T), _add(f0, up, 2.0)]).convex_hull])
     tip = _add(_add(f0, up, PAD_L), npad, PAD_T / 2)
     pad = unary_union([pad, circ(tip[0], tip[1], PAD_T / 2 - 0.05).intersection(
@@ -330,8 +331,7 @@ def vj_plans():
 
 
 def make_claw_teeth(side):
-    """Versatile toothed claw: knuckle, windowed arm, a toothed V on two levels joined by ribs, a full-height
-    fingertip pad with a pen notch."""
+    """Toothed V-jaw: knuckle, windowed arm, one tall solid toothed V-block and a flat toothed fingertip."""
     k = Y.knuckle()
     band, pad, ribs, arm = vj_plans()
     plan = smooth(unary_union([arm, circ(Y.PA[0], Y.PA[1], 9.0)]), 3, 1)
@@ -340,13 +340,7 @@ def make_claw_teeth(side):
                           angle=60, amp=0.06, round_r=1.4, min_area=8):
         plan = plan.difference(w)
     k = k + prism(plan, -3.0, 3.0, spline=False)
-    for z0, z1 in Y.RING_Z:
-        k = k + prism(band, z0, z1, spline=False)
-    for p0, n, u in ribs:
-        w = VJ_TH + VJ_BAND - 0.6 - VJ_TH
-        rib = Polygon([_add(p0, u, -1.6), _add(p0, u, 1.6), _add(_add(p0, u, 1.6), n, w), _add(_add(p0, u, -1.6), n, w)])
-        k = k + prism(rib, Y.RING_Z[1][1] - 0.5, Y.RING_Z[0][0] + 0.5, spline=False)
-    k = k + prism(pad, Y.RING_Z[1][0], Y.RING_Z[0][1], spline=False)
+    k = k + prism(unary_union([band, pad]), Y.RING_Z[1][0], Y.RING_Z[0][1], spline=False)
     return finish_claw(k, side)
 
 
@@ -355,7 +349,7 @@ PHC = phi_close()
 Y.PHI_T = (PHI_OPEN, PHC)
 Y.TIP_T = _add(vj_geom()[1], _u(-PHC), PAD_L / 2)                  # middle of the pad's face
 Y.XB = vj_grip(65.0)[1]
-Y.OPTIONS["teeth"] = (Y.PHI_T, (PHI_OPEN, vj_grip(110)[0], vj_grip(89)[0], vj_grip(65)[0], vj_grip(40)[0], 0.0, PHC))
+Y.OPTIONS["teeth"] = (Y.PHI_T, (PHI_OPEN, vj_grip(66)[0], vj_grip(59)[0], vj_grip(48)[0], vj_grip(44)[0], 0.0, PHC))
 _check_tasks = Y.check_tasks
 
 
@@ -372,7 +366,7 @@ def check_tasks():
 Y.check_tasks = check_tasks
 
 
-def grip_table(Ds=(36, 40, 45, 50, 55, 58, 60, 65, 66, 70, 75, 80, 85, 89, 95, 100, 105, 110)):
+def grip_table(Ds=(44, 46, 47, 48, 50, 52, 55, 58, 59, 60, 61, 62, 64, 65, 66)):
     """For each diameter: claw angle, object centre, and a plan check at that angle - the object touches both faces of
     both V's, nothing else of either claw, and it slid in through the open jaws."""
     band, pad, ribs, arm = vj_plans()

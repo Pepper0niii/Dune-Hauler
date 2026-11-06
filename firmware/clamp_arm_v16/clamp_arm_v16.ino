@@ -7,14 +7,15 @@
 // Serial commands (115200 baud), one per line:
 //   Y <deg>    swivel, -90..90        (direct drive: arm angle = servo angle)
 //   L <deg>    arm angle, -45..45     (the gripper stays level at every angle; -35 = pick height)
-//   G <mm>     FINGERTIP opening, 0..110 (toothed jaws: pad opening 0..128)
-//   D <mm>     close on a round object of this diameter. Toothed jaws: anything from 36 to 110 mm is centred in the two
-//              V's and squeezed 0.8 mm per side; thinner things go between the fingertip pads with G. Silicone: same as G.
+//   G <mm>     FINGERTIP opening, 0..110 (toothed V-jaws: 0..93)
+//   D <mm>     close on a round object of this diameter. Toothed V-jaws: 44..66 mm (200 ml bottle ~48, 330 ml ~59) is
+//              centred in the two V's and squeezed 0.8 mm per side; thinner things go between the fingertips with G.
+//              Silicone: same as G.
 //   C          mark contact: the camera saw the skins touch the object at the current opening
 //   S <mm>     squeeze each pad this much past the marked contact (camera confirms it)
 //   P          demo pick cycle
 // Example from an AI/vision host: "Y 12" "L -35" "G 80" ... close until skins touch, "C", then "S 2"
-// Toothed jaws, bottle measured by the camera at 89 mm: "L -35" "G 120" (open), drive up, "D 89", "L 10" (lift)
+// Toothed V-jaws, 330 ml bottle: "L -35" "G 93" (open), drive up to it, "D 59", "L 10" (lift). 200 ml: "D 48".
 
 #include <Servo.h>
 
@@ -32,12 +33,12 @@ const int GRIP_ZERO_US = 1500, GRIP_DIR = 1;     // claws at phi = 0: both gripp
 // claw geometry from cad/clamp_arm_v12.py (v13 uses the same claws): the left claw turns about (0, -15.15); its fingertip skin is at
 // (129, -31.5) and its pad skin at (55.5, -32.5) when phi = 0. The right claw mirrors it through the gears.
 // silicone: fingertip skin (129, -31.5), phi -12 .. 14.5.
-// teeth (v16 V jaws): a 120 deg toothed V per claw, apex (66, -22), bisector along +y at phi = 0, faces 36 mm; the
-// fingertip pad face is at (104.17, -4.29) when phi = 0; phi -34 (120 mm mouth) .. 2.36 (pads meet).
+// teeth (v16 V-jaws): a 90 deg toothed V per claw (like a V-block), apex (46, -32), bisector at 88 deg, faces 37 mm;
+// the fingertip face is at (77.04, -7.14) when phi = 0; phi -30 (89 mm mouth) .. 5.34 (fingertips meet).
 const float PIV_Y = -15.15;
-const float TIP_X = TEETH ? 104.17 : 129.0, TIP_Y = TEETH ? -4.29 : -31.5;
-const float PHI_MIN = TEETH ? -34.0 : -12.0, PHI_MAX = TEETH ? 2.36 : 14.5;
-const float VJ_AX = 66.0, VJ_AY = -22.0, VJ_HALF = 60.0;   // V apex and half-angle (deg)
+const float TIP_X = TEETH ? 77.04 : 129.0, TIP_Y = TEETH ? -7.14 : -31.5;
+const float PHI_MIN = TEETH ? -30.0 : -12.0, PHI_MAX = TEETH ? 5.34 : 14.5;
+const float VJ_AX = 46.0, VJ_AY = -32.0, VJ_HALF = 45.0, VJ_BIS = 88.0;   // V apex, half-angle and bisector (deg)
 const float V_SQUEEZE = 0.8;                                 // mm the teeth press into the object, per side
 float gapMax = 110;
 
@@ -61,7 +62,7 @@ float phiForDiameter(float D) {                    // claw angle at which a roun
   float lo = PHI_MIN - 6, hi = PHI_MAX + 6;
   for (int i = 0; i < 40; i++) {
     float mid = 0.5 * (lo + hi), a = radians(mid);
-    float cy = PIV_Y + VJ_AX * sin(a) + (VJ_AY - PIV_Y) * cos(a) + d * cos(a);   // object centre y (0 = on the centre line)
+    float cy = PIV_Y + VJ_AX * sin(a) + (VJ_AY - PIV_Y) * cos(a) + d * sin(radians(VJ_BIS) + a);   // object centre y
     if (cy < 0) lo = mid; else hi = mid;
   }
   return 0.5 * (lo + hi);
@@ -97,7 +98,7 @@ void closeOn(float D) {                  // toothed jaws: centre and squeeze a r
 void pick() {
   moveTo(0, 0, gapMax);
   moveTo(0, -35, gapMax, 45);            // pick pose: gripper level, jaws open
-  if (TEETH) closeOn(65);                // 500 ml bottle
+  if (TEETH) closeOn(59);                // 330 ml bottle
   else moveTo(0, -35, contactMm - 2 * 2.0);   // 2 mm squeeze per pad
   delay(250);
   moveTo(0, 10, gapMm, 35);              // carry

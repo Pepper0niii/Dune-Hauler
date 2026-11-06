@@ -99,8 +99,9 @@ code{font:13px var(--f-mono)}
       <input type="range" id="gap" min="0" max="110" step="0.5" value="100">
     </div>
     <div class="ctl" id="diaCtl" hidden>
-      <label for="dia">Bottle diameter (toothed clamp) <output id="diaOut">65 mm</output></label>
-      <input type="range" id="dia" min="36" max="110" step="1" value="65">
+      <label for="dia">Bottle diameter (toothed V-jaws) <output id="diaOut">59 mm</output></label>
+      <input type="range" id="dia" min="44" max="66" step="1" value="59">
+      <div class="row"><button class="ghost" id="b200" type="button">200 ml · 48 mm</button><button class="ghost" id="b330" type="button">330 ml · 59 mm</button></div>
     </div>
     <div class="ctl">
       <div class="row">
@@ -127,7 +128,7 @@ code{font:13px var(--f-mono)}
         <li><b>Pivots:</b> three clevis joints (S2, G1, G2) and the right claw. Each is a countersunk M3 × 20 through two 3×8×3 bearings pressed into the moving part. The screw is clamped between two cheeks: its head sits in a cone on one cheek, and a nut sits in a hex pocket on the other. Printed 4.4 mm rings on the cheeks touch only the inner rings.</li>
         <li><b>Level gripper:</b> arm and follower are both 100 mm long, 40 mm apart at both ends, so the head never tilts.</li>
         <li><b>Slim:</b> fork plates 3.5 mm, cups 2 mm, cheeks 2.5 mm, the links are I-sections (a solid rim around a windowed web). Sized for a 0.56 kg bottle, so stresses stay under 7 MPa even with the servo stalled.</li>
-        <li><b>Toothed clamp:</b> each jaw is a 120° toothed V on two levels 31 mm apart, plus a flat toothed fingertip pad. The two V's centre any round thing from 36 to 110 mm (a slim can, a 500 ml bottle, a 1.5 l bottle) on four lines per level. The pads pinch anything smaller, from a 12 mm cube to a card, and a notch in each pad holds pens and cables. Move the diameter slider to try sizes.</li>
+        <li><b>Toothed V-jaws:</b> the standard way to grip round parts: two V-shaped fingers facing each other, like a machinist's V-block. Each claw is one solid toothed 90° V, 37 mm tall, with a flat toothed fingertip. It centres any bottle from 44 to 66 mm on four lines: a 200 ml bottle (46–50 mm) or a 330 ml bottle (58–61 mm). The fingertips pinch smaller things. Try both sizes with the buttons.</li>
         <li><b>Gripper:</b> two claws with toothed knuckles. The left one is screwed to the grip servo's output disc from below (4 × M3 × 12). The right one turns on two 3×8×3 bearings, one in the bottom and one in the top of its knuckle. It sits between the head's column and a thin lower arm.</li>
         <li><b>Loose gearing:</b> each claw's teeth are 0.25 mm thinner and the knuckles sit 0.3 mm further apart than a tight mesh, about 0.7 mm of backlash in total (v9 had 0.24). Resin teeth print a little fat, so this is what turns freely.</li>
         <li><b>Hardware, all from Voltaat (online):</b> 8 × 3×8×3 bearings (QAR 3 each), M3 flat-head screws in 5-piece packs (8, 12 and 20 mm, QAR 1 a pack), and M3 nuts in 5-piece packs. About QAR 33 in all, with no washers. You need a Phillips screwdriver.</li>
@@ -215,7 +216,7 @@ const headOrigin = th => { const t = th*D2R; return [M.ARM_L*Math.cos(t) - M.G1H
 const TIP = () => opt === 'teeth' ? M.TIP_T : M.TIP_PT, RNG = () => opt === 'teeth' ? M.PHI_T : M.PHI_RANGE;
 function tipGap(phi){ const a = phi*D2R, P = M.PA, T = TIP(); return -2*(P[1] + (T[0]-P[0])*Math.sin(a) + (T[1]-P[1])*Math.cos(a)); }
 function phiFor(g){ let lo = RNG()[0], hi = RNG()[1]; for (let i=0;i<40;i++){ const m=(lo+hi)/2; if (tipGap(m) > g) lo = m; else hi = m; } return (lo+hi)/2; }
-let dia = 65;
+let dia = 59;
 function phiForD(D){ const v = M.VJAW, P = M.PA, al = v.al*D2R, d = D/2/Math.sin(al), ax = v.apex[0]-P[0], ay = v.apex[1]-P[1];
   let lo = v.phi_open - 6, hi = v.phi_close + 6;
   for (let i=0;i<60;i++){ const m = (lo+hi)/2, a = m*D2R, cy = P[1] + ax*Math.sin(a) + ay*Math.cos(a) + d*Math.sin(v.thb*D2R + a); if (cy < 0) lo = m; else hi = m; }
@@ -328,7 +329,9 @@ $('gap').oninput = e => { stop(); gap = +e.target.value; pose(); };
 document.querySelectorAll('input[name=obj]').forEach(el => el.onchange = () => { stop(); cur = el.value; gap = gapOpen(); placeObject(); pose(); });
 document.querySelectorAll('input[name=grip]').forEach(el => el.onchange = () => { stop(); opt = el.value; jawMeshes.silicone.forEach(m => m.visible = opt === 'silicone'); jawMeshes.teeth.forEach(m => m.visible = opt === 'teeth');
   $('diaCtl').hidden = opt !== 'teeth'; $('gap').max = gapOpen() > 110 ? gapOpen() : 110; gap = gapOpen(); sL.scale.y = sR.scale.y = 1; placeObject(); if (M) fill(M.report); pose(); });
-$('dia').oninput = e => { stop(); dia = +e.target.value; $('diaOut').textContent = dia + ' mm'; gap = gapOpen(); placeObject(); pose(); };
+function setDia(v){ stop(); dia = v; $('dia').value = v; $('diaOut').textContent = dia + ' mm'; gap = gapOpen(); placeObject(); pose(); }
+$('dia').oninput = e => setDia(+e.target.value);
+$('b200').onclick = () => setDia(48); $('b330').onclick = () => setDia(59);
 $('showServo').onchange = e => { servos.forEach(s => s.visible = e.target.checked); applyDesign(); };
 function applyDesign(){ const a = $('swivel').checked; swivelParts.forEach(m => m.visible = a); fixedParts.forEach(m => m.visible = !a);
   if (!$('showServo').checked) servos.forEach(s => s.visible = false); else if (!a) servos[0].visible = false;

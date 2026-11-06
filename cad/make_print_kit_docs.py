@@ -22,9 +22,9 @@ INFO = {
     "gripper_silicone/jaw_right.stl": ("SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
     "gripper_silicone/FLEX_left.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "gripper_silicone/FLEX_right.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
-    "gripper_teeth/jaw_left.stl": ("TOOTHED V CLAMP - left jaw: a 120° toothed V on two levels plus a toothed fingertip pad with a pen notch. With jaw_right it centres any round object from 36 to 110 mm and pinches smaller things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
+    "gripper_teeth/jaw_left.stl": ("TOOTHED V-JAW - left: one solid toothed 90° V-block (37 mm tall) and a flat toothed fingertip. With jaw_right it centres any bottle from 44 to 66 mm (200 ml and 330 ml) and the fingertips pinch smaller things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
                                    "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean"),
-    "gripper_teeth/jaw_right.stl": ("TOOTHED V CLAMP - right jaw, mirror of jaw_left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
+    "gripper_teeth/jaw_right.stl": ("TOOTHED V-JAW - right, mirror of jaw_left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
 ORDER = list(INFO)
 HINT = {  # support notes for the pre-oriented files
@@ -104,7 +104,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "- From the servo box: each disc's own centre screw.",
           "- Optional: a little PTFE dry lube or silicone grease on the claw teeth.",
           f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v16/clamp_arm_v16.ino` "
-          f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`, and `TEETH = true` if you fit the toothed clamp; then `D 89` closes on an 89 mm bottle, anything from 36 to 110 mm)"]
+          f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`, and `TEETH = true` if you fit the toothed clamp; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)"]
     steps = ["1. **Bearings:** press one 3×8×3 into each side of every boss: both ends of the follower and the arm's G1 boss (each boss takes 2), "
              "and jaw_right (one into the bottom of the knuckle, one into the top). Push them in straight against the shoulder with a flat screwdriver handle; a drop of CA glue if one is loose.",
              "2. **Centre every servo** (1500 µs), then fit both discs on each one with their centre screws."]
@@ -131,7 +131,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
          "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
          "Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.", "",
          "**Pick ONE gripper**: print `tough_resin/` plus EITHER `gripper_silicone/` (pads + long fingers, camera-readable squeeze) "
-         "OR `gripper_teeth/` (rigid toothed V clamp: any bottle or can from 36 to 110 mm, small things between the pads, no silicone). Both use the same head, knuckles and hardware.", "",
+         "OR `gripper_teeth/` (rigid toothed V-jaws for 200 ml and 330 ml bottles, 44-66 mm, small things between the fingertips, no silicone). Both use the same head, knuckles and hardware.", "",
          "| # | File | Resin | Size (mm) | What it is | Orientation |", "|---|---|---|---|---|---|"]
     for i, r in enumerate(rows, 1):
         L.append(f"| {i} | `{r['file']}` | {'TR300' if r['resin'] == 'tough' else 'Tenacious Flex'} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")
