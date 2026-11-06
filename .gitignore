@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 print_kit_v*.zip
 out_v*/_check_parts/
+out_v*/viewer/*.stl
+out_v*/*.step
