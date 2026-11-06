@@ -151,14 +151,14 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - left: a curved toothed finger; the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
-   "orientation": "pre-oriented (y 45\u00b0), 84.3 mm tall: import as is; supports on the outer face; keep the teeth clean",
+   "purpose": "CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
+   "orientation": "pre-oriented (y 45\u00b0), 81.7 mm tall: import as is; supports on the outer face; keep the teeth clean",
    "watertight": true,
-   "volume_cm3": 24.43,
+   "volume_cm3": 11.02,
    "size_mm": [
-    70.2,
+    69.7,
     41.9,
-    84.3
+    81.7
    ]
   },
   {
@@ -166,13 +166,13 @@
    "quantity": 1,
    "resin": "tough",
    "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)",
-   "orientation": "pre-oriented (y 45\u00b0), 85.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
+   "orientation": "pre-oriented (y 45\u00b0), 82.7 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 24.66,
+   "volume_cm3": 11.27,
    "size_mm": [
-    71.1,
+    70.7,
     41.6,
-    85.2
+    82.7
    ]
   }
  ],

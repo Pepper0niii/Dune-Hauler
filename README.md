@@ -34,7 +34,14 @@ Tool: a long Phillips #1, for example the [Stanley PH1 × 150 mm](https://alanna
 
 The toothed gripper is now a pair of crab claws: two curved pincer fingers with teeth along the inside and pointed tips that meet. Inside each finger the teeth form a 90° V, the standard shape for gripping round parts (two V-shaped fingers facing each other, like a machinist's V-block). The bottle is held on four lines and centred, so one claw shape fits both sizes.
 
-- **Each claw:** one curved finger, 18 mm tall, with S-diamond windows in its back. No rings, ribs or second level.
+- **Each claw:** one curved finger, built light. The finger is hollow:
+  - the toothed wall (3.3 mm) and the fingertip run its full 15 mm height;
+  - they are joined by 1.8 mm top and bottom skins cut with S-diamond windows, and four slim posts along the curved back;
+  - the palm and the gear disc have the same windows.
+
+  Each claw is **11.0 cm³ (about 13 g of TR300)**, down from 24.4 cm³. The whole crab-claw build needs 92 cm³ of TR300, less than the silicone build (111 cm³). No rings, ribs or second level.
+
+  ![light crab claw](docs/v16_crab_light.png)
 - **Sizes:** it centres anything from 44 to 66 mm. That covers 200 ml bottles (46–50 mm), 330 ml bottles (58–61 mm) and 65 mm cans. The tips pinch anything smaller and meet when fully closed (claw angle +5.34°).
 - **Open:** -30°, about 93 mm between the tips.
 - **Firmware:** `D 48` grips a 200 ml bottle and `D 59` a 330 ml bottle. It closes to the diameter minus 0.8 mm per side so the teeth bite.
@@ -81,8 +88,8 @@ The toothed gripper is now a pair of crab claws: two curved pincer fingers with 
   | `tough_resin/pedestal.stl` | y -90°, x 15° | 74.6 mm |
   | `gripper_silicone/jaw_left.stl` | x 30° | 69.6 mm |
   | `gripper_silicone/jaw_right.stl` | x -30° | 69.4 mm |
-  | `gripper_teeth/jaw_left.stl` (crab claw) | y 45° | 84.3 mm |
-  | `gripper_teeth/jaw_right.stl` (crab claw) | y 45° | 85.2 mm |
+  | `gripper_teeth/jaw_left.stl` (crab claw) | y 45° | 81.7 mm |
+  | `gripper_teeth/jaw_right.stl` (crab claw) | y 45° | 82.7 mm |
 
 - **Fits:**
 
