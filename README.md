@@ -2,7 +2,7 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v16 (current):** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers.
+- **v16 (current):** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
   - **Gripper:** each kit has both, silicone or toothed; you print one.
@@ -25,6 +25,49 @@ SmartQat is closed until Saturday, so v16 is re-cut for hardware you can order o
 | M3 hex nuts, 5-pc pack (VT-1327) | 3 packs | 2 packs | [M3 nuts](https://www.voltaat.com/products/m2-m3-m4-nut-5-pcs?variant=39571347964006) | QAR 1 a pack |
 
 Tool: a long Phillips #1, for example the [Stanley PH1 × 150 mm](https://alannabi.qa/product/stanley-powerful-phillips-screwdriver-ph1x150mm/) from Al Annabi Electronics (QR 16). Al Annabi stocks no ball bearings and no loose M3 screws or nuts, and its M3 screw-and-washer kit is out of stock, so all the hardware comes from Voltaat.
+
+### Ready to print: measurements, shrinkage, assembly guide
+
+![assembly guide, step 6](docs/v16_assembly.png)
+
+- **3D assembly guide** (`viewer/assembly_v16.html`): every step animated, with each bearing, screw and nut drawn at its real size and place. It also has the parts list, the fits table and a shrinkage calculator.
+- **Shrinkage:** Phrozen doesn't publish a TR300 shrinkage figure, so `fit_test` is now a calibration coupon. Crossbar to block end is drawn 62.00 mm (X/Y); outside of the gauge pads is 56.60 mm (Z). Measure, then set the slicer scale to drawn / measured × 100 %.
+- **Fit choices on the coupon:** bearing pockets 8.05 / 8.15 / 8.25, nut pockets 5.6 / 5.7 / 5.8, M3 holes 3.3 / 3.4 / 3.5. The parts use the middle size of each. Tell me which one fit and I'll re-export.
+- **Polish:**
+  - 0.4 mm lead-in chamfer on every bearing pocket.
+  - Inner-ring rings reduced to Ø4.2, so they clear the bearing shields.
+  - A vent through the swivel base floor, so it can't form a suction cup.
+- **Pre-oriented STLs:** each file is tilted, with every blind pocket opening upward and its lowest point at z = 0. Import them as they are and auto-support them.
+
+  | File | Tilt | Height |
+  |---|---|---|
+  | `tough_resin/fit_test.stl` | x 90°, x 15° | 60.4 mm |
+  | `tough_resin/arm.stl` | y 30°, x 15° | 87.3 mm |
+  | `tough_resin/follower.stl` | y 30°, x 15° | 63.8 mm |
+  | `tough_resin/head.stl` | y -90°, x 20° | 68.4 mm |
+  | `tough_resin/base.stl` | y -90°, x 15° | 53.9 mm |
+  | `tough_resin/pedestal.stl` | y -90°, x 15° | 74.6 mm |
+  | `gripper_silicone/jaw_left.stl` | x 30° | 69.6 mm |
+  | `gripper_silicone/jaw_right.stl` | x -30° | 69.4 mm |
+  | `gripper_teeth/jaw_left.stl` | x 30° | 56.1 mm |
+  | `gripper_teeth/jaw_right.stl` | x -30° | 55.9 mm |
+
+- **Fits:**
+
+  | Interface | Printed | Takes | Note |
+  |---|---|---|---|
+  | Bearing pocket | Ø8.15 x 3.0 deep, 0.4 mm lead-in | 3x8x3 bearing, Ø8.00 x 3 | light press; fit_test 1-3 notches = 8.05 / 8.15 / 8.25 |
+  | Bore between bearings | Ø6.6 | outer ring ID ~6.7 | clears the shields, stops the outer rings |
+  | Inner-ring rings | Ø4.2 x 0.2 high | inner ring ~Ø4.4-5 | press only the inner ring |
+  | Side gap at every pivot | 0.2 mm |  | moving part never rubs the cheek |
+  | M3 clearance hole | Ø3.4 | M3 screw Ø3.0 | fit_test rows: 3.3 / 3.4 / 3.5 |
+  | Countersink | Ø6.3 top, 90° | flat head Ø5.5-6.0 | head sits flush |
+  | Nut pocket | 5.7 across flats x 2.6 deep | M3 nut 5.5 AF x 2.4 | fit_test rows: 5.6 / 5.7 / 5.8 |
+  | Servo cup | 40.4 x 20.4 | RDS3225 case 40 x 20 | 0.2 mm per side |
+  | Disc gauge, inside | 51.60 | servo disc face to disc face | must match your servo |
+  | Gear mesh | teeth 0.25 thin, centres +0.3 |  | about 0.7 mm backlash |
+
+- **Checks:** 754 part pairs, **0 collisions**; 42 screw paths, **0 blocked**.
 
 ### What changed
 

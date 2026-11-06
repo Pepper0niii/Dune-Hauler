@@ -1,0 +1,176 @@
+{
+ "tough_resin/fit_test.stl": {
+  "rotations": [
+   [
+    "x",
+    90
+   ],
+   [
+    "x",
+    15
+   ]
+  ],
+  "height_mm": 60.4,
+  "footprint_mm": [
+   81.0,
+   35.9
+  ],
+  "max_layer_area_mm2": 503,
+  "watertight": true
+ },
+ "tough_resin/arm.stl": {
+  "rotations": [
+   [
+    "y",
+    30
+   ],
+   [
+    "x",
+    15
+   ]
+  ],
+  "height_mm": 87.3,
+  "footprint_mm": [
+   119.8,
+   38.7
+  ],
+  "max_layer_area_mm2": 340,
+  "watertight": true
+ },
+ "tough_resin/follower.stl": {
+  "rotations": [
+   [
+    "y",
+    30
+   ],
+   [
+    "x",
+    15
+   ]
+  ],
+  "height_mm": 63.8,
+  "footprint_mm": [
+   102.9,
+   27.9
+  ],
+  "max_layer_area_mm2": 117,
+  "watertight": true
+ },
+ "tough_resin/head.stl": {
+  "rotations": [
+   [
+    "y",
+    -90
+   ],
+   [
+    "x",
+    20
+   ]
+  ],
+  "height_mm": 68.4,
+  "footprint_mm": [
+   75.0,
+   53.1
+  ],
+  "max_layer_area_mm2": 856,
+  "watertight": true
+ },
+ "tough_resin/base.stl": {
+  "rotations": [
+   [
+    "y",
+    -90
+   ],
+   [
+    "x",
+    15
+   ]
+  ],
+  "height_mm": 53.9,
+  "footprint_mm": [
+   123.4,
+   50.3
+  ],
+  "max_layer_area_mm2": 861,
+  "watertight": true
+ },
+ "tough_resin/pedestal.stl": {
+  "rotations": [
+   [
+    "y",
+    -90
+   ],
+   [
+    "x",
+    15
+   ]
+  ],
+  "height_mm": 74.6,
+  "footprint_mm": [
+   57.0,
+   67.6
+  ],
+  "max_layer_area_mm2": 618,
+  "watertight": true
+ },
+ "gripper_silicone/jaw_left.stl": {
+  "rotations": [
+   [
+    "x",
+    30
+   ]
+  ],
+  "height_mm": 69.6,
+  "footprint_mm": [
+   92.9,
+   50.7
+  ],
+  "max_layer_area_mm2": 541,
+  "watertight": true
+ },
+ "gripper_silicone/jaw_right.stl": {
+  "rotations": [
+   [
+    "x",
+    -30
+   ]
+  ],
+  "height_mm": 69.4,
+  "footprint_mm": [
+   94.3,
+   50.4
+  ],
+  "max_layer_area_mm2": 541,
+  "watertight": true
+ },
+ "gripper_teeth/jaw_left.stl": {
+  "rotations": [
+   [
+    "x",
+    30
+   ]
+  ],
+  "height_mm": 56.1,
+  "footprint_mm": [
+   101.7,
+   38.2
+  ],
+  "max_layer_area_mm2": 439,
+  "watertight": true
+ },
+ "gripper_teeth/jaw_right.stl": {
+  "rotations": [
+   [
+    "x",
+    -30
+   ]
+  ],
+  "height_mm": 55.9,
+  "footprint_mm": [
+   103.1,
+   38.2
+  ],
+  "max_layer_area_mm2": 477,
+  "watertight": true
+ }
+}

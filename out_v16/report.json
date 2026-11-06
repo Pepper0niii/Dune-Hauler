@@ -781,54 +781,6 @@
    {
     "kind": "grip",
     "opt": "teeth",
-    "param": 5.0,
-    "a": "head",
-    "b": "grip_servo",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
-    "param": 5.0,
-    "a": "head",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
-    "param": 5.0,
-    "a": "head",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
-    "param": 5.0,
-    "a": "grip_servo",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
-    "param": 5.0,
-    "a": "grip_servo",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
-    "param": 5.0,
-    "a": "jaw_l",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "grip",
-    "opt": "teeth",
     "param": 0.0,
     "a": "head",
     "b": "grip_servo",
@@ -903,6 +855,54 @@
     "opt": "teeth",
     "param": 0.0,
     "a": "bottle",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "head",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "head",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "head",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "grip_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "grip_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "grip",
+    "opt": "teeth",
+    "param": 5.0,
+    "a": "jaw_l",
     "b": "jaw_r",
     "mm3": 0
    },
@@ -4439,6 +4439,138 @@
     "kind": "lift",
     "opt": "teeth",
     "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "arm",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "follower",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "arm",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "follower",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     -35.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
      -45.0,
      "base"
     ],
@@ -4803,138 +4935,6 @@
     "opt": "teeth",
     "param": [
      -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "arm",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "follower",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "head",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "grip_servo",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "arm",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "follower",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "head",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "grip_servo",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     -35.0,
      "base"
     ],
     "a": "arm",
@@ -5429,6 +5429,138 @@
     "kind": "lift",
     "opt": "teeth",
     "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "arm",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "follower",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "base_fixed",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "arm",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "follower",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "head",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "grip_servo",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "jaw_l",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
+     25.0,
+     "base_fixed"
+    ],
+    "a": "lift_servo",
+    "b": "jaw_r",
+    "mm3": 0
+   },
+   {
+    "kind": "lift",
+    "opt": "teeth",
+    "param": [
      0.0,
      "base"
     ],
@@ -5785,138 +5917,6 @@
      "base"
     ],
     "a": "yaw_servo",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "arm",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "follower",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "head",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "grip_servo",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "base_fixed",
-    "b": "jaw_r",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "arm",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "follower",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "head",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "grip_servo",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
-    "b": "jaw_l",
-    "mm3": 0
-   },
-   {
-    "kind": "lift",
-    "opt": "teeth",
-    "param": [
-     25.0,
-     "base_fixed"
-    ],
-    "a": "lift_servo",
     "b": "jaw_r",
     "mm3": 0
    },
@@ -7912,11 +7912,11 @@
    "jaw_l": 20.72,
    "jaw_r": 20.98,
    "jaw_l_t": 11.11,
-   "jaw_r_t": 11.38,
-   "base": 20.79,
-   "base_fixed": 15.97,
+   "jaw_r_t": 11.37,
+   "base": 20.78,
+   "base_fixed": 15.96,
    "pedestal": 12.52,
-   "fit_test": 4.49,
+   "fit_test": 5.51,
    "flex_l": 22.05
   },
   "v13_volumes_cm3": {
@@ -7962,7 +7962,7 @@
   ],
   "part_size_mm": {
    "tough_resin/fit_test.stl": [
-    69.0,
+    81.0,
     56.6,
     22.0
    ],

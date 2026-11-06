@@ -476,9 +476,9 @@ ORIENT = {  # kit file -> rotations (axis, deg) applied in order to the exported
     "tough_resin/base.stl": [("y", -90), ("x", 15)],
     "tough_resin/pedestal.stl": [("y", -90), ("x", 15)],
     "gripper_silicone/jaw_left.stl": [("x", 30)],
-    "gripper_silicone/jaw_right.stl": [("x", 30)],
+    "gripper_silicone/jaw_right.stl": [("x", -30)],              # mirror of jaw_left: knuckle up
     "gripper_teeth/jaw_left.stl": [("x", 30)],
-    "gripper_teeth/jaw_right.stl": [("x", 30)],
+    "gripper_teeth/jaw_right.stl": [("x", -30)],              # mirror of jaw_left: knuckle up
 }
 
 
@@ -489,8 +489,9 @@ def orient_kits():
     import numpy as np
     import trimesh
     ax = {"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}
-    info = {}
+    allinfo = {}
     for kit in ("with_swivel", "no_swivel"):
+        info = allinfo[kit] = {}
         d = os.path.join(Y.ROOT, "print_kit", kit)
         for rel, rots in ORIENT.items():
             fp = os.path.join(d, rel)
@@ -508,13 +509,13 @@ def orient_kits():
                 s = m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
                 if s is not None:
                     try:
-                        areas.append(float(s.to_planar()[0].area))
+                        areas.append(float(sum(p.area for p in s.to_2D()[0].polygons_full)))
                     except Exception:
                         pass
             info[rel] = {"rotations": rots, "height_mm": round(h, 1), "footprint_mm": [round(float(x), 1) for x in m.extents[:2]],
                          "max_layer_area_mm2": round(max(areas), 0) if areas else None, "watertight": bool(m.is_watertight)}
         json.dump(info, open(os.path.join(d, "orientation.json"), "w"), indent=1)
-    return info
+    return allinfo["with_swivel"]
 
 
 if __name__ == "__main__":

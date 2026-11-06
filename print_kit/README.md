@@ -1,4 +1,4 @@
-# Print kits (v16)
+# Print kits (v16, pre-oriented)
 
 | Folder | Build | Servos |
 |---|---|---|
@@ -12,3 +12,5 @@ Each kit has:
 - `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware by length, printer-session prompt) and `manifest.json`.
 
 Hardware: ONE online shop, Voltaat (voltaat.com, Doha): 8 × 3×8×3 bearings, M3 countersunk (flat-head) screws in 8 / 12 / 20 mm 5-piece packs, M3 nuts in 5-piece packs - about QAR 33. No washers. Print `fit_test` first.
+
+The STLs are **pre-oriented** for resin printing (see each kit's `orientation.json`): import them as they are and add auto supports. Print `fit_test` first and calibrate shrinkage (PRINT_LIST.md, section 1). 3D assembly guide:  (`viewer/assembly_v16.html`).

@@ -8,31 +8,51 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 
 | # | File | Resin | Size (mm) | What it is | Orientation |
 |---|---|---|---|---|---|
-| 1 | `tough_resin/fit_test.stl` | TR300 | 69.0 × 56.6 × 22.0 | PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v16 uses 2 notches), and a block with a nut pocket + countersink | fork pads flat on the plate, on 3-5 mm supports |
-| 2 | `tough_resin/base.stl` | TR300 | 49.0 × 46.0 × 66.8 | shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car | floor down, tilt 10-15 deg, keep supports out of the cup and the clevis |
-| 3 | `tough_resin/arm.stl` | TR300 | 118.5 × 24.0 × 61.6 | main link: fork on BOTH lift-servo discs (4 x countersunk M3 x 8 each, in a hub ring) -> I-section beam with diamond windows -> G1 boss with 2 x 3x8x3 bearings | lying flat as exported, tilt 15 deg |
-| 4 | `tough_resin/follower.stl` | TR300 | 113.0 × 13.0 × 10.0 | parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end | lying flat as exported |
-| 5 | `tough_resin/head.stl` | TR300 | 64.0 × 53.1 × 75.0 | gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right (column with a nut slot above, thin lower arm below) | cup opening up, tilt 15-30 deg; keep supports off the two small rings at jaw_right's pivot |
-| 6 | `gripper_silicone/jaw_left.stl` | TR300 | 92.9 × 56.8 × 51.5 | SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x countersunk M3 x 12 from below), blade for the silicone | knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean |
-| 7 | `gripper_silicone/jaw_right.stl` | TR300 | 94.3 × 56.5 × 51.5 | SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets |
+| 1 | `tough_resin/fit_test.stl` | TR300 | 81.0 × 35.9 × 60.4 | PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v16 uses 2 notches), and a block with a nut pocket + countersink | pre-oriented (x 90°, x 15°), 60.4 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings |
+| 2 | `tough_resin/base.stl` | TR300 | 66.8 × 50.3 × 53.9 | shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car | pre-oriented (y -90°, x 15°), 53.9 mm tall: import as is; keep supports out of the cup and the S2 clevis |
+| 3 | `tough_resin/arm.stl` | TR300 | 119.8 × 38.7 × 87.3 | main link: fork on BOTH lift-servo discs (4 x countersunk M3 x 8 each, in a hub ring) -> I-section beam with diamond windows -> G1 boss with 2 x 3x8x3 bearings | pre-oriented (y 30°, x 15°), 87.3 mm tall: import as is; supports off the hub faces and the G1 pockets |
+| 4 | `tough_resin/follower.stl` | TR300 | 102.9 × 27.9 × 63.8 | parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end | pre-oriented (y 30°, x 15°), 63.8 mm tall: import as is; supports off the bearing pockets |
+| 5 | `tough_resin/head.stl` | TR300 | 75.0 × 53.1 × 68.4 | gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right (column with a nut slot above, thin lower arm below) | pre-oriented (y -90°, x 20°), 68.4 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup |
+| 6 | `gripper_silicone/jaw_left.stl` | TR300 | 92.9 × 50.7 × 69.6 | SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x countersunk M3 x 12 from below), blade for the silicone | pre-oriented (x 30°), 69.6 mm tall: import as is; supports on the outer face; keep the teeth and the blade groove clean |
+| 7 | `gripper_silicone/jaw_right.stl` | TR300 | 94.3 × 50.4 × 69.4 | SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | pre-oriented (x -30°), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 | 8 | `gripper_silicone/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
 | 9 | `gripper_silicone/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 10 | `gripper_teeth/jaw_left.stl` | TR300 | 101.7 × 39.4 × 42.0 | TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below) | knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean |
-| 11 | `gripper_teeth/jaw_right.stl` | TR300 | 103.1 × 39.1 × 42.0 | TOOTHED CLAMP - right jaw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets |
+| 10 | `gripper_teeth/jaw_left.stl` | TR300 | 101.7 × 38.2 × 56.1 | TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below) | pre-oriented (x 30°), 56.1 mm tall: import as is; supports on the outer face; keep the teeth clean |
+| 11 | `gripper_teeth/jaw_right.stl` | TR300 | 103.1 × 38.2 × 55.9 | TOOTHED CLAMP - right jaw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | pre-oriented (x -30°), 55.9 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 
-One of each. Resin including supports: silicone gripper build about 123 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 99 ml TR300 and no silicone.
+One of each. Resin including supports: silicone gripper build about 124 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 100 ml TR300 and no silicone.
 
-## 1. Fit test first (15 minutes)
+## 1. Fit test and shrinkage calibration first (15 minutes)
 
-Print `fit_test`, wash and cure it like the real parts, then:
+Phrozen doesn't publish a shrinkage figure for TR300, so measure your own. Print `fit_test` exactly as the parts will be printed (as oriented in the file, same layer height, wash and 15 min dry cure), then check it with calipers:
 
-- **Nut pocket and countersink** (the small block): an M3 nut must drop into the hex pocket and stay, and a countersunk M3 head must sit flush in the cone. If the nut is loose, glue it in when you assemble; if it won't go in, file the pocket.
-- **Disc gauge:** put both discs on a servo and slide the gauge over it. Both pads must sit flat on both discs with the holes lining up. If the gap is wrong or the holes don't line up, measure your discs (outer face to outer face, and the hole circle) and set `DISC_FACE` and `DISC_HOLE_R` at the top of `cad/clamp_arm_v13.py` (v16 uses them), then run `python cad/clamp_arm_v16.py`. The 4 gauge holes have the same cones as the parts: try an M3 × 8.
-- **Bearing pockets:** push a 3×8×3 into each. v16 is drawn for the **2-notch** pocket (8.15 mm). If that one is too loose or too tight, set `BRG_D` at the top of `cad/clamp_arm_v16.py` to the one that is a firm push.
+- **Shrinkage, X/Y:** crossbar back face to the end of the block is drawn **62.00 mm**. If you measure M, set the slicer's X and Y scale to 62.00 / M × 100 %.
+- **Shrinkage, Z:** the outside of the two gauge pads is drawn **56.60 mm**. If you measure M, set Z scale = 56.60 / M × 100 %.
+- **Disc gauge:** the pads are 51.60 mm apart inside. Put both discs on a servo and slide the gauge over them: both pads must sit flat with the 4 holes lining up. Try an M3 × 8 in a hole: the head sits flush in the cone.
+- **Bearing pockets** (1-3 notches = 8.05 / 8.15 / 8.25 mm): the parts use the **2-notch** pocket. Push a 3×8×3 into each with a flat screwdriver handle and note the one that is a firm push.
+- **Nut pockets** (1-3 dimples = 5.6 / 5.7 / 5.8 mm across flats): the parts use **5.7**. A nut must drop in and stay.
+- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.
+
+If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v16.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.
 
 ## 2. Print
 
-The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no supports).
+**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. Import them without rotating, add auto supports (medium), and follow the support note in the table. The two `FLEX_*` pieces go on their own plate (upright, no supports).
+
+## Measurements and fits
+
+| Interface | Printed | Takes | Note |
+|---|---|---|---|
+| Bearing pocket | Ø8.15 x 3.0 deep, 0.4 mm lead-in | 3x8x3 bearing, Ø8.00 x 3 | light press; fit_test 1-3 notches = 8.05 / 8.15 / 8.25 |
+| Bore between bearings | Ø6.6 | outer ring ID ~6.7 | clears the shields, stops the outer rings |
+| Inner-ring rings | Ø4.2 x 0.2 high | inner ring ~Ø4.4-5 | press only the inner ring |
+| Side gap at every pivot | 0.2 mm |  | moving part never rubs the cheek |
+| M3 clearance hole | Ø3.4 | M3 screw Ø3.0 | fit_test rows: 3.3 / 3.4 / 3.5 |
+| Countersink | Ø6.3 top, 90° | flat head Ø5.5-6.0 | head sits flush |
+| Nut pocket | 5.7 across flats x 2.6 deep | M3 nut 5.5 AF x 2.4 | fit_test rows: 5.6 / 5.7 / 5.8 |
+| Servo cup | 40.4 x 20.4 | RDS3225 case 40 x 20 | 0.2 mm per side |
+| Disc gauge, inside | 51.60 | servo disc face to disc face | must match your servo |
+| Gear mesh | teeth 0.25 thin, centres +0.3 |  | about 0.7 mm backlash |
 
 ## 3. Assembly
 
@@ -44,6 +64,8 @@ The TR300 parts, then the two `FLEX_*` pieces on their own plate (upright, no su
 6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: drop a nut into the slot in the head's column, hold jaw_right between the column and the head's thin lower arm, then push an M3 × 20 up through the lower arm, both bearings and the column, and tighten into the nut. jaw_left: line it up mirror-image to jaw_right (pads parallel, about 65 mm apart) and screw it to the output disc with 4 × M3 × 12 from below.
 7. **Head onto the arm:** nuts in the hex pockets, then M3 × 20 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the follower's bearings, nuts.
 8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.
+
+The 3D assembly guide (`viewer/assembly_v16.html`) shows every one of these steps with each screw, nut and bearing in place.
 
 ## Post-processing
 
@@ -81,6 +103,6 @@ I have a resin (MSLA) 3D printer. Attached is print_kit_v16_no_swivel.zip with S
 2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.
 3. First job: fit_test only, on 3-5 mm supports. Wait for my result before the rest.
 4. Print tough_resin/ plus the gripper folder I choose. TR300 parts and FLEX parts go on SEPARATE plates, as few plates as fit. Do not hollow anything.
-5. Tough parts: orient as manifest.json says and auto-support, with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. FLEX parts: upright on the flat bottom, no supports, rafts off.
+5. Tough parts are pre-oriented: keep their orientation and auto-support (medium), with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. Apply the X/Y and Z scale I give you from the fit test. FLEX parts: upright on the flat bottom, no supports, rafts off.
 6. Slice, show me each plate and its print time, and only send to the printer after I confirm.
 ```
