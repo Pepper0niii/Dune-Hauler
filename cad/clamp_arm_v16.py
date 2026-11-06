@@ -230,8 +230,8 @@ Y.finish_claw = finish_claw
 # short flat toothed fingertip. Sized for 200 ml bottles (46-50 mm) and 330 ml bottles (58-61 mm): it centres anything
 # from 44 to 66 mm, and the fingertips pinch smaller things. Claw frame = left claw at phi 0 (head frame), pivot PA.
 VJ_APEX, VJ_THB, VJ_AL, VJ_L = (46.0, -32.0), 88.0, 45.0, 37.0     # apex, bisector and half-angle (deg), face length
-VJ_TH, VJ_TP, VJ_BAND = 1.3, 3.2, 3.8                               # teeth height / pitch, solid band behind them
-PAD_L, PAD_T, PAD_TH, PAD_TP, NOTCH = 8.0, 5.0, 0.8, 2.4, 0.0       # fingertip (no notch)
+VJ_TH, VJ_TP, VJ_BAND = 1.3, 3.2, 2.0                               # teeth height / pitch, wall behind them (3.3 total)
+PAD_L, PAD_T, PAD_TH, PAD_TP, NOTCH = 8.0, 3.6, 0.8, 2.4, 0.0       # fingertip (no notch)
 VJ_RANGE = (44, 66)                                                 # diameters it centres
 PHI_OPEN = -30.0
 
@@ -330,7 +330,8 @@ def vj_plans():
     return band, pad, ribs, arm
 
 
-FINGER_Z = (-15.0, 3.0)          # crab finger height (the knuckle stays z -3..8)
+FINGER_Z = (-12.0, 3.0)          # crab finger height (the knuckle stays z -3..8)
+SKIN = 1.8                        # top and bottom skins of the hollow finger
 Y.RING_Z = ((-3.0, 3.0), (FINGER_Z[0], FINGER_Z[0] + 6.0))
 PALM_R = 14.0                     # inside this radius from the pivot the claw stays thin (head's lower arm, gears)
 
@@ -340,6 +341,10 @@ def _mid(p, q):
 
 
 def crab_body():
+    return crab_outline()[0]
+
+
+def crab_outline():
     """Outline of one crab finger (LEFT claw, phi 0): a curved shell, thick at the base, bulging behind the V and
     tapering to the fingertip, joined to the knuckle by a palm. The toothed V and fingertip are its inner edge."""
     a, f0, r0, uf, ur = vj_geom()
@@ -368,23 +373,52 @@ def crab_body():
     palm = MultiPoint([(Y.PA[0] + 10 * math.cos(t), Y.PA[1] + 10 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)] +
                       [(pc[0] + 5 * math.cos(t), pc[1] + 5 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)]).convex_hull
     body = unary_union([shell, palm]).buffer(2.5, join_style=1).buffer(-2.5, join_style=1)
-    return body.buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+    return body.buffer(-1.5, join_style=1).buffer(1.5, join_style=1), arc, (ux, uy)
+
+
+def prisms(geom, z0, z1):
+    """Extrude a Polygon or every piece of a MultiPolygon."""
+    out = None
+    for g in getattr(geom, "geoms", [geom]):
+        if g.area < 0.05:
+            continue
+        p = prism(g, z0, z1, spline=False)
+        out = p if out is None else out + p
+    return out
 
 
 def make_claw_teeth(side):
-    """Crab claw: one curved finger - toothed V inside, flat toothed fingertip, a few windows in the thick shell;
-    thin at the palm, full height (z -24..3) beyond it."""
+    """Light crab claw. The finger is hollow: the toothed V wall and the fingertip run full height (z -12..3), joined
+    by a 1.8 mm top skin and bottom skin cut with S-diamond windows and by slim posts along the curved back. The
+    palm and the knuckle's root disc get the same windows, around the gear teeth, the hub and the screw bosses."""
     k = Y.knuckle()
     band, pad, ribs, arm = vj_plans()
-    body = crab_body()
+    body, arc, cen = crab_outline()
     palm_c = circ(Y.PA[0], Y.PA[1], PALM_R)
-    tall = unary_union([body.difference(palm_c), band, pad])
-    keep = unary_union([band.buffer(1.4), pad.buffer(1.8), circ(Y.PA[0], Y.PA[1], PALM_R + 3)])
-    for w in PT.s_diamond(tall, keep, pitch=8.5, web=2.4, rim=2.2, angle=60, amp=0.06, round_r=1.4, min_area=9):
-        tall = tall.difference(w)
+    # posts along the back, 2 mm in from the edge
+    posts = []
+    for f in (0.30, 0.50, 0.68, 0.84):
+        p = arc[int(f * (len(arc) - 1))]
+        d = math.dist(p, cen)
+        q = (p[0] + (cen[0] - p[0]) / d * 2.2, p[1] + (cen[1] - p[1]) / d * 2.2)
+        posts.append(circ(q[0], q[1], 1.5))
+    walls = unary_union([band, pad] + posts)
+    tall = body.difference(palm_c)
+    keep = unary_union([band.buffer(0.4), pad.buffer(0.6)] + [pp.buffer(0.9) for pp in posts] + [palm_c.buffer(1.5)])
+    skin = tall
+    for w in PT.s_diamond(tall, keep, pitch=7.0, web=1.8, rim=2.0, angle=60, amp=0.06, round_r=1.2, min_area=6):
+        skin = skin.difference(w)
+    z0, z1 = FINGER_Z
+    k = k + prisms(skin, z0, z0 + SKIN) + prisms(skin, z1 - SKIN, z1)
+    k = k + prisms(walls, z0, z1)
+    # palm (z -3..3) and knuckle root disc (z 0..8): windows straight through both
     thin = unary_union([body.intersection(palm_c.buffer(0.5)), circ(Y.PA[0], Y.PA[1], 9.0)])
-    k = k + prism(thin, -3.0, 3.0, spline=False)
-    k = k + prism(tall, *FINGER_Z, spline=False)
+    k = k + prisms(thin, -3.0, 3.0)
+    hub = unary_union([thin, circ(Y.PA[0], Y.PA[1], Y.ROOT_R)])
+    hkeep = unary_union([W.sector(Y.PA, 30, 90 - 64, 90 + 64), circ(Y.PA[0], Y.PA[1], 6.8)] +
+                        [circ(x, y, 4.4) for x, y in disc_pts(*Y.PA)] + [tall.buffer(1.5)])
+    for w in PT.s_diamond(hub, hkeep, pitch=6.5, web=1.8, rim=1.8, angle=60, amp=0.06, round_r=1.0, min_area=5):
+        k = k - prism(w, -4.0, Y.GEAR_T + 1.0, spline=False)
     return finish_claw(k, side)
 
 

@@ -22,7 +22,7 @@ INFO = {
     "gripper_silicone/jaw_right.stl": ("SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
     "gripper_silicone/FLEX_left.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "gripper_silicone/FLEX_right.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
-    "gripper_teeth/jaw_left.stl": ("CRAB CLAW - left: a curved toothed finger; the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
+    "gripper_teeth/jaw_left.stl": ("CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
                                    "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean"),
     "gripper_teeth/jaw_right.stl": ("CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
