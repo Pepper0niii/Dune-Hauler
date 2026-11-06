@@ -691,8 +691,8 @@ ORIENT = {  # kit file -> rotations (axis, deg) applied in order to the exported
     "tough_resin/pedestal.stl": [("y", -90), ("x", 15)],
     "gripper_silicone/jaw_left.stl": [("x", 30)],
     "gripper_silicone/jaw_right.stl": [("x", -30)],              # mirror of jaw_left: knuckle up
-    "gripper_teeth/jaw_left.stl": [("x", 30)],
-    "gripper_teeth/jaw_right.stl": [("x", -30)],              # mirror of jaw_left: knuckle up
+    "gripper_teeth/jaw_left.stl": [("y", 45)],              # crab claw: half the layer area of a 30 deg tilt
+    "gripper_teeth/jaw_right.stl": [("y", 45)],              # crab claw: half the layer area of a 30 deg tilt
 }
 
 

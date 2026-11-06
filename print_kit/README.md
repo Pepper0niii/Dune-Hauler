@@ -8,7 +8,7 @@
 Each kit has:
 - `tough_resin/`: arm, follower, head, base (+ pedestal) and `fit_test` - always print these.
 - **one gripper of your choice**: `gripper_silicone/` (2 claws in TR300 + 2 FLEX pieces in Tenacious Flex) or `gripper_teeth/`
-  (2 toothed jaws in TR300, no silicone). Same head, bearings and screws for both.
+  (2 crab claws in TR300 for 200 ml and 330 ml bottles, 44-66 mm, no silicone). Same head, bearings and screws for both.
 - `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware by length, printer-session prompt) and `manifest.json`.
 
 Hardware: ONE online shop, Voltaat (voltaat.com, Doha): 8 × 3×8×3 bearings, M3 countersunk (flat-head) screws in 8 / 12 / 20 mm 5-piece packs, M3 nuts in 5-piece packs - about QAR 33. No washers. Print `fit_test` first.

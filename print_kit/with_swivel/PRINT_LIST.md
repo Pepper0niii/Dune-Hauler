@@ -4,7 +4,7 @@ All 12 STL files are checked watertight. Units: mm.
 Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.
 Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.
 
-**Pick ONE gripper**: print `tough_resin/` plus EITHER `gripper_silicone/` (pads + long fingers, camera-readable squeeze) OR `gripper_teeth/` (simple rigid toothed bottle clamp, no silicone). Both use the same head, knuckles and hardware.
+**Pick ONE gripper**: print `tough_resin/` plus EITHER `gripper_silicone/` (pads + long fingers, camera-readable squeeze) OR `gripper_teeth/` (rigid crab claws for 200 ml and 330 ml bottles, 44-66 mm, small things between the tips, no silicone). Both use the same head, knuckles and hardware.
 
 | # | File | Resin | Size (mm) | What it is | Orientation |
 |---|---|---|---|---|---|
@@ -18,10 +18,10 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 | 8 | `gripper_silicone/jaw_right.stl` | TR300 | 94.3 × 50.4 × 69.4 | SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | pre-oriented (x -30°), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 | 9 | `gripper_silicone/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
 | 10 | `gripper_silicone/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
-| 11 | `gripper_teeth/jaw_left.stl` | TR300 | 101.7 × 38.2 × 56.1 | TOOTHED CLAMP - left jaw: two toothed C-rings for a 65 mm bottle, front tip pinches small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below) | pre-oriented (x 30°), 56.1 mm tall: import as is; supports on the outer face; keep the teeth clean |
-| 12 | `gripper_teeth/jaw_right.stl` | TR300 | 103.1 × 38.2 × 55.9 | TOOTHED CLAMP - right jaw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | pre-oriented (x -30°), 55.9 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
+| 11 | `gripper_teeth/jaw_left.stl` | TR300 | 70.2 × 41.9 × 84.3 | CRAB CLAW - left: a curved toothed finger; the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below) | pre-oriented (y 45°), 84.3 mm tall: import as is; supports on the outer face; keep the teeth clean |
+| 12 | `gripper_teeth/jaw_right.stl` | TR300 | 71.1 × 41.6 × 85.2 | CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut) | pre-oriented (y 45°), 85.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 
-One of each. Resin including supports: silicone gripper build about 146 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 122 ml TR300 and no silicone.
+One of each. Resin including supports: silicone gripper build about 146 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 155 ml TR300 and no silicone.
 
 ## 1. Fit test and shrinkage calibration first (15 minutes)
 
@@ -94,7 +94,7 @@ The 3D assembly guide (`viewer/assembly_v16.html`) shows every one of these step
   - 4 × M3 × 12 + 4 nuts: the pedestal to the car (heads in the floor's cones, nuts under the car).
 - From the servo box: each disc's own centre screw.
 - Optional: a little PTFE dry lube or silicone grease on the claw teeth.
-- 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v16/clamp_arm_v16.ino` (set `HAS_SWIVEL = true`, and `TEETH = true` if you fit the toothed clamp)
+- 6.0–6.8 V BEC rated at least 8 A; Arduino/ESP32 with `firmware/clamp_arm_v16/clamp_arm_v16.ino` (set `HAS_SWIVEL = true`, and `TEETH = true` if you fit the toothed clamp; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)
 
 ## Prompt for the session that runs the printer
 

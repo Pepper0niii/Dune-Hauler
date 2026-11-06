@@ -5,14 +5,14 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - **v16 (current):** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
-  - **Gripper:** each kit has both, silicone or toothed; you print one.
+  - **Gripper:** each kit has both, silicone or crab claws (200 ml and 330 ml bottles); you print one.
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
 
 ## v16: one online shop (Voltaat), countersunk screws, no washers
 
-![v16](docs/v16_teeth.png)
+![v16 with crab claws](docs/v16_crab.png)
 
 SmartQat is closed until Saturday, so v16 is re-cut for hardware you can order online today. All of it comes from [Voltaat](https://www.voltaat.com) (Doha, delivers in Qatar), about QAR 33:
 
@@ -25,6 +25,38 @@ SmartQat is closed until Saturday, so v16 is re-cut for hardware you can order o
 | M3 hex nuts, 5-pc pack (VT-1327) | 3 packs | 2 packs | [M3 nuts](https://www.voltaat.com/products/m2-m3-m4-nut-5-pcs?variant=39571347964006) | QAR 1 a pack |
 
 Tool: a long Phillips #1, for example the [Stanley PH1 × 150 mm](https://alannabi.qa/product/stanley-powerful-phillips-screwdriver-ph1x150mm/) from Al Annabi Electronics (QR 16). Al Annabi stocks no ball bearings and no loose M3 screws or nuts, and its M3 screw-and-washer kit is out of stock, so all the hardware comes from Voltaat.
+
+### Crab claws for 200 ml and 330 ml bottles
+
+![crab claws on a 330 ml and a 200 ml bottle](docs/v16_crab.png)
+
+![crab claws from above](docs/v16_crab_plan.png)
+
+The toothed gripper is now a pair of crab claws: two curved pincer fingers with teeth along the inside and pointed tips that meet. Inside each finger the teeth form a 90° V, the standard shape for gripping round parts (two V-shaped fingers facing each other, like a machinist's V-block). The bottle is held on four lines and centred, so one claw shape fits both sizes.
+
+- **Each claw:** one curved finger, 18 mm tall, with S-diamond windows in its back. No rings, ribs or second level.
+- **Sizes:** it centres anything from 44 to 66 mm. That covers 200 ml bottles (46–50 mm), 330 ml bottles (58–61 mm) and 65 mm cans. The tips pinch anything smaller and meet when fully closed (claw angle +5.34°).
+- **Open:** -30°, about 93 mm between the tips.
+- **Firmware:** `D 48` grips a 200 ml bottle and `D 59` a 330 ml bottle. It closes to the diameter minus 0.8 mm per side so the teeth bite.
+
+  | Bottle | Claw angle | Tip gap |
+  |---|---|---|
+  | 44 mm | +1.1° | 11.3 mm |
+  | 46 mm | -0.6° | 15.9 mm |
+  | 48 mm | -2.3° | 20.5 mm |
+  | 50 mm | -4.0° | 25.0 mm |
+  | 58 mm | -10.4° | 42.4 mm |
+  | 59 mm | -11.2° | 44.5 mm |
+  | 60 mm | -12.0° | 46.6 mm |
+  | 61 mm | -12.7° | 48.6 mm |
+  | 65 mm | -15.7° | 56.5 mm |
+  | 66 mm | -16.4° | 58.4 mm |
+
+- **Checks:**
+  - Every size from 44 to 66 mm touches both faces of both V's.
+  - Nothing else of either claw touches the bottle.
+  - The bottle slides in through the open jaws.
+  - 762 part pairs, **0 collisions**; 42 screw paths, **0 blocked**.
 
 ### Ready to print: measurements, shrinkage, assembly guide
 
@@ -49,8 +81,8 @@ Tool: a long Phillips #1, for example the [Stanley PH1 × 150 mm](https://alanna
   | `tough_resin/pedestal.stl` | y -90°, x 15° | 74.6 mm |
   | `gripper_silicone/jaw_left.stl` | x 30° | 69.6 mm |
   | `gripper_silicone/jaw_right.stl` | x -30° | 69.4 mm |
-  | `gripper_teeth/jaw_left.stl` | x 30° | 56.1 mm |
-  | `gripper_teeth/jaw_right.stl` | x -30° | 55.9 mm |
+  | `gripper_teeth/jaw_left.stl` (crab claw) | y 45° | 84.3 mm |
+  | `gripper_teeth/jaw_right.stl` (crab claw) | y 45° | 85.2 mm |
 
 - **Fits:**
 
