@@ -29,8 +29,10 @@ import math
 import os
 import sys
 
+import numpy as np
+
 from build123d import Plane, Solid, Pos
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -220,6 +222,180 @@ def finish_claw(k, side):
 
 
 Y.finish_claw = finish_claw
+
+
+# ============================== VERSATILE TOOTHED JAWS ==============================
+# Each claw carries a 120 deg toothed V (two levels, 31 mm apart) and a flat toothed fingertip pad. Two opposed V's
+# centre any round thing: every diameter from 36 to 110 mm is held on 4 lines (8 counting both levels) somewhere in
+# the claws' travel; the pads pinch anything narrower and meet when fully closed; a 90 deg notch in each pad makes a
+# small diamond for pens and cables. Claw frame = left claw at phi 0 (head frame), pivot PA.
+VJ_APEX, VJ_THB, VJ_AL, VJ_L = (66.0, -22.0), 90.0, 60.0, 36.0     # apex, bisector and half-angle (deg), face length
+VJ_TH, VJ_TP, VJ_BAND = 1.3, 3.2, 3.8                               # teeth height / pitch, solid band behind them
+PAD_L, PAD_T, PAD_TH, PAD_TP, NOTCH = 14.0, 6.0, 0.8, 2.4, 4.0      # fingertip pad
+VJ_RANGE = (36, 110)                                                # diameters it centres
+PHI_OPEN = -34.0
+
+
+def _u(deg):
+    return (math.cos(math.radians(deg)), math.sin(math.radians(deg)))
+
+
+def _add(p, v, k=1.0):
+    return (p[0] + k * v[0], p[1] + k * v[1])
+
+
+def _rot_pa(p, ph):
+    a = math.radians(ph)
+    x, y = p[0] - Y.PA[0], p[1] - Y.PA[1]
+    return (Y.PA[0] + x * math.cos(a) - y * math.sin(a), Y.PA[1] + x * math.sin(a) + y * math.cos(a))
+
+
+def vj_geom():
+    a = VJ_APEX
+    uf, ur = _u(VJ_THB - VJ_AL), _u(VJ_THB + VJ_AL)
+    return a, _add(a, uf, VJ_L), _add(a, ur, VJ_L), uf, ur
+
+
+def phi_close():
+    """Angle at which the two fingertip pads meet (front end of the V on the centre line)."""
+    _, f0, _, _, _ = vj_geom()
+    lo, hi = 0.0, 15.0
+    for _ in range(60):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if _rot_pa(f0, m)[1] < 0 else (lo, m)
+    return round((lo + hi) / 2, 2)
+
+
+def vj_grip(D):
+    """(phi, centre x) at which a round object of diameter D sits in both V's on the centre line."""
+    r = D / 2.0
+    d = r / math.sin(math.radians(VJ_AL))
+    def cy(ph):
+        ap = _rot_pa(VJ_APEX, ph)
+        return ap[1] + d * math.sin(math.radians(VJ_THB + ph))
+    lo, hi = PHI_OPEN - 6, phi_close() + 6
+    for _ in range(80):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if cy(m) < 0 else (lo, m)
+    ph = (lo + hi) / 2
+    ap = _rot_pa(VJ_APEX, ph)
+    return round(ph, 2), round(ap[0] + d * math.cos(math.radians(VJ_THB + ph)), 2)
+
+
+def toothed_strip(p0, p1, nout, th, pitch, band):
+    """Band behind the line p0-p1: tooth tips on the line, roots th outward, back edge th + band outward."""
+    L = math.dist(p0, p1)
+    n = max(2, int(L / pitch))
+    pts = []
+    for i in range(2 * n + 1):
+        t = i / (2 * n)
+        q = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t)
+        pts.append(q if i % 2 else _add(q, nout, th))
+    w = th + band
+    return Polygon(pts + [_add(p1, nout, w), _add(p0, nout, w)]).buffer(0)
+
+
+def vj_plans():
+    """2D plan pieces of the LEFT claw at phi 0: V band, pad, ribs (points), arm."""
+    a, f0, r0, uf, ur = vj_geom()
+    nf, nr = (uf[1], -uf[0]), (-ur[1], ur[0])          # outward normals (away from the V's inside)
+    b = _u(VJ_THB)
+    w = VJ_TH + VJ_BAND
+    band = unary_union([toothed_strip(a, f0, nf, VJ_TH, VJ_TP, VJ_BAND), toothed_strip(r0, a, nr, VJ_TH, VJ_TP, VJ_BAND),
+                        MultiPoint([a, _add(a, nf, w), _add(a, b, -w / math.sin(math.radians(VJ_AL))), _add(a, nr, w)]).convex_hull])
+    band = band.buffer(0.03, join_style=2).buffer(-0.03, join_style=2)          # fuse the three pieces
+    phc = phi_close()
+    up = _u(-phc)
+    npad = (up[1], -up[0])
+    pad = toothed_strip(_add(f0, up, -1.0), _add(f0, up, PAD_L), npad, PAD_TH, PAD_TP, PAD_T - PAD_TH)
+    c = _add(f0, up, PAD_L / 2)
+    pad = pad.difference(Polygon([_add(c, up, -NOTCH), _add(c, up, NOTCH), _add(c, npad, NOTCH)]))
+    pad = unary_union([pad, MultiPoint([f0, _add(f0, nf, w), _add(f0, npad, PAD_T), _add(f0, up, 2.0)]).convex_hull])
+    tip = _add(_add(f0, up, PAD_L), npad, PAD_T / 2)
+    pad = unary_union([pad, circ(tip[0], tip[1], PAD_T / 2 - 0.05).intersection(
+        MultiPoint([_add(f0, up, PAD_L - 0.5), _add(f0, up, PAD_L + 5), _add(_add(f0, up, PAD_L + 5), npad, PAD_T),
+                    _add(_add(f0, up, PAD_L - 0.5), npad, PAD_T)]).convex_hull)])
+    ribs = [(_add(_add(r0, ur, -VJ_L / 2), nr, VJ_TH + 0.6), nr, ur), (_add(_add(a, uf, VJ_L / 2), nf, VJ_TH + 0.6), nf, uf),
+            (_add(a, b, -(VJ_TH + 0.6) / math.sin(math.radians(VJ_AL))), (-b[0], -b[1]), (b[1], -b[0]))]
+    # arm: knuckle -> rear end of the V, bowed outward, its inner edge never above the V line
+    rc = _add(r0, nr, 3.5)
+    arm = []
+    for t in np.linspace(0, 1, 40):
+        x = Y.PA[0] + (rc[0] - Y.PA[0]) * t
+        y = Y.PA[1] + (rc[1] - Y.PA[1]) * t - 5.0 * math.sin(math.pi * t)
+        arm.append((x, y, 7.0 - 3.5 * t))
+    arm = Polygon([(x, y + hw) for x, y, hw in arm] + [(x, y - hw) for x, y, hw in reversed(arm)]).buffer(0)
+    pad = pad.buffer(0.03, join_style=2).buffer(-0.03, join_style=2)
+    return band, pad, ribs, arm
+
+
+def make_claw_teeth(side):
+    """Versatile toothed claw: knuckle, windowed arm, a toothed V on two levels joined by ribs, a full-height
+    fingertip pad with a pen notch."""
+    k = Y.knuckle()
+    band, pad, ribs, arm = vj_plans()
+    plan = smooth(unary_union([arm, circ(Y.PA[0], Y.PA[1], 9.0)]), 3, 1)
+    a, f0, r0, uf, ur = vj_geom()
+    for w in PT.s_diamond(plan, unary_union([circ(Y.PA[0], Y.PA[1], 12.5), circ(*r0, 7.0)]), pitch=8.0, web=2.4, rim=2.2,
+                          angle=60, amp=0.06, round_r=1.4, min_area=8):
+        plan = plan.difference(w)
+    k = k + prism(plan, -3.0, 3.0, spline=False)
+    for z0, z1 in Y.RING_Z:
+        k = k + prism(band, z0, z1, spline=False)
+    for p0, n, u in ribs:
+        w = VJ_TH + VJ_BAND - 0.6 - VJ_TH
+        rib = Polygon([_add(p0, u, -1.6), _add(p0, u, 1.6), _add(_add(p0, u, 1.6), n, w), _add(_add(p0, u, -1.6), n, w)])
+        k = k + prism(rib, Y.RING_Z[1][1] - 0.5, Y.RING_Z[0][0] + 0.5, spline=False)
+    k = k + prism(pad, Y.RING_Z[1][0], Y.RING_Z[0][1], spline=False)
+    return finish_claw(k, side)
+
+
+Y.make_claw_teeth = make_claw_teeth
+PHC = phi_close()
+Y.PHI_T = (PHI_OPEN, PHC)
+Y.TIP_T = _add(vj_geom()[1], _u(-PHC), PAD_L / 2)                  # middle of the pad's face
+Y.XB = vj_grip(65.0)[1]
+Y.OPTIONS["teeth"] = (Y.PHI_T, (PHI_OPEN, vj_grip(110)[0], vj_grip(89)[0], vj_grip(65)[0], vj_grip(40)[0], 0.0, PHC))
+_check_tasks = Y.check_tasks
+
+
+def check_tasks():
+    """v14 tasks, without its fixed 65 mm bottle for the toothed jaws (grip_table() checks every size instead)."""
+    out = []
+    for kind, opt, param, pairs in _check_tasks():
+        if kind == "grip" and opt == "teeth":
+            pairs = [pr for pr in pairs if "bottle" not in pr]
+        out.append((kind, opt, param, pairs))
+    return out
+
+
+Y.check_tasks = check_tasks
+
+
+def grip_table(Ds=(36, 40, 45, 50, 55, 58, 60, 65, 66, 70, 75, 80, 85, 89, 95, 100, 105, 110)):
+    """For each diameter: claw angle, object centre, and a plan check at that angle - the object touches both faces of
+    both V's, nothing else of either claw, and it slid in through the open jaws."""
+    band, pad, ribs, arm = vj_plans()
+    from shapely import affinity
+    left = unary_union([band, pad, arm, circ(Y.PA[0], Y.PA[1], Y.ROOT_R + 2.5)])
+    a, f0, r0, uf, ur = vj_geom()
+    rows = []
+    for D in Ds:
+        ph, cx = vj_grip(D)
+        L = affinity.rotate(left, ph, origin=Y.PA)
+        both = unary_union([L, affinity.scale(L, 1, -1, origin=(0, 0))])
+        c = Point(cx, 0.0)
+        inside = c.buffer(D / 2 - 0.3, 128)
+        overlap = both.intersection(inside).area
+        faces = [LineString([_rot_pa(r0, ph), _rot_pa(a, ph)]), LineString([_rot_pa(a, ph), _rot_pa(f0, ph)])]
+        gaps = [round(fc.distance(c) - D / 2, 2) for fc in faces]
+        Lo = affinity.rotate(left, PHI_OPEN, origin=Y.PA)
+        lane = unary_union([c.buffer(D / 2 + 1.0, 64), Polygon([(cx, -D / 2 - 1), (400, -D / 2 - 1), (400, D / 2 + 1), (cx, D / 2 + 1)])])
+        mouth = unary_union([Lo, affinity.scale(Lo, 1, -1, origin=(0, 0))]).intersection(lane).area
+        rows.append({"D": D, "phi": ph, "centre_x": cx, "overlap_mm2": round(overlap, 2), "face_gap_mm": gaps,
+                     "clear_of_head_mm": round(cx - D / 2 - 10.0, 1), "blocked_entry_mm2": round(mouth, 2),
+                     "pad_gap_mm": round(-2 * _rot_pa(Y.TIP_T, ph)[1], 1)})
+    return rows
 
 
 # ============================== BASE ==============================
@@ -508,10 +684,12 @@ def orient_kits():
             for z in np.arange(0.5, h, 1.0):
                 s = m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
                 if s is not None:
-                    try:
-                        areas.append(float(sum(p.area for p in s.to_2D()[0].polygons_full)))
-                    except Exception:
-                        pass
+                    g = None
+                    for e in s.discrete:
+                        if len(e) > 3:
+                            q = Polygon(e[:, :2]).buffer(0)
+                            g = q if g is None else g.symmetric_difference(q)
+                    areas.append(0.0 if g is None else float(g.area))
             info[rel] = {"rotations": rots, "height_mm": round(h, 1), "footprint_mm": [round(float(x), 1) for x in m.extents[:2]],
                          "max_layer_area_mm2": round(max(areas), 0) if areas else None, "watertight": bool(m.is_watertight)}
         json.dump(info, open(os.path.join(d, "orientation.json"), "w"), indent=1)
@@ -521,6 +699,13 @@ def orient_kits():
 if __name__ == "__main__":
     import json
     Y.main()
+    rp = os.path.join(Y.OUT, "report.json")
+    meta = json.load(open(rp))
+    meta["VJAW"] = {"apex": VJ_APEX, "thb": VJ_THB, "al": VJ_AL, "L": VJ_L, "pad_l": PAD_L, "phi_open": PHI_OPEN, "phi_close": PHC,
+                    "range": VJ_RANGE, "table": grip_table()}
+    json.dump(meta, open(rp, "w"), indent=1)
+    bad = [r for r in meta["VJAW"]["table"] if r["overlap_mm2"] > 0.5 or max(r["face_gap_mm"]) > 0.05 or r["blocked_entry_mm2"] > 0.5]
+    print(f"grip table: {len(meta['VJAW']['table'])} sizes, {len(bad)} failing", bad)
     info = orient_kits()
     for k, v in info.items():
         print(f"oriented {k:34s} h={v['height_mm']:6.1f} foot={v['footprint_mm']} max layer {v['max_layer_area_mm2']} mm2 wt={v['watertight']}")

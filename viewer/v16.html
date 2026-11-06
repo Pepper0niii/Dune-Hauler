@@ -98,6 +98,10 @@ code{font:13px var(--f-mono)}
       <label for="gap">Grip servo (fingertip opening) <output id="gapOut">–</output></label>
       <input type="range" id="gap" min="0" max="110" step="0.5" value="100">
     </div>
+    <div class="ctl" id="diaCtl" hidden>
+      <label for="dia">Bottle diameter (toothed clamp) <output id="diaOut">65 mm</output></label>
+      <input type="range" id="dia" min="36" max="110" step="1" value="65">
+    </div>
     <div class="ctl">
       <div class="row">
         <button id="play">Play pick cycle</button>
@@ -108,7 +112,7 @@ code{font:13px var(--f-mono)}
         <label class="chk"><input type="checkbox" id="showServo" checked> Servos</label>
         <label class="chk"><input type="radio" name="grip" id="gripSil" value="silicone" checked> Silicone gripper</label>
         <label class="chk"><input type="radio" name="grip" id="gripTeeth" value="teeth"> Toothed clamp</label>
-        <label class="chk"><input type="radio" name="obj" id="objBottle" value="bottle" checked> Bottle 65 (pads)</label>
+        <label class="chk"><input type="radio" name="obj" id="objBottle" value="bottle" checked> Bottle</label>
         <label class="chk"><input type="radio" name="obj" id="objCube" value="cube"> Cube 12 (fingertips)</label>
       </div>
     </div>
@@ -123,7 +127,7 @@ code{font:13px var(--f-mono)}
         <li><b>Pivots:</b> three clevis joints (S2, G1, G2) and the right claw. Each is a countersunk M3 × 20 through two 3×8×3 bearings pressed into the moving part. The screw is clamped between two cheeks: its head sits in a cone on one cheek, and a nut sits in a hex pocket on the other. Printed 4.4 mm rings on the cheeks touch only the inner rings.</li>
         <li><b>Level gripper:</b> arm and follower are both 100 mm long, 40 mm apart at both ends, so the head never tilts.</li>
         <li><b>Slim:</b> fork plates 3.5 mm, cups 2 mm, cheeks 2.5 mm, the links are I-sections (a solid rim around a windowed web). Sized for a 0.56 kg bottle, so stresses stay under 7 MPa even with the servo stalled.</li>
-        <li><b>Toothed clamp:</b> each jaw is two toothed C-rings joined by three ribs. They wrap about 240° of a 65 mm bottle, and the teeth bite so it can't slide down. The front ends meet to pinch small things.</li>
+        <li><b>Toothed clamp:</b> each jaw is a 120° toothed V on two levels 31 mm apart, plus a flat toothed fingertip pad. The two V's centre any round thing from 36 to 110 mm (a slim can, a 500 ml bottle, a 1.5 l bottle) on four lines per level. The pads pinch anything smaller, from a 12 mm cube to a card, and a notch in each pad holds pens and cables. Move the diameter slider to try sizes.</li>
         <li><b>Gripper:</b> two claws with toothed knuckles. The left one is screwed to the grip servo's output disc from below (4 × M3 × 12). The right one turns on two 3×8×3 bearings, one in the bottom and one in the top of its knuckle. It sits between the head's column and a thin lower arm.</li>
         <li><b>Loose gearing:</b> each claw's teeth are 0.25 mm thinner and the knuckles sit 0.3 mm further apart than a tight mesh, about 0.7 mm of backlash in total (v9 had 0.24). Resin teeth print a little fat, so this is what turns freely.</li>
         <li><b>Hardware, all from Voltaat (online):</b> 8 × 3×8×3 bearings (QAR 3 each), M3 flat-head screws in 5-piece packs (8, 12 and 20 mm, QAR 1 a pack), and M3 nuts in 5-piece packs. About QAR 33 in all, with no washers. You need a Phillips screwdriver.</li>
@@ -133,7 +137,7 @@ code{font:13px var(--f-mono)}
     <section class="card">
       <h2>Numbers that matter</h2>
       <div class="figs">
-        <div class="fig"><b id="fGap">–</b><span>fingertip opening</span></div>
+        <div class="fig"><b id="fGap">–</b><span id="fGapL">fingertip opening</span></div>
         <div class="fig"><b id="fMass">–</b><span>TR300 resin for this build</span></div>
         <div class="fig"><b id="fTorque">–</b><span>lift torque, 500 ml bottle (servo 25 at 6.8 V)</span></div>
         <div class="fig"><b id="fClash">–</b><span>part collisions found across all three axes</span></div>
@@ -211,12 +215,22 @@ const headOrigin = th => { const t = th*D2R; return [M.ARM_L*Math.cos(t) - M.G1H
 const TIP = () => opt === 'teeth' ? M.TIP_T : M.TIP_PT, RNG = () => opt === 'teeth' ? M.PHI_T : M.PHI_RANGE;
 function tipGap(phi){ const a = phi*D2R, P = M.PA, T = TIP(); return -2*(P[1] + (T[0]-P[0])*Math.sin(a) + (T[1]-P[1])*Math.cos(a)); }
 function phiFor(g){ let lo = RNG()[0], hi = RNG()[1]; for (let i=0;i<40;i++){ const m=(lo+hi)/2; if (tipGap(m) > g) lo = m; else hi = m; } return (lo+hi)/2; }
-function objDef(){ const o = OBJ[cur][opt]; return o; }
+let dia = 65;
+function phiForD(D){ const v = M.VJAW, P = M.PA, al = v.al*D2R, d = D/2/Math.sin(al), ax = v.apex[0]-P[0], ay = v.apex[1]-P[1];
+  let lo = v.phi_open - 6, hi = v.phi_close + 6;
+  for (let i=0;i<60;i++){ const m = (lo+hi)/2, a = m*D2R, cy = P[1] + ax*Math.sin(a) + ay*Math.cos(a) + d*Math.sin(v.thb*D2R + a); if (cy < 0) lo = m; else hi = m; }
+  return (lo+hi)/2; }
+function centreForD(D){ const v = M.VJAW, P = M.PA, a = phiForD(D)*D2R, d = D/2/Math.sin(v.al*D2R), ax = v.apex[0]-P[0], ay = v.apex[1]-P[1];
+  return P[0] + ax*Math.cos(a) - ay*Math.sin(a) + d*Math.cos(v.thb*D2R + a); }
+const gapOpen = () => opt === 'teeth' && M ? Math.floor(tipGap(M.PHI_T[0])) : 100;
+function objDef(){ const o = OBJ[cur][opt];
+  if (cur === 'bottle' && opt === 'teeth' && M && M.VJAW){ o.contact = tipGap(phiForD(dia)); o.at = centreForD(dia); o.scale = dia/65; } else o.scale = 1;
+  return o; }
 function anchorLocal(){ const o = objDef(); return new THREE.Vector3(o.at, 0, o.z); }
 function pickSpot(){ const h = headOrigin(M.THETA_PICK); const a = anchorLocal(); return new THREE.Vector3(h[0] + a.x, 0, h[2] + a.z); }
 function placeObject(){
   if (held){ held = false; scene.attach(obj); }
-  const o = objDef(); objMesh.geometry = o.geo; objMesh.material = o.mat;
+  const o = objDef(); objMesh.geometry = o.geo; objMesh.material = o.mat; objMesh.scale.set(o.scale, o.scale, 1);
   obj.rotation.set(0,0,0); obj.position.copy(pickSpot());
   ground.position.z = obj.position.z - o.bottom;
 }
@@ -237,7 +251,7 @@ function pose(){
   $('yawOut').textContent = yaw.toFixed(1)+'°'; $('thetaOut').textContent = theta.toFixed(1)+'°'; $('gapOut').textContent = gap.toFixed(1)+' mm';
   $('yaw').value = yaw; $('theta').value = theta; $('gap').value = gap;
   $('rGap').textContent = (held ? o.contact : gap).toFixed(1) + ' mm';
-  $('rWhere').textContent = held ? (opt === 'teeth' ? (cur === 'bottle' ? 'teeth on bottle' : 'tips on cube') : (cur === 'bottle' ? 'pads on bottle' : 'fingertips on cube')) : 'no contact';
+  $('rWhere').textContent = held ? (opt === 'teeth' ? (cur === 'bottle' ? `V's on Ø${dia} bottle` : 'pads on cube') : (cur === 'bottle' ? 'pads on bottle' : 'fingertips on cube')) : 'no contact';
   $('rSq').textContent = sq.toFixed(1) + ' mm'; $('rF').textContent = opt === 'teeth' ? 'rigid teeth' : '≈' + Math.round(sq*o.k) + ' N/side';
 }
 
@@ -259,7 +273,7 @@ async function load(){
     bottle: {silicone: {geo: bg, mat: mats.obj, contact: M.BOTTLE - 2, at: M.PAD_MID[0], z: zPad, bottom: 122, skin: M.PAD_SKIN, travel: R.pad_travel_mm, k: R.pad_k_N_per_mm_est},
              teeth:    {geo: bg, mat: mats.obj, contact: tipT, at: M.XB, z: tz, bottom: 122, skin: 99, travel: 1.0, k: 0}},
     cube:   {silicone: {geo: cg, mat: mats.cube, contact: 12, at: M.TIP_PT[0] - 6, z: M.B + 6, bottom: 6, skin: M.FING_SKIN, travel: R.tip_travel_mm, k: R.tip_k_N_per_mm_est},
-             teeth:    {geo: cg, mat: mats.cube, contact: 12, at: M.TIP_T[0] - 5, z: tz, bottom: 6, skin: 99, travel: 0.5, k: 0}},
+             teeth:    {geo: cg, mat: mats.cube, contact: 12, at: M.TIP_T[0], z: tz, bottom: 6, skin: 99, travel: 0.5, k: 0}},
   };
   const [yx, yy] = M.YAW_XY;
   yawG.position.set(yx, yy, 0); yawIn.position.set(-yx, -yy, 0);
@@ -285,7 +299,8 @@ async function load(){
 function fill(r){
   const A = $('swivel').checked, v = r.volumes_cm3;
   $('fTorque').textContent = r.lift_torque_kgcm_500ml + ' kg·cm';
-  $('fGap').textContent = '0–' + Math.round(opt === 'teeth' ? r.teeth_tip_gap_range_mm[1] : r.tip_gap_range_mm[1]) + ' mm';
+  $('fGap').textContent = opt === 'teeth' && M.VJAW ? `Ø${M.VJAW.range[0]}–${M.VJAW.range[1]} mm` : '0–' + Math.round(r.tip_gap_range_mm[1]) + ' mm';
+  $('fGapL').textContent = opt === 'teeth' && M.VJAW ? `bottles centred by the V's; pads open 0–${Math.round(r.teeth_tip_gap_range_mm[1])} mm` : 'fingertip opening';
   $('fMass').textContent = Math.round(r.tough_parts_cm3[(A ? 'with_swivel_' : 'no_swivel_') + opt]) + ' cm³';
   $('fClash').textContent = r.collisions.length + ' of ' + (r.grip.length + r.lift.length + r.yaw.length);
   $('kPad').textContent = r.pad_k_N_per_mm_est;
@@ -297,9 +312,9 @@ function fill(r){
   $('parts').innerHTML = rows.map(([f,m,res]) => `<tr><td>${f}.stl</td><td class="n">1</td><td>${res}</td><td class="n">${(r.part_size_mm[f + '.stl']||[]).join(' × ')}</td><td class="n">${v[m]!=null?v[m]+' cm³':'–'}</td></tr>`).join('');
 }
 
-function seq(){ const o = objDef(), c = o.contact, sq = c - 2*Math.min(2, o.travel*0.8);
-  return [[0,45,10,100],[1.8,0,10,100],[3.4,0,-35,100],[4.8,0,-35,sq],[6.8,0,10,sq],[8.6,-50,10,sq],
-          [10.2,-50,-35,sq],[11.2,-50,-35,100],[12.8,-50,10,100],[14.6,0,-35,100]]; }
+function seq(){ const o = objDef(), c = o.contact, sq = c - 2*Math.min(2, o.travel*0.8), op = gapOpen();
+  return [[0,45,10,op],[1.8,0,10,op],[3.4,0,-35,op],[4.8,0,-35,sq],[6.8,0,10,sq],[8.6,-50,10,sq],
+          [10.2,-50,-35,sq],[11.2,-50,-35,op],[12.8,-50,10,op],[14.6,0,-35,op]]; }
 let playing = false, t0 = 0, S = null;
 const ease = x => x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
 function sample(t){ for(let i=1;i<S.length;i++){ if(t<=S[i][0]){ const a=S[i-1], b=S[i], f=ease((t-a[0])/(b[0]-a[0]));
@@ -310,8 +325,10 @@ $('reset').onclick = resetView;
 $('yaw').oninput = e => { stop(); yaw = +e.target.value; pose(); };
 $('theta').oninput = e => { stop(); theta = +e.target.value; pose(); };
 $('gap').oninput = e => { stop(); gap = +e.target.value; pose(); };
-document.querySelectorAll('input[name=obj]').forEach(el => el.onchange = () => { stop(); cur = el.value; gap = 100; placeObject(); pose(); });
-document.querySelectorAll('input[name=grip]').forEach(el => el.onchange = () => { stop(); opt = el.value; jawMeshes.silicone.forEach(m => m.visible = opt === 'silicone'); jawMeshes.teeth.forEach(m => m.visible = opt === 'teeth'); gap = 100; sL.scale.y = sR.scale.y = 1; placeObject(); if (M) fill(M.report); pose(); });
+document.querySelectorAll('input[name=obj]').forEach(el => el.onchange = () => { stop(); cur = el.value; gap = gapOpen(); placeObject(); pose(); });
+document.querySelectorAll('input[name=grip]').forEach(el => el.onchange = () => { stop(); opt = el.value; jawMeshes.silicone.forEach(m => m.visible = opt === 'silicone'); jawMeshes.teeth.forEach(m => m.visible = opt === 'teeth');
+  $('diaCtl').hidden = opt !== 'teeth'; $('gap').max = gapOpen() > 110 ? gapOpen() : 110; gap = gapOpen(); sL.scale.y = sR.scale.y = 1; placeObject(); if (M) fill(M.report); pose(); });
+$('dia').oninput = e => { stop(); dia = +e.target.value; $('diaOut').textContent = dia + ' mm'; gap = gapOpen(); placeObject(); pose(); };
 $('showServo').onchange = e => { servos.forEach(s => s.visible = e.target.checked); applyDesign(); };
 function applyDesign(){ const a = $('swivel').checked; swivelParts.forEach(m => m.visible = a); fixedParts.forEach(m => m.visible = !a);
   if (!$('showServo').checked) servos.forEach(s => s.visible = false); else if (!a) servos[0].visible = false;
