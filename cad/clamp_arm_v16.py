@@ -224,7 +224,7 @@ def finish_claw(k, side):
 Y.finish_claw = finish_claw
 
 
-# ============================== TOOTHED V-JAWS (standard V-block fingers) ==============================
+# ============================== CRAB CLAWS (toothed V-jaws) ==============================
 # The usual industrial answer for round parts: two V-shaped fingers facing each other hold a cylinder on four lines and
 # centre it. Each claw is one tall solid block (z -34..3) with a 90 deg toothed V, like a machinist's V-block, and a
 # short flat toothed fingertip. Sized for 200 ml bottles (46-50 mm) and 330 ml bottles (58-61 mm): it centres anything
@@ -330,17 +330,61 @@ def vj_plans():
     return band, pad, ribs, arm
 
 
+FINGER_Z = (-15.0, 3.0)          # crab finger height (the knuckle stays z -3..8)
+Y.RING_Z = ((-3.0, 3.0), (FINGER_Z[0], FINGER_Z[0] + 6.0))
+PALM_R = 14.0                     # inside this radius from the pivot the claw stays thin (head's lower arm, gears)
+
+
+def _mid(p, q):
+    return ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+
+
+def crab_body():
+    """Outline of one crab finger (LEFT claw, phi 0): a curved shell, thick at the base, bulging behind the V and
+    tapering to the fingertip, joined to the knuckle by a palm. The toothed V and fingertip are its inner edge."""
+    a, f0, r0, uf, ur = vj_geom()
+    nf, nr = (uf[1], -uf[0]), (-ur[1], ur[0])
+    b = _u(VJ_THB)
+    up = _u(-PHC)
+    npad = (up[1], -up[0])
+    tend = _add(f0, up, PAD_L)
+    sa = math.sin(math.radians(VJ_AL))
+    ins = [_add(r0, nr, 0.65), _add(a, b, -0.65 / sa), _add(f0, nf, 0.65), _add(tend, npad, 0.65)]
+    # the back of the finger: one circular arc from the palm, round behind the V, into the fingertip
+    p1 = (Y.PA[0] + 10 * math.cos(math.radians(-62)), Y.PA[1] + 10 * math.sin(math.radians(-62)))
+    p2 = _add(a, b, -7.5)
+    p3 = _add(tend, npad, 2.8)
+    ax_, ay_ = p1; bx_, by_ = p2; cx_, cy_ = p3
+    dd = 2 * (ax_ * (by_ - cy_) + bx_ * (cy_ - ay_) + cx_ * (ay_ - by_))
+    ux = ((ax_ ** 2 + ay_ ** 2) * (by_ - cy_) + (bx_ ** 2 + by_ ** 2) * (cy_ - ay_) + (cx_ ** 2 + cy_ ** 2) * (ay_ - by_)) / dd
+    uy = ((ax_ ** 2 + ay_ ** 2) * (cx_ - bx_) + (bx_ ** 2 + by_ ** 2) * (ax_ - cx_) + (cx_ ** 2 + cy_ ** 2) * (bx_ - ax_)) / dd
+    rr = math.dist((ux, uy), p1)
+    t1, t3 = math.atan2(ay_ - uy, ax_ - ux), math.atan2(cy_ - uy, cx_ - ux)
+    t2 = math.atan2(by_ - uy, bx_ - ux)
+    ts = np.unwrap([t1, t2, t3])                        # p1 -> p2 -> p3 the short way round
+    arc = [(ux + rr * math.cos(t), uy + rr * math.sin(t)) for t in np.linspace(ts[0], ts[2], 60)]
+    shell = Polygon(ins + arc[::-1]).buffer(0)
+    pc = _add(r0, nr, 5.0)
+    palm = MultiPoint([(Y.PA[0] + 10 * math.cos(t), Y.PA[1] + 10 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)] +
+                      [(pc[0] + 5 * math.cos(t), pc[1] + 5 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)]).convex_hull
+    body = unary_union([shell, palm]).buffer(2.5, join_style=1).buffer(-2.5, join_style=1)
+    return body.buffer(-1.5, join_style=1).buffer(1.5, join_style=1)
+
+
 def make_claw_teeth(side):
-    """Toothed V-jaw: knuckle, windowed arm, one tall solid toothed V-block and a flat toothed fingertip."""
+    """Crab claw: one curved finger - toothed V inside, flat toothed fingertip, a few windows in the thick shell;
+    thin at the palm, full height (z -24..3) beyond it."""
     k = Y.knuckle()
     band, pad, ribs, arm = vj_plans()
-    plan = smooth(unary_union([arm, circ(Y.PA[0], Y.PA[1], 9.0)]), 3, 1)
-    a, f0, r0, uf, ur = vj_geom()
-    for w in PT.s_diamond(plan, unary_union([circ(Y.PA[0], Y.PA[1], 12.5), circ(*r0, 7.0)]), pitch=8.0, web=2.4, rim=2.2,
-                          angle=60, amp=0.06, round_r=1.4, min_area=8):
-        plan = plan.difference(w)
-    k = k + prism(plan, -3.0, 3.0, spline=False)
-    k = k + prism(unary_union([band, pad]), Y.RING_Z[1][0], Y.RING_Z[0][1], spline=False)
+    body = crab_body()
+    palm_c = circ(Y.PA[0], Y.PA[1], PALM_R)
+    tall = unary_union([body.difference(palm_c), band, pad])
+    keep = unary_union([band.buffer(1.4), pad.buffer(1.8), circ(Y.PA[0], Y.PA[1], PALM_R + 3)])
+    for w in PT.s_diamond(tall, keep, pitch=8.5, web=2.4, rim=2.2, angle=60, amp=0.06, round_r=1.4, min_area=9):
+        tall = tall.difference(w)
+    thin = unary_union([body.intersection(palm_c.buffer(0.5)), circ(Y.PA[0], Y.PA[1], 9.0)])
+    k = k + prism(thin, -3.0, 3.0, spline=False)
+    k = k + prism(tall, *FINGER_Z, spline=False)
     return finish_claw(k, side)
 
 
@@ -371,7 +415,7 @@ def grip_table(Ds=(44, 46, 47, 48, 50, 52, 55, 58, 59, 60, 61, 62, 64, 65, 66)):
     both V's, nothing else of either claw, and it slid in through the open jaws."""
     band, pad, ribs, arm = vj_plans()
     from shapely import affinity
-    left = unary_union([band, pad, arm, circ(Y.PA[0], Y.PA[1], Y.ROOT_R + 2.5)])
+    left = unary_union([band, pad, crab_body(), circ(Y.PA[0], Y.PA[1], Y.ROOT_R + 2.5)])
     a, f0, r0, uf, ur = vj_geom()
     rows = []
     for D in Ds:

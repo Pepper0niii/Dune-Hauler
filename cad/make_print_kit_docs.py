@@ -22,9 +22,9 @@ INFO = {
     "gripper_silicone/jaw_right.stl": ("SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
     "gripper_silicone/FLEX_left.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "gripper_silicone/FLEX_right.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
-    "gripper_teeth/jaw_left.stl": ("TOOTHED V-JAW - left: one solid toothed 90° V-block (37 mm tall) and a flat toothed fingertip. With jaw_right it centres any bottle from 44 to 66 mm (200 ml and 330 ml) and the fingertips pinch smaller things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
+    "gripper_teeth/jaw_left.stl": ("CRAB CLAW - left: a curved toothed finger; the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
                                    "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean"),
-    "gripper_teeth/jaw_right.stl": ("TOOTHED V-JAW - right, mirror of jaw_left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
+    "gripper_teeth/jaw_right.stl": ("CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
 ORDER = list(INFO)
 HINT = {  # support notes for the pre-oriented files
@@ -131,7 +131,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
          "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
          "Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.", "",
          "**Pick ONE gripper**: print `tough_resin/` plus EITHER `gripper_silicone/` (pads + long fingers, camera-readable squeeze) "
-         "OR `gripper_teeth/` (rigid toothed V-jaws for 200 ml and 330 ml bottles, 44-66 mm, small things between the fingertips, no silicone). Both use the same head, knuckles and hardware.", "",
+         "OR `gripper_teeth/` (rigid crab claws for 200 ml and 330 ml bottles, 44-66 mm, small things between the tips, no silicone). Both use the same head, knuckles and hardware.", "",
          "| # | File | Resin | Size (mm) | What it is | Orientation |", "|---|---|---|---|---|---|"]
     for i, r in enumerate(rows, 1):
         L.append(f"| {i} | `{r['file']}` | {'TR300' if r['resin'] == 'tough' else 'Tenacious Flex'} | {' × '.join(str(x) for x in r['size_mm'])} | {r['purpose']} | {r['orientation']} |")

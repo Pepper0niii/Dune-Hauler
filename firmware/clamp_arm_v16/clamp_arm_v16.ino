@@ -20,7 +20,7 @@
 #include <Servo.h>
 
 const bool HAS_SWIVEL = true;           // false for design B (no swivel servo)
-const bool TEETH = false;               // true if you fitted the toothed V jaws instead of the silicone ones
+const bool TEETH = false;               // true if you fitted the crab claws (toothed V) instead of the silicone ones
 const int PIN_YAW = 8, PIN_LIFT = 9, PIN_GRIP = 10;
 
 // ---- calibrate with the arm assembled ----
@@ -33,7 +33,7 @@ const int GRIP_ZERO_US = 1500, GRIP_DIR = 1;     // claws at phi = 0: both gripp
 // claw geometry from cad/clamp_arm_v12.py (v13 uses the same claws): the left claw turns about (0, -15.15); its fingertip skin is at
 // (129, -31.5) and its pad skin at (55.5, -32.5) when phi = 0. The right claw mirrors it through the gears.
 // silicone: fingertip skin (129, -31.5), phi -12 .. 14.5.
-// teeth (v16 V-jaws): a 90 deg toothed V per claw (like a V-block), apex (46, -32), bisector at 88 deg, faces 37 mm;
+// teeth (v16 crab claws): a 90 deg toothed V inside each curved finger (like a V-block), apex (46, -32), bisector at 88 deg, faces 37 mm;
 // the fingertip face is at (77.04, -7.14) when phi = 0; phi -30 (89 mm mouth) .. 5.34 (fingertips meet).
 const float PIV_Y = -15.15;
 const float TIP_X = TEETH ? 77.04 : 129.0, TIP_Y = TEETH ? -7.14 : -31.5;
