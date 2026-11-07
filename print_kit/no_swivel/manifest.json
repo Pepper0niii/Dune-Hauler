@@ -42,7 +42,7 @@
    "purpose": "main link, 120 mm between pivots, bent up 20 mm (53\u00b0 knees) to clear the car: fork on BOTH lift-servo discs (each disc seats in a 20.4 x 1.5 mm recess; 4 of the servo's own 2 x 7 self-tapping screws through a hub ring, heads flush), cross piece 15 mm in front of the servo for the wire, I-section beam with diamond windows, G1 boss with 2 x 3x8x3 bearings",
    "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 99.7 mm tall: import as is; supports off the hub faces and the G1 pockets",
    "watertight": true,
-   "volume_cm3": 16.03,
+   "volume_cm3": 16.01,
    "size_mm": [
     138.3,
     55.8,

@@ -2,7 +2,7 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v18 (current):** v17 with the left claw re-cut for the grip servo disc's own M3 × 7 round-head screws. Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
+- **v18 (current):** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
 - **v16:** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
@@ -12,34 +12,46 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
 
-## v18: left claw fits the servo disc's own screws
+## v18: every servo joint takes the servos' own screws
 
-![v18](docs/v18_claw_screws.png)
+![v18](docs/v18_disc_joints.png)
 
 - 3D viewer · assembly guide
 - Source: `cad/clamp_arm_v18.py`, built on v17. Firmware: `firmware/clamp_arm_v17/` (unchanged).
 
-The left claw (`jaw_left`, the claw on the grip servo's round output disc) is the only part that changed, in both grippers.
+**Why:** each RDS3225 comes with round **plastic** discs and small **2 × 7 mm self-tapping screws** (round head; the thread cuts its own way into the disc's holes, which sit on a 14 mm circle). v17 was drawn for bought countersunk M3 screws into metal discs: the left claw had 9 mm of plastic under each head, so a 7 mm screw couldn't reach, and the M3 screws would not fit the plastic disc's small holes anywhere.
 
-- **Screws:** the 4 screws that come in the disc's bag: **M3 × 7, round head** (7 mm under the head). Nothing to buy for this joint.
-- **Why:** in v17 there were 9 mm of plastic under each head (for a countersunk M3 × 12), so a 7 mm screw couldn't reach the disc.
-- **Now:** each head sits on a flat seat **4 mm under the disc**, at the bottom of a Ø6.6 mm pocket opened from below. The screw goes **3 mm into the 4 mm disc**.
-- **Same claw otherwise:** same height, same mesh with `jaw_right`, same crab shape. Weights: 10.57 cm³ (crab), 20.29 cm³ (silicone).
-- **Dropped:** the v17 option with the claw straight on the servo's teeth (`jaw_left_spline.stl`, `spline_test.stl`) is gone from the kits.
-- **Shopping:** the M3 × 12 are now only for screwing the arm to the car (both designs), so 1 pack instead of 2.
+**Now every part that bolts to a servo disc is cut the same way:**
+
+- a **Ø2.6 mm** hole through the printed part, so the thread only bites the disc and the screw clamps the part tight;
+- the head sits on a flat seat with **4 mm of plastic** under it, so the screw cuts **3 mm into the 4 mm disc**;
+- a Ø5.4 mm counterbore takes the head (up to Ø5 × 1.6 mm), flush with the outside.
+
+| Joint | Screws from the servo's bag |
+|---|---|
+| Left claw (`jaw_left`) on the grip servo, from below | 4 |
+| Arm on both lift-servo discs | 8 (4 per disc) |
+| Base on the swivel servo's output disc (Design A) | 4 |
+| **Total** | **16 with swivel, 12 without** |
+
+- **To fit them:** the arm's and the swivel's hub rings are 1 mm thicker (so the heads sit flush) and 1 mm wider (Ø22, wall round the counterbores). The pedestal floor is 1 mm lower, keeping its gap under the swivel hub.
+- **Same parts otherwise:** same claws, same arm, same mesh between the claws. Volumes: arm 16.01 cm³, crab left claw 10.63 cm³, silicone left claw 20.35 cm³.
+- **Shopping:** the bought M3 × 8 are now only the set screws (3 with swivel, 2 without: 1 pack), and the M3 × 12 only fix the arm to the car (1 pack).
+- **Dropped:** the v17 option with the claw straight on the servo's teeth (`jaw_left_spline.stl`, `spline_test.stl`).
+- **Strength:** the most loaded joint is the claw at full servo torque (25 kg·cm): about 90 N on each of its 4 screws, well within a 2 mm screw in a plastic disc. Turn each screw until the head is down, then stop: the thread is in plastic.
 
 ### Checks
 
 - 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.
-- 42 screw paths: **0 blocked** (the 4 short screws included: their path from the seat to the disc is clear).
+- 62 screw paths: **0 blocked**. For every one of the 16 disc screws this checks both the path from the seat to the disc and the room for its head.
 - 15 bottle sizes from 44 to 66 mm pass the crab-claw grip check.
 - Every STL is watertight.
 - **TR300:**
 
   | Build | Silicone gripper | Crab claws |
   |---|---|---|
-  | Swivel | 120 cm³ | 101 cm³ |
-  | Fixed | 103 cm³ | 84 cm³ |
+  | Swivel | 122 cm³ | 103 cm³ |
+  | Fixed | 104 cm³ | 85 cm³ |
 
 ---
 
