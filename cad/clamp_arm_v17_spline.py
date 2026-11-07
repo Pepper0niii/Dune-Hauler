@@ -77,7 +77,7 @@ def build_variants():
 def make_spline_test():
     """Three hubs on a bar, sockets 0.00 / 0.05 / 0.10 mm larger per side; 1-3 notches. Push each onto the servo's
     output (disc removed): the right one goes on by hand with no wobble."""
-    g = box(-6.0, 42.0, -3.0, 3.0, 0.0, 3.0)
+    g = box(-3.0, 27.0, -3.0, 3.0, 0.0, 3.0)                        # bar ends inside the end hubs (no tangent faces)
     for k, c in enumerate(SPLINE_TRY):
         x = 12.0 * k
         g = g + cyl_z(x, 0.0, 6.0, 0.0, 7.0)
@@ -87,14 +87,18 @@ def make_spline_test():
     return g
 
 
-def servo_no_discs():
+def servo_no_discs(round_shaft=False):
     """Grip servo with both discs off: case, the shaft shoulder (as far as the disc's inner face), the 25T spline
-    to its end at the disc's outer face."""
+    to its end at the disc's outer face. round_shaft: the spline as a plain cylinder at its root diameter - the parts
+    of the servo that don't turn with the claw look the same at every angle, so the travel check uses this."""
     sv = box(Z.BODY_X[0], Z.BODY_X[1], Z.BODY_Y[0], Z.BODY_Y[1], Z.BODY_Z[0], Z.BODY_Z[1])
     shoulder = Z.FACE - V17.DISC_T                        # 23.8 from the axis centre
     for sg in (1, -1):
         sv = sv + cyl_z(0, 0, 4.0, *sorted((sg * 19.9, sg * shoulder)))
-        sv = sv + Y.prism(spline_star(0, 0, -0.0), *sorted((sg * shoulder, sg * Z.FACE)), spline=False)
+        if round_shaft:
+            sv = sv + cyl_z(0, 0, SPLINE_ROOT / 2 - 0.01, *sorted((sg * shoulder, sg * Z.FACE)))
+        else:
+            sv = sv + Y.prism(spline_star(0, 0, -0.0), *sorted((sg * shoulder, sg * Z.FACE)), spline=False)
     return sv
 
 
@@ -111,7 +115,7 @@ def run():
     print("built", rep["volumes_cm3"], "valid", sil.is_valid, crab.is_valid, test.is_valid,
           "solids", len(sil.solids()), len(crab.solids()), len(test.solids()))
     # ---- checks: the claw on the bare shaft, against the head and the other claw over the whole travel ----
-    servo = Y.grip_servo_loc() * servo_no_discs()
+    servo = Y.grip_servo_loc() * servo_no_discs(round_shaft=True)        # the spline turns with the claw
     head = Y.make_head()
     jr, jr_t = Y.make_claw_silicone(1), Y.make_claw_teeth(1)
     flex_r = None
@@ -129,7 +133,7 @@ def run():
                 v = (L & o).volume
                 checks.append({"opt": opt, "phi": phi, "with": n, "mm3": round(v, 3)})
     # the shaft must sit inside the socket with its tips clear (fit), and the screw path must be clear of plastic
-    shaft = Y.prism(spline_star(*Y.PA, 0.0), HUB_Z[0] - 0.2, HUB_Z[1], spline=False)
+    shaft = Y.prism(spline_star(*Y.PA, 0.0), HUB_Z[0] - 0.2, HUB_Z[1], spline=False)     # teeth in line (claw at its zero)
     screw = cyl_z(*Y.PA, 1.4, HEAD_TOP - 0.5, HEAD_TOP + CENTRE_SCREW)
     fit = {"shaft_vs_crab_mm3": round((shaft & crab).volume, 3), "shaft_vs_silicone_mm3": round((shaft & sil).volume, 3),
            "screw_path_crab_mm3": round((screw & crab).volume, 3), "screw_path_silicone_mm3": round((screw & sil).volume, 3)}
