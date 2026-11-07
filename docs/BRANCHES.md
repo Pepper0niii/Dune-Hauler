@@ -11,20 +11,17 @@
 
 The new branches **contain** the old commits as ancestors, so nothing is lost and `git log` still shows the whole history.
 
-## Old branches
+## Renamed and removed branches
 
-| Old branch | Tip | Replaced by | Notes |
+The branches below were deleted after checking that every one of their commits is contained in a new branch
+(`git merge-base --is-ancestor <old tip> <new branch>` succeeded for each).
+
+| Old branch | Last commit | Now | Notes |
 |---|---|---|---|
 | `max-robot-kit` | `8262f66` | `AI-Robot` | |
 | an earlier work branch | `8262f66` | `AI-Robot` | Same commit as `max-robot-kit` |
 | an earlier work branch | `6aed307` | `Clamp-Arm` | v18 |
-| an earlier work branch | `9043f81` | `Clamp-Arm` | Older (v17 era) plus the v16 Design B A4 pack, which `Clamp-Arm` includes. Its two files `jaw_left_spline.stl`/`spline_test.stl` belong to a v17 option that v18 dropped on purpose, so they are not in `Clamp-Arm`; they stay reachable in this old branch's history. |
+| an earlier work branch | `9043f81` | `Clamp-Arm` | Older (v17 era) plus the v16 Design B A4 pack, which `Clamp-Arm` includes. Two files from a v17 option that v18 dropped on purpose (`jaw_left_spline.stl`, `spline_test.stl`) are not in `Clamp-Arm`, but they remain in the history. |
+| an earlier work branch | | | A temporary branch for a first reorganisation attempt (everything in folders). Superseded. |
 
-## Cleaning up (only you can decide this)
-
-When you are happy with the new branches, the four old branches can be deleted on GitHub (Branches page → bin icon).
-Every commit on them is already contained in a new branch, so the history is not lost. Check first:
-`git branch -r --contains <old-tip>` should list the new branch.
-
-The branch an earlier work branch was a first attempt that put all projects into folders on one branch. It is
-superseded by this layout and can be deleted too.
+To read an old commit, use its hash: `git show 6aed307`. It is reachable from `Clamp-Arm`.

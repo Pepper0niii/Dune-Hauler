@@ -29,6 +29,25 @@ the map. Pick a branch below, open it, and start with its README.
 Known gap: the robot's config has a generic `clamp` (open/close pulses) and an optional `lift` servo. It does not yet
 use the arm's v18 geometry, limits or firmware. Connecting them is open work.
 
+## What things are called
+
+One robot or part sometimes has several names in the files. This is the translation.
+
+| You will see | It means |
+|---|---|
+| **Project-Clamp** | This repository (the name stays) |
+| **AI Robot**, **Max**, **fetchbot** | The same thing: the `AI-Robot` branch. "Max" is its spoken name and wake word; `fetchbot` is the name of its background service in the code |
+| **Clamp**, **clamp arm**, **v18** | The printed arm and gripper on the `Clamp-Arm` branch; `vN` is the design version (v1 oldest, v18 newest) |
+| **`out_vN/`** (in `Clamp-Arm`) | Everything the CAD script of version N produced (3D files, viewer data, a report). Not a release folder |
+| **`print_kit/`** | The print-ready files for the current version |
+| **ESP32 servo tester**, **16 Channel Servo Tester** | The `ESP-Web-Apps` branch (the app's own name is "16 Channel Servo Tester") |
+| **Jetson** | The NVIDIA Jetson Orin Nano Super, the robot's brain computer |
+| **Pico** | The Raspberry Pi Pico 2 board that keeps the truck safe on its own |
+| **PCA9685** | A 16-channel servo driver board (used by the servo tester and optionally the robot) |
+| **RDS3225** | The servo the arm is designed around (25 kg·cm) |
+| **TR300** | The Phrozen TR300 resin 3D printer the arm is designed for |
+| **Voltaat**, **SmartQat** | Online shops in Doha for the arm's screws and bearings |
+
 ## Get a branch
 
 Each project is its own branch, so you only download what you need. **`Clamp-Arm` is large (about 1 GB of generated CAD
@@ -50,17 +69,16 @@ Or, in a clone you already have: `git fetch origin && git switch AI-Robot`.
 3. Connect the arm to the robot (clamp/lift limits and geometry).
 4. Test servo motion under load with the ESP32 tester.
 
-## Older branches (kept, but do not use)
+## Renamed branches
 
-These were created by automatic the team session names and are superseded. They are not deleted; see
-[`docs/BRANCHES.md`](docs/BRANCHES.md) for exactly what replaces each one and when they are safe to delete.
+These branches had automatic or unclear names and were replaced (their commits live on inside the new branches, so
+nothing was lost). Details in [`docs/BRANCHES.md`](docs/BRANCHES.md).
 
-| Old branch | Use instead |
+| Old name (deleted) | Now |
 |---|---|
-| `max-robot-kit` | `AI-Robot` |
-| an earlier work branch | `AI-Robot` (it was an identical copy) |
-| an earlier work branch | `Clamp-Arm` |
-| an earlier work branch | `Clamp-Arm` (includes its A4 schematic pack) |
+| `max-robot-kit`, an earlier work branch | `AI-Robot` |
+| an earlier work branch, an earlier work branch | `Clamp-Arm` |
+| an earlier work branch | (a temporary working branch, removed) |
 
 ## Working in parallel (you, your colleague, your colleague's the team)
 
