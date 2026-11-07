@@ -38,6 +38,7 @@ DS_CB_R = 2.7                   # Ø5.4 counterbore for the head
 UNDER_HEAD = 4.0                # plastic under every head
 INTO_DISC = DISC_SCREW_L - UNDER_HEAD             # 3 mm into the 4 mm disc
 HUB_R = 11.0                    # hub rings 1 mm wider: 1.3 mm of wall outside the counterbores
+CENTRE_R = 4.5                  # centre opening above the seats: the counterbores (4.3 from the axis) open into it
 SEAT_Z = Y.GEAR_T - UNDER_HEAD                    # jaw_left: z 4, 4 mm of plastic to the disc face
 HEAD_POCKET_R = 3.3             # jaw_left's pockets from below (deep: room for the screwdriver)
 ARM_SEAT = Z.FACE + UNDER_HEAD                    # 31.8: head seat on the arm's hubs
@@ -77,7 +78,7 @@ def _disc_joint_y(part, cx, cz, sg):
         part = part + cyl_y(x, z, 2.0, *sorted((sg * face, sg * ARM_HUB_OUT)))              # fill v17's M3 holes
         part = part - cyl_y(x, z, DS_HOLE_R, *sorted((sg * (face - 0.5), sg * (ARM_HUB_OUT + 1))))
         part = part - cyl_y(x, z, DS_CB_R, *sorted((sg * ARM_SEAT, sg * (ARM_HUB_OUT + 1))))
-    return part
+    return part - cyl_y(cx, cz, CENTRE_R, *sorted((sg * ARM_SEAT, sg * (ARM_HUB_OUT + 1))))   # no sliver to the centre hole
 
 
 _make_arm_v17 = Y.make_arm
@@ -106,7 +107,7 @@ def make_base(swivel):
     for x, y in V16.disc_pts(yx, yy):
         b = b + cyl_z(x, y, 2.0, BASE_ZB, yb)                                                  # fill v17's M3 holes
         b = b - cyl_z(x, y, DS_HOLE_R, BASE_ZB - 1, yb + 0.5) - cyl_z(x, y, DS_CB_R, BASE_ZB - 1, BASE_SEAT)
-    return b
+    return b - cyl_z(yx, yy, CENTRE_R, BASE_ZB - 1, BASE_SEAT)                               # no sliver to the centre hole
 
 
 Y.make_base = make_base
