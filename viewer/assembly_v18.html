@@ -1,0 +1,585 @@
+<title>Clamp v18 Assembly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: workshop manual - 3D bench on the left, the numbered build steps beside it, then parts, fits and calibration. */
+:root{
+  --bg:#eef0ee; --panel:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#d5dad7; --soft:#f3f5f4;
+  --accent:#0f7c86; --accent-ink:#ffffff; --steel:#6f7a80; --warn:#a4570a; --ok:#2f7d46;
+  --stage-top:#f7f8f7; --stage-bot:#dfe4e1;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431; --soft:#151b19;
+  --accent:#3fb7c1; --accent-ink:#06191b; --steel:#a8b3b8; --warn:#e3a04e; --ok:#6cc488;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615; --panel:#1a201e; --fg:#e4e9e6; --muted:#97a29d; --line:#2c3431; --soft:#151b19;
+  --accent:#3fb7c1; --accent-ink:#06191b; --steel:#a8b3b8; --warn:#e3a04e; --ok:#6cc488;
+  --stage-top:#1d2422; --stage-bot:#0d1110; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font:600 clamp(26px,4vw,38px)/1.1 var(--f-display);letter-spacing:.01em;margin:4px 0 0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.tag{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:940px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,var(--stage-top),var(--stage-bot));aspect-ratio:4/3;max-width:100%;min-height:320px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .hint{position:absolute;left:12px;bottom:10px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.stage .status{position:absolute;inset:0;display:grid;place-items:center;font:14px var(--f-mono);color:var(--muted);padding:20px;text-align:center}
+.badge{position:absolute;left:12px;top:10px;display:flex;gap:10px;align-items:baseline;background:var(--panel);
+  border:1px solid var(--line);border-radius:4px;padding:6px 10px;max-width:calc(100% - 24px)}
+.badge b{font:600 20px var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.badge span{font:500 13px var(--f-body)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:5px 8px;font:12.5px var(--f-mono);white-space:nowrap;transform:translate(12px,-120%)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.side{display:grid;gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:5px 9px;cursor:pointer;background:var(--soft)}
+.seg input{accent-color:var(--accent);margin:0}
+.seg label:has(input:checked){border-color:var(--accent);color:var(--accent)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+ol.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:baseline;
+  width:100%;padding:6px 8px;border-radius:4px;cursor:pointer;font:14px var(--f-body);color:var(--muted)}
+ol.steps button .n{font:600 14px var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted)}
+ol.steps button:hover{background:var(--soft)}
+ol.steps button[aria-current="step"]{background:var(--soft);color:var(--fg);outline:1px solid var(--accent)}
+ol.steps button[aria-current="step"] .n{color:var(--accent)}
+ol.steps button.done .n{color:var(--ok)}
+ol.steps button:focus-visible{outline:2px solid var(--accent)}
+.stepbody h2{font:600 20px/1.2 var(--f-display);margin:0 0 8px;text-wrap:balance}
+.stepbody ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--f-mono);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--soft)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--steel);display:inline-block}
+.chip.brg i{background:var(--accent)}
+.check{margin-top:12px;border-left:3px solid var(--accent);padding:6px 10px;background:var(--soft);font-size:13.5px}
+.check b{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:600 14px var(--f-display);letter-spacing:.03em;border:1px solid var(--accent);background:var(--accent);
+  color:var(--accent-ink);padding:8px 14px;border-radius:4px;cursor:pointer}
+button.b.ghost{background:transparent;color:var(--accent)}
+button.b:disabled{opacity:.4;cursor:default}
+button.b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+section h2{font:600 18px var(--f-display);letter-spacing:.02em;margin:0 0 4px}
+section > p.sub{margin:0 0 12px;color:var(--muted);font-size:13.5px;max-width:70ch}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:500 13px var(--f-body)}
+.field small{color:var(--muted);font-size:12.5px}
+.field input,.field select{font:500 15px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--soft);color:var(--fg);width:100%}
+.result{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px}
+.fig b{display:block;font:600 22px var(--f-display);font-variant-numeric:tabular-nums}
+.fig span{font-size:12.5px;color:var(--muted)}
+.send{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.send code{font:13px var(--f-mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="tag">Project Clamp · v18 · Voltaat hardware</span>
+      <h1>Assembly guide</h1>
+    </div>
+    <p>Every bearing, screw and nut is drawn at its real size and place. Pick a step, press Play, and orbit the bench to see where each one goes. All bought screws are countersunk M3 (8, 12, 20 or 25 mm); the 4 round-head M3 × 7 for the left claw come in the servo disc's bag. No washers.</p>
+  </header>
+
+  <div class="bench">
+    <div class="stage" id="stage">
+      <div class="status" id="status">Loading parts…</div>
+      <div class="badge" id="badge" hidden><b id="bNum">1</b><span id="bTitle"></span></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="hint">drag to orbit · scroll or pinch to zoom · point at a screw for its size</div>
+    </div>
+
+    <div class="side">
+      <div class="card" style="display:grid;gap:10px">
+        <div class="seg" role="radiogroup" aria-label="Build">
+          <label><input type="radio" name="build" id="buildA" value="A" checked> A: with swivel</label>
+          <label><input type="radio" name="build" id="buildB" value="B"> B: fixed base</label>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Gripper">
+          <label><input type="radio" name="grip" id="gripSil" value="silicone" checked> Silicone gripper</label>
+          <label><input type="radio" name="grip" id="gripTeeth" value="teeth"> Crab claws</label>
+          <label><input type="checkbox" id="showServo" checked> Servos</label>
+        </div>
+      </div>
+      <div class="card"><ol class="steps" id="stepList"></ol></div>
+      <div class="card stepbody" id="stepBody"></div>
+      <div class="card" style="display:grid;gap:10px">
+        <div class="nav">
+          <button class="b ghost" id="prev">Back</button>
+          <button class="b" id="play">Play step</button>
+          <button class="b ghost" id="next">Next</button>
+        </div>
+        <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Step progress">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Hardware for this build</h2>
+      <p class="sub" id="bomSub">Everything from Voltaat (voltaat.com, Doha). Screws and nuts come in 5-piece packs.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Item</th><th>Used</th><th>Buy</th><th>Where it goes</th></tr></thead>
+        <tbody id="bom"></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>Fits and sizes</h2>
+      <p class="sub">Printed size of every interface next to the part it has to take. Resin holes tend to print a little small; these sizes allow for it.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Interface</th><th>Printed</th><th>Takes</th><th>Note</th></tr></thead>
+        <tbody id="fits"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Shrinkage calibration</h2>
+    <p class="sub">TR300 shrinks a little as it cures, and Phrozen doesn't publish a figure, so measure your own. Print <code>fit_test</code>, wash and cure it like the real parts, then measure it with calipers and enter the numbers. The page gives you the slicer scale and the pocket sizes to use.</p>
+    <div class="cal">
+      <div class="field"><label for="mx">Crossbar back face to block end</label><input id="mx" type="number" step="0.01" value="62.00"><small>Drawn 62.00 mm. Lies flat on the plate, so it measures X/Y.</small></div>
+      <div class="field"><label for="mz">Outside of the two gauge pads</label><input id="mz" type="number" step="0.01" value="59.60"><small>Drawn 59.60 mm. Printed upright, so it measures Z.</small></div>
+      <div class="field"><label for="fb">Bearing pocket that is a firm push</label>
+        <select id="fb"><option value="8.05">1 notch: 8.05</option><option value="8.15" selected>2 notches: 8.15</option><option value="8.25">3 notches: 8.25</option></select>
+        <small>Too loose in all three: use 1 notch and a drop of CA glue.</small></div>
+      <div class="field"><label for="fn">Nut pocket where a nut drops in and stays</label>
+        <select id="fn"><option value="5.6">1 dimple: 5.6</option><option value="5.7" selected>2 dimples: 5.7</option><option value="5.8">3 dimples: 5.8</option></select></div>
+      <div class="field"><label for="fh">Smallest hole an M3 screw slides through</label>
+        <select id="fh"><option value="3.3">1 dimple: 3.3</option><option value="3.4" selected>2 dimples: 3.4</option><option value="3.5">3 dimples: 3.5</option></select></div>
+      <div class="field"><label for="fg">Disc gauge on your servo</label>
+        <select id="fg"><option value="ok" selected>Sits flat on both discs, holes line up</option><option value="tight">Too tight: pads spring apart</option><option value="loose">Loose: gap at the pads</option></select></div>
+    </div>
+    <div class="result">
+      <div class="fig"><b id="rx">100.00%</b><span>slicer scale X and Y</span></div>
+      <div class="fig"><b id="rz">100.00%</b><span>slicer scale Z</span></div>
+      <div class="fig"><b id="rs">0.00%</b><span>measured shrinkage (X/Y)</span></div>
+      <div class="fig"><b id="rk">as drawn</b><span>pockets and holes</span></div>
+    </div>
+    <div class="send"><code id="msg"></code><button class="b ghost" id="copy">Copy</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Print files</h2>
+    <p class="sub">The kit STLs come pre-oriented for a resin printer: tilted, with every blind pocket opening upward so nothing forms a suction cup, and the lowest point at z = 0. Import them as they are, add auto supports (medium), and keep supports off bearing pockets, gear teeth and disc faces.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>File</th><th>Tilt</th><th>Height</th><th>Layers at 0.05</th><th>Volume</th></tr></thead>
+      <tbody id="prints"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const stage = $('stage'), status = $('status');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- steps ---------- */
+const STEPS = [
+  {id:'bearings', title:'Press in the bearings', view:[0.9,-1,0.75],
+   body:['Push one 3×8×3 bearing into each side of the arm\'s G1 boss and into each end of the follower (2 per boss).',
+         'Push one into the bottom and one into the top of jaw_right\'s knuckle.',
+         'Press straight with a flat screwdriver handle. The 0.4 mm lead-in starts the bearing square; it stops flush with the face, against the shoulder.',
+         'A bearing that falls out gets one drop of CA glue on its outer ring only.'],
+   check:'Pocket Ø8.15 × 3 for a Ø8.00 × 3 bearing. After pressing, each bearing must still spin freely with a finger.'},
+  {id:'pedestal', build:'A', title:'Pedestal onto the car', view:[0.8,-1,0.9],
+   body:['Stand the pedestal on the car deck and mark its 4 holes. Drill the deck Ø3.4.',
+         'Drop an M3 × 12 into each cone from the top; the heads sit flush. Nuts go under the deck.'],
+   check:'M3 × 12 = 3 mm floor + deck + 2.4 mm nut, so decks up to 6 mm thick work.'},
+  {id:'swivel', build:'A', title:'Swivel servo and base', view:[0.9,-1,-0.55],
+   body:['Centre the swivel servo (1500 µs) and fit both discs with their centre screws.',
+         'Turn it output disc down. Lower the base over it: the collar under the floor drops onto the top disc, and the bottom arm sits under the output disc.',
+         'With the base pointing forward, screw the bottom arm to the output disc from below with 4 × M3 × 8.',
+         'Slide the servo\'s far end into the pedestal cup. Drop a nut into the cup\'s slot from the top, then turn the M3 × 8 set screw in until it touches the case. Snug only.'],
+   check:'The collar is Ø20.4 for the Ø20 disc. The hub ring leaves 5 mm of plastic under each head, so an M3 × 8 goes 3 mm into the disc.'},
+  {id:'base_fixed', build:'B', title:'Base onto the car', view:[0.8,-1,0.9],
+   body:['Stand the base on the car deck, mark and drill its 4 holes Ø3.4.',
+         '4 × M3 × 12 from the top, heads flush in the cones, nuts under the deck.',
+         'Do this before the lift servo goes in; a straight screwdriver reaches all four.'],
+   check:'M3 × 12 = 3 mm floor + deck + 2.4 mm nut: decks up to 6 mm thick.'},
+  {id:'lift', title:'Lift servo and arm', view:[0.75,-1,0.55],
+   body:['Centre the lift servo and fit both discs. Slide its far end into the base cup.',
+         'Push a nut into the cup\'s slot from the front, then the M3 × 8 set screw from the top until it touches the case.',
+         'Slide the arm\'s fork over the two discs with the arm level. Screw each plate on with 4 × M3 × 8 through its hub ring.'],
+   check:'Each disc seats in a Ø20.4 × 1.5 mm recess on the inside of its plate (discs 55.6 mm apart, outer face to outer face). The hub keeps each M3 × 8 at 3.4 mm into the 4 mm disc. The cross piece is 15 mm in front of the servo, so its wire runs straight out.'},
+  {id:'follower', title:'Follower on hinge S2', view:[0.55,1,0.35],
+   body:['Drop a nut into the hex pocket on the S2 cheek facing −y (away from you in this view).',
+         'Hold the follower\'s S2 end between the cheeks. Push an M3 × 20 through the cone on the near cheek, both bearings, and into the nut.',
+         'Tighten until the head is flush. The follower must swing freely.'],
+   check:'0.2 mm side gap on each side. The 4.2 mm printed rings press only the bearings\' inner rings, so the screw can be tight and the joint still turns.'},
+  {id:'head', title:'Build the head', view:[0.7,-1,-0.45],
+   body:['Slide the grip servo\'s far end into the head cup, output disc down. Nut into the cup\'s slot from the top, M3 × 8 set screw from the side.',
+         'Push a nut into the slot in the column from the front.',
+         'Hold jaw_right between the column and the thick braced support below it. Push an M3 × 25 up from below through the support, both bearings and the column, into the nut.',
+         'Mesh jaw_left with jaw_right, both claws pointing straight ahead, and screw it to the output disc from below with the 4 round-head M3 × 7 screws from the disc\'s bag. Each head sits flat at the bottom of its pocket.'],
+   check:'Each M3 × 7 goes 3 mm into the 4 mm disc. The claws should swing together with a little play: about 0.7 mm of backlash at the teeth.'},
+  {id:'head_on_arm', title:'Head onto the arm', view:[0.45,1,0.4],
+   body:['Drop nuts into the hex pockets of hinges G1 and G2 (the cheeks facing −y).',
+         'Bring the head to the ends of the arm and the follower.',
+         'Push an M3 × 20 through each cone, the bearings and into the nut. Tighten until flush.'],
+   check:'Arm and follower are both 120 mm between pivots, 40 mm apart at each end, and bent the same way, so the head stays level at every angle and the links never touch.'},
+  {id:'flex', grip:'silicone', title:'Silicone pads', view:[1,-0.8,0.5],
+   body:['Slide each FLEX piece onto its claw\'s blade from the front.'],
+   check:'Tenacious Flex: wash 2–3 min, cure 10–15 min under water. Don\'t over-cure.'},
+  {id:'done', title:'Check the finished arm', view:[0.9,-1,0.5],
+   body:['Move every joint by hand before powering up: the arm, the head (it stays level) and the claws.',
+         'Power the servos from a 6.0–6.8 V BEC (8 A for build A, 6 A for build B). Tie its ground to the board.',
+         'Flash firmware/clamp_arm_v17 (unchanged in v18) with HAS_SWIVEL and TEETH set for your build (pick angle −28.6°). The swivel runs reversed (YAW_DIR = −1) because its servo is upside down.'],
+   check:'No collisions in 754 checked part pairs; none of the 42 screw paths is blocked by plastic.'}
+];
+/* part: when it first shows, when it moves to its place, its parked offset (local) and fly-in offset */
+const PARTS = [
+  {k:'pedestal',   frame:'w', mat:'frame', build:'A', appear:'pedestal', place:'pedestal', from:[0,0,60]},
+  {k:'yaw_servo',  frame:'w', mat:'servo', build:'A', appear:'swivel', place:'swivel', from:[95,0,40], late:true, servo:true},
+  {k:'base',       frame:'w', mat:'frame', build:'A', appear:'swivel', place:'swivel', from:[95,0,40], late:true},
+  {k:'base_fixed', frame:'w', mat:'frame', build:'B', appear:'base_fixed', place:'base_fixed', from:[0,0,60]},
+  {k:'lift_servo', frame:'w', mat:'servo', appear:'lift', place:'lift', from:[80,0,0], servo:true},
+  {k:'arm',        frame:'w', mat:'link', appear:'bearings', place:'lift', from:[0,0,70]},
+  {k:'follower',   frame:'w', mat:'link', appear:'bearings', place:'follower', from:[0,0,60]},
+  {k:'head',       frame:'h', mat:'frame', appear:'head', place:'head', from:[0,0,35]},
+  {k:'grip_servo', frame:'h', mat:'servo', appear:'head', place:'head', from:[70,0,0], servo:true},
+  {k:'jaw_r',      frame:'h', mat:'frame', grip:'silicone', appear:'bearings', place:'head', from:[-150,-60,30]},
+  {k:'jaw_r_t',    frame:'h', mat:'frame', grip:'teeth', appear:'bearings', place:'head', from:[-150,-60,30]},
+  {k:'jaw_l',      frame:'h', mat:'frame', grip:'silicone', appear:'head', place:'head', from:[0,0,-40]},
+  {k:'jaw_l_t',    frame:'h', mat:'frame', grip:'teeth', appear:'head', place:'head', from:[0,0,-40]},
+  {k:'flex_l',     frame:'h', mat:'flex', grip:'silicone', appear:'flex', place:'flex', from:[60,0,0]},
+  {k:'flex_r',     frame:'h', mat:'flex', grip:'silicone', appear:'flex', place:'flex', from:[60,0,0]},
+];
+const HEAD_BENCH = [60,0,60];
+
+/* ---------- three ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 4/3, 2, 6000);
+camera.up.set(0,0,1);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+camera.position.set(420,-480,240); controls.target.set(60,0,-40); controls.update();
+scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x40403a, 0.8));
+const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(250,-300,500); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfe6ff, 0.45); rim.position.set(-400,300,150); scene.add(rim);
+const under = new THREE.DirectionalLight(0xffffff, 0.3); under.position.set(100,-100,-400); scene.add(under);
+const ACC = 0x0f7c86;
+const mk = (c, r, m, extra) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:r, metalness:m}, extra||{}));
+const MAT = {
+  frame: () => mk(0x8e9893, 0.55, 0.05), link: () => mk(0x14808a, 0.4, 0.1), flex: () => mk(0x2a2d2c, 0.85, 0),
+  servo: () => mk(0x1d201f, 0.4, 0.3), screw: () => mk(0xd2d6d9, 0.28, 0.55), nut: () => mk(0xb4bbbf, 0.35, 0.5),
+  ring: () => mk(0xe2e5e7, 0.22, 0.6), shield: () => mk(0x30363b, 0.45, 0.4), recess: () => mk(0x222629, 0.6, 0.2),
+};
+const deckMat = mk(0x6b7d74, 0.8, 0, {transparent:true, opacity:0.35, depthWrite:false});
+const root = new THREE.Group(); scene.add(root);
+const headG = new THREE.Group(); root.add(headG);
+const grid = new THREE.GridHelper(1400, 46, 0x7a8681, 0x9aa49f);
+grid.rotation.x = Math.PI/2; grid.material.transparent = true; grid.material.opacity = 0.3; scene.add(grid);
+
+function screwGeo(L, head){
+  const pr = head === 'pan' ? [[0,-2.4],[2.45,-2.4],[2.75,-2.0],[2.75,0],[1.5,0],[1.5,L-0.35],[1.15,L],[0,L]]   // round head behind p, 7 mm under it
+                            : [[0,0],[3.0,0],[3.0,0.15],[1.5,1.65],[1.5,L-0.35],[1.15,L],[0,L]];
+  const g = new THREE.LatheGeometry(pr.map(p => new THREE.Vector2(p[0], p[1])), 28); g.rotateX(Math.PI/2); return g;
+}
+const nutGeo = (() => { const s = new THREE.Shape(), r = 5.5/2/Math.cos(Math.PI/6) - 0.12;
+  for (let k=0;k<6;k++){ const a = Math.PI/6 + k*Math.PI/3; k ? s.lineTo(r*Math.cos(a), r*Math.sin(a)) : s.moveTo(r*Math.cos(a), r*Math.sin(a)); }
+  s.closePath(); const h = new THREE.Path(); h.absarc(0,0,1.5,0,Math.PI*2,true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s,{depth:2.16, bevelEnabled:true, bevelThickness:0.12, bevelSize:0.12, bevelSegments:1, curveSegments:20}); g.translate(0,0,-1.08); return g; })();
+const lathe = pr => { const g = new THREE.LatheGeometry(pr.map(p => new THREE.Vector2(p[0],p[1])), 36); g.rotateX(Math.PI/2); return g; };
+const brgOuter = lathe([[3.35,-1.5],[4.0,-1.5],[4.0,1.5],[3.35,1.5],[3.35,-1.5]]);
+const brgInner = lathe([[1.5,-1.5],[2.25,-1.5],[2.25,1.5],[1.5,1.5],[1.5,-1.5]]);
+const brgShield = (() => { const g = new THREE.RingGeometry(2.25, 3.35, 36); return g; })();
+const Z = new THREE.Vector3(0,0,1);
+
+function makeScrew(L, head){
+  const g = new THREE.Group(), m = new THREE.Mesh(screwGeo(L, head), MAT.screw()); m.material.side = THREE.DoubleSide; g.add(m);
+  const rm = MAT.recess();
+  for (const rot of [0, Math.PI/2]){ const b = new THREE.Mesh(new THREE.BoxGeometry(3.0,0.55,0.5), rm); b.rotation.z = rot; b.position.z = head === 'pan' ? -2.2 : 0.2; g.add(b); }
+  g.userData.mats = [m.material]; return g;
+}
+function makeNut(){ const m = new THREE.Mesh(nutGeo, MAT.nut()); const g = new THREE.Group(); g.add(m); g.userData.mats = [m.material]; return g; }
+function makeBearing(){
+  const g = new THREE.Group(), ring = MAT.ring(), sh = MAT.shield();
+  const a = new THREE.Mesh(brgOuter, ring), b = new THREE.Mesh(brgInner, ring); ring.side = THREE.DoubleSide; g.add(a, b);
+  for (const z of [-1.42, 1.42]){ const s = new THREE.Mesh(brgShield, sh); s.position.z = z; sh.side = THREE.DoubleSide; g.add(s); }
+  g.userData.mats = [ring]; return g;
+}
+function orient(obj, d){ obj.quaternion.setFromUnitVectors(Z, new THREE.Vector3(d[0], d[1], d[2]).normalize()); }
+
+/* ---------- state ---------- */
+let G = null, build = 'A', grip = 'silicone', cur = 0, t = 1, playing = false, t0 = 0, steps = [];
+const partObj = {}, hw = [];
+let deck = null, camFrom = null, camTo = null, camT = 1, camStart = 0;
+
+function stepList(){ return STEPS.filter(s => (!s.build || s.build === build) && (!s.grip || s.grip === grip)); }
+const idx = id => steps.findIndex(s => s.id === id);
+const okPart = p => (!p.build || p.build === build) && (!p.grip || p.grip === grip);
+const okHw = h => h.build.includes(build) && (h.grip === 'both' || h.grip === grip);
+const active = h => okHw(h.data) && (!h.parentKey || okPart(PARTS.find(p => p.k === h.parentKey)));
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : (reduce ? x : x*x*(3-2*x));
+
+function tint(mats, on){ mats.forEach(m => { m.emissive = new THREE.Color(on ? ACC : 0x000000); m.emissiveIntensity = on ? 0.13 : 0; }); }
+
+function timeline(){
+  // actions of the current step with start/duration in seconds
+  const s = steps[cur], acts = []; let T = 0;
+  const moving = PARTS.filter(p => okPart(p) && partObj[p.k] && idx(p.place) === cur);
+  const early = moving.filter(p => !p.late), late = moving.filter(p => p.late);
+  if (early.length){ early.forEach(p => acts.push({kind:'part', p, a:0, d:1.1})); T = 1.1; }
+  if (s.id === 'head_on_arm'){ acts.push({kind:'head', a:0, d:1.3}); T = 1.3; }
+  const mine = hw.filter(h => h.step === s.id && active(h));
+  const order = {bearing:0, nut:1, screw:2};
+  mine.sort((x, y) => order[x.data.kind] - order[y.data.kind]);
+  // hardware that rides on a part still on the bench goes in first, then that part moves into place
+  const riding = mine.filter(h => late.some(p => p.k === h.parentKey)), rest = mine.filter(h => !riding.includes(h));
+  let a = T + 0.1;
+  const put = h => { const d = h.data.kind === 'screw' ? 1.0 : 0.6; acts.push({kind:'hw', h, a, d}); a += reduce ? 0.12 : 0.22; };
+  riding.forEach(put);
+  if (late.length){ a += 0.9; late.forEach(p => acts.push({kind:'part', p, a, d:1.3})); a += 1.4; }
+  rest.forEach(put);
+  return {acts, T: Math.max(a + 1.0, T + 0.2)};
+}
+let TL = {acts:[], T:1};
+
+function apply(){
+  const s = steps[cur], now = t * TL.T;
+  const prog = act => act ? ease((now - act.a) / act.d) : 1;
+  // head group
+  const hoa = idx('head_on_arm'), ho = G.head_origin;
+  let hb = 1;  // 1 = parked on the bench
+  if (cur > hoa) hb = 0; else if (cur === hoa) hb = 1 - prog(TL.acts.find(a => a.kind === 'head'));
+  headG.position.set(ho[0] + HEAD_BENCH[0]*hb, ho[1] + HEAD_BENCH[1]*hb, ho[2] + HEAD_BENCH[2]*hb);
+  // parts
+  for (const p of PARTS){
+    const o = partObj[p.k]; if (!o) continue;
+    if (!okPart(p)){ o.visible = false; continue; }
+    const ia = idx(p.appear), ip = idx(p.place);
+    let vis, off = 0;
+    if (cur < ia) vis = false;
+    else if (cur === ia && ia < ip){ vis = true; off = 1; }
+    else if (cur > ia && cur < ip) vis = false;
+    else if (cur === ip){ vis = true; off = 1 - prog(TL.acts.find(a => a.kind === 'part' && a.p === p)); }
+    else vis = true;
+    if (p.servo && !$('showServo').checked) vis = false;
+    o.visible = vis; o.position.set(p.from[0]*off, p.from[1]*off, p.from[2]*off);
+    tint(o.userData.mats, s.id !== 'done' && (ia === cur || ip === cur));
+  }
+  // hardware
+  for (const h of hw){
+    const d = h.data;
+    if (!active(h)){ h.obj.visible = false; continue; }
+    const is = idx(d.step);
+    if (is < 0 || is > cur){ h.obj.visible = false; continue; }
+    h.obj.visible = true;
+    let f = 1;
+    if (is === cur){ const act = TL.acts.find(a => a.kind === 'hw' && a.h === h); f = prog(act); if (now < act.a) h.obj.visible = false; }
+    const back = d.kind === 'screw' ? d.L + 22 : 14, dir = d.kind === 'screw' ? d.d : d.ins;
+    const k = (1 - f) * back;
+    h.obj.position.set(h.base.x - dir[0]*k, h.base.y - dir[1]*k, h.base.z - dir[2]*k);
+    orient(h.obj, d.d);
+    if (d.kind === 'screw') h.obj.rotateZ(-(1 - f) * Math.PI * 2 * (d.L / 2));
+    tint(h.obj.userData.mats, is === cur && s.id !== 'done');
+  }
+  if (deck){ deck.visible = cur >= 1 || s.id === 'done'; const top = build === 'A' ? G.car.A_top : G.car.B_top;
+    deck.position.set(-20, 0, top - G.car.t/2); grid.position.z = top - G.car.t - 0.5; }
+  $('scrub').value = Math.round(t*1000);
+}
+
+function frameStep(){
+  // camera: fit everything that moves in this step, at its end state, from the step's view direction
+  const keepT = t, box = new THREE.Box3(), s = steps[cur];
+  const add = o => { if (o.visible) box.expandByObject(o); };
+  for (const tt of [0, 1]){                       // where things start and where they end up
+    t = tt; apply();
+    if (s.id === 'done') { if (tt) add(root); continue; }
+    PARTS.forEach(p => { const o = partObj[p.k]; if (o && okPart(p) && (idx(p.place) === cur || idx(p.appear) === cur)) add(o); });
+    if (tt) hw.forEach(h => { if (h.data.step === s.id && active(h)) add(h.obj); });
+    if (s.id === 'head_on_arm') add(headG);
+  }
+  if (box.isEmpty()) add(root);
+  t = keepT; apply();
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
+  const dist = Math.max(120, size * 1.25) / Math.tan(camera.fov * Math.PI / 360) / 2;
+  const v = new THREE.Vector3(...s.view).normalize();
+  camFrom = {p: camera.position.clone(), t: controls.target.clone()};
+  camTo = {p: c.clone().add(v.multiplyScalar(dist)), t: c};
+  camT = reduce ? 1 : 0; camStart = performance.now();
+}
+
+function renderSteps(){
+  steps = stepList(); if (cur >= steps.length) cur = steps.length - 1;
+  $('stepList').innerHTML = steps.map((s, i) => `<li><button data-i="${i}" ${i === cur ? 'aria-current="step"' : ''} class="${i < cur ? 'done' : ''}"><span class="n">${i+1}</span><span>${s.title}</span></button></li>`).join('');
+  $('stepList').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.i, true));
+  const s = steps[cur];
+  const mine = hw.filter(h => h.step === s.id && active(h));
+  const cnt = {};
+  mine.forEach(h => { const d = h.data, key = d.kind === 'screw' ? (d.head === 'pan' ? `M3 × ${d.L} round head (disc's bag)` : `M3 × ${d.L} countersunk`) : d.kind === 'nut' ? 'M3 nut' : '3×8×3 bearing';
+    cnt[key] = (cnt[key] || 0) + 1; });
+  const rank = k => k.includes('bearing') ? 0 : k.includes('nut') ? 99 : parseInt(k.split('× ')[1]);
+  const chips = Object.entries(cnt).sort((x, y) => rank(x[0]) - rank(y[0])).map(([k, n]) => `<span class="chip ${k.includes('bearing') ? 'brg' : ''}"><i></i>${n} × ${k}</span>`).join('');
+  $('stepBody').innerHTML = `<h2>${cur+1}. ${s.title}</h2><ol>${s.body.map(x => `<li>${x}</li>`).join('')}</ol>` +
+    (chips ? `<div class="chips">${chips}</div>` : '') + `<div class="check"><b>Check</b>${s.check}</div>`;
+  $('bNum').textContent = cur + 1; $('bTitle').textContent = s.title;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === steps.length - 1;
+}
+
+function go(i, animate){
+  cur = Math.max(0, Math.min(steps.length - 1, i));
+  renderSteps(); TL = timeline();
+  t = animate && !reduce ? 0 : 1; playing = animate && !reduce; t0 = performance.now() - t*TL.T*1000;
+  $('play').textContent = playing ? 'Pause' : 'Play step';
+  frameStep(); apply();
+}
+
+/* ---------- loading ---------- */
+function stl(name){
+  const bin = atob(PACK[name]); const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  const g = new THREE.STLLoader().parse(buf.buffer); g.computeVertexNormals(); return g;
+}
+let PACK = null;
+async function load(){
+  const [r1, r2, r3] = await Promise.all([fetch('viewer/parts1.json'), fetch('viewer/parts2.json'), fetch('viewer/guide.json')]);
+  if (!r1.ok || !r2.ok || !r3.ok) throw new Error('files ' + [r1.status, r2.status, r3.status].join('/'));
+  PACK = Object.assign(await r1.json(), await r2.json()); G = await r3.json();
+  const ho = G.head_origin;
+  headG.position.set(...ho);
+  for (const p of PARTS){
+    if (!PACK[p.k]) continue;
+    const g = new THREE.Group(), m = new THREE.Mesh(stl(p.k), MAT[p.mat]()); g.add(m); g.userData.mats = [m.material];
+    (p.frame === 'h' ? headG : root).add(g); partObj[p.k] = g;
+  }
+  deck = new THREE.Mesh(new THREE.BoxGeometry(190, 130, G.car.t), deckMat); root.add(deck);
+  // hardware: bearings ride on the part they are pressed into
+  const parentOf = d => d.label.includes("output disc") && d.step === 'swivel' ? ['base'] : d.kind !== 'bearing' ? null :
+    d.label.includes('arm G1') ? ['arm'] : d.label.includes('follower') ? ['follower'] : ['jaw_r', 'jaw_r_t'];
+  for (const d of G.items){
+    const parents = parentOf(d);
+    const list = parents || [null];
+    list.forEach((pk, n) => {
+      const obj = d.kind === 'screw' ? makeScrew(d.L, d.head) : d.kind === 'nut' ? makeNut() : makeBearing();
+      const local = d.frame === 'head' ? [d.p[0]-ho[0], d.p[1]-ho[1], d.p[2]-ho[2]] : d.p.slice();
+      const parent = pk ? partObj[pk] : (d.frame === 'head' ? headG : root);
+      if (!parent) return;
+      parent.add(obj); obj.userData.hw = d;
+      hw.push({obj, data:d, step:d.step, parentKey:pk, base:new THREE.Vector3(...local)});
+    });
+  }
+  fillBom(); fillFits(); fillPrints(); calc();
+  status.hidden = true; $('badge').hidden = false;
+  go(0, false);
+}
+
+/* ---------- tables ---------- */
+const VT = 'https://www.voltaat.com/products/';
+function fillBom(){
+  const items = G.items.filter(d => d.build.includes(build));
+  const c = k => items.filter(k).length;
+  const rows = [
+    ['Ball bearing 3×8×3 (VT-1666)', c(d => d.kind === 'bearing'), 'each, QAR 3', VT + '3x8x3-ball-bearing', 'pivots: arm G1, follower ×2, jaw_right'],
+    ['M3 flat-head screw, 8 mm (VT-4025)', c(d => d.kind === 'screw' && d.L === 8), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528158013', 'servo discs, set screws'],
+    ['M3 flat-head screw, 12 mm (VT-4026)', c(d => d.kind === 'screw' && d.L === 12), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528190781', 'car'],
+    ['M3 flat-head screw, 20 mm (VT-4028)', c(d => d.kind === 'screw' && d.L === 20), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528256317', 'hinges S2, G1, G2'],
+    ['M3 flat-head screw, 25 mm (VT-4524)', c(d => d.kind === 'screw' && d.L === 25), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=51415734583613', 'jaw_right'],
+    ['M3 round-head screw, 7 mm (in the servo disc\'s bag)', c(d => d.kind === 'screw' && d.L === 7), 'not bought', '', 'jaw_left to the grip servo disc'],
+    ['M3 hex nut (VT-1327)', c(d => d.kind === 'nut'), 'packs of 5', VT + 'm2-m3-m4-nut-5-pcs?variant=39571347964006', 'hinges, column, set screws, car'],
+  ];
+  let cost = 0;
+  $('bom').innerHTML = rows.map(([n, q, unit, url, where]) => {
+    const free = unit === 'not bought';
+    const buy = free ? 'have them' : unit.startsWith('packs') ? Math.ceil(q/5) + ' pack' + (Math.ceil(q/5) > 1 ? 's' : '') : q + ' pcs';
+    cost += free ? 0 : unit.startsWith('packs') ? Math.ceil(q/5) : q * 3;
+    return `<tr><td>${url ? `<a href="${url}" target="_blank" rel="noopener">${n}</a>` : n}</td><td class="n">${q}</td><td class="n">${buy}</td><td>${where}</td></tr>`; }).join('');
+  $('bomSub').textContent = `Everything from Voltaat (voltaat.com, Doha), about QAR ${cost} plus delivery for build ${build}. Screws and nuts come in 5-piece packs. You also need a long Phillips #1 screwdriver.`;
+}
+function fillFits(){ $('fits').innerHTML = G.fits.map(f => `<tr><td>${f[0]}</td><td class="n">${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join(''); }
+function fillPrints(){
+  const P = G.print || {}, V = G.volumes || {};
+  const vk = {'tough_resin/fit_test.stl':'fit_test','tough_resin/arm.stl':'arm','tough_resin/follower.stl':'follower','tough_resin/head.stl':'head','tough_resin/base.stl':'base','tough_resin/pedestal.stl':'pedestal',
+    'gripper_silicone/jaw_left.stl':'jaw_l','gripper_silicone/jaw_right.stl':'jaw_r','gripper_teeth/jaw_left.stl':'jaw_l_t','gripper_teeth/jaw_right.stl':'jaw_r_t'};
+  $('prints').innerHTML = Object.entries(P).map(([f, o]) => `<tr><td><code>${f}</code></td><td>${o.rotations.map(r => r[0] + ' ' + r[1] + '°').join(', ')}</td><td class="n">${o.height_mm} mm</td><td class="n">${Math.ceil(o.height_mm/0.05)}</td><td class="n">${V[vk[f]] != null ? V[vk[f]] + ' cm³' : '–'}</td></tr>`).join('') +
+    `<tr><td><code>gripper_silicone/FLEX_*.stl</code></td><td>upright, no supports</td><td class="n">–</td><td class="n">–</td><td class="n">${V.flex_l != null ? V.flex_l + ' cm³' : '–'}</td></tr>`;
+}
+
+/* ---------- calibration ---------- */
+function calc(){
+  const mx = parseFloat($('mx').value), mz = parseFloat($('mz').value);
+  const sx = isFinite(mx) && mx > 0 ? 62.0 / mx * 100 : 100, sz = isFinite(mz) && mz > 0 ? 59.6 / mz * 100 : 100;
+  $('rx').textContent = sx.toFixed(2) + '%'; $('rz').textContent = sz.toFixed(2) + '%';
+  $('rs').textContent = (isFinite(mx) ? (62.0 - mx) / 62.0 * 100 : 0).toFixed(2) + '%';
+  const b = $('fb').value, n = $('fn').value, h = $('fh').value, gg = $('fg').value;
+  const same = b === '8.15' && n === '5.7' && h === '3.4' && gg === 'ok';
+  $('rk').textContent = same ? 'as drawn' : 'change';
+  const parts = [];
+  if (Math.abs(sx - 100) >= 0.1 || Math.abs(sz - 100) >= 0.1) parts.push(`slicer scale X/Y ${sx.toFixed(2)}%, Z ${sz.toFixed(2)}%`);
+  if (b !== '8.15') parts.push('BRG_D ' + b); if (n !== '5.7') parts.push('NUT_AF ' + n); if (h !== '3.4') parts.push('M3_FREE ' + h);
+  if (gg !== 'ok') parts.push(gg === 'tight' ? 'disc gauge too tight (measure disc face to face)' : 'disc gauge loose (measure disc face to face)');
+  $('msg').textContent = parts.length ? 'Clamp v18 fit test: ' + parts.join('; ') + '. Please re-export the print kit.' : 'Fit test passed: print the kit as it is, at 100%.';
+}
+['mx','mz','fb','fn','fh','fg'].forEach(id => $(id).addEventListener('input', calc));
+$('copy').onclick = () => { const txt = $('msg').textContent;
+  const sel = () => { const r = document.createRange(); r.selectNodeContents($('msg')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try { navigator.clipboard.writeText(txt).then(() => { $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1500); }, sel); } catch(e){ sel(); } };
+
+/* ---------- controls ---------- */
+$('prev').onclick = () => go(cur - 1, true);
+$('next').onclick = () => go(cur + 1, true);
+$('play').onclick = () => { if (playing){ playing = false; $('play').textContent = 'Play step'; return; }
+  if (t >= 1) t = 0; playing = true; t0 = performance.now() - t*TL.T*1000; $('play').textContent = 'Pause'; };
+$('scrub').oninput = e => { playing = false; $('play').textContent = 'Play step'; t = e.target.value / 1000; apply(); };
+document.querySelectorAll('input[name=build]').forEach(el => el.onchange = () => { const id = steps[cur].id; build = el.value; steps = stepList(); cur = Math.max(0, idx(id)); fillBom(); go(cur, false); });
+document.querySelectorAll('input[name=grip]').forEach(el => el.onchange = () => { const id = steps[cur].id; grip = el.value; steps = stepList(); const i = idx(id); cur = i < 0 ? Math.min(cur, steps.length - 1) : i; go(cur, false); });
+$('showServo').onchange = () => apply();
+
+/* hover: name the hardware */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!G) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const objs = hw.filter(h => h.obj.visible).map(h => h.obj);
+  const hit = ray.intersectObjects(objs, true)[0];
+  if (hit){ let o = hit.object; while (o && !o.userData.hw) o = o.parent;
+    tip.textContent = o.userData.hw.label; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false; }
+  else tip.hidden = true;
+});
+renderer.domElement.addEventListener('pointerleave', () => tip.hidden = true);
+
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+function loop(now){
+  if (playing && G){ t = Math.min(1, (now - t0)/1000/TL.T); apply(); if (t >= 1){ playing = false; $('play').textContent = 'Play step'; } }
+  if (camT < 1 && camFrom){ camT = Math.min(1, (now - camStart) / 900); const k = ease(camT);
+    camera.position.lerpVectors(camFrom.p, camTo.p, k); controls.target.lerpVectors(camFrom.t, camTo.t, k); }
+  else if (camT >= 1 && camTo && camFrom){ camera.position.copy(camTo.p); controls.target.copy(camTo.t); camFrom = null; }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+load().catch(e => { status.textContent = 'Could not load the 3D parts: ' + e.message; });
+})();
+</script>

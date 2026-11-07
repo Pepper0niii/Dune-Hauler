@@ -7,10 +7,10 @@ import sys
 
 import trimesh
 
-VER = sys.argv[1] if len(sys.argv) > 1 else "v17"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v18"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
-    "tough_resin/fit_test.stl": ("PRINT FIRST - a fork gauge whose disc seats (55.6 mm apart) must take BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v17 uses 2 notches), and a block with a nut pocket + countersink",
+    "tough_resin/fit_test.stl": ("PRINT FIRST - a fork gauge whose disc seats (55.6 mm apart) must take BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18 uses 2 notches), and a block with a nut pocket + countersink",
                                  "fork pads flat on the plate, on 3-5 mm supports"),
     "tough_resin/pedestal.stl": ("holds the swivel servo's far end in a windowed cup (1 x M3 set screw); 4 x countersunk M3 x 12 to the car", "floor down, tilt 10-15 deg"),
     "tough_resin/base.stl": ("shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car",
@@ -18,20 +18,15 @@ INFO = {
     "tough_resin/arm.stl": ("main link, 120 mm between pivots, bent up 20 mm (53° knees) to clear the car: fork on BOTH lift-servo discs (each disc seats in a 20.4 x 1.5 mm recess; 4 x countersunk M3 x 8 through a hub ring), cross piece 15 mm in front of the servo for the wire, I-section beam with diamond windows, G1 boss with 2 x 3x8x3 bearings", "lying flat as exported, tilt 15 deg"),
     "tough_resin/follower.stl": ("parallel link S2 -> G2, 120 mm, the same 20 mm bend as the arm (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end", "lying flat as exported"),
     "tough_resin/head.stl": ("gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right: column with a nut slot above, an 8 mm support below braced by two gussets and a cross plate", "cup opening up, tilt 15-30 deg; keep supports off the two small rings at jaw_right's pivot"),
-    "gripper_silicone/jaw_left.stl": ("SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc (4 x countersunk M3 x 12 from below), blade for the silicone", "knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean"),
+    "gripper_silicone/jaw_left.stl": ("SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with the 4 round-head M3 x 7 screws from the disc's bag (from below), blade for the silicone", "knuckle up, tilt 30 deg, supports on the outer face; keep teeth and the blade groove clean"),
     "gripper_silicone/jaw_right.stl": ("SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
     "gripper_silicone/FLEX_left.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
     "gripper_silicone/FLEX_right.stl": ("SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex)", "UPRIGHT on its flat bottom, NO supports, rafts off"),
-    "gripper_teeth/jaw_left.stl": ("CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below)",
+    "gripper_teeth/jaw_left.stl": ("CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with the 4 round-head M3 x 7 screws from the disc's bag (from below)",
                                    "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean"),
     "gripper_teeth/jaw_right.stl": ("CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
-INFO.update({
-    "gripper_silicone/jaw_left_spline.stl": ("OPTION - left claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft", "knuckle up, tilt 30 deg"),
-    "gripper_teeth/jaw_left_spline.stl": ("OPTION - crab claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft", "tilt 45 deg"),
-    "tough_resin/spline_test.stl": ("OPTION - print first if you use a jaw_left_spline: three 25-tooth sockets (1-3 notches = 0.00 / 0.05 / 0.10 mm looser); the claws use 2 notches", "flat, tilt 20 deg"),
-})
-OPTIONAL = ("jaw_left_spline", "spline_test")
+OPTIONAL = ()
 ORDER = list(INFO)
 HINT = {  # support notes for the pre-oriented files
     "tough_resin/fit_test.stl": "supports under the crossbar and the block; none inside the bearing rings",
@@ -44,9 +39,6 @@ HINT = {  # support notes for the pre-oriented files
     "gripper_silicone/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
     "gripper_teeth/jaw_left.stl": "supports on the outer face; keep the teeth clean",
     "gripper_teeth/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
-    "gripper_silicone/jaw_left_spline.stl": "supports on the outer face; none inside the spline socket",
-    "gripper_teeth/jaw_left_spline.stl": "supports on the outer face; none inside the spline socket",
-    "tough_resin/spline_test.stl": "supports under the bar only; none inside the sockets",
 }
 _hw = os.path.join(ROOT, f"out_{VER}", "viewer", "hardware.json")
 FITROWS = [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in json.load(open(_hw))["fits"]] if os.path.exists(_hw) else []
@@ -77,7 +69,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
     d = os.path.join(ROOT, "print_kit", kit)
     n_disc = 12 if servos == 3 else 8          # 4 per disc: both lift discs (+ the swivel servo's output disc)
     n_set = servos
-    n8, n12, n20, n25 = n_disc + n_set, 4 + 4, 3, 1
+    n8, n12, n20, n25 = n_disc + n_set, 4, 3, 1
     n_bolts = n8 + n12 + n20 + n25
     n_nuts = 3 + 1 + n_set + 4
     packs = {"M3x8": -(-n8 // 5), "M3x12": -(-n12 // 5), "M3x20": -(-n20 // 5), "M3x25": -(-n25 // 5), "M3 nuts": -(-n_nuts // 5)}
@@ -107,14 +99,14 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           f"- **Screws** ({n_bolts}) **and nuts** ({n_nuts}) by job:",
           f"  - {n_disc} × M3 × 8: printed parts to the servo discs, 4 per disc ("
           + ("both lift discs and the swivel servo's bottom (output) disc" if servos == 3 else "both lift discs") + "). Each part has 4 holes; they line up with 4 alternate holes of the disc.",
-          "  - 4 × M3 × 12: jaw_left to the grip servo's output disc, from below.",
+          "  - 4 × M3 × 7 round head, **the screws in the servo disc's bag** (not bought): jaw_left to the grip servo's output disc, from below. Each head sits on a flat seat 4 mm under the disc, so the screw goes 3 mm into the 4 mm disc.",
           "  - 3 × M3 × 20 + 3 nuts: the hinges S2, G1, G2. The head sits flush in the cone on one cheek; the nut drops into the hex pocket on the other cheek.",
           "  - 1 × M3 × 25 + 1 nut: jaw_right. Up from below through the head's thick support and jaw_right's bearings into a nut in the slot in the head's column.",
           f"  - {n_set} × M3 × 8 + {n_set} nuts: one set screw per servo cup (nut in the slot, screw presses on the case). Snug, not tight.",
           "  - 4 × M3 × 12 + 4 nuts: " + ("the pedestal" if servos == 3 else "the base") + " to the car (heads in the floor's cones, nuts under the car).",
           "- From the servo box: each disc's own centre screw.",
           "- Optional: a little PTFE dry lube or silicone grease on the claw teeth.",
-          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v17/clamp_arm_v17.ino` "
+          f"- 6.0–6.8 V BEC rated at least {8 if servos == 3 else 6} A; Arduino/ESP32 with `firmware/clamp_arm_v17/clamp_arm_v17.ino` (unchanged in v18) "
           f"(set `HAS_SWIVEL = {'true' if servos == 3 else 'false'}`, and `TEETH = true` if you fit the toothed clamp; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)"]
     steps = ["1. **Bearings:** press one 3×8×3 into each side of every boss: both ends of the follower and the arm's G1 boss (each boss takes 2), "
              "and jaw_right (one into the bottom of the knuckle, one into the top). Push them in straight against the shoulder with a flat screwdriver handle; a drop of CA glue if one is loose.",
@@ -132,11 +124,11 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
               "5. **Follower:** drop a nut into the hex pocket on the S2 cheek, then push an M3 × 20 through the cone on the other cheek and the follower's bearings, and tighten into the nut. Snug: the bearings turn, the screw doesn't.",
               "6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: drop a nut into the slot in the head's "
               "column, hold jaw_right between the column and the head's thick support, then push an M3 × 25 up through the support, both bearings and the column, and tighten into the nut. jaw_left: line it up mirror-image "
-              "to jaw_right (pads parallel, about 65 mm apart) and screw it to the output disc with 4 × M3 × 12 from below.",
+              "to jaw_right (pads parallel, about 65 mm apart) and screw it to the output disc from below with the 4 round-head M3 × 7 screws from the disc's bag.",
               "7. **Head onto the arm:** nuts in the hex pockets, then M3 × 20 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the "
               "follower's bearings, nuts.",
               "8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.",
-              "", "The 3D assembly guide (`viewer/assembly_v17.html`) shows every one of these steps with each screw, nut and bearing in place."]
+              "", "The 3D assembly guide (`viewer/assembly_v18.html`) shows every one of these steps with each screw, nut and bearing in place."]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
          f"{'' if not bad else ' (except: ' + ', '.join(bad) + ')'}. Units: mm.",
          "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
@@ -160,18 +152,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.",
           "",
           "If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide "
-          "(`viewer/assembly_v17.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
-          "## Option: left claw straight on the servo's teeth (no metal disc)", "",
-          "`jaw_left_spline.stl` (in both gripper folders) is the same left claw with the metal disc built in: a 20 x 4 mm hub with a 25-tooth socket "
-          "that fits straight onto the grip servo's output shaft. Print it **instead of** `jaw_left.stl` if you'd rather not use the disc.",
-          "",
-          "- **Fit:** the RDS3225 output is a standard 25-tooth servo spline (5.9-6.0 mm over the teeth). First print `spline_test` and push each socket onto the bare shaft. "
-          "The claw uses the 2-notch socket; if the 1- or 3-notch one fits better, tell me and I'll re-export the claw with that size.",
-          "- **Height:** the hub's top face sits on the same shoulder of the shaft as the disc did, so the claw is at the same height and meshes with jaw_right exactly as before.",
-          "- **Fitting:** take both discs off the grip servo, centre it (1500 µs), and push the claw on at the tooth nearest to straight ahead. "
-          "Fix it with 1 × countersunk M3 × 12 from below into the shaft's own screw hole (it replaces the 4 × M3 × 12 into the disc), then trim `GRIP_ZERO_US` in the firmware.",
-          "- **Other side:** the stub on top of the grip servo stays free; nothing in the head touches it.",
-          "",
+          "(`viewer/assembly_v18.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
           "## 2. Print", "",
           "**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. "
           "Import them without rotating, add auto supports (medium), and follow the support note in the table. "
