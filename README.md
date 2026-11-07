@@ -9,7 +9,7 @@ This branch holds the ESP32 firmware and web apps for Project Clamp.
 - Shipped with Espressif AT firmware; replaced by MicroPython (see docs/ESP-NOTES.md)
 
 ### Layout
-- `src/`      files copied onto the board (main.py, ...)
+- `16-channel-servo-tester/`  PCA9685 web UI served by the ESP32 (see its README)
 - `tools/`    Windows PowerShell helpers (setup, flash, deploy, repl)
 - `docs/`     notes about the board
 

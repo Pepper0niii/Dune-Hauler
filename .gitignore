@@ -3,3 +3,8 @@ __pycache__/
 firmware/*.bin
 src/secrets.py
 backup/
+dev/data/
+dev/testdata/
+dev/*.log
+dev/*.err
+__pycache__/

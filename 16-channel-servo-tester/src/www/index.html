@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>16 Channel Servo Tester</title>
+<style>
+:root{--h:175;--bg:#0a0e13;--s1:#111821;--s2:#17212c;--s3:#1f2c3b;--ln:#27384c;--tx:#e9eff6;--mu:#8ba0b8;
+--ac:hsl(var(--h) 85% 55%);--ac2:hsl(calc(var(--h) + 45) 85% 62%);--acs:hsl(var(--h) 85% 55% / .16);
+--ok:#2ee59d;--wn:#ffb020;--er:#ff4d5e;--r:16px;color-scheme:dark}
+[data-theme=light]{--bg:#edf1f6;--s1:#fff;--s2:#f3f6fa;--s3:#e4ebf3;--ln:#d0dae6;--tx:#0e1722;--mu:#566a82;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:22px 4px 10px;font-weight:700}
+h3{margin:0 0 8px;font-size:15px}
+small,.mu{color:var(--mu)}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);
+border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.hrow{display:flex;align-items:center;gap:10px;max-width:1240px;margin:0 auto}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px;stroke:#06201c;fill:none;stroke-width:2.2;stroke-linecap:round}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--er);flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.wn{background:var(--wn)}
+.btn{border:1px solid var(--ln);background:var(--s2);border-radius:12px;padding:9px 13px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04201c;border-color:transparent}
+.btn.dng{background:var(--er);color:#fff;border-color:transparent}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.estop{background:var(--er);color:#fff;border:0;border-radius:12px;font-weight:800;padding:10px 12px;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 3px #ff4d5e33}
+.estop:active{transform:scale(.95)}
+.master{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mu);font-weight:700;letter-spacing:.08em}
+.sw{position:relative;display:inline-block;width:46px;height:27px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2;width:100%;height:100%}
+.sw .knob{position:absolute;inset:0;background:var(--s3);border:1px solid var(--ln);border-radius:99px;transition:.18s}
+.sw .knob:after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#9db0c6;transition:.18s}
+.sw input:checked+.knob{background:var(--ac);border-color:transparent}
+.sw input:checked+.knob:after{left:22px;background:#04201c}
+main{max-width:1240px;margin:0 auto;padding:6px 14px}
+.banner{margin:10px 0;padding:10px 12px;border-radius:12px;background:#ffb02022;border:1px solid #ffb02066;color:var(--wn);font-size:14px}
+.banner.er{background:#ff4d5e22;border-color:#ff4d5e77;color:var(--er)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:color-mix(in srgb,var(--s1) 94%,transparent);
+backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav div{display:flex;max-width:640px;width:100%;gap:4px}
+nav button{flex:1;background:none;border:0;padding:6px 2px;border-radius:12px;color:var(--mu);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);background:var(--acs)}
+.tab{display:none}.tab.on{display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.toolbar .grow{flex:1}
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mu);cursor:pointer}
+.seg button.on{background:var(--ac);color:#04201c}
+.sel{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--s1);border:1px solid var(--ac);border-radius:var(--r);padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
+.sel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gc,var(--ln))}
+.card[data-off="1"] .gauge,.card[data-off="1"] .slider,.card[data-off="1"] .steps{opacity:.5}
+.card.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.ch-head{display:flex;align-items:center;gap:8px}
+.ch-head .num{font-weight:800;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.name{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed transparent;padding:4px 2px;font-weight:700;font-size:16px}
+.name:focus{outline:0;border-color:var(--ac)}
+.badge{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--gc);color:#05121a}
+.chk{position:relative;width:22px;height:22px;flex:none}
+.chk input{position:absolute;inset:0;opacity:0;margin:0;z-index:2;width:100%;height:100%;cursor:pointer}
+.chk span{position:absolute;inset:0;border:2px solid var(--ln);border-radius:7px;background:var(--s2)}
+.chk input:checked+span{background:var(--ac);border-color:var(--ac)}
+.chk input:checked+span:after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #04201c;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.gauge{display:flex;align-items:center;gap:6px;margin:6px 0 2px}
+.gauge svg{width:46%;flex:none;overflow:visible}
+.gauge .read{flex:1;min-width:0;text-align:right}
+.gauge .vi{width:100%;text-align:right;font-size:28px;font-weight:800;background:transparent;border:0;border-bottom:1px dashed transparent;padding:0;font-variant-numeric:tabular-nums}
+.gauge .vi:focus{outline:0;border-color:var(--ac)}
+.gauge .u{font-size:12px;color:var(--mu);font-weight:700}
+.gauge .sub{display:block;font-size:11.5px;color:var(--mu);margin-top:2px;white-space:nowrap}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:6px 0;touch-action:pan-y}
+.slider::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--ac) var(--p,0%),var(--s3) var(--p,0%));border:1px solid var(--ln)}
+.slider::-moz-range-track{height:12px;border-radius:99px;background:var(--s3);border:1px solid var(--ln)}
+.slider::-moz-range-progress{height:12px;border-radius:99px;background:var(--ac)}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--ac);margin-top:-10px;box-shadow:0 2px 8px #0008}
+.slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
+.steps{display:flex;gap:5px;margin:4px 0 8px}
+.steps button{flex:1;padding:7px 0;border:1px solid var(--ln);background:var(--s2);border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.steps button:active{background:var(--acs)}
+.onoff{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--s2);font-weight:800;font-size:16px;cursor:pointer;margin:6px 0 8px}
+.onoff.on{background:var(--ac);color:#04201c}
+.more{width:100%;border:0;background:var(--s2);border-radius:10px;padding:7px;color:var(--mu);font-weight:700;font-size:13px;cursor:pointer}
+.panel{margin-top:10px;padding-top:10px;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel .full{grid-column:1/-1}
+.panel h4{grid-column:1/-1;margin:8px 0 0;font-size:12.5px;letter-spacing:.04em;color:var(--ac);font-weight:800}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>span{font-size:12px;color:var(--mu);font-weight:600}
+.f input[type=text],.f input[type=number],.f input[type=password],.f select,.in{width:100%;background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;font-size:16px;min-width:0}
+.f input:focus,.f select:focus,.in:focus{outline:2px solid var(--ac);border-color:transparent}
+.f .inl{display:flex;gap:6px}
+.f .inl .btn{flex:none}.f .inl>input,.f .inl>select{flex:1;min-width:0;width:auto}
+.chk-l{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.panel-sec{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);background:var(--s2);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer;color:var(--tx)}
+.chip.on{background:var(--ac);color:#04201c;border-color:transparent}
+.chip.gc{background:var(--gc);color:#05121a;border-color:transparent}
+.chip.x{opacity:.45}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mu)}
+.gcard{border:1px solid var(--ln);border-left:5px solid var(--gc);border-radius:var(--r);background:var(--s1);padding:12px;margin-bottom:12px}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.mini .chip{padding:6px 0;text-align:center;font-size:12px;border-radius:9px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--s3);
+border:1px solid var(--ln);padding:10px 16px;border-radius:14px;box-shadow:0 10px 40px #0009;max-width:92vw;font-weight:600;font-size:14px}
+.toast.err{background:var(--er);color:#fff}.toast.warn{background:var(--wn);color:#2a1a00}.toast.ok{border-color:var(--ok)}
+.empty{padding:18px;text-align:center;color:var(--mu);border:1px dashed var(--ln);border-radius:12px}
+.led{width:14px;height:14px;border-radius:50%;background:var(--s3);border:1px solid var(--ln);display:inline-block;vertical-align:middle}
+.led.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:12px;font-weight:800}
+@media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
+@media(max-width:380px){.ttl small{display:none}.estop{padding:9px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow">
+  <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V4M14 18v-7M19 18V6"/><path d="M2.5 21h19"/></svg></div>
+  <div class="ttl"><b id="appname">16 Channel Servo Tester</b><small><i class="dot" id="wsdot"></i><span id="stat">connecting...</span></small></div>
+  <div class="master"><label class="sw"><input type="checkbox" id="master" checked><span class="knob"></span></label>OUTPUT</div>
+  <button class="estop" id="estop">E-STOP</button>
+ </div>
+</header>
+<main>
+ <div id="banner"></div>
+ <section class="tab on" id="t-ch"></section>
+ <section class="tab" id="t-sync"></section>
+ <section class="tab" id="t-scn"></section>
+ <section class="tab" id="t-prof"></section>
+ <section class="tab" id="t-drv"></section>
+</main>
+<nav><div id="nav"></div></nav>
+<div id="toast" class="toast hide"></div>
+<script>
+'use strict';
+const N=16,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const S={ready:false,s:{units:'us',theme:'dark',acc:175},c:[],cur:[],master:true,drv:{},ip:'192.168.4.1',ws:false,
+ L:{scenes:{},seqs:{},profs:[],presets:{b:{},u:{}},bootp:'',boot:'off'},sel:new Set(),open:new Set(),sys:{},seq:{playing:false},
+ scan:null,tab:'ch',draft:{name:'',steps:[],loop:false}};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gcol=g=>g?`hsl(${(g*47+10)%360} 75% 62%)`:'var(--ln)';
+const drag={};let ws=null;
+function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+const pend={};let ptimer=null;
+function sendSet(i,v){pend[i]=v;if(!ptimer)ptimer=setTimeout(()=>{ptimer=null;for(const k in pend){tx({t:'set',i:+k,v:pend[k]});delete pend[k]}},35)}
+let toastT;function toast(m,k='ok'){const e=$('#toast');e.textContent=m;e.className='toast '+k;clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),k==='err'?4500:2600)}
+function armed(btn,fn,label){if(btn.dataset.arm){clearTimeout(+btn.dataset.arm);btn.textContent=btn.dataset.lbl;delete btn.dataset.arm;fn();return}
+ btn.dataset.lbl=btn.textContent;btn.textContent=label||'Tap again to confirm';btn.dataset.arm=setTimeout(()=>{btn.textContent=btn.dataset.lbl;delete btn.dataset.arm},3500)}
+
+/* ---------- connection ---------- */
+function connect(){
+ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+ ws.onopen=()=>{S.ws=true;renderHeader()};
+ ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(x){console.error(x)}};
+ ws.onclose=()=>{S.ws=false;renderHeader();setTimeout(connect,1200)};
+ ws.onerror=()=>{try{ws.close()}catch(x){}};
+}
+setInterval(()=>tx({t:'ping'}),8000);
+function busy(tab){const a=document.activeElement;return a&&a.matches&&a.matches('input,select')&&$(tab).contains(a)}
+function onMsg(m){switch(m.t){
+ case 'full':S.ready=true;S.name=m.name;S.ver=m.ver;S.s=m.s;S.c=m.c;S.cur=m.cur;S.master=m.master;S.drv=m.drv;S.ip=m.ip;applyTheme();renderAll();break;
+ case 'live':for(let i=0;i<N;i++)S.cur[i]=m.c[i];liveUpdate();break;
+ case 'ch':S.c[m.i]=m.c;renderCard(m.i);renderSelBar();renderSync();break;
+ case 'chs':S.c=m.c;renderChannels();renderSync();break;
+ case 'ens':m.e.forEach((e,i)=>S.c[i].en=!!e);$$('.card').forEach(c=>{const i=+c.dataset.i;c.dataset.off=S.c[i].en?0:1;$('[data-a=en]',c).checked=!!S.c[i].en});renderSync();break;
+ case 'master':S.master=m.on;$('#master').checked=m.on;renderBanner();break;
+ case 's':S.s=m.s;S.drv=m.drv;applyTheme();renderHeader();renderBanner();if(!busy('#t-drv'))renderDrv();if(m.rb)toast('Wi-Fi changes apply after reboot','warn');break;
+ case 'lists':S.L=m;if(!busy('#t-scn'))renderScenes();if(!busy('#t-prof'))renderProfiles();renderPresetSelects();break;
+ case 'seq':S.seq=m;renderScenes(true);break;
+ case 'sys':S.sys=m;renderSys();break;
+ case 'scan':S.scan=m.a;renderDrv();break;
+ case 'toast':toast(m.m,m.k);break;
+}}
+function applyTheme(){const r=document.documentElement;r.dataset.theme=S.s.theme||'dark';r.style.setProperty('--h',S.s.acc??175)}
+
+/* ---------- helpers: units & gauge ---------- */
+const ang=(c,v)=>(v-c.a0)/(c.a1-c.a0)*c.sa;
+const pct=(c,v)=>c.mx===c.mn?0:(v-c.mn)/(c.mx-c.mn)*100;
+function disp(c,v){
+ if(c.m==='servo'){const u=S.s.units;if(u==='deg')return[ang(c,v).toFixed(1),'°'];if(u==='pct')return[pct(c,v).toFixed(1),'%'];return[String(Math.round(v)),'µs']}
+ if(c.m==='pwm')return[v.toFixed(1),'%'];if(c.m==='raw')return[String(Math.round(v)),'cnt'];return[v>=.5?'ON':'OFF','']}
+function fromDisp(c,x){if(c.m==='servo'){const u=S.s.units;if(u==='deg')return c.a0+x/c.sa*(c.a1-c.a0);if(u==='pct')return c.mn+x/100*(c.mx-c.mn)}return x}
+function sub(c,v){
+ if(c.m==='servo'){const t=Math.round((v+c.tr)/(S.drv.tu||4.88));return`${Math.round(v)} µs · ${ang(c,v).toFixed(0)}° · ${t} cnt`}
+ if(c.m==='pwm')return`${Math.round(v*40.96)} / 4096 cnt`;if(c.m==='raw')return`${(v/40.96).toFixed(1)} % duty`;return'digital output'}
+function needle(c,v){const p=c.m==='servo'?(v-c.a0)/(c.a1-c.a0):pct(c,v)/100;return clamp(p,0,1)*180}
+const pt=(r,d)=>{const a=d*Math.PI/180;return[60-r*Math.cos(a),58-r*Math.sin(a)]};
+const arc=(r,d1,d2)=>{const[a,b]=pt(r,d1),[c,e]=pt(r,d2);return`M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 0 1 ${c.toFixed(1)} ${e.toFixed(1)}`};
+function gaugeSVG(c,i){
+ const d1=needle(c,c.mn),d2=Math.max(needle(c,c.mx),d1+2);
+ return`<svg viewBox="0 0 120 66"><path d="${arc(50,0,180)}" stroke="var(--s3)" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="${arc(50,d1,d2)}" stroke="var(--ac)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".4"/>
+ <g id="nd${i}" style="transform:rotate(${needle(c,S.cur[i])-90}deg);transform-origin:60px 58px"><line x1="60" y1="58" x2="60" y2="14" stroke="var(--tx)" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="60" cy="58" r="6" fill="var(--tx)"/></svg>`}
+const stepOf=c=>c.m==='servo'?[10,1]:c.m==='pwm'?[1,.1]:[100,1];
+const sliderStep=c=>c.m==='pwm'?.1:1;
+
+/* ---------- header / banner / nav ---------- */
+const TABS=[['ch','Channels','<path d="M4 20V10M10 20V4M16 20v-8M22 20V7"/>'],['sync','Sync','<path d="M7 7h11l-3-3M17 17H6l3 3"/>'],
+ ['scn','Scenes','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M10 9l5 3-5 3z"/>'],
+ ['prof','Profiles','<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/>'],
+ ['drv','Driver','<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>']];
+function renderNav(){$('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+S.tab));renderNav();scrollTo(0,0)};
+function renderHeader(){
+ $('#appname').textContent=S.name||'16 Channel Servo Tester';
+ const d=S.drv||{};const ok=S.ws&&d.ok;
+ $('#wsdot').className='dot '+(!S.ws?'':d.ok?'ok':'wn');
+ $('#stat').textContent=!S.ws?'connecting...':d.ok?`PCA9685 @0x${(d.addr||64).toString(16)} · ${d.fa} Hz${d.sl?' · SLEEP':''}`:'PCA9685 not found';
+ $('#master').checked=S.master}
+function renderBanner(){
+ let h='';
+ if(S.ready&&S.drv&&!S.drv.ok)h+=`<div class="banner er"><b>PCA9685 not detected</b> at 0x${(S.drv.addr||64).toString(16)} (SDA GPIO${S.s.sda} / SCL GPIO${S.s.scl}). The UI works but nothing is driven. Check wiring, then <a href="#" id="retry" style="color:inherit;font-weight:800">retry</a>.</div>`;
+ if(S.ready&&!S.master)h+=`<div class="banner">Master OUTPUT is <b>OFF</b>: all channels are held low. Flip the OUTPUT switch (top right) to resume.</div>`;
+ $('#banner').innerHTML=h;const r=$('#retry');if(r)r.onclick=e=>{e.preventDefault();tx({t:'reinit'})}}
+$('#master').onchange=e=>tx({t:'master',on:e.target.checked});
+$('#estop').onclick=()=>tx({t:'estop'});
+
+/* ---------- channels tab ---------- */
+const F=(l,h,c='')=>`<label class="f ${c}"><span>${l}</span>${h}</label>`;
+const opt=(v,t,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${t}</option>`;
+const num=(k,v,st='any')=>`<input type="number" inputmode="decimal" step="${st}" data-k="${k}" value="${v}">`;
+function presetOptions(){const b=S.L.presets.b||{},u=S.L.presets.u||{};
+ return'<optgroup label="Built-in">'+Object.keys(b).map(n=>opt(n,esc(n))).join('')+'</optgroup>'+(Object.keys(u).length?'<optgroup label="My presets">'+Object.keys(u).map(n=>opt(n,esc(n))).join('')+'</optgroup>':'')}
+function panelHTML(c,i){
+ const sv=c.m==='servo',dg=c.m==='dig';
+ const unit=sv?'µs':c.m==='pwm'?'%':c.m==='raw'?'cnt':'';
+ return`<div class="panel" data-i="${i}">
+ <h4>Output type</h4>
+ ${F('Mode',`<select data-k="m">${opt('servo','Servo (µs)',c.m)}${opt('pwm','PWM duty %',c.m)}${opt('raw','Raw counts',c.m)}${opt('dig','Digital on/off',c.m)}</select>`)}
+ ${F('Preset',`<div class="inl"><select data-pre>${presetOptions()}</select><button class="btn sm" data-a="preapply">Apply</button></div>`,'full')}
+ <h4>Limits &amp; home (${unit})</h4>
+ ${F('Minimum',`<div class="inl">${num('mn',c.mn)}<button class="btn sm" data-a="now" data-k="mn" title="Use current value">=now</button></div>`)}
+ ${F('Maximum',`<div class="inl">${num('mx',c.mx)}<button class="btn sm" data-a="now" data-k="mx">=now</button></div>`)}
+ ${F('Home / center',`<div class="inl">${num('c',c.c)}<button class="btn sm" data-a="now" data-k="c">=now</button></div>`)}
+ ${dg?'':F('Travel time full range (s, 0 = instant)',num('tt',c.tt,'0.1'))}
+ ${F('Reverse direction',`<label class="chk-l"><span class="sw"><input type="checkbox" data-k="rv" ${c.rv?'checked':''}><span class="knob"></span></span>${c.rv?'reversed':'normal'}</label>`)}
+ ${sv?F('Trim (µs added to pulse)',num('tr',c.tr,'1')):''}
+ ${sv?`<h4>Angle calibration</h4>${F('Pulse at 0° (µs)',num('a0',c.a0,'1'))}${F('Pulse at full angle (µs)',num('a1',c.a1,'1'))}${F('Full angle (°)',num('sa',c.sa,'1'))}`:''}
+ <h4>Advanced</h4>
+ ${F('Phase delay (0-4095 counts) - stagger channels to cut inrush',num('ph',c.ph,'1'),'full')}
+ ${F('Sync group',`<select data-k="g">${opt(0,'None',c.g)}${[1,2,3,4,5,6,7,8].map(g=>opt(g,'Group '+g,c.g)).join('')}</select>`)}
+ ${F('Invert in group',`<label class="chk-l"><span class="sw"><input type="checkbox" data-k="gi" ${c.gi?'checked':''}><span class="knob"></span></span>mirror</label>`)}
+ ${dg?'':`<h4>Auto sweep</h4>
+ ${F('Sweep',`<label class="chk-l"><span class="sw"><input type="checkbox" data-k="sw" ${c.sw?'checked':''}><span class="knob"></span></span>${c.sw?'running':'stopped'}</label>`)}
+ ${F('Period (s)',num('swp',c.swp,'0.1'))}
+ ${F('Shape',`<select data-k="swf">${opt('tri','Triangle',c.swf)}${opt('sin','Sine',c.swf)}${opt('saw','Saw',c.swf)}${opt('sq','Square',c.swf)}</select>`)}
+ ${F('From (% of limits)',num('swl',Math.round(c.swl*100),'1').replace('data-k="swl"','data-k="swl" data-pc="1"'))}
+ ${F('To (% of limits)',num('swh',Math.round(c.swh*100),'1').replace('data-k="swh"','data-k="swh" data-pc="1"'))}
+ ${F('Phase offset (%)',num('swph',Math.round(c.swph*100),'1').replace('data-k="swph"','data-k="swph" data-pc="1"'))}`}
+ <h4>Save / tools</h4>
+ ${F('Save this setup as preset',`<div class="inl"><input type="text" data-pn maxlength="24" placeholder="e.g. My 25kg servo"><button class="btn sm" data-a="presave">Save</button></div>`,'full')}
+ ${sv?`<button class="btn full" data-a="esc">ESC calibration (MAX then MIN)</button>`:''}
+ <button class="btn full" data-a="reset">Reset this channel to defaults</button></div>`}
+function cardHTML(i){
+ const c=S.c[i],v=S.cur[i]??c.v,[d,u]=disp(c,v),dg=c.m==='dig';
+ const [big,small]=stepOf(c);
+ return`<article class="card${S.sel.has(i)?' sel':''}" id="c${i}" data-i="${i}" data-off="${c.en?0:1}" style="--gc:${gcol(c.g)}">
+ <div class="ch-head"><label class="chk"><input type="checkbox" data-a="sel" ${S.sel.has(i)?'checked':''}><span></span></label>
+ <span class="num">${String(i+1).padStart(2,'0')}</span>
+ <input class="name" data-a="name" maxlength="24" placeholder="Channel ${i+1}" value="${esc(c.n)}">
+ ${c.g?`<span class="badge">G${c.g}${c.gi?'⇅':''}</span>`:''}
+ <label class="sw"><input type="checkbox" data-a="en" ${c.en?'checked':''}><span class="knob"></span></label></div>
+ <div class="gauge">${dg?`<div style="width:46%;text-align:center"><i class="led${v>=.5?' on':''}" id="led${i}" style="width:46px;height:46px"></i></div>`:gaugeSVG(c,i)}
+ <div class="read">${dg?`<b id="vi${i}" style="font-size:28px">${d}</b>`:`<input class="vi" id="vi${i}" data-a="vi" type="number" inputmode="decimal" step="any" value="${d}">`}
+ <span class="u">${u}${c.sw?' · sweeping':''}</span><span class="sub" id="sb${i}">${sub(c,v)}</span></div></div>
+ ${dg?`<button class="onoff${v>=.5?' on':''}" data-a="dig" id="dg${i}">${v>=.5?'ON':'OFF'}</button>`:
+ `<input class="slider" id="sl${i}" data-a="slide" type="range" min="${c.mn}" max="${c.mx}" step="${sliderStep(c)}" value="${v}" style="--p:${pct(c,v)}%">
+ <div class="steps"><button data-a="min">⏮</button><button data-a="step" data-d="${-big}">−${big}</button><button data-a="step" data-d="${-small}">−${small}</button>
+ <button data-a="ctr">⌂</button><button data-a="step" data-d="${small}">+${small}</button><button data-a="step" data-d="${big}">+${big}</button><button data-a="max">⏭</button></div>`}
+ <button class="more" data-a="more">${S.open.has(i)?'Settings ▴':'Settings ▾'}</button>${S.open.has(i)?panelHTML(c,i):''}</article>`}
+function renderCard(i){const old=$('#c'+i);if(!old)return;const t=document.createElement('div');t.innerHTML=cardHTML(i);old.replaceWith(t.firstElementChild)}
+function renderChannels(){
+ const u=S.s.units||'us';
+ $('#t-ch').innerHTML=`<div class="toolbar"><button class="btn sm" data-a="all">Select all</button><button class="btn sm" data-a="none">Clear</button>
+ <button class="btn sm" data-a="enall">Enable all</button><button class="btn sm" data-a="disall">Disable all</button><span class="grow"></span>
+ <span class="seg" id="useg"><button data-u="us" class="${u==='us'?'on':''}">µs</button><button data-u="deg" class="${u==='deg'?'on':''}">°</button><button data-u="pct" class="${u==='pct'?'on':''}">%</button></span></div>
+ <div id="selbar"></div><div class="grid" id="grid">${S.c.map((c,i)=>cardHTML(i)).join('')}</div>`;renderSelBar()}
+function liveUpdate(){
+ if(!S.ready)return;const now=Date.now();
+ for(let i=0;i<N;i++){const c=S.c[i];if(!c)continue;const v=S.cur[i];if(S.last&&S.last[i]===v)continue;
+  const nd=$('#nd'+i);if(nd)nd.style.transform=`rotate(${needle(c,v)-90}deg)`;
+  const sb=$('#sb'+i);if(sb)sb.textContent=sub(c,v);
+  if(c.m==='dig'){const l=$('#led'+i);if(l)l.className='led'+(v>=.5?' on':'');const b=$('#dg'+i);if(b){b.className='onoff'+(v>=.5?' on':'');b.textContent=v>=.5?'ON':'OFF'}const x=$('#vi'+i);if(x)x.textContent=v>=.5?'ON':'OFF';continue}
+  if(drag[i]&&now-drag[i]<500)continue;
+  const sl=$('#sl'+i);if(sl){sl.value=v;sl.style.setProperty('--p',pct(c,v)+'%')}
+  const vi=$('#vi'+i);if(vi&&document.activeElement!==vi)vi.value=disp(c,v)[0]}
+ S.last=S.cur.slice()}
+function renderSelBar(){
+ const el=$('#selbar');if(!el)return;const n=S.sel.size;
+ if(!n){el.innerHTML='';return}
+ const ids=[...S.sel].sort((a,b)=>a-b);
+ el.innerHTML=`<div class="sel"><div class="row sp"><b>${n} selected <small>(${ids.map(i=>i+1).join(', ')})</small></b></div>
+ <div class="row"><button class="btn sm pri" data-a="sen">Enable</button><button class="btn sm" data-a="sdis">Disable</button><button class="btn sm" data-a="sctr">Center</button>
+ <button class="btn sm" data-a="smin">Min</button><button class="btn sm" data-a="smax">Max</button></div>
+ <div class="row"><span class="mu">Move all</span><input type="range" class="slider" id="selp" min="0" max="100" value="50" style="flex:1;min-width:140px;--p:50%"><b id="selpv">50%</b></div>
+ <div class="row"><select class="in" id="selg" style="width:auto">${opt(0,'No group',0)}${[1,2,3,4,5,6,7,8].map(g=>opt(g,'Group '+g,0)).join('')}</select><button class="btn sm" data-a="slink">Link as group</button>
+ <select class="in" id="selpre" style="width:auto;max-width:160px">${presetOptions()}</select><button class="btn sm" data-a="spre">Apply preset</button></div>
+ <div class="row"><span class="mu">Sweep</span><input class="in" id="swp" type="number" step="0.5" value="4" style="width:78px"><span class="mu">s</span>
+ <select class="in" id="swst" style="width:auto">${opt(0,'In sync',0)}${opt(0.0625,'Wave 1/16',0)}${opt(0.125,'Wave 1/8',0)}${opt(0.25,'Wave 1/4',0)}${opt(0.5,'Opposite',0)}</select>
+ <select class="in" id="swf" style="width:auto">${opt('tri','Triangle','tri')}${opt('sin','Sine','tri')}${opt('saw','Saw','tri')}${opt('sq','Square','tri')}</select>
+ <button class="btn sm pri" data-a="sswp1">Start</button><button class="btn sm" data-a="sswp0">Stop</button></div></div>`}
+function renderPresetSelects(){$$('[data-pre],#selpre').forEach(s=>{const v=s.value;s.innerHTML=presetOptions();if(v)s.value=v})}
+function ev(e){const t=e.target,b=t.closest('[data-a]');return[b,b?b.dataset.a:'',t.closest('.card'),t.closest('.card')?+t.closest('.card').dataset.i:-1]}
+const gridClick=e=>{
+ const[b,a,card,i]=ev(e);if(!b)return;const c=S.c[i];
+ const sid=()=>[...S.sel];
+ switch(a){
+ case'all':S.c.forEach((_,k)=>S.sel.add(k));renderChannels();break;
+ case'none':S.sel.clear();renderChannels();break;
+ case'enall':tx({t:'en',ids:[...Array(N).keys()],on:true});break;
+ case'disall':tx({t:'en',ids:[...Array(N).keys()],on:false});break;
+ case'more':S.open.has(i)?S.open.delete(i):S.open.add(i);renderCard(i);break;
+ case'min':sendSet(i,c.mn);break;case'max':sendSet(i,c.mx);break;case'ctr':sendSet(i,c.c);break;
+ case'step':{const v=clamp(+(S.cur[i]+ +b.dataset.d).toFixed(2),c.mn,c.mx);S.cur[i]=v;c.v=v;sendSet(i,v);liveUpdate();break}
+ case'dig':sendSet(i,S.cur[i]>=.5?0:1);break;
+ case'now':tx({t:'cfg',i,d:{[b.dataset.k]:S.cur[i]}});break;
+ case'preapply':tx({t:'preset_apply',name:$('[data-pre]',card).value,ids:[i],freq:false});break;
+ case'presave':{const n=$('[data-pn]',card).value.trim();if(!n)return toast('Type a preset name first','err');tx({t:'preset_save',name:n,i});break}
+ case'esc':tx({t:'esccal',i});break;
+ case'reset':armed(b,()=>tx({t:'reset_ch',ids:[i]}),'Tap again to reset');break;
+ case'sen':tx({t:'en',ids:sid(),on:true});break;case'sdis':tx({t:'en',ids:sid(),on:false});break;
+ case'sctr':tx({t:'center',ids:sid()});break;case'smin':tx({t:'setp',ids:sid(),p:0});break;case'smax':tx({t:'setp',ids:sid(),p:1});break;
+ case'slink':tx({t:'cfgm',ids:sid(),d:{g:+$('#selg').value,gi:false}});break;
+ case'spre':tx({t:'preset_apply',name:$('#selpre').value,ids:sid(),freq:false});break;
+ case'sswp1':tx({t:'sweep',ids:sid().sort((a,b)=>a-b),on:true,d:{swp:+$('#swp').value||4,swf:$('#swf').value},stag:+$('#swst').value});break;
+ case'sswp0':tx({t:'sweep',ids:sid(),on:false});break;
+ }
+ const u=e.target.closest('#useg [data-u]');if(u)tx({t:'drv',d:{units:u.dataset.u}});
+};
+$('#t-ch').addEventListener('click',e=>{const u=e.target.closest('#useg [data-u]');if(u){tx({t:'drv',d:{units:u.dataset.u}});S.s.units=u.dataset.u;renderChannels();return}gridClick(e)});
+$('#t-ch').addEventListener('input',e=>{
+ const t=e.target;if(t.id==='selp'){t.style.setProperty('--p',t.value+'%');$('#selpv').textContent=t.value+'%';tx({t:'setp',ids:[...S.sel],p:t.value/100});return}
+ const card=t.closest('.card');if(!card)return;const i=+card.dataset.i,c=S.c[i];
+ if(t.dataset.a==='slide'){const v=+t.value;drag[i]=Date.now();S.cur[i]=v;c.v=v;t.style.setProperty('--p',pct(c,v)+'%');
+  const vi=$('#vi'+i);if(vi)vi.value=disp(c,v)[0];const nd=$('#nd'+i);if(nd)nd.style.transform=`rotate(${needle(c,v)-90}deg)`;$('#sb'+i).textContent=sub(c,v);sendSet(i,v)}});
+$('#t-ch').addEventListener('change',e=>{
+ const t=e.target,card=t.closest('.card');if(!card)return;const i=+card.dataset.i,c=S.c[i],a=t.dataset.a,k=t.dataset.k;
+ if(a==='sel'){t.checked?S.sel.add(i):S.sel.delete(i);card.classList.toggle('sel',t.checked);renderSelBar();return}
+ if(a==='en'){tx({t:'en',ids:[i],on:t.checked});return}
+ if(a==='name'){tx({t:'cfg',i,d:{n:t.value}});return}
+ if(a==='vi'){const x=parseFloat(t.value);if(!isNaN(x)){const v=clamp(fromDisp(c,x),c.mn,c.mx);S.cur[i]=v;sendSet(i,v);t.blur()}return}
+ if(k){let v=t.type==='checkbox'?t.checked:t.type==='number'?parseFloat(t.value):t.value;if(t.dataset.pc)v=v/100;if(typeof v==='number'&&isNaN(v))return;tx({t:'cfg',i,d:{[k]:v}})}});
+$('#t-ch').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+</script>
+<script>
+'use strict';
+/* ---------- sync tab ---------- */
+function renderSync(){
+ if(!S.ready||busy('#t-sync'))return;
+ let h=`<h2>Sync groups</h2><p class="mu" style="margin:0 4px 12px">Channels in the same group move together. Each keeps its own min/max, so different servos stay matched by percentage of travel. Mirror a channel to make it move the opposite way.</p>`;
+ for(let g=1;g<=8;g++){
+  const mem=S.c.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
+  h+=`<div class="gcard" style="--gc:${gcol(g)}" data-g="${g}"><div class="row sp"><h3>Group ${g} <small>${mem.length?mem.map(i=>i+1).join(', '):'empty - tap channels below'}</small></h3>
+  ${mem.length?`<div class="row"><button class="btn sm pri" data-a="gen">On</button><button class="btn sm" data-a="gdis">Off</button><button class="btn sm" data-a="gctr">Center</button></div>`:''}</div>
+  <div class="mini" style="margin-top:8px">${S.c.map((c,i)=>`<button class="chip ${c.g===g?'gc':c.g?'x':''}" data-a="gtog" data-i="${i}">${i+1}</button>`).join('')}</div>`;
+  if(mem.length){
+   h+=`<div class="row" style="margin-top:10px"><span class="mu">Position</span><input type="range" class="slider" data-a="gp" min="0" max="100" value="50" style="flex:1;min-width:140px;--p:50%"><b class="gpv">50%</b></div>
+   <div class="row" style="margin-top:6px"><span class="mu">Mirror:</span>${mem.map(i=>`<button class="chip ${S.c[i].gi?'on':''}" data-a="ginv" data-i="${i}">${i+1} ⇅</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><span class="mu">Sweep</span><input class="in" data-gp="p" type="number" step="0.5" value="4" style="width:76px"><span class="mu">s</span>
+   <select class="in" data-gp="st" style="width:auto">${opt(0,'In sync',0)}${opt(0.0625,'Wave 1/16',0)}${opt(0.125,'Wave 1/8',0)}${opt(0.25,'Wave 1/4',0)}${opt(0.5,'Opposite',0)}</select>
+   <select class="in" data-gp="f" style="width:auto">${opt('tri','Triangle','tri')}${opt('sin','Sine','tri')}${opt('saw','Saw','tri')}${opt('sq','Square','tri')}</select>
+   <button class="btn sm pri" data-a="gsw1">Start</button><button class="btn sm" data-a="gsw0">Stop</button></div>`}
+  h+='</div>'}
+ $('#t-sync').innerHTML=h}
+$('#t-sync').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,card=b.closest('.gcard'),g=card?+card.dataset.g:0;
+ const mem=()=>S.c.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
+ if(a==='gtog'){const i=+b.dataset.i;tx({t:'cfg',i,d:{g:S.c[i].g===g?0:g,gi:false}})}
+ else if(a==='ginv'){const i=+b.dataset.i;tx({t:'cfg',i,d:{gi:!S.c[i].gi}})}
+ else if(a==='gen')tx({t:'en',ids:mem(),on:true});
+ else if(a==='gdis')tx({t:'en',ids:mem(),on:false});
+ else if(a==='gctr')tx({t:'center',ids:mem()});
+ else if(a==='gsw1'){const q=k=>$(`[data-gp=${k}]`,card).value;tx({t:'sweep',ids:mem(),on:true,d:{swp:+q('p')||4,swf:q('f')},stag:+q('st')})}
+ else if(a==='gsw0')tx({t:'sweep',ids:mem(),on:false})});
+$('#t-sync').addEventListener('input',e=>{const t=e.target;if(t.dataset.a!=='gp')return;const card=t.closest('.gcard'),g=+card.dataset.g;
+ t.style.setProperty('--p',t.value+'%');$('.gpv',card).textContent=t.value+'%';tx({t:'setp',ids:S.c.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0),p:t.value/100})});
+
+/* ---------- scenes tab ---------- */
+S.tr=1;
+function chList(a){return a.length>8?a.slice(0,8).map(i=>i+1).join(',')+'…':a.map(i=>i+1).join(',')}
+function renderScenes(){
+ if(!S.ready||busy('#t-scn'))return;
+ const sc=S.L.scenes||{},names=Object.keys(sc),seqs=S.L.seqs||{},d=S.draft;
+ let h=`<h2>Scenes (saved poses)</h2><div class="panel-sec"><div class="row"><input class="in" id="scname" placeholder="Scene name, e.g. Arm up" maxlength="24" style="flex:1;min-width:140px">
+ <select class="in" id="scscope" style="width:auto"><option value="all">All channels</option><option value="sel">Selected (${S.sel.size})</option><option value="en">Enabled only</option></select>
+ <button class="btn pri" data-a="scsave">Save scene</button></div>
+ <div class="row" style="margin-top:10px"><span class="mu">Transition when loading</span><input class="in" id="sctr" type="number" step="0.5" min="0" value="${S.tr}" style="width:80px"><span class="mu">s (0 = jump)</span></div></div>
+ <div class="list">${names.length?names.map(n=>`<div class="item"><div class="t"><b>${esc(n)}</b><small>${sc[n].length} channel${sc[n].length===1?'':'s'}: ${chList(sc[n])}</small></div>
+ <button class="btn sm pri" data-a="scload" data-n="${esc(n)}">Load</button><button class="btn sm" data-a="scdel" data-n="${esc(n)}">Delete</button></div>`).join(''):'<div class="empty">No scenes yet. Set your channels how you want them, name it, and save.</div>'}</div>
+ <h2>Sequences (play scenes in order)</h2><div class="panel-sec">
+ <div class="row"><input class="in" id="sqname" placeholder="Sequence name" maxlength="24" value="${esc(d.name)}" style="flex:1;min-width:140px">
+ <label class="chk-l"><span class="sw"><input type="checkbox" id="sqloop" ${d.loop?'checked':''}><span class="knob"></span></span>Loop</label></div>
+ <div class="list" style="margin-top:10px">${d.steps.length?d.steps.map((s,k)=>`<div class="item" data-k="${k}"><span class="pill">${k+1}</span>
+ <select class="in" data-f="s" style="flex:1;min-width:90px">${names.map(n=>opt(n,esc(n),s.s)).join('')}</select>
+ <input class="in" data-f="t" type="number" step="0.5" min="0" value="${s.t}" style="width:62px" title="transition s">
+ <input class="in" data-f="h" type="number" step="0.5" min="0" value="${s.h}" style="width:62px" title="hold s">
+ <button class="btn sm" data-a="squp">↑</button><button class="btn sm" data-a="sqdn">↓</button><button class="btn sm" data-a="sqrm">✕</button></div>`).join('')
+ :'<div class="empty">Add steps: each moves to a scene (transition seconds) then waits (hold seconds).</div>'}</div>
+ <div class="row" style="margin-top:10px"><button class="btn" data-a="sqadd" ${names.length?'':'disabled'}>+ Add step</button><button class="btn pri" data-a="sqsave">Save sequence</button><button class="btn ghost" data-a="sqclr">Clear</button></div></div>
+ <div class="list">${Object.keys(seqs).map(n=>{const q=seqs[n],pl=S.seq.playing&&S.seq.name===n;return`<div class="item"><div class="t"><b>${esc(n)} ${pl?'<span class="pill">playing step '+(S.seq.step+1)+'</span>':''}</b><small>${q.steps.length} steps${q.loop?' · loop':''}</small></div>
+ ${pl?`<button class="btn sm dng" data-a="sqstop">Stop</button>`:`<button class="btn sm pri" data-a="sqplay" data-n="${esc(n)}">Play</button>`}<button class="btn sm" data-a="sqedit" data-n="${esc(n)}">Edit</button><button class="btn sm" data-a="sqdel" data-n="${esc(n)}">Delete</button></div>`}).join('')||''}</div>`;
+ $('#t-scn').innerHTML=h}
+$('#t-scn').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n,d=S.draft,row=b.closest('[data-k]'),k=row?+row.dataset.k:-1;
+ const keep=()=>{d.name=$('#sqname').value;d.loop=$('#sqloop').checked};
+ if(a==='scsave'){const name=$('#scname').value.trim();if(!name)return toast('Type a scene name','err');
+  const sc=$('#scscope').value;let ids=[];if(sc==='sel')ids=[...S.sel];else if(sc==='en')ids=S.c.map((c,i)=>c.en?i:-1).filter(i=>i>=0);
+  if(sc!=='all'&&!ids.length)return toast('No channels in that scope','err');tx({t:'scene_save',name,ids})}
+ else if(a==='scload'){S.tr=+$('#sctr').value||0;tx({t:'scene_load',name:b.dataset.n,tr:S.tr})}
+ else if(a==='scdel')armed(b,()=>tx({t:'scene_del',name:n}),'Sure?');
+ else if(a==='sqadd'){keep();d.steps.push({s:Object.keys(S.L.scenes)[0],t:1,h:1});renderScenes()}
+ else if(a==='sqrm'){keep();d.steps.splice(k,1);renderScenes()}
+ else if(a==='squp'&&k>0){keep();[d.steps[k-1],d.steps[k]]=[d.steps[k],d.steps[k-1]];renderScenes()}
+ else if(a==='sqdn'&&k<d.steps.length-1){keep();[d.steps[k+1],d.steps[k]]=[d.steps[k],d.steps[k+1]];renderScenes()}
+ else if(a==='sqclr'){S.draft={name:'',steps:[],loop:false};renderScenes()}
+ else if(a==='sqsave'){keep();tx({t:'seq_save',name:d.name,steps:d.steps,loop:d.loop})}
+ else if(a==='sqplay')tx({t:'seq_play',name:n});
+ else if(a==='sqstop')tx({t:'seq_stop'});
+ else if(a==='sqedit'){const q=S.L.seqs[n];S.draft={name:n,loop:!!q.loop,steps:q.steps.map(s=>({...s}))};renderScenes()}
+ else if(a==='sqdel')armed(b,()=>tx({t:'seq_del',name:n}),'Sure?')});
+$('#t-scn').addEventListener('change',e=>{const t=e.target,row=t.closest('[data-k]');
+ if(row&&t.dataset.f){const s=S.draft.steps[+row.dataset.k];s[t.dataset.f]=t.dataset.f==='s'?t.value:Math.max(0,+t.value||0)}});
+
+/* ---------- profiles tab ---------- */
+function renderProfiles(){
+ if(!S.ready||busy('#t-prof'))return;
+ const ps=S.L.profs||[],u=S.L.presets.u||{},b=S.L.presets.b||{},bp=S.L.boot==='profile'?S.L.bootp:'';
+ const pick=`<div class="mini" style="margin:8px 0">${S.c.map((c,i)=>`<button class="chip ${S.sel.has(i)?'on':''}" data-a="pick" data-i="${i}">${i+1}</button>`).join('')}</div>`;
+ const pre=(n,p,own)=>`<div class="item"><div class="t"><b>${esc(n)}</b><small>${p.m} ${p.m==='servo'?p.mn+'-'+p.mx+' µs':p.m==='pwm'?'0-100 %':''}${p.f?' · '+p.f+' Hz':''}</small></div>
+ <button class="btn sm pri" data-a="prapply" data-n="${esc(n)}">Apply</button>${own?`<button class="btn sm" data-a="prdel" data-n="${esc(n)}">Delete</button>`:''}</div>`;
+ $('#t-prof').innerHTML=`<h2>Profiles (everything: all channels + driver settings)</h2>
+ <div class="panel-sec"><div class="row"><input class="in" id="pfname" placeholder="Profile name, e.g. Robot arm" maxlength="24" style="flex:1;min-width:140px"><button class="btn pri" data-a="pfsave">Save current setup</button></div>
+ <small class="mu">Saved in the ESP flash. Star a profile to load it automatically at power-on.</small></div>
+ <div class="list">${ps.length?ps.map(n=>`<div class="item"><div class="t"><b>${esc(n)} ${n===bp?'<span class="pill">boot</span>':''}</b></div>
+ <button class="btn sm pri" data-a="pfload" data-n="${esc(n)}">Load</button><button class="btn sm ${n===bp?'on':''}" data-a="pfboot" data-n="${esc(n)}">${n===bp?'★':'☆'}</button><button class="btn sm" data-a="pfdel" data-n="${esc(n)}">Delete</button></div>`).join(''):'<div class="empty">No profiles saved yet.</div>'}</div>
+ <h2>Servo &amp; device presets</h2><div class="panel-sec"><b>Apply to channels:</b>${pick}
+ <div class="row"><button class="btn sm" data-a="pickall">All</button><button class="btn sm" data-a="picknone">None</button><span class="mu">${S.sel.size} selected</span></div></div>
+ <div class="list">${Object.keys(u).map(n=>pre(n,u[n],true)).join('')}${Object.keys(b).map(n=>pre(n,b[n],false)).join('')}</div>
+ <h2>Backup &amp; restore</h2><div class="panel-sec"><div class="row"><a class="btn" href="/api/export" download="16-channel-servo-tester-backup.json">Download backup</a>
+ <label class="btn" style="cursor:pointer">Restore from file<input type="file" id="impf" accept=".json,application/json" class="hide"></label></div>
+ <small class="mu">The backup holds settings, channels, profiles, scenes, sequences and presets.</small></div>`}
+$('#t-prof').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n;
+ if(a==='pfsave'){const name=$('#pfname').value.trim();if(!name)return toast('Type a profile name','err');tx({t:'prof_save',name})}
+ else if(a==='pfload')tx({t:'prof_load',name:n});
+ else if(a==='pfboot')tx({t:'prof_boot',name:S.L.boot==='profile'&&S.L.bootp===n?'':n});
+ else if(a==='pfdel')armed(b,()=>tx({t:'prof_del',name:n}),'Sure?');
+ else if(a==='pick'){const i=+b.dataset.i;S.sel.has(i)?S.sel.delete(i):S.sel.add(i);renderProfiles();renderChannels()}
+ else if(a==='pickall'){S.c.forEach((_,i)=>S.sel.add(i));renderProfiles();renderChannels()}
+ else if(a==='picknone'){S.sel.clear();renderProfiles();renderChannels()}
+ else if(a==='prapply'){if(!S.sel.size)return toast('Pick channels first','err');const p=(S.L.presets.u[n]||S.L.presets.b[n]);tx({t:'preset_apply',name:n,ids:[...S.sel],freq:false});
+  if(p&&p.f&&p.f!==S.s.freq)toast(`This preset suggests ${p.f} Hz - set it in the Driver tab`,'warn')}
+ else if(a==='prdel')armed(b,()=>tx({t:'preset_del',name:n}),'Sure?')});
+$('#t-prof').addEventListener('change',async e=>{
+ if(e.target.id!=='impf')return;const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());let ok=0;
+  for(const p of['settings','channels','profiles','scenes','seqs','presets']){if(o[p]===undefined)continue;
+   const r=await fetch('/api/import?part='+p,{method:'POST',body:JSON.stringify(o[p])});const j=await r.json();if(!j.ok)throw new Error(p+': '+j.msg);ok++}
+  toast(`Restored ${ok} section(s)`)}catch(x){toast('Restore failed: '+x.message,'err')}e.target.value=''});
+
+/* ---------- driver tab ---------- */
+const hex=n=>'0x'+Number(n).toString(16).toUpperCase().padStart(2,'0');
+function sw(k,on,txt){return`<label class="chk-l"><span class="sw"><input type="checkbox" data-d="${k}" ${on?'checked':''}><span class="knob"></span></span>${txt}</label>`}
+function renderDrv(){
+ if(!S.ready)return;const s=S.s,d=S.drv||{};
+ $('#t-drv').innerHTML=`<h2>PCA9685 status</h2><div class="panel-sec"><div class="row sp"><div class="kv"><span>Chip</span><b>${d.ok?'<span style="color:var(--ok)">connected</span>':'<span style="color:var(--er)">not found</span>'} at ${hex(s.addr)}</b>
+ <span>PWM frequency</span><b>${d.fa} Hz (period ${(1000/d.fa).toFixed(3)} ms)</b><span>Prescale</span><b>${d.ps}</b><span>Resolution</span><b>${d.tu} µs per count · 4096 counts</b></div>
+ <div class="row"><button class="btn" data-a="reinit">Re-detect</button><button class="btn" data-a="scan">I2C scan</button></div></div>
+ ${S.scan?`<div style="margin-top:10px" class="mu">Devices on the bus: ${S.scan.length?S.scan.map(a=>`<span class="pill">${hex(a)}</span>`).join(' '):'none'} ${S.scan.includes(0x70)?'(0x70 = PCA9685 all-call)':''}</div>`:''}</div>
+ <h2>PWM frequency</h2><div class="panel-sec"><div class="chips">${[[50,'50 Hz servos'],[60,'60 Hz'],[100,'100'],[200,'200'],[333,'333 digital servos'],[490,'490'],[1000,'1 kHz LEDs'],[1526,'1526 max']].map(f=>`<button class="chip ${Math.abs(s.freq-f[0])<.01?'on':''}" data-a="fq" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px">${F('Custom (24 - 1526 Hz)',`<input class="in" type="number" step="0.1" data-d="freq" value="${s.freq}">`)}
+ ${F('Oscillator correction',`<input class="in" type="number" step="0.0001" data-d="osc" value="${s.osc}">`)}</div>
+ <details style="margin-top:12px"><summary class="mu" style="cursor:pointer">Calibrate pulse width with a scope / logic analyser</summary>
+ <div class="row" style="margin-top:8px">${F('Commanded (µs)','<input class="in" type="number" id="cal1" value="1500">')}${F('Measured (µs)','<input class="in" type="number" id="cal2" placeholder="e.g. 1530">')}<button class="btn sm pri" data-a="calc" style="align-self:end">Apply</button></div>
+ <small class="mu">The PCA9685 internal clock is only about ±5% accurate. Enter what a scope measures and the correction is computed for you.</small></details></div>
+ <h2>Output stage</h2><div class="panel-sec"><div class="row" style="gap:16px">${sw('outdrv',s.outdrv,'Totem-pole (off = open-drain)')}${sw('invrt',s.invrt,'Invert outputs')}${sw('allcall',s.allcall,'Respond to all-call (0x70)')}${sw('och',s.och,'Update on ACK (not STOP)')}</div>
+ <div class="row" style="margin-top:12px">${F('When OE pin is high',`<select class="in" data-d="outne">${opt(0,'Outputs LOW',s.outne)}${opt(1,'Outputs HIGH / drive (totem) or Hi-Z (open-drain)',s.outne)}${opt(2,'High impedance',s.outne)}</select>`)}
+ ${F('OE pin (GPIO, -1 = not wired)',`<input class="in" type="number" data-d="oe" value="${s.oe}">`)}</div>
+ <div class="row" style="margin-top:12px">${sw('sleep',d.sl,'Sleep (oscillator off, outputs stop)')}<button class="btn sm" data-a="swrst">Software reset (SWRST)</button></div></div>
+ <h2>I2C wiring</h2><div class="panel-sec"><div class="row">${F('Address (hex)',`<input class="in" type="text" data-d="addr" data-hex="1" value="${s.addr.toString(16).toUpperCase()}" style="width:90px">`)}
+ ${F('SDA GPIO',`<input class="in" type="number" data-d="sda" value="${s.sda}" style="width:90px">`)}${F('SCL GPIO',`<input class="in" type="number" data-d="scl" value="${s.scl}" style="width:90px">`)}
+ ${F('Bus speed',`<select class="in" data-d="i2cf">${opt(100000,'100 kHz',s.i2cf)}${opt(400000,'400 kHz',s.i2cf)}${opt(1000000,'1 MHz',s.i2cf)}</select>`)}</div>
+ <small class="mu">Wiring: VCC to 3V3, GND to GND, SDA/SCL as above, servo power to the V+ terminal (5-6 V, separate supply, common GND).</small></div>
+ <h2>Boot &amp; safety</h2><div class="panel-sec"><div class="row">${F('On power-up',`<select class="in" data-d="boot">${opt('off','All outputs OFF (safe)',s.boot)}${opt('restore','Restore last state',s.boot)}${opt('profile','Load boot profile'+(S.L.bootp?' ('+esc(S.L.bootp)+')':''),s.boot)}</select>`)}
+ ${F('Failsafe: all off if no phone connected for (s, 0 = off)',`<input class="in" type="number" data-d="fs" value="${s.fs}">`)}</div></div>
+ <h2>Wi-Fi hotspot</h2><div class="panel-sec"><div class="kv"><span>Network name</span><b>${esc(S.name||'')}</b><span>Address</span><b>http://${S.ip}/</b></div>
+ <div class="row" style="margin-top:12px">${F('Password (min 8)',`<input class="in" type="text" data-d="pw" value="${esc(s.pw)}">`)}${F('Channel',`<select class="in" data-d="wch">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>opt(c,c,s.wch)).join('')}</select>`)}</div>
+ <div class="row" style="margin-top:10px;gap:16px">${sw('open',s.open,'Open network (no password)')}${sw('hide',s.hide,'Hidden name')}<button class="btn sm" data-a="reboot">Reboot to apply</button></div></div>
+ <h2>Display</h2><div class="panel-sec"><div class="row" style="gap:16px"><span class="seg">${['dark','light'].map(t=>`<button class="${s.theme===t?'on':''}" data-a="theme" data-v="${t}">${t}</button>`).join('')}</span>
+ <span class="seg">${[['us','µs'],['deg','degrees'],['pct','percent']].map(t=>`<button class="${s.units===t[0]?'on':''}" data-a="units" data-v="${t[0]}">${t[1]}</button>`).join('')}</span></div>
+ <div class="row" style="margin-top:10px"><span class="mu">Accent colour</span><input type="range" class="slider" min="0" max="360" value="${s.acc}" data-d="acc" style="flex:1;--p:${s.acc/3.6}%"></div></div>
+ <h2>System</h2><div class="panel-sec"><div class="kv" id="sysinfo"></div><div class="row" style="margin-top:12px"><button class="btn" data-a="reboot">Reboot</button><button class="btn dng" data-a="factory">Factory reset</button></div></div>`;
+ renderSys()}
+function renderSys(){const e=$('#sysinfo');if(!e)return;const y=S.sys||{};
+ e.innerHTML=`<span>Firmware</span><b>${esc(S.name||'')} v${esc(S.ver||'')}</b><span>Uptime</span><b>${y.up!==undefined?Math.floor(y.up/3600)+'h '+Math.floor(y.up%3600/60)+'m '+y.up%60+'s':'-'}</b>
+ <span>Free RAM</span><b>${y.mem>0?(y.mem/1024).toFixed(0)+' KB':'-'}</b><span>Free flash</span><b>${y.fs>0?y.fs+' KB':'-'}</b><span>Phones connected</span><b>${y.cl??'-'}</b>`}
+$('#t-drv').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='reinit')tx({t:'reinit'});else if(a==='scan')tx({t:'scan'});else if(a==='swrst')tx({t:'swrst'});
+ else if(a==='fq')tx({t:'drv',d:{freq:+b.dataset.v}});
+ else if(a==='theme')tx({t:'drv',d:{theme:b.dataset.v}});else if(a==='units'){tx({t:'drv',d:{units:b.dataset.v}});S.s.units=b.dataset.v;renderChannels()}
+ else if(a==='reboot')armed(b,()=>tx({t:'reboot'}),'Tap again to reboot');
+ else if(a==='factory')armed(b,()=>tx({t:'factory'}),'Erase ALL saved data?');
+ else if(a==='calc'){const c=+$('#cal1').value,m=+$('#cal2').value;if(!c||!m)return toast('Enter both values','err');tx({t:'drv',d:{osc:+(S.s.osc*c/m).toFixed(5)}});toast('Correction applied')}});
+$('#t-drv').addEventListener('change',e=>{const t=e.target,k=t.dataset.d;if(!k)return;
+ if(k==='sleep'){tx({t:'sleep',on:t.checked});return}
+ let v=t.type==='checkbox'?t.checked:t.dataset.hex?parseInt(t.value,16):t.type==='number'||t.type==='range'?parseFloat(t.value):t.value;
+ if(typeof v==='number'&&isNaN(v))return;if(k==='pw'&&!S.s.open&&v.length<8)return toast('Password needs 8+ characters','err');
+ tx({t:'drv',d:{[k]:v}})});
+$('#t-drv').addEventListener('input',e=>{const t=e.target;if(t.dataset.d==='acc'){t.style.setProperty('--p',t.value/3.6+'%');document.documentElement.style.setProperty('--h',t.value)}});
+$('#t-drv').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+
+/* ---------- boot ---------- */
+renderNav();
+['#t-ch','#t-sync','#t-scn','#t-prof','#t-drv'].forEach(s=>{$(s).innerHTML='<div class="empty" style="margin-top:20px">Connecting to the servo tester...</div>'});
+function renderAll(){renderNav();renderHeader();renderBanner();renderChannels();renderSync();renderScenes();renderProfiles();renderDrv()}
+connect();
+</script>
+</body>
+</html>
