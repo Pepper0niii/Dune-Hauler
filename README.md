@@ -1,4 +1,6 @@
-# Project-Clamp
+# Clamp Arm
+
+> Branch `Clamp-Arm` of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler) (guide on `main`). Map of this branch and version table: [INDEX.md](INDEX.md).
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
