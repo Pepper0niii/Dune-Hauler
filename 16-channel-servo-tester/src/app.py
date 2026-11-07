@@ -115,6 +115,11 @@ class App:
                 'cur': [round(x, 1) for x in self.eng.cur], 'master': self.eng.master, 'drv': self.drv_status(),
                 'ip': IP}
 
+    def seqmsg(self):
+        d = dict(self.seq)
+        d['t'] = 'seq'
+        return d
+
     def bc(self, obj, skip=None):
         self.srv.broadcast(obj, skip=skip)
 
@@ -135,7 +140,7 @@ class App:
     async def hello(self, cl):
         cl.send(self.full())
         cl.send(self.lists())
-        cl.send({'t': 'seq', **self.seq})
+        cl.send(self.seqmsg())
         cl.send(self.sysinfo())
 
     def client_left(self):
@@ -379,7 +384,7 @@ class App:
             self.seq_task = None
         if self.seq['playing']:
             self.seq['playing'] = False
-            self.bc({'t': 'seq', **self.seq})
+            self.bc(self.seqmsg())
 
     async def run_seq(self, name):
         seq = self.seqs[name]
@@ -389,7 +394,7 @@ class App:
                 for k, st in enumerate(seq['steps']):
                     sc = self.scenes.get(st['s'])
                     self.seq['step'] = k
-                    self.bc({'t': 'seq', **self.seq})
+                    self.bc(self.seqmsg())
                     if sc:
                         self.eng.apply_scene(sc, st['t'])
                         self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
@@ -400,7 +405,7 @@ class App:
             pass
         finally:
             self.seq['playing'] = False
-            self.bc({'t': 'seq', **self.seq})
+            self.bc(self.seqmsg())
 
     # ---------- profiles / presets ----------
     def apply_profile(self, name):

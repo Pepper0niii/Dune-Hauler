@@ -10,7 +10,7 @@ if (-not (Test-Path $src)) { throw "Project '$Project' not found" }
 Write-Host "Deploying $Project to $Port ..."
 & $mp connect $Port fs mkdir :www 2>$null
 & $mp connect $Port fs mkdir :data 2>$null
-Get-ChildItem $src -Recurse -File | Where-Object { $_.Name -ne 'main.py' } | ForEach-Object {
+Get-ChildItem $src -Recurse -File | Where-Object { $_.Name -ne 'main.py' -and $_.FullName -notmatch '__pycache__' -and $_.Extension -ne '.pyc' } | ForEach-Object {
   $rel = $_.FullName.Substring($src.Length + 1).Replace('\', '/')
   Write-Host "  $rel"
   & $mp connect $Port fs cp $_.FullName ":$rel"
