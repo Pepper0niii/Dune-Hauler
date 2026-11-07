@@ -66,6 +66,24 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - The front cross piece of the arm's fork is **15 mm** in front of the lift servo (v16: 6 mm), and above the servo's top.
 - The wire leaves the front of the servo straight out.
 
+### Option: left claw straight on the servo's teeth (no metal disc)
+
+![spline claw](docs/v17_spline_claw.png)
+
+`jaw_left_spline.stl` is in both gripper folders, for the silicone claw and the crab claw. It is the same left claw with the metal disc built in. Print it **instead of** `jaw_left.stl`.
+
+- **Socket:** a Ø20 × 4 mm hub with a **25-tooth socket** that fits straight onto the grip servo's output shaft.
+  - The RDS3225 has a standard 25T servo spline. The socket is drawn at 5.92 mm over the teeth and 5.30 mm at the roots, plus 0.05 mm per side.
+- **Same height:** the hub fills exactly the space the disc used to. Its top sits on the same shoulder of the shaft, so the claw keeps its height and meshes with jaw_right as before.
+- **One screw:** a countersunk M3 × 12 from below into the shaft's centre hole replaces the 4 × M3 × 12 into the disc.
+- **The stub on the servo's other side** stays free: nothing of the head is within 12 mm of it.
+- **`spline_test.stl`** (in `tough_resin/`): three sockets, 0.00 / 0.05 / 0.10 mm looser (1–3 notches). Print it first and push each onto the bare shaft. The claws use 2 notches; if another one fits better, tell me and I'll re-export.
+- **Checks:**
+  - the bare shaft sits in the socket with 0 contact;
+  - the screw path is clear;
+  - 41 checks of the claw against the head, the other claw (and the right silicone pad) and the servo over the whole travel: **0 collisions**.
+- **Volumes:** 12.79 cm³ (crab) and 22.45 cm³ (silicone).
+
 ### Checks
 
 - 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.

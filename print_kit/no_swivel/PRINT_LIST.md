@@ -1,6 +1,6 @@
 # Project Clamp v17 - Design B: no swivel (2 servos, fixed base)
 
-All 11 STL files are checked watertight. Units: mm.
+All 14 STL files are checked watertight. Units: mm.
 Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.
 Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own) with your printer and resin profile. Do not hollow anything.
 
@@ -19,6 +19,9 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 | 9 | `gripper_silicone/FLEX_right.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
 | 10 | `gripper_teeth/jaw_left.stl` | TR300 | 69.7 × 41.9 × 81.7 | CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc (4 x countersunk M3 x 12 from below) | pre-oriented (y 45°), 81.7 mm tall: import as is; supports on the outer face; keep the teeth clean |
 | 11 | `gripper_teeth/jaw_right.stl` | TR300 | 70.7 × 41.6 × 82.7 | CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) | pre-oriented (y 45°), 82.7 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
+| 12 | `gripper_silicone/jaw_left_spline.stl` | TR300 | 92.9 × 50.7 × 69.6 | OPTION - left claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft | pre-oriented (x 30°), 69.6 mm tall: import as is; supports on the outer face; none inside the spline socket |
+| 13 | `gripper_teeth/jaw_left_spline.stl` | TR300 | 69.7 × 41.9 × 82.5 | OPTION - crab claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft | pre-oriented (y 45°), 82.5 mm tall: import as is; supports on the outer face; none inside the spline socket |
+| 14 | `tough_resin/spline_test.stl` | TR300 | 38.0 × 13.7 × 10.7 | OPTION - print first if you use a jaw_left_spline: three 25-tooth sockets (1-3 notches = 0.00 / 0.05 / 0.10 mm looser); the claws use 2 notches | pre-oriented (x 20°), 10.7 mm tall: import as is; supports under the bar only; none inside the sockets |
 
 One of each. Resin including supports: silicone gripper build about 137 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 112 ml TR300 and no silicone.
 
@@ -34,6 +37,15 @@ Phrozen doesn't publish a shrinkage figure for TR300, so measure your own. Print
 - **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.
 
 If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v17.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.
+
+## Option: left claw straight on the servo's teeth (no metal disc)
+
+`jaw_left_spline.stl` (in both gripper folders) is the same left claw with the metal disc built in: a 20 x 4 mm hub with a 25-tooth socket that fits straight onto the grip servo's output shaft. Print it **instead of** `jaw_left.stl` if you'd rather not use the disc.
+
+- **Fit:** the RDS3225 output is a standard 25-tooth servo spline (5.9-6.0 mm over the teeth). First print `spline_test` and push each socket onto the bare shaft. The claw uses the 2-notch socket; if the 1- or 3-notch one fits better, tell me and I'll re-export the claw with that size.
+- **Height:** the hub's top face sits on the same shoulder of the shaft as the disc did, so the claw is at the same height and meshes with jaw_right exactly as before.
+- **Fitting:** take both discs off the grip servo, centre it (1500 µs), and push the claw on at the tooth nearest to straight ahead. Fix it with 1 × countersunk M3 × 12 from below into the shaft's own screw hole (it replaces the 4 × M3 × 12 into the disc), then trim `GRIP_ZERO_US` in the firmware.
+- **Other side:** the stub on top of the grip servo stays free; nothing in the head touches it.
 
 ## 2. Print
 

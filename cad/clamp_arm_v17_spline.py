@@ -77,9 +77,9 @@ def build_variants():
 def make_spline_test():
     """Three hubs on a bar, sockets 0.00 / 0.05 / 0.10 mm larger per side; 1-3 notches. Push each onto the servo's
     output (disc removed): the right one goes on by hand with no wobble."""
-    g = box(-3.0, 27.0, -3.0, 3.0, 0.0, 3.0)                        # bar ends inside the end hubs (no tangent faces)
+    g = box(-3.0, 29.0, -3.0, 3.0, 0.0, 3.0)                        # bar ends inside the end hubs (no tangent faces)
     for k, c in enumerate(SPLINE_TRY):
-        x = 12.0 * k
+        x = 13.0 * k                                                # 1 mm between hubs: no tangent cylinders
         g = g + cyl_z(x, 0.0, 6.0, 0.0, 7.0)
         g = g - Y.prism(spline_star(x, 0.0, c), 2.0, 7.5, spline=False) - cyl_z(x, 0.0, 1.7, -1, 3)
         for n in range(k + 1):
