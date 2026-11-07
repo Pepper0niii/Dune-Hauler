@@ -1,5 +1,5 @@
 # 16 Channel Servo Tester - application logic (state, persistence, message handlers).
-import json, gc
+import json, gc, os
 from util import MP, asyncio, sleep_ms, ticks_ms, ticks_diff
 from engine import (Engine, NCH, DEFAULT_SETTINGS, SETTINGS_SCHEMA, BUILTIN_PRESETS, new_channel, clean, CH_SCHEMA)
 from store import Store
@@ -31,9 +31,13 @@ class App:
         self.scenes = self.store.load('scenes', {})
         self.seqs = self.store.load('seqs', {})
         self.presets = self.store.load('presets', {})
+        self.seeded = self.store.load('seeded', [])
         for n, f in (('settings', lambda: self.s), ('channels', lambda: self.ch), ('profiles', lambda: self.profiles),
-                     ('scenes', lambda: self.scenes), ('seqs', lambda: self.seqs), ('presets', lambda: self.presets)):
+                     ('scenes', lambda: self.scenes), ('seqs', lambda: self.seqs), ('presets', lambda: self.presets),
+                     ('seeded', lambda: self.seeded)):
             self.store.register(n, f)
+        self.addons = {}
+        self.scan_addons()
         self.drv = PCA9685(None)
         self.eng = Engine(self.drv, self.s, self.ch)
         self.eng.oe_hook = lambda on: self.hw.oe(self.s['oe'], on)
@@ -44,6 +48,75 @@ class App:
         self.last_client = ticks_ms()
         self.t0 = ticks_ms()
         self.boot_state()
+
+    # ---------- add-ons: each is a folder  www/addons/<id>/  holding addon.json (+ page.html) ----------
+    # addon.json: {"title", "desc", "ver", "profile": "<name>", "profile_data": {...}}.  Deleting the folder removes
+    # the page AND the profile it shipped with.  Redeploying the folder brings both back.
+    def addon_dir(self, aid):
+        return self.www + '/addons/' + aid
+
+    @staticmethod
+    def safe_id(aid):
+        aid = str(aid)
+        return aid if aid and all(ch.isalpha() or ch.isdigit() or ch in '-_' for ch in aid) else ''
+
+    def scan_addons(self):
+        self.addons = {}
+        try:
+            names = os.listdir(self.www + '/addons')
+        except OSError:
+            names = []
+        for aid in names:
+            if not self.safe_id(aid):
+                continue
+            try:
+                with open(self.addon_dir(aid) + '/addon.json') as f:
+                    meta = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if not isinstance(meta, dict):
+                continue
+            prof = meta.pop('profile_data', None)
+            self.addons[aid] = {'id': aid, 'title': str(meta.get('title', aid))[:40], 'desc': str(meta.get('desc', ''))[:140],
+                                'ver': str(meta.get('ver', '')), 'profile': str(meta.get('profile', ''))[:24],
+                                'page': bool(meta.get('page', True))}
+            pn = self.addons[aid]['profile']
+            if isinstance(prof, dict) and pn and pn not in self.seeded:
+                self.profiles[pn] = prof          # first time this add-on is seen: install its profile once
+                self.seeded.append(pn)
+                self.store.mark('profiles')
+                self.store.mark('seeded')
+            del prof, meta
+            gc.collect()
+        if self.store.dirty:
+            self.store.flush()
+
+    def m_addon_del(self, cl, m):
+        aid = self.safe_id(m.get('id', ''))
+        a = self.addons.get(aid)
+        if not a:
+            return self.toast(cl, 'Add-on not found', 'err')
+        d = self.addon_dir(aid)
+        try:
+            for fn in os.listdir(d):
+                os.remove(d + '/' + fn)
+            os.rmdir(d)
+        except OSError as e:
+            return self.toast(cl, 'Could not delete: %r' % e, 'err')
+        pn = a['profile']
+        if pn and self.profiles.pop(pn, None) is not None:
+            if self.s['bootp'] == pn:
+                self.s['bootp'], self.s['boot'] = '', 'off'
+                self.store.mark('settings')
+            self.store.mark('profiles')
+        if pn in self.seeded:
+            self.seeded.remove(pn)
+            self.store.mark('seeded')
+        del self.addons[aid]
+        self.store.flush()
+        self.bc(self.lists())
+        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+        self.toast(None, '%s deleted' % a['title'])
 
     # ---------- load / boot ----------
     def load_channels(self, raw):
@@ -108,7 +181,7 @@ class App:
     def lists(self):
         return {'t': 'lists', 'scenes': {n: sorted(int(k) for k in sc) for n, sc in self.scenes.items()},
                 'seqs': self.seqs, 'profs': sorted(self.profiles), 'bootp': self.s['bootp'], 'boot': self.s['boot'],
-                'presets': {'b': BUILTIN_PRESETS, 'u': self.presets}}
+                'presets': {'b': BUILTIN_PRESETS, 'u': self.presets}, 'addons': list(self.addons.values())}
 
     def full(self):
         return {'t': 'full', 'name': NAME, 'ver': VERSION, 's': self.s, 'c': self.ch,

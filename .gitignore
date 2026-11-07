@@ -8,3 +8,10 @@ dev/testdata/
 dev/*.log
 dev/*.err
 __pycache__/
+dev/*.out
+**/dev/*.log
+**/dev/*.err
+**/dev/*.out
+**/dev/testdata*/
+**/dev/testwww*/
+**/dev/data/

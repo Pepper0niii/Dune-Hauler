@@ -43,3 +43,22 @@ The board needs BOOT held while esptool says "Connecting..." when flashing.
 .venv\Scripts\python dev\sim.py        # http://localhost:8080 with a simulated PCA9685
 .venv\Scripts\python dev\selftest.py   # automated end-to-end test
 ```
+
+## Add-ons (deletable pages)
+An add-on is a folder `src/www/addons/<id>/` holding `addon.json` (title, description and an optional profile) and `page.html`.
+The main app lists them (Channels tab banner and Profiles tab), serves each at `http://192.168.4.1/a/<id>`, and installs the
+profile it ships with once, the first time it sees the add-on. **Delete** removes the folder from the ESP flash together with
+that profile; the rest of the app is untouched. `deploy.ps1` puts it back.
+
+### Project Clamp v18 (`/a/clamp`)
+Controller for the v18 arm (RDS3225 servos, firmware `clamp_arm_v17.ino`). PCA9685 channel 1 = swivel (design A only),
+channel 2 = lift, channel 3 = claws (`0/1/2` in code).
+- **Emulator:** live side and top view of the arm, driven by the board's real positions. With the joints OFF it is a
+  practice mode: the emulator moves, the real servo does not. It includes a bottle you can pick up and put down.
+- **Controls:** arm angle (-31..+29 deg, pick -28.6, carry +10), claw opening (mm), bottle size (200 ml / 330 ml / can),
+  Grab / Release, and one-tap moves: Home, Ready to pick, full Pick-up cycle, Put down. A joint only moves the real servo after
+  a two-tap confirm.
+- **Setup:** servo range (270 deg default as in the firmware, or 180), silicone pads or crab claws, swivel fitted or not,
+  trims, "Apply to the board" (limits, speeds; joints turned OFF) and "Save as profile".
+- The geometry (claw maths, limits, 120 mm bent links) is ported from the firmware, so the numbers match the Arduino sketch.
+- Tests: `.venv\Scripts\python dev\test_addons.py` (seeding, serving, deleting, redeploy).

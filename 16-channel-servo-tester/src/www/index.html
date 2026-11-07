@@ -130,6 +130,8 @@ border:1px solid var(--ln);padding:10px 16px;border-radius:14px;box-shadow:0 10p
 .led{width:14px;height:14px;border-radius:50%;background:var(--s3);border:1px solid var(--ln);display:inline-block;vertical-align:middle}
 .led.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:12px;font-weight:800}
+.addon{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--acs),transparent);border:1px solid var(--ac);border-radius:16px;padding:12px 14px;margin:8px 0;text-decoration:none;color:var(--tx)}
+.addon .t{flex:1;min-width:0}.addon .t small{display:block;color:var(--mu)}.addon .ico{font-size:22px;color:var(--ac)}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
 @media(max-width:380px){.ttl small{display:none}.estop{padding:9px 8px;font-size:13px}}
 </style>
@@ -188,7 +190,7 @@ function onMsg(m){switch(m.t){
  case 'ens':m.e.forEach((e,i)=>S.c[i].en=!!e);$$('.card').forEach(c=>{const i=+c.dataset.i;c.dataset.off=S.c[i].en?0:1;$('[data-a=en]',c).checked=!!S.c[i].en});renderSync();break;
  case 'master':S.master=m.on;$('#master').checked=m.on;renderBanner();break;
  case 's':S.s=m.s;S.drv=m.drv;applyTheme();renderHeader();renderBanner();if(!busy('#t-drv'))renderDrv();if(m.rb)toast('Wi-Fi changes apply after reboot','warn');break;
- case 'lists':S.L=m;if(!busy('#t-scn'))renderScenes();if(!busy('#t-prof'))renderProfiles();renderPresetSelects();break;
+ case 'lists':S.L=m;renderAddonBar();if(!busy('#t-scn'))renderScenes();if(!busy('#t-prof'))renderProfiles();renderPresetSelects();break;
  case 'seq':S.seq=m;renderScenes(true);break;
  case 'sys':S.sys=m;renderSys();break;
  case 'scan':S.scan=m.a;renderDrv();break;
@@ -297,7 +299,10 @@ function renderChannels(){
  $('#t-ch').innerHTML=`<div class="toolbar"><button class="btn sm" data-a="all">Select all</button><button class="btn sm" data-a="none">Clear</button>
  <button class="btn sm" data-a="enall">Enable all</button><button class="btn sm" data-a="disall">Disable all</button><span class="grow"></span>
  <span class="seg" id="useg"><button data-u="us" class="${u==='us'?'on':''}">µs</button><button data-u="deg" class="${u==='deg'?'on':''}">°</button><button data-u="pct" class="${u==='pct'?'on':''}">%</button></span></div>
- <div id="selbar"></div><div class="grid" id="grid">${S.c.map((c,i)=>cardHTML(i)).join('')}</div>`;renderSelBar()}
+ <div id="selbar"></div><div class="grid" id="grid">${S.c.map((c,i)=>cardHTML(i)).join('')}</div>`;
+ $('#t-ch').insertAdjacentHTML('afterbegin','<div id="addonbar"></div>');renderAddonBar();renderSelBar()}
+function renderAddonBar(){const el=$('#addonbar');if(!el)return;
+ el.innerHTML=((S.L&&S.L.addons)||[]).map(x=>`<a class="addon" href="/a/${esc(x.id)}"><span class="ico">&#9881;</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></span><span class="btn pri sm">Open</span></a>`).join('')}
 function liveUpdate(){
  if(!S.ready)return;const now=Date.now();
  for(let i=0;i<N;i++){const c=S.c[i];if(!c)continue;const v=S.cur[i];if(S.last&&S.last[i]===v)continue;
@@ -456,6 +461,10 @@ function renderProfiles(){
  <small class="mu">Saved in the ESP flash. Star a profile to load it automatically at power-on.</small></div>
  <div class="list">${ps.length?ps.map(n=>`<div class="item"><div class="t"><b>${esc(n)} ${n===bp?'<span class="pill">boot</span>':''}</b></div>
  <button class="btn sm pri" data-a="pfload" data-n="${esc(n)}">Load</button><button class="btn sm ${n===bp?'on':''}" data-a="pfboot" data-n="${esc(n)}">${n===bp?'★':'☆'}</button><button class="btn sm" data-a="pfdel" data-n="${esc(n)}">Delete</button></div>`).join(''):'<div class="empty">No profiles saved yet.</div>'}</div>
+ <h2>Add-ons (separate pages you can delete)</h2>
+ <div class="list">${(S.L.addons||[]).length?S.L.addons.map(x=>`<div class="item"><div class="t"><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div>
+ <a class="btn sm pri" href="/a/${esc(x.id)}">Open</a><button class="btn sm" data-a="addel" data-n="${esc(x.id)}">Delete</button></div>`).join(''):'<div class="empty">No add-ons installed.</div>'}</div>
+ <small class="mu">Deleting an add-on removes its page and the profile it came with from the ESP. Re-run the deploy script to put it back.</small>
  <h2>Servo &amp; device presets</h2><div class="panel-sec"><b>Apply to channels:</b>${pick}
  <div class="row"><button class="btn sm" data-a="pickall">All</button><button class="btn sm" data-a="picknone">None</button><span class="mu">${S.sel.size} selected</span></div></div>
  <div class="list">${Object.keys(u).map(n=>pre(n,u[n],true)).join('')}${Object.keys(b).map(n=>pre(n,b[n],false)).join('')}</div>
@@ -468,6 +477,7 @@ $('#t-prof').addEventListener('click',e=>{
  else if(a==='pfload')tx({t:'prof_load',name:n});
  else if(a==='pfboot')tx({t:'prof_boot',name:S.L.boot==='profile'&&S.L.bootp===n?'':n});
  else if(a==='pfdel')armed(b,()=>tx({t:'prof_del',name:n}),'Sure?');
+ else if(a==='addel')armed(b,()=>tx({t:'addon_del',id:n}),'Delete page + profile?');
  else if(a==='pick'){const i=+b.dataset.i;S.sel.has(i)?S.sel.delete(i):S.sel.add(i);renderProfiles();renderChannels()}
  else if(a==='pickall'){S.c.forEach((_,i)=>S.sel.add(i));renderProfiles();renderChannels()}
  else if(a==='picknone'){S.sel.clear();renderProfiles();renderChannels()}

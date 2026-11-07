@@ -149,6 +149,13 @@ class Server:
             await self.reply(w, '200 OK', 'application/json', json.dumps({'ok': ok, 'msg': msg}))
         elif path == '/api/ping':
             await self.reply(w, '200 OK', 'text/plain', 'ok')
+        elif path.startswith('/a/') and method == 'GET':        # add-on pages: /a/<id>
+            aid = self.app.safe_id(path[3:].strip('/'))
+            a = self.app.addons.get(aid)
+            if a and a['page']:
+                await self.file(w, self.app.addon_dir(aid) + '/page.html', 'text/html; charset=utf-8')
+            else:
+                await self.reply(w, '404 Not Found', 'text/plain', 'add-on not installed (deleted?)')
         elif path in CAPTIVE or hdr.get('host', '').split(':')[0] not in ('192.168.4.1', 'localhost', '127.0.0.1', ''):
             await self.reply(w, '302 Found', 'text/plain', '', 'Location: %s\r\n' % PORTAL)
         else:

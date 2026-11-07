@@ -10,6 +10,11 @@ if (-not (Test-Path $src)) { throw "Project '$Project' not found" }
 Write-Host "Deploying $Project to $Port ..."
 & $mp connect $Port fs mkdir :www 2>$null
 & $mp connect $Port fs mkdir :data 2>$null
+# every sub-folder under src (e.g. www/addons/clamp), parents first
+Get-ChildItem $src -Recurse -Directory | Where-Object { $_.FullName -notmatch '__pycache__' } | Sort-Object { $_.FullName.Length } | ForEach-Object {
+  $rd = $_.FullName.Substring($src.Length + 1).Replace('\', '/')
+  & $mp connect $Port fs mkdir ":$rd" 2>$null
+}
 Get-ChildItem $src -Recurse -File | Where-Object { $_.Name -ne 'main.py' -and $_.FullName -notmatch '__pycache__' -and $_.Extension -ne '.pyc' } | ForEach-Object {
   $rel = $_.FullName.Substring($src.Length + 1).Replace('\', '/')
   Write-Host "  $rel"
