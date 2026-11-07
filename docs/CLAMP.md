@@ -11,7 +11,7 @@ Open it from the banner at the top of the **Channels** tab, from **Profiles > Ad
 
 ## What it assumes about the arm
 
-The geometry and limits are ported from the arm's firmware sketch (`clamp_arm_v17.ino`) on the arm branches of this
+The geometry and limits are ported from the arm's firmware sketch (`clamp_arm_v17.ino`) on the `Clamp-Arm` branch of this
 repository, so the numbers match it.
 
 | Joint | PCA9685 channel | Notes |

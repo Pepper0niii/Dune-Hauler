@@ -4,8 +4,10 @@ An ESP32 creates its own Wi-Fi hotspot and serves a phone-friendly web app that 
 16-channel, 12-bit PWM driver**: servos, ESCs, LEDs, motor drivers, relays. No internet, no app store, no cloud.
 Join the hotspot, open `http://192.168.4.1/`, and move servos.
 
-> This is the **`ESP-Web-Apps` branch** of the Project-Clamp repository. It holds only the ESP32 software.
-> The 3D-printed robot arm (CAD, print kits) lives on the repository's other branches.
+> This is the **`ESP-Web-Apps` branch** of the [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler) repository. It holds only the ESP32 software.
+> The 3D-printed robot arm is the [`Clamp-Arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm) branch, the voice-controlled
+> robot is the [`AI-Robot`](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot) branch, and the guide to all of them is on
+> [`main`](https://github.com/Pepper0niii/Dune-Hauler).
 
 <p align="center">
   <img src="docs/img/app-channels.png" width="23%" alt="Channels tab">
