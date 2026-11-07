@@ -26,6 +26,12 @@ INFO = {
                                    "knuckle up, tilt 30 deg, supports on the outer face; keep the teeth clean"),
     "gripper_teeth/jaw_right.stl": ("CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut)", "knuckle up, tilt 30 deg, supports on the outer face, none in the bearing pockets"),
 }
+INFO.update({
+    "gripper_silicone/jaw_left_spline.stl": ("OPTION - left claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft", "knuckle up, tilt 30 deg"),
+    "gripper_teeth/jaw_left_spline.stl": ("OPTION - crab claw that fits straight onto the grip servo's 25-tooth output shaft (no metal disc): print it INSTEAD of jaw_left. 1 x countersunk M3 x 12 from below into the shaft", "tilt 45 deg"),
+    "tough_resin/spline_test.stl": ("OPTION - print first if you use a jaw_left_spline: three 25-tooth sockets (1-3 notches = 0.00 / 0.05 / 0.10 mm looser); the claws use 2 notches", "flat, tilt 20 deg"),
+})
+OPTIONAL = ("jaw_left_spline", "spline_test")
 ORDER = list(INFO)
 HINT = {  # support notes for the pre-oriented files
     "tough_resin/fit_test.stl": "supports under the crossbar and the block; none inside the bearing rings",
@@ -38,6 +44,9 @@ HINT = {  # support notes for the pre-oriented files
     "gripper_silicone/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
     "gripper_teeth/jaw_left.stl": "supports on the outer face; keep the teeth clean",
     "gripper_teeth/jaw_right.stl": "supports on the outer face, none in the bearing pockets or on the teeth",
+    "gripper_silicone/jaw_left_spline.stl": "supports on the outer face; none inside the spline socket",
+    "gripper_teeth/jaw_left_spline.stl": "supports on the outer face; none inside the spline socket",
+    "tough_resin/spline_test.stl": "supports under the bar only; none inside the sockets",
 }
 _hw = os.path.join(ROOT, f"out_{VER}", "viewer", "hardware.json")
 FITROWS = [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in json.load(open(_hw))["fits"]] if os.path.exists(_hw) else []
@@ -59,9 +68,10 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
                      "watertight": bool(m.is_watertight), "volume_cm3": round(float(m.volume) / 1000, 2),
                      "size_mm": [round(float(x), 1) for x in m.bounding_box.extents]})
     bad = [r["file"] for r in rows if not r["watertight"]]
-    vt_common = sum(r["volume_cm3"] for r in rows if r["resin"] == "tough" and r["file"].startswith("tough_resin"))
-    vt_sil = vt_common + sum(r["volume_cm3"] for r in rows if r["resin"] == "tough" and r["file"].startswith("gripper_silicone"))
-    vt_teeth = vt_common + sum(r["volume_cm3"] for r in rows if r["file"].startswith("gripper_teeth"))
+    std = [r for r in rows if not any(o in r["file"] for o in OPTIONAL)]
+    vt_common = sum(r["volume_cm3"] for r in std if r["resin"] == "tough" and r["file"].startswith("tough_resin"))
+    vt_sil = vt_common + sum(r["volume_cm3"] for r in std if r["resin"] == "tough" and r["file"].startswith("gripper_silicone"))
+    vt_teeth = vt_common + sum(r["volume_cm3"] for r in std if r["file"].startswith("gripper_teeth"))
     vt = vt_sil
     vf = sum(r["volume_cm3"] for r in rows if r["resin"] != "tough")
     d = os.path.join(ROOT, "print_kit", kit)
@@ -151,6 +161,17 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "",
           "If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide "
           "(`viewer/assembly_v17.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
+          "## Option: left claw straight on the servo's teeth (no metal disc)", "",
+          "`jaw_left_spline.stl` (in both gripper folders) is the same left claw with the metal disc built in: a 20 x 4 mm hub with a 25-tooth socket "
+          "that fits straight onto the grip servo's output shaft. Print it **instead of** `jaw_left.stl` if you'd rather not use the disc.",
+          "",
+          "- **Fit:** the RDS3225 output is a standard 25-tooth servo spline (5.9-6.0 mm over the teeth). First print `spline_test` and push each socket onto the bare shaft. "
+          "The claw uses the 2-notch socket; if the 1- or 3-notch one fits better, tell me and I'll re-export the claw with that size.",
+          "- **Height:** the hub's top face sits on the same shoulder of the shaft as the disc did, so the claw is at the same height and meshes with jaw_right exactly as before.",
+          "- **Fitting:** take both discs off the grip servo, centre it (1500 µs), and push the claw on at the tooth nearest to straight ahead. "
+          "Fix it with 1 × countersunk M3 × 12 from below into the shaft's own screw hole (it replaces the 4 × M3 × 12 into the disc), then trim `GRIP_ZERO_US` in the firmware.",
+          "- **Other side:** the stub on top of the grip servo stays free; nothing in the head touches it.",
+          "",
           "## 2. Print", "",
           "**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. "
           "Import them without rotating, add auto supports (medium), and follow the support note in the table. "
