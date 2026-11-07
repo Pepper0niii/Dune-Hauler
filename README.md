@@ -2,13 +2,84 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v16 (current):** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
+- **v17 (current):** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
+- **v16:** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
   - **Gripper:** each kit has both, silicone or crab claws (200 ml and 330 ml bottles); you print one.
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v17: fixes from printing v16
+
+![v17](docs/v17_crab.png)
+
+- 3D viewer · assembly guide
+- Source: `cad/clamp_arm_v17.py`, built on v16. Firmware: `firmware/clamp_arm_v17/`.
+
+### 1. Car clearance: longer, bent links
+
+- **Links:** arm and follower are **120 mm** between pivots (v16: 100).
+- **Bend:** both have the same shape-C bend:
+  - straight for 15 mm;
+  - a **53.1° knee** up 20 mm;
+  - a flat top 20 mm above the pivot line, from 30 to 90 mm;
+  - the same knee back down.
+- **Why they can't touch:** each link is the other one shifted 40 mm, so the head stays level.
+- **Pick angle:** **-28.6°**, which puts the claws at exactly v16's pick height.
+- **Reach at the pick** (lift axis to the centre of a 330 ml bottle): **206.7 mm** (v16: 183.3 mm).
+- **Lift torque**, arm level:
+  - **10.2 kg·cm** with the crab claws and a 330 ml bottle;
+  - 16.5 kg·cm with the silicone gripper and a 500 ml bottle;
+  - the servo is rated 25 kg·cm.
+- **Clearance:** underside of the follower at the pick pose, by distance out from the base pivot:
+
+  | Out from the pivot | v16 | v17 | Higher by |
+  |---|---|---|---|
+  | 30 mm | -67.7 mm | -45.5 mm | +22.2 mm |
+  | 45 mm | -78.2 mm | -48.0 mm | +30.2 mm |
+  | 60 mm | -88.7 mm | -56.2 mm | +32.5 mm |
+  | 75 mm | -100.5 mm | -64.4 mm | +36.1 mm |
+
+- **Arm travel:** -31° to +29° (v16: ±45°). The firmware enforces it.
+  - Below about −33° the knee near the head turns vertical and the two links meet.
+  - Above about +31° the follower's first knee reaches the lift servo.
+  - Pick (−28.6°) and carry (+10°) are inside the range.
+
+### 2. Servo discs as measured
+
+- **Discs:** Ø20 × 4 mm, outer faces **55.6 mm** apart (v16 assumed 51.6).
+- **Fork plates:** every plate that sits on a disc has a **Ø20.4 × 1.5 mm recess**, so the disc seats in it. That covers the arm's two plates, the swivel fork's bottom plate and its top collar.
+- **Hub:** 2.6 mm thick, so each M3 × 8 goes **3.4 mm** into the 4 mm disc.
+- **Grip and swivel servos:** moved to suit.
+- **`fit_test` disc gauge:** rebuilt the same way. Its pad outsides (**59.6 mm**) are the new Z calibration length.
+
+### 3. The broken claw support
+
+- The support under jaw_right (the claw on bearings) is now **8 mm thick** (v16: 3.5).
+- It has a wide root on the cheek, two gussets underneath, and a cross plate that ties both cheeks together.
+- Its screw is now **M3 × 25**: one 5-piece pack of 25 mm from Voltaat ([VT-4524](https://www.voltaat.com/products/m3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=51415734583613)).
+
+### 4. Wire clearance
+
+- The front cross piece of the arm's fork is **15 mm** in front of the lift servo (v16: 6 mm), and above the servo's top.
+- The wire leaves the front of the servo straight out.
+
+### Checks
+
+- 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.
+- 42 screw paths: **0 blocked**.
+- 15 bottle sizes from 44 to 66 mm pass the crab-claw grip check.
+- Every STL is watertight.
+- **TR300:**
+
+  | Build | Silicone gripper | Crab claws |
+  |---|---|---|
+  | Swivel | 121 cm³ | 102 cm³ |
+  | Fixed | 104 cm³ | 84 cm³ |
+
+---
 
 ## v16: one online shop (Voltaat), countersunk screws, no washers
 

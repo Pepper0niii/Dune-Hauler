@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v16 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v17 - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
  "printer": "MSLA resin",
  "resins": {
@@ -11,14 +11,14 @@
    "file": "tough_resin/fit_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - a fork gauge that must sit flat on BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v16 uses 2 notches), and a block with a nut pocket + countersink",
-   "orientation": "pre-oriented (x 90\u00b0, x 15\u00b0), 60.4 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings",
+   "purpose": "PRINT FIRST - a fork gauge whose disc seats (55.6 mm apart) must take BOTH discs of a servo with the holes lining up, three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v17 uses 2 notches), and a block with a nut pocket + countersink",
+   "orientation": "pre-oriented (x 90\u00b0, x 15\u00b0), 63.8 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings",
    "watertight": true,
-   "volume_cm3": 5.51,
+   "volume_cm3": 5.95,
    "size_mm": [
-    81.0,
-    35.9,
-    60.4
+    82.0,
+    38.6,
+    63.8
    ]
   },
   {
@@ -39,40 +39,40 @@
    "file": "tough_resin/arm.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "main link: fork on BOTH lift-servo discs (4 x countersunk M3 x 8 each, in a hub ring) -> I-section beam with diamond windows -> G1 boss with 2 x 3x8x3 bearings",
-   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 87.3 mm tall: import as is; supports off the hub faces and the G1 pockets",
+   "purpose": "main link, 120 mm between pivots, bent up 20 mm (53\u00b0 knees) to clear the car: fork on BOTH lift-servo discs (each disc seats in a 20.4 x 1.5 mm recess; 4 x countersunk M3 x 8 through a hub ring), cross piece 15 mm in front of the servo for the wire, I-section beam with diamond windows, G1 boss with 2 x 3x8x3 bearings",
+   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 98.3 mm tall: import as is; supports off the hub faces and the G1 pockets",
    "watertight": true,
-   "volume_cm3": 11.35,
+   "volume_cm3": 15.06,
    "size_mm": [
-    119.8,
-    38.7,
-    87.3
+    137.8,
+    55.8,
+    98.3
    ]
   },
   {
    "file": "tough_resin/follower.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "parallel link S2 -> G2 (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end",
-   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 63.8 mm tall: import as is; supports off the bearing pockets",
+   "purpose": "parallel link S2 -> G2, 120 mm, the same 20 mm bend as the arm (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end",
+   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 73.4 mm tall: import as is; supports off the bearing pockets",
    "watertight": true,
-   "volume_cm3": 4.33,
+   "volume_cm3": 5.45,
    "size_mm": [
-    102.9,
-    27.9,
-    63.8
+    120.2,
+    44.5,
+    73.4
    ]
   },
   {
    "file": "tough_resin/head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right (column with a nut slot above, thin lower arm below)",
+   "purpose": "gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right: column with a nut slot above, an 8 mm support below braced by two gussets and a cross plate",
    "orientation": "pre-oriented (y -90\u00b0, x 20\u00b0), 68.4 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup",
    "watertight": true,
-   "volume_cm3": 20.44,
+   "volume_cm3": 25.28,
    "size_mm": [
-    75.0,
+    79.0,
     53.1,
     68.4
    ]
@@ -95,7 +95,7 @@
    "file": "gripper_silicone/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)",
+   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut)",
    "orientation": "pre-oriented (x -30\u00b0), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
    "volume_cm3": 20.91,
@@ -151,7 +151,7 @@
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 20 up through the head's lower arm into the column's nut)",
+   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut)",
    "orientation": "pre-oriented (y 45\u00b0), 82.7 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
    "volume_cm3": 11.27,
@@ -171,18 +171,20 @@
   "screws_by_length": {
    "M3x8": 10,
    "M3x12": 8,
-   "M3x20": 4
+   "M3x20": 3,
+   "M3x25": 1
   },
   "voltaat_5pc_packs": {
    "M3x8": 2,
    "M3x12": 2,
    "M3x20": 1,
+   "M3x25": 1,
    "M3 nuts": 2
   },
-  "approx_cost_QAR": 31
+  "approx_cost_QAR": 32
  },
  "resin_needed_ml_estimate": {
-  "tough": 124,
+  "tough": 137,
   "tenacious_flex": 55
  }
 }
