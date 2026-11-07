@@ -190,7 +190,7 @@
 "p": [
 -64.0,
 -22.0,
--112.2
+-113.2
 ],
 "d": [
 0,
@@ -209,7 +209,7 @@
 "p": [
 -64.0,
 -22.0,
--119.4
+-120.4
 ],
 "d": [
 0,
@@ -232,7 +232,7 @@
 "p": [
 -64.0,
 22.0,
--112.2
+-113.2
 ],
 "d": [
 0,
@@ -251,7 +251,7 @@
 "p": [
 -64.0,
 22.0,
--119.4
+-120.4
 ],
 "d": [
 0,
@@ -274,7 +274,7 @@
 "p": [
 -10.0,
 -22.0,
--112.2
+-113.2
 ],
 "d": [
 0,
@@ -293,7 +293,7 @@
 "p": [
 -10.0,
 -22.0,
--119.4
+-120.4
 ],
 "d": [
 0,
@@ -316,7 +316,7 @@
 "p": [
 -10.0,
 22.0,
--112.2
+-113.2
 ],
 "d": [
 0,
@@ -335,7 +335,7 @@
 "p": [
 -10.0,
 22.0,
--119.4
+-120.4
 ],
 "d": [
 0,
@@ -358,18 +358,20 @@
 "p": [
 -21.533,
 2.679,
--111.2
+-110.6
 ],
 "d": [
 0,
 0,
 1
 ],
-"label": "M3 x 8 countersunk, base to the swivel servo's output disc",
+"label": "2 x 7 self-tapping round head (servo's bag), base to the swivel servo's output disc",
 "build": "A",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -377,18 +379,20 @@
 "p": [
 -30.679,
 6.467,
--111.2
+-110.6
 ],
 "d": [
 0,
 0,
 1
 ],
-"label": "M3 x 8 countersunk, base to the swivel servo's output disc",
+"label": "2 x 7 self-tapping round head (servo's bag), base to the swivel servo's output disc",
 "build": "A",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -396,18 +400,20 @@
 "p": [
 -34.467,
 -2.679,
--111.2
+-110.6
 ],
 "d": [
 0,
 0,
 1
 ],
-"label": "M3 x 8 countersunk, base to the swivel servo's output disc",
+"label": "2 x 7 self-tapping round head (servo's bag), base to the swivel servo's output disc",
 "build": "A",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -415,18 +421,20 @@
 "p": [
 -25.321,
 -6.467,
--111.2
+-110.6
 ],
 "d": [
 0,
 0,
 1
 ],
-"label": "M3 x 8 countersunk, base to the swivel servo's output disc",
+"label": "2 x 7 self-tapping round head (servo's bag), base to the swivel servo's output disc",
 "build": "A",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -685,7 +693,7 @@
 "step": "lift",
 "p": [
 6.467,
-32.4,
+31.8,
 2.679
 ],
 "d": [
@@ -693,18 +701,20 @@
 -1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 -2.679,
-32.4,
+31.8,
 6.467
 ],
 "d": [
@@ -712,18 +722,20 @@
 -1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 -6.467,
-32.4,
+31.8,
 -2.679
 ],
 "d": [
@@ -731,18 +743,20 @@
 -1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 2.679,
-32.4,
+31.8,
 -6.467
 ],
 "d": [
@@ -750,18 +764,20 @@
 -1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 6.467,
--32.4,
+-31.8,
 2.679
 ],
 "d": [
@@ -769,18 +785,20 @@
 1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 -2.679,
--32.4,
+-31.8,
 6.467
 ],
 "d": [
@@ -788,18 +806,20 @@
 1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 -6.467,
--32.4,
+-31.8,
 -2.679
 ],
 "d": [
@@ -807,18 +827,20 @@
 1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
 "step": "lift",
 "p": [
 2.679,
--32.4,
+-31.8,
 -6.467
 ],
 "d": [
@@ -826,11 +848,13 @@
 1,
 0
 ],
-"label": "M3 x 8 countersunk, arm to lift-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), arm to lift-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "world",
-"L": 8
+"L": 7.0,
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -971,12 +995,13 @@
 0,
 1
 ],
-"label": "M3 x 7 round head (from the disc's bag), jaw_left to grip-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), jaw_left to grip-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "head",
 "L": 7.0,
-"head": "pan"
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -991,12 +1016,13 @@
 0,
 1
 ],
-"label": "M3 x 7 round head (from the disc's bag), jaw_left to grip-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), jaw_left to grip-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "head",
 "L": 7.0,
-"head": "pan"
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -1011,12 +1037,13 @@
 0,
 1
 ],
-"label": "M3 x 7 round head (from the disc's bag), jaw_left to grip-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), jaw_left to grip-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "head",
 "L": 7.0,
-"head": "pan"
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -1031,12 +1058,13 @@
 0,
 1
 ],
-"label": "M3 x 7 round head (from the disc's bag), jaw_left to grip-servo disc",
+"label": "2 x 7 self-tapping round head (servo's bag), jaw_left to grip-servo disc",
 "build": "AB",
 "grip": "both",
 "frame": "head",
 "L": 7.0,
-"head": "pan"
+"head": "pan",
+"dia": 2.0
 },
 {
 "kind": "screw",
@@ -1129,7 +1157,7 @@
 -28.0
 ],
 "car": {
-"A_top": -115.19999999999999,
+"A_top": -116.19999999999999,
 "B_top": -51.0,
 "t": 3.0
 },
@@ -1195,16 +1223,10 @@
 "disc seats in the plate; fork inside 52.6"
 ],
 [
-"Hub under the disc screws",
-"4.6 mm under the head",
-"M3 x 8 flat head",
-"tip 3.4 mm into the 4 mm disc"
-],
-[
-"jaw_left screw seats",
-"flat, 4.0 mm under the disc face, \u00d86.6 pocket",
-"M3 x 7 round head (disc's screws)",
-"3.0 mm into the 4 mm disc"
+"Disc screw holes (every disc joint)",
+"\u00d82.6 through, \u00d85.4 counterbore, flat seat",
+"the servo's 2 x 7 self-tapping screws",
+"4 mm under the head, 3 mm into the 4 mm disc"
 ]
 ]
 }
