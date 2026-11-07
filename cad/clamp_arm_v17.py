@@ -40,6 +40,7 @@ PICK_DROP = 100.0 * math.sin(math.radians(-35.0))           # v16's pick: same c
 Z.THETA_PICK = round(math.degrees(math.asin(PICK_DROP / ARM_L)), 1)
 BEND = [(0.0, 0.0), (15.0, 0.0), (30.0, 20.0), (90.0, 20.0), (105.0, 0.0), (120.0, 0.0)]   # link centre line (x, rise)
 KNEE_DEG = math.degrees(math.atan2(20.0, 15.0))
+LIFT_RANGE = (-31.0, 29.0)      # with the bend: arm meets follower below -33.5, follower meets the lift servo above +31
 
 
 def servo_dual():
@@ -257,13 +258,15 @@ _check_tasks_v16 = Y.check_tasks
 
 
 def check_tasks():
-    """v16 tasks plus every lift check repeated at the new pick angle."""
+    """v16 tasks, with the lift checks over v17's range: both limits, the pick angle, level, carry, and 25 deg."""
     out = _check_tasks_v16()
-    fixed = []
+    keep = [t for t in out if t[0] != "lift" or LIFT_RANGE[0] <= t[2][0] <= LIFT_RANGE[1]]
+    extra = []
     for kind, opt, param, pairs in out:
         if kind == "lift" and param[0] == -35.0:
-            fixed.append((kind, opt, (Z.THETA_PICK, param[1]), pairs))
-    return out + fixed
+            for th in (LIFT_RANGE[0], Z.THETA_PICK, 10.0, LIFT_RANGE[1]):
+                extra.append((kind, opt, (th, param[1]), pairs))
+    return keep + extra
 
 
 Y.check_tasks = check_tasks
@@ -348,7 +351,7 @@ def v17_report():
                    "follower_underside_at_pick": {"x_mm": xs, "v16": [u16[x] for x in xs], "v17": [u17[x] for x in xs]},
                    "disc": {"span": DISC_SPAN, "t": DISC_T, "recess": [2 * RECESS_R, RECESS_D], "hub": HUB_T,
                             "screw_into_disc": round(8 - (Y.PLATE_T - RECESS_D + HUB_T), 1)},
-                   "xbar_clear_mm": XBAR[0] - SERVO_FRONT, "jaw_right_support_mm": LA_T, "cal_z_mm": CAL_Z}
+                   "lift_range_deg": LIFT_RANGE, "xbar_clear_mm": XBAR[0] - SERVO_FRONT, "jaw_right_support_mm": LA_T, "cal_z_mm": CAL_Z}
     json.dump(meta, open(rp, "w"), indent=1)
     return meta["V17"]
 

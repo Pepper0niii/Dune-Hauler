@@ -6,7 +6,8 @@
 //
 // Serial commands (115200 baud), one per line:
 //   Y <deg>    swivel, -90..90        (direct drive: arm angle = servo angle)
-//   L <deg>    arm angle, -45..45     (the gripper stays level at every angle; -28.6 = pick height, same as v16's -35)
+//   L <deg>    arm angle, -31..29     (the gripper stays level at every angle; -28.6 = pick height, same as v16's -35;
+//              the bent links limit the travel: the arm meets the follower below -33, the follower meets the servo above +31)
 //   G <mm>     FINGERTIP opening, 0..110 (toothed V-jaws: 0..93)
 //   D <mm>     close on a round object of this diameter. Toothed V-jaws: 44..66 mm (200 ml bottle ~48, 330 ml ~59) is
 //              centred in the two V's and squeezed 0.8 mm per side; thinner things go between the fingertips with G.
@@ -42,6 +43,7 @@ const float VJ_AX = 46.0, VJ_AY = -32.0, VJ_HALF = 45.0, VJ_BIS = 88.0;   // V a
 const float V_SQUEEZE = 0.8;                                 // mm the teeth press into the object, per side
 float gapMax = 110;
 const float PICK_DEG = -28.6;            // v17: 120 mm links; claws at the same height as v16's -35
+const float LIFT_MIN = -31.0, LIFT_MAX = 29.0;   // safe travel of the bent links
 
 Servo yawS, liftS, gripS;
 float yawDeg = 0, liftDeg = 0, gapMm = 80;
@@ -77,7 +79,7 @@ void writeAll() {
   gripS.writeMicroseconds(toUs(GRIP_ZERO_US, GRIP_DIR, phiForTipGap(gapMm)));
 }
 void moveTo(float y, float l, float g, float degPerSec = 60) {
-  y = HAS_SWIVEL ? constrain(y, -90, 90) : 0; l = constrain(l, -45, 45); g = constrain(g, -2, gapMax);
+  y = HAS_SWIVEL ? constrain(y, -90, 90) : 0; l = constrain(l, LIFT_MIN, LIFT_MAX); g = constrain(g, -2, gapMax);
   float y0 = yawDeg, l0 = liftDeg, g0 = gapMm;
   float span = max(max(fabs(y - y0), fabs(l - l0)), fabs(g - g0));
   int steps = max(1, (int)(span / degPerSec * 50));
