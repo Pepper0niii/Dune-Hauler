@@ -67,3 +67,13 @@ Rebuilding rewrites `print_kit/`. The CAD build was not re-run when this index w
 - The folder names `out_vN` are the output of `cad/clamp_arm_vN.py`. They are not release folders.
 - `docs/session_prompts.md` tells six parallel sessions to work in `designs/<name>/`. That folder convention is historical and no such
   folders exist; for experiments use a branch instead (see [CONTRIBUTING.md](https://github.com/Pepper0niii/Dune-Hauler/blob/main/CONTRIBUTING.md)).
+
+## Dropped options and old files
+
+Things that were removed on purpose, and where to get them back (all still in git history):
+
+| What | Where |
+|---|---|
+| The v17 option "left claw straight on the servo's 25-tooth spline": `jaw_left_spline.stl` (silicone and crab, both builds) and `spline_test.stl` | `git show 9043f81:print_kit/with_swivel/tough_resin/spline_test.stl` (same commit, other paths under `print_kit/`). Description: the "Option: left claw straight on the servo's teeth" section of the v17 part of `README.md`. The generator `cad/clamp_arm_v17_spline.py` is still here. v18 dropped the option. |
+| The v17-era README and kits as they were when v17 was current | commit `9043f81` (the tip of the former an earlier work branch branch) |
+| The v18 branch as it was before this reorganisation | commit `6aed307` (the former an earlier work branch tip) |
