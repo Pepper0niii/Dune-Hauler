@@ -2,7 +2,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v17 (current):** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
+- **v18 (current):** v17 with the left claw re-cut for the grip servo disc's own M3 × 7 round-head screws. Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
+- **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
 - **v16:** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
   - **Design B, no swivel:** print kit in `print_kit/no_swivel/`.
@@ -10,6 +11,37 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v18: left claw fits the servo disc's own screws
+
+![v18](docs/v18_claw_screws.png)
+
+- 3D viewer · assembly guide
+- Source: `cad/clamp_arm_v18.py`, built on v17. Firmware: `firmware/clamp_arm_v17/` (unchanged).
+
+The left claw (`jaw_left`, the claw on the grip servo's round output disc) is the only part that changed, in both grippers.
+
+- **Screws:** the 4 screws that come in the disc's bag: **M3 × 7, round head** (7 mm under the head). Nothing to buy for this joint.
+- **Why:** in v17 there were 9 mm of plastic under each head (for a countersunk M3 × 12), so a 7 mm screw couldn't reach the disc.
+- **Now:** each head sits on a flat seat **4 mm under the disc**, at the bottom of a Ø6.6 mm pocket opened from below. The screw goes **3 mm into the 4 mm disc**.
+- **Same claw otherwise:** same height, same mesh with `jaw_right`, same crab shape. Weights: 10.57 cm³ (crab), 20.29 cm³ (silicone).
+- **Dropped:** the v17 option with the claw straight on the servo's teeth (`jaw_left_spline.stl`, `spline_test.stl`) is gone from the kits.
+- **Shopping:** the M3 × 12 are now only for screwing the arm to the car (both designs), so 1 pack instead of 2.
+
+### Checks
+
+- 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.
+- 42 screw paths: **0 blocked** (the 4 short screws included: their path from the seat to the disc is clear).
+- 15 bottle sizes from 44 to 66 mm pass the crab-claw grip check.
+- Every STL is watertight.
+- **TR300:**
+
+  | Build | Silicone gripper | Crab claws |
+  |---|---|---|
+  | Swivel | 120 cm³ | 101 cm³ |
+  | Fixed | 103 cm³ | 84 cm³ |
+
+---
 
 ## v17: fixes from printing v16
 
@@ -67,6 +99,8 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - The wire leaves the front of the servo straight out.
 
 ### Option: left claw straight on the servo's teeth (no metal disc)
+
+*Dropped in v18; the files are no longer in the kits.*
 
 ![spline claw](docs/v17_spline_claw.png)
 
