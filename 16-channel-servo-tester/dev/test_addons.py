@@ -61,7 +61,14 @@ async def main():
     check('grip open end = silicone phi -12', abs(prof['ch'][2]['mn'] - (1500 - 12 * k)) < 0.1, prof['ch'][2])
     check('add-on listed', 'clamp' in a.addons and a.lists()['addons'][0]['id'] == 'clamp')
     task = asyncio.create_task(a.main())
-    await asyncio.sleep(0.3)
+    for _ in range(200):          # wait until the server accepts connections (start-up time varies)
+        try:
+            _r, _w = await asyncio.open_connection('127.0.0.1', PORT)
+            _w.close()
+            break
+        except OSError:
+            await asyncio.sleep(0.05)
+    await asyncio.sleep(0.2)
     st, body = await get('/a/clamp')
     check('page served', st == 200 and b'Project Clamp v18' in body, st)
     st, _ = await get('/a/..%2f..')

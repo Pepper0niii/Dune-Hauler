@@ -7,7 +7,7 @@ from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 IP = '192.168.4.1'
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
 HW_KEYS = ('addr', 'sda', 'scl', 'i2cf', 'oe')
