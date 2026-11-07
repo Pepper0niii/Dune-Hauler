@@ -101,7 +101,7 @@ a{color:var(--accent)}
       <span class="tag">Project Clamp · v18 · Voltaat hardware</span>
       <h1>Assembly guide</h1>
     </div>
-    <p>Every bearing, screw and nut is drawn at its real size and place. Pick a step, press Play, and orbit the bench to see where each one goes. All bought screws are countersunk M3 (8, 12, 20 or 25 mm); the 4 round-head M3 × 7 for the left claw come in the servo disc's bag. No washers.</p>
+    <p>Every bearing, screw and nut is drawn at its real size and place. Pick a step, press Play, and orbit the bench to see where each one goes. All bought screws are countersunk M3 (8, 12, 20 or 25 mm). The disc screws are the small 2 × 7 mm self-tapping ones that come with the servos. No washers.</p>
   </header>
 
   <div class="bench">
@@ -215,9 +215,9 @@ const STEPS = [
   {id:'swivel', build:'A', title:'Swivel servo and base', view:[0.9,-1,-0.55],
    body:['Centre the swivel servo (1500 µs) and fit both discs with their centre screws.',
          'Turn it output disc down. Lower the base over it: the collar under the floor drops onto the top disc, and the bottom arm sits under the output disc.',
-         'With the base pointing forward, screw the bottom arm to the output disc from below with 4 × M3 × 8.',
+         'With the base pointing forward, screw the bottom arm to the output disc from below with 4 of the swivel servo\'s own 2 × 7 screws.',
          'Slide the servo\'s far end into the pedestal cup. Drop a nut into the cup\'s slot from the top, then turn the M3 × 8 set screw in until it touches the case. Snug only.'],
-   check:'The collar is Ø20.4 for the Ø20 disc. The hub ring leaves 5 mm of plastic under each head, so an M3 × 8 goes 3 mm into the disc.'},
+   check:'The collar is Ø20.4 for the Ø20 disc. Each head sits flush in its counterbore with 4 mm of plastic under it, so the 2 × 7 screw cuts 3 mm into the 4 mm disc.'},
   {id:'base_fixed', build:'B', title:'Base onto the car', view:[0.8,-1,0.9],
    body:['Stand the base on the car deck, mark and drill its 4 holes Ø3.4.',
          '4 × M3 × 12 from the top, heads flush in the cones, nuts under the deck.',
@@ -226,8 +226,8 @@ const STEPS = [
   {id:'lift', title:'Lift servo and arm', view:[0.75,-1,0.55],
    body:['Centre the lift servo and fit both discs. Slide its far end into the base cup.',
          'Push a nut into the cup\'s slot from the front, then the M3 × 8 set screw from the top until it touches the case.',
-         'Slide the arm\'s fork over the two discs with the arm level. Screw each plate on with 4 × M3 × 8 through its hub ring.'],
-   check:'Each disc seats in a Ø20.4 × 1.5 mm recess on the inside of its plate (discs 55.6 mm apart, outer face to outer face). The hub keeps each M3 × 8 at 3.4 mm into the 4 mm disc. The cross piece is 15 mm in front of the servo, so its wire runs straight out.'},
+         'Slide the arm\'s fork over the two discs with the arm level. Screw each plate on with 4 of the lift servo\'s 2 × 7 screws through its hub ring (8 in all).'],
+   check:'Each disc seats in a Ø20.4 × 1.5 mm recess on the inside of its plate (discs 55.6 mm apart, outer face to outer face). Each 2 × 7 screw sits flush in the hub and goes 3 mm into the 4 mm disc. The cross piece is 15 mm in front of the servo, so its wire runs straight out.'},
   {id:'follower', title:'Follower on hinge S2', view:[0.55,1,0.35],
    body:['Drop a nut into the hex pocket on the S2 cheek facing −y (away from you in this view).',
          'Hold the follower\'s S2 end between the cheeks. Push an M3 × 20 through the cone on the near cheek, both bearings, and into the nut.',
@@ -237,8 +237,8 @@ const STEPS = [
    body:['Slide the grip servo\'s far end into the head cup, output disc down. Nut into the cup\'s slot from the top, M3 × 8 set screw from the side.',
          'Push a nut into the slot in the column from the front.',
          'Hold jaw_right between the column and the thick braced support below it. Push an M3 × 25 up from below through the support, both bearings and the column, into the nut.',
-         'Mesh jaw_left with jaw_right, both claws pointing straight ahead, and screw it to the output disc from below with the 4 round-head M3 × 7 screws from the disc\'s bag. Each head sits flat at the bottom of its pocket.'],
-   check:'Each M3 × 7 goes 3 mm into the 4 mm disc. The claws should swing together with a little play: about 0.7 mm of backlash at the teeth.'},
+         'Mesh jaw_left with jaw_right, both claws pointing straight ahead, and screw it to the output disc from below with 4 of the grip servo\'s 2 × 7 screws. Each head sits flat at the bottom of its pocket.'],
+   check:'Each 2 × 7 screw goes 3 mm into the 4 mm disc: turn until the head is down, then stop. The claws should swing together with a little play: about 0.7 mm of backlash at the teeth.'},
   {id:'head_on_arm', title:'Head onto the arm', view:[0.45,1,0.4],
    body:['Drop nuts into the hex pockets of hinges G1 and G2 (the cheeks facing −y).',
          'Bring the head to the ends of the arm and the follower.',
@@ -300,8 +300,9 @@ const headG = new THREE.Group(); root.add(headG);
 const grid = new THREE.GridHelper(1400, 46, 0x7a8681, 0x9aa49f);
 grid.rotation.x = Math.PI/2; grid.material.transparent = true; grid.material.opacity = 0.3; scene.add(grid);
 
-function screwGeo(L, head){
-  const pr = head === 'pan' ? [[0,-2.4],[2.45,-2.4],[2.75,-2.0],[2.75,0],[1.5,0],[1.5,L-0.35],[1.15,L],[0,L]]   // round head behind p, 7 mm under it
+function screwGeo(L, head, dia){
+  const r = (dia || 3) / 2;
+  const pr = head === 'pan' ? [[0,-1.6],[1.95,-1.6],[2.25,-1.3],[2.25,0],[r,0],[r,L-0.6],[r*0.45,L],[0,L]]   // round head behind p, L under it (servo's 2 x 7)
                             : [[0,0],[3.0,0],[3.0,0.15],[1.5,1.65],[1.5,L-0.35],[1.15,L],[0,L]];
   const g = new THREE.LatheGeometry(pr.map(p => new THREE.Vector2(p[0], p[1])), 28); g.rotateX(Math.PI/2); return g;
 }
@@ -315,10 +316,10 @@ const brgInner = lathe([[1.5,-1.5],[2.25,-1.5],[2.25,1.5],[1.5,1.5],[1.5,-1.5]])
 const brgShield = (() => { const g = new THREE.RingGeometry(2.25, 3.35, 36); return g; })();
 const Z = new THREE.Vector3(0,0,1);
 
-function makeScrew(L, head){
-  const g = new THREE.Group(), m = new THREE.Mesh(screwGeo(L, head), MAT.screw()); m.material.side = THREE.DoubleSide; g.add(m);
+function makeScrew(L, head, dia){
+  const g = new THREE.Group(), m = new THREE.Mesh(screwGeo(L, head, dia), MAT.screw()); m.material.side = THREE.DoubleSide; g.add(m);
   const rm = MAT.recess();
-  for (const rot of [0, Math.PI/2]){ const b = new THREE.Mesh(new THREE.BoxGeometry(3.0,0.55,0.5), rm); b.rotation.z = rot; b.position.z = head === 'pan' ? -2.2 : 0.2; g.add(b); }
+  for (const rot of [0, Math.PI/2]){ const b = new THREE.Mesh(new THREE.BoxGeometry(3.0,0.55,0.5), rm); b.rotation.z = rot; b.position.z = head === 'pan' ? -1.45 : 0.2; g.add(b); }
   g.userData.mats = [m.material]; return g;
 }
 function makeNut(){ const m = new THREE.Mesh(nutGeo, MAT.nut()); const g = new THREE.Group(); g.add(m); g.userData.mats = [m.material]; return g; }
@@ -437,7 +438,7 @@ function renderSteps(){
   const s = steps[cur];
   const mine = hw.filter(h => h.step === s.id && active(h));
   const cnt = {};
-  mine.forEach(h => { const d = h.data, key = d.kind === 'screw' ? (d.head === 'pan' ? `M3 × ${d.L} round head (disc's bag)` : `M3 × ${d.L} countersunk`) : d.kind === 'nut' ? 'M3 nut' : '3×8×3 bearing';
+  mine.forEach(h => { const d = h.data, key = d.kind === 'screw' ? (d.head === 'pan' ? `${d.dia || 3} × ${d.L} self-tapping (servo's bag)` : `M3 × ${d.L} countersunk`) : d.kind === 'nut' ? 'M3 nut' : '3×8×3 bearing';
     cnt[key] = (cnt[key] || 0) + 1; });
   const rank = k => k.includes('bearing') ? 0 : k.includes('nut') ? 99 : parseInt(k.split('× ')[1]);
   const chips = Object.entries(cnt).sort((x, y) => rank(x[0]) - rank(y[0])).map(([k, n]) => `<span class="chip ${k.includes('bearing') ? 'brg' : ''}"><i></i>${n} × ${k}</span>`).join('');
@@ -481,7 +482,7 @@ async function load(){
     const parents = parentOf(d);
     const list = parents || [null];
     list.forEach((pk, n) => {
-      const obj = d.kind === 'screw' ? makeScrew(d.L, d.head) : d.kind === 'nut' ? makeNut() : makeBearing();
+      const obj = d.kind === 'screw' ? makeScrew(d.L, d.head, d.dia) : d.kind === 'nut' ? makeNut() : makeBearing();
       const local = d.frame === 'head' ? [d.p[0]-ho[0], d.p[1]-ho[1], d.p[2]-ho[2]] : d.p.slice();
       const parent = pk ? partObj[pk] : (d.frame === 'head' ? headG : root);
       if (!parent) return;
@@ -501,11 +502,11 @@ function fillBom(){
   const c = k => items.filter(k).length;
   const rows = [
     ['Ball bearing 3×8×3 (VT-1666)', c(d => d.kind === 'bearing'), 'each, QAR 3', VT + '3x8x3-ball-bearing', 'pivots: arm G1, follower ×2, jaw_right'],
-    ['M3 flat-head screw, 8 mm (VT-4025)', c(d => d.kind === 'screw' && d.L === 8), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528158013', 'servo discs, set screws'],
+    ['M3 flat-head screw, 8 mm (VT-4025)', c(d => d.kind === 'screw' && d.L === 8), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528158013', 'set screws (servo cups)'],
     ['M3 flat-head screw, 12 mm (VT-4026)', c(d => d.kind === 'screw' && d.L === 12), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528190781', 'car'],
     ['M3 flat-head screw, 20 mm (VT-4028)', c(d => d.kind === 'screw' && d.L === 20), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=48690528256317', 'hinges S2, G1, G2'],
     ['M3 flat-head screw, 25 mm (VT-4524)', c(d => d.kind === 'screw' && d.L === 25), 'packs of 5', VT + 'm3-stainless-steel-phillips-flat-head-screws-5-pcs?variant=51415734583613', 'jaw_right'],
-    ['M3 round-head screw, 7 mm (in the servo disc\'s bag)', c(d => d.kind === 'screw' && d.L === 7), 'not bought', '', 'jaw_left to the grip servo disc'],
+    ['2 × 7 mm self-tapping screw (in the servos\' bags)', c(d => d.kind === 'screw' && d.head === 'pan'), 'not bought', '', 'every part to a servo disc: grip 4, lift 8, swivel 4'],
     ['M3 hex nut (VT-1327)', c(d => d.kind === 'nut'), 'packs of 5', VT + 'm2-m3-m4-nut-5-pcs?variant=39571347964006', 'hinges, column, set screws, car'],
   ];
   let cost = 0;
