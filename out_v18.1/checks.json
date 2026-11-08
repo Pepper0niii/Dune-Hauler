@@ -1,0 +1,12 @@
+{
+ "pairs": 868,
+ "collisions": [],
+ "bolt_paths": 62,
+ "blocked": [],
+ "disc_contact": {
+  "arm_vs_lift_servo": 0,
+  "base_vs_yaw_servo": 0,
+  "jaw_l_vs_grip_servo": 0,
+  "jaw_l_t_vs_grip_servo": 0
+ }
+}

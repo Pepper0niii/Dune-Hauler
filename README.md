@@ -36,7 +36,10 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 
 ### Checks
 
-- **Clash checks skipped for this release** (the files were wanted fast). Checked before the export: the plates' inside faces are 52.0 mm apart, and none of the 16 disc screws' paths or head pockets is blocked on the arm, swivel base or claws.
+- Exported first without the clash checks (the files were wanted fast); the checks were then run on the same design:
+  - 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.
+  - 62 screw paths: **0 blocked**. That covers every disc screw's path and head room.
+  - The discs touch the plates without overlapping them (disc contact check: 0 overlap).
 - 15 bottle sizes from 44 to 66 mm pass the crab-claw grip check.
 - Every STL is watertight.
 
