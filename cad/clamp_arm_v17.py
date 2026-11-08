@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clamp_arm_v13 as Z  # noqa: E402
 
 # ---- measured servo discs: patch BEFORE v14/v16 load, so every dependent size follows ----
-DISC_SPAN, DISC_T = 55.6, 4.0               # disc outer face to outer face across the servo; disc thickness
+DISC_SPAN = getattr(Z, "OVR_DISC_SPAN", 55.6)   # disc outer face to outer face across the servo (later versions override)
+DISC_T = 4.0                                # disc thickness
 Z.FACE = DISC_SPAN / 2                      # 27.8 from the servo axis centre
 Z.DISC_FACE = Z.FACE - 20.0
 Z.GRIP_C = Z.GEAR_T + Z.FACE
@@ -67,8 +68,9 @@ circ, sbox, smooth, prism, xz_poly = Y.circ, Y.sbox, Y.smooth, Y.prism, Y.xz_pol
 PT = Y.PT
 FREE_R, CY0, CY1 = V16.FREE_R, V16.CY0, V16.CY1
 
-RECESS_R, RECESS_D = 10.2, 1.5              # disc seat in every fork plate
-HUB_T = 2.6                                 # 3.5 plate - 1.5 recess + 2.6 hub = 4.6 under the head: M3 x 8 is 3.4 into the disc
+RECESS_R, RECESS_D = 10.2, getattr(Z, "OVR_RECESS_D", 1.5)    # disc seat in every fork plate (0 = flat plates)
+COLLAR_D = getattr(Z, "OVR_COLLAR_D", RECESS_D)               # depth of the swivel base's collar on the top disc
+HUB_T = getattr(Z, "OVR_HUB_T", 2.6)        # 3.5 plate - 1.5 recess + 2.6 hub = 4.6 under the head: M3 x 8 is 3.4 into the disc
 V16.HUB_T = HUB_T
 PLATE_IN = Z.FACE - RECESS_D                # fork plate inside face (26.3)
 PLATE_OUT = PLATE_IN + Y.PLATE_T            # 29.8
@@ -160,7 +162,7 @@ Y.make_head = make_head
 
 
 # ============================== BASE: recessed swivel fork ==============================
-ZB_YAW = Y.YAW_BOT - 2.0 - HUB_T                                          # countersunk heads under the swivel fork
+ZB_YAW = Y.YAW_BOT + RECESS_D - Y.PLATE_T - HUB_T                                          # countersunk heads under the swivel fork
 Y.PED_FLOOR = (ZB_YAW - 1.0 - 3.0, ZB_YAW - 1.0)
 
 
@@ -194,7 +196,7 @@ def make_base(swivel):
             b = b - V16.countersink((x, y, FLOOR_Z[1]), -1, "z")
         return b
     # top (idler) disc: 1.5 mm seat, no screws
-    b = b + (cyl_z(yx, yy, Z.DISC_R + 0.2 + 2.0, FLOOR_Z[0] - RECESS_D, FLOOR_Z[0] + 0.01) - cyl_z(yx, yy, Z.DISC_R + 0.2, FLOOR_Z[0] - 2, FLOOR_Z[0]))
+    b = b + (cyl_z(yx, yy, Z.DISC_R + 0.2 + 2.0, FLOOR_Z[0] - COLLAR_D, FLOOR_Z[0] + 0.01) - cyl_z(yx, yy, Z.DISC_R + 0.2, FLOOR_Z[0] - 2, FLOOR_Z[0]))
     b = b - cyl_z(yx, yy, Z.DISC_SCREW_HEAD, FLOOR_Z[0] - 1, FLOOR_Z[0] + 2.0)
     b = b - cyl_z(yx, yy, 2.0, FLOOR_Z[0] - 1, FLOOR_Z[1] + 0.5)
     # bottom (output) disc: web down the front, a plate with the disc seat, hub, 4 countersunk M3 x 8 from below
@@ -203,9 +205,9 @@ def make_base(swivel):
     web = Y.cut(web, Y.win(web, None, pitch=9.0, rim=2.4, axis=90.0))
     b = b + Y.yz_poly(web, yx + 16.0, yx + 19.5)
     arm = smooth(unary_union([circ(yx, yy, 12.0), sbox(yx, yy - 8.0, yx + 19.5, yy + 8.0)]), 0, 2).difference(V16.disc_pattern(yx, yy))
-    b = b + prism(arm, yb - 2.0, yb + RECESS_D, spline=False)
+    b = b + prism(arm, yb + RECESS_D - Y.PLATE_T, yb + RECESS_D, spline=False)
     b = b - cyl_z(yx, yy, RECESS_R, yb, yb + RECESS_D + 0.5)
-    b = b + (cyl_z(yx, yy, Z.DISC_R, ZB_YAW, yb - 2.0 + 0.01) - cyl_z(yx, yy, Z.DISC_SCREW_HEAD, ZB_YAW - 1, yb + 1))
+    b = b + (cyl_z(yx, yy, Z.DISC_R, ZB_YAW, yb + RECESS_D - Y.PLATE_T + 0.01) - cyl_z(yx, yy, Z.DISC_SCREW_HEAD, ZB_YAW - 1, yb + 1))
     for x, y in V16.disc_pts(yx, yy):
         b = b - cyl_z(x, y, FREE_R, ZB_YAW - 1, yb + 1) - V16.countersink((x, y, ZB_YAW), 1, "z")
     return b
@@ -305,7 +307,7 @@ def hardware_list():
             it["p"][2] = round(V16.LA_Z[0] + ho[2], 3)
     hw["fits"] = [f for f in hw["fits"] if not f[0].startswith("Disc gauge")] + [
         ["Disc seat in each fork plate", f"Ø{2 * RECESS_R:.1f} x {RECESS_D:.1f} deep, floors {2 * Z.FACE:.2f} apart",
-         f"servo disc Ø{2 * Z.DISC_R:.0f} x {DISC_T:.0f}, outer faces {DISC_SPAN:.1f} apart", "disc seats in the plate; fork inside 52.6"],
+         f"servo disc Ø{2 * Z.DISC_R:.0f} x {DISC_T:.0f}, outer faces {DISC_SPAN:.1f} apart", f"disc seats in the plate; fork inside {2 * PLATE_IN:.1f}"],
         ["Hub under the disc screws", f"{Y.PLATE_T - RECESS_D + HUB_T:.1f} mm under the head", "M3 x 8 flat head",
          f"tip {8 - (Y.PLATE_T - RECESS_D + HUB_T):.1f} mm into the 4 mm disc"]]
     return hw
