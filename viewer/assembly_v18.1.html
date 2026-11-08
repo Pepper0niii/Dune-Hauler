@@ -1,4 +1,4 @@
-<title>Clamp v19 Assembly</title>
+<title>Clamp v18.1 Assembly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -98,7 +98,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <header>
     <div>
-      <span class="tag">Project Clamp · v19 · Voltaat hardware</span>
+      <span class="tag">Project Clamp · v18.1 · Voltaat hardware</span>
       <h1>Assembly guide</h1>
     </div>
     <p>Every bearing, screw and nut is drawn at its real size and place. Pick a step, press Play, and orbit the bench to see where each one goes. All bought screws are countersunk M3 (8, 12, 20 or 25 mm). The disc screws are the small 2 × 7 mm self-tapping ones that come with the servos. No washers.</p>
@@ -539,7 +539,7 @@ function calc(){
   if (Math.abs(sx - 100) >= 0.1 || Math.abs(sz - 100) >= 0.1) parts.push(`slicer scale X/Y ${sx.toFixed(2)}%, Z ${sz.toFixed(2)}%`);
   if (b !== '8.15') parts.push('BRG_D ' + b); if (n !== '5.7') parts.push('NUT_AF ' + n); if (h !== '3.4') parts.push('M3_FREE ' + h);
   if (gg !== 'ok') parts.push(gg === 'tight' ? 'disc gauge too tight (measure disc face to face)' : 'disc gauge loose (measure disc face to face)');
-  $('msg').textContent = parts.length ? 'Clamp v19 fit test: ' + parts.join('; ') + '. Please re-export the print kit.' : 'Fit test passed: print the kit as it is, at 100%.';
+  $('msg').textContent = parts.length ? 'Clamp v18.1 fit test: ' + parts.join('; ') + '. Please re-export the print kit.' : 'Fit test passed: print the kit as it is, at 100%.';
 }
 ['mx','mz','fb','fn','fh','fg'].forEach(id => $(id).addEventListener('input', calc));
 $('copy').onclick = () => { const txt = $('msg').textContent;

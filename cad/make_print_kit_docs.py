@@ -7,10 +7,10 @@ import sys
 
 import trimesh
 
-VER = sys.argv[1] if len(sys.argv) > 1 else "v19"
+VER = sys.argv[1] if len(sys.argv) > 1 else "v18.1"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 INFO = {
-    "tough_resin/fit_test.stl": ("PRINT FIRST - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (Ø2.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v19 uses 2 notches), and a block with a nut pocket + countersink",
+    "tough_resin/fit_test.stl": ("PRINT FIRST - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (Ø2.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18.1 uses 2 notches), and a block with a nut pocket + countersink",
                                  "fork pads flat on the plate, on 3-5 mm supports"),
     "tough_resin/pedestal.stl": ("holds the swivel servo's far end in a windowed cup (1 x M3 set screw); 4 x countersunk M3 x 12 to the car", "floor down, tilt 10-15 deg"),
     "tough_resin/base.stl": ("shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) with 4 of the servo's own 2 x 7 self-tapping screws and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car",
@@ -130,7 +130,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
               "7. **Head onto the arm:** nuts in the hex pockets, then M3 × 20 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the "
               "follower's bearings, nuts.",
               "8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.",
-              "", "The 3D assembly guide (`viewer/assembly_v19.html`) shows every one of these steps with each screw, nut and bearing in place."]
+              "", "The 3D assembly guide (`viewer/assembly_v18.1.html`) shows every one of these steps with each screw, nut and bearing in place."]
     L = [f"# Project Clamp {VER} - {title}", "", f"All {len(rows)} STL files are checked watertight"
          f"{'' if not bad else ' (except: ' + ', '.join(bad) + ')'}. Units: mm.",
          "Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.",
@@ -153,7 +153,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.",
           "",
           "If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide "
-          "(`viewer/assembly_v19.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
+          "(`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
           "## 2. Print", "",
           "**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. "
           "Import them without rotating, add auto supports (medium), and follow the support note in the table. "
