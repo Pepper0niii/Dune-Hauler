@@ -59,8 +59,8 @@ nav button.on{color:var(--ac);background:var(--acs)}
 .seg{display:inline-flex;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 11px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mu);cursor:pointer}
 .seg button.on{background:var(--ac);color:#04201c}
-.sel{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--s1);border:1px solid var(--ac);border-radius:var(--r);padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
-.sel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.selbar-box{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--s1);border:1px solid var(--ac);border-radius:var(--r);padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
+.selbar-box .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;position:relative;overflow:hidden}
 .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gc,var(--ln))}
@@ -136,8 +136,8 @@ border:1px solid var(--ln);padding:10px 16px;border-radius:14px;box-shadow:0 10p
 .btn.sq[disabled]{background:var(--s2);color:var(--mu);opacity:.5}
 .btn.sq:not([disabled]):after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff7 50%,transparent 65%);transform:translateX(-120%);animation:sqshine 3.2s infinite}
 @keyframes sqshine{to{transform:translateX(120%)}}
-.sq{position:fixed;left:0;right:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px 10px;gap:8px;opacity:0;transition:opacity .25s}
-.sq.on{opacity:1}
+.sqv{position:fixed;left:0;right:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px 10px;gap:8px;opacity:0;transition:opacity .25s}
+.sqv.on{opacity:1}
 .sqbar{display:flex;align-items:center;gap:8px;flex:none}.sqbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sqbody{flex:1;min-height:0;display:flex;gap:8px}.sqbody.col{flex-direction:column}
 .sqgrid{flex:1;min-width:0;min-height:0;display:grid;gap:8px}
@@ -152,7 +152,7 @@ display:flex;flex-direction:column;justify-content:space-between;min-height:0;mi
 .sqdeck .row{flex:none}
 .sqdeck h3{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
 .cl-claw{transition:transform .12s linear}
-@media(prefers-reduced-motion:reduce){.sq,.btn.sq:after{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.sqv,.btn.sq:after{transition:none;animation:none}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
 @media(max-width:380px){.ttl small{display:none}.estop{padding:9px 8px;font-size:13px}}
 </style>
@@ -338,7 +338,7 @@ function renderSelBar(){
  const el=$('#selbar');if(!el)return;const n=S.sel.size;
  if(!n){el.innerHTML='';return}
  const ids=[...S.sel].sort((a,b)=>a-b);
- el.innerHTML=`<div class="sel"><div class="row sp"><b>${n} selected <small>(${ids.map(i=>i+1).join(', ')})</small></b></div>
+ el.innerHTML=`<div class="selbar-box"><div class="row sp"><b>${n} selected <small>(${ids.map(i=>i+1).join(', ')})</small></b></div>
  <div class="row"><button class="btn sm pri" data-a="sen">Enable</button><button class="btn sm" data-a="sdis">Disable</button><button class="btn sm" data-a="sctr">Center</button>
  <button class="btn sm" data-a="smin">Min</button><button class="btn sm" data-a="smax">Max</button></div>
  <div class="row"><span class="mu">Move all</span><input type="range" class="slider" id="selp" min="0" max="100" value="50" style="flex:1;min-width:140px;--p:50%"><b id="selpv">50%</b></div>
@@ -632,7 +632,7 @@ function sqOpen(){const ids=enOn();if(!ids.length)return;
  const from={};ids.forEach(i=>{const e=$('#c'+i);if(e){const r=e.getBoundingClientRect();from[i]={left:r.left,top:r.top,width:r.width,height:r.height}}});
  const el=$('#sq');el.classList.remove('hide');SQ.on=true;sqBuild(from);requestAnimationFrame(()=>el.classList.add('on'));document.body.style.overflow='hidden'}
 function sqClose(){if(!SQ.on)return;SQ.on=false;const el=$('#sq');el.classList.remove('on');document.body.style.overflow='';setTimeout(()=>el.classList.add('hide'),260)}
-document.body.insertAdjacentHTML('beforeend','<div id="sq" class="sq hide"><div class="sqbar" id="sqbar"><b></b><button class="btn sm" id="sqx">Release ⤢</button></div><div class="sqbody" id="sqbody"><div class="sqdeck hide" id="sqdeck"></div><div class="sqgrid" id="sqgrid"></div></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="sq" class="sqv hide"><div class="sqbar" id="sqbar"><b></b><button class="btn sm" id="sqx">Release ⤢</button></div><div class="sqbody" id="sqbody"><div class="sqdeck hide" id="sqdeck"></div><div class="sqgrid" id="sqgrid"></div></div></div>');
 $('#t-ch').addEventListener('click',e=>{if(e.target.closest('#sqbtn'))sqOpen()});
 $('#sqx').onclick=sqClose;
 addEventListener('keydown',e=>{if(e.key==='Escape')sqClose()});

@@ -11,6 +11,8 @@ Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 - **Claw Deck:** when the ON channels are named like the Project Clamp profile (Swivel / Lift / Grip or Claw), Squeeze
   also shows a live arm-and-claws drawing plus Open claws, Grip (70% of travel, never the hard limit) and Home all.
   Browser-only change; no firmware change. Tested in the simulator, not on moving hardware.
+- **Fix:** a selected channel card no longer slides over the cards below it (its "selected" class shared a name with the
+  sticky selection bar).
 
 ## 1.1.0 - add-ons, Project Clamp, friend-ready docs
 
