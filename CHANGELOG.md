@@ -2,6 +2,16 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## Unreleased
+
+**New**
+- **Squeeze button** (Channels tab): becomes active once at least one channel is switched ON. It condenses every ON
+  channel into one full-screen grid that is sized to fit the phone or laptop screen (no scrolling), with a glide
+  animation from each card to its tile. Each tile keeps the name, live value, slider and on/off switch.
+- **Claw Deck:** when the ON channels are named like the Project Clamp profile (Swivel / Lift / Grip or Claw), Squeeze
+  also shows a live arm-and-claws drawing plus Open claws, Grip (70% of travel, never the hard limit) and Home all.
+  Browser-only change; no firmware change. Tested in the simulator, not on moving hardware.
+
 ## 1.1.0 - add-ons, Project Clamp, friend-ready docs
 
 **New**

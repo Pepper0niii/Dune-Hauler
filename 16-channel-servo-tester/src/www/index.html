@@ -132,6 +132,27 @@ border:1px solid var(--ln);padding:10px 16px;border-radius:14px;box-shadow:0 10p
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:12px;font-weight:800}
 .addon{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--acs),transparent);border:1px solid var(--ac);border-radius:16px;padding:12px 14px;margin:8px 0;text-decoration:none;color:var(--tx)}
 .addon .t{flex:1;min-width:0}.addon .t small{display:block;color:var(--mu)}.addon .ico{font-size:22px;color:var(--ac)}
+.btn.sq{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04201c;border-color:transparent;position:relative;overflow:hidden}
+.btn.sq[disabled]{background:var(--s2);color:var(--mu);opacity:.5}
+.btn.sq:not([disabled]):after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff7 50%,transparent 65%);transform:translateX(-120%);animation:sqshine 3.2s infinite}
+@keyframes sqshine{to{transform:translateX(120%)}}
+.sq{position:fixed;left:0;right:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px 10px;gap:8px;opacity:0;transition:opacity .25s}
+.sq.on{opacity:1}
+.sqbar{display:flex;align-items:center;gap:8px;flex:none}.sqbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqbody{flex:1;min-height:0;display:flex;gap:8px}.sqbody.col{flex-direction:column}
+.sqgrid{flex:1;min-width:0;min-height:0;display:grid;gap:8px}
+.sqt{background:var(--s1);border:1px solid var(--ln);border-left:4px solid var(--gc,var(--ac));border-radius:14px;padding:calc(var(--u,12px)*.6) calc(var(--u,12px)*.8);
+display:flex;flex-direction:column;justify-content:space-between;min-height:0;min-width:0;overflow:hidden;font-size:var(--u,12px)}
+.sqt .h{display:flex;align-items:center;gap:6px}.sqt .h b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqt .v{font-size:calc(var(--u,12px)*1.8);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.sqt .v small{font-size:.5em;font-weight:700}
+.sqt .slider{margin:0;height:calc(var(--u,12px)*2)}
+.sqt[data-off="1"]{opacity:.55}
+.sqdeck{flex:none;background:linear-gradient(160deg,var(--acs),var(--s1));border:1px solid var(--ac);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sqdeck svg{width:100%;flex:1;min-height:0}
+.sqdeck .row{flex:none}
+.sqdeck h3{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.cl-claw{transition:transform .12s linear}
+@media(prefers-reduced-motion:reduce){.sq,.btn.sq:after{transition:none;animation:none}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
 @media(max-width:380px){.ttl small{display:none}.estop{padding:9px 8px;font-size:13px}}
 </style>
@@ -548,6 +569,85 @@ renderNav();
 ['#t-ch','#t-sync','#t-scn','#t-prof','#t-drv'].forEach(s=>{$(s).innerHTML='<div class="empty" style="margin-top:20px">Connecting to the servo tester...</div>'});
 function renderAll(){renderNav();renderHeader();renderBanner();renderChannels();renderSync();renderScenes();renderProfiles();renderDrv()}
 connect();
+</script>
+<script>
+'use strict';
+/* ---------- Squeeze: fit every ON channel on one screen; special Claw Deck for the Project Clamp channels ---------- */
+const SQ={on:false,sig:''};
+const enOn=()=>S.c.map((c,i)=>c.en&&c.m!==undefined?i:-1).filter(i=>i>=0);
+const clawCh=()=>{const e=enOn(),f=re=>e.find(i=>re.test(S.c[i].n||''));
+ return{grip:f(/grip|claw/i),lift:f(/lift/i),swivel:f(/swivel/i)}};
+function sqButton(){const b=$('#sqbtn');if(!b)return;const n=enOn().length;b.disabled=!n;b.textContent=n?`⤓ Squeeze (${n})`:'⤓ Squeeze';
+ b.title=n?'Fit every channel that is ON into one screen':'Switch at least one channel ON first'}
+const _rc=renderChannels;renderChannels=function(){_rc();const tb=$('#t-ch .toolbar');
+ if(tb&&!$('#sqbtn')){tb.insertAdjacentHTML('afterbegin','<button class="btn sm sq" id="sqbtn">⤓ Squeeze</button>');}sqButton()};
+function sqFit(){ /* pick columns so tiles use the whole free area */
+ const el=$('#sq'),h=$('header').getBoundingClientRect().bottom,nb=$('nav').getBoundingClientRect().top;
+ el.style.top=h+'px';el.style.bottom=(innerHeight-nb)+'px';
+ const ids=enOn(),n=ids.length,cl=clawCh(),deck=cl.grip!==undefined||cl.lift!==undefined||cl.swivel!==undefined;
+ const body=$('#sqbody'),wide=innerWidth>=820;body.classList.toggle('col',!wide);
+ const dk=$('#sqdeck');dk.classList.toggle('hide',!deck);
+ if(deck){dk.style.width=wide?Math.min(innerWidth*.42,520)+'px':'auto';dk.style.height=wide?'auto':Math.round((nb-h)*.34)+'px'}
+ const bw=Math.max(60,(wide&&deck?innerWidth-Math.min(innerWidth*.42,520)-28:innerWidth-20)),bh=Math.max(60,(nb-h)-60-(!wide&&deck?(nb-h)*.34:0));
+ let best=1,bs=0;for(let c=1;c<=Math.max(1,n);c++){const r=Math.ceil(n/c),tw=bw/c,th=bh/r,s=Math.min(tw/13,th/8);if(s>bs){bs=s;best=c}}
+ const rows=Math.max(1,Math.ceil(n/best)),g=$('#sqgrid');
+ g.style.gridTemplateColumns=`repeat(${best},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
+ g.style.setProperty('--u',Math.max(9,Math.min(20,bs))+'px')}
+function tileHTML(i){const c=S.c[i],v=S.cur[i]??c.v,[d,u]=disp(c,v),dg=c.m==='dig';
+ return`<div class="sqt" data-i="${i}" style="--gc:${gcol(c.g)}"><div class="h"><span class="mu">${String(i+1).padStart(2,'0')}</span><b>${esc(c.n||'Channel '+(i+1))}</b>
+ <label class="sw"><input type="checkbox" data-q="en" checked><span class="knob"></span></label></div>
+ <div class="v"><span data-q="val">${d}</span> <small>${u}</small></div>
+ ${dg?`<button class="onoff" data-q="dig" style="margin:0;padding:6px">${v>=.5?'ON':'OFF'}</button>`:`<input class="slider" data-q="sl" type="range" min="${c.mn}" max="${c.mx}" step="${sliderStep(c)}" value="${v}" style="--p:${pct(c,v)}%">`}</div>`}
+function deckHTML(){const k=clawCh();
+ return`<h3>Claw Deck · Project Clamp</h3>
+ <svg viewBox="0 0 200 150" aria-label="arm and claws">
+  <rect x="20" y="132" width="90" height="10" rx="4" fill="var(--s3)"/>
+  <g id="dkSw" style="transform-origin:65px 132px"><rect x="55" y="112" width="20" height="20" rx="4" fill="var(--s3)" stroke="var(--ln)"/>
+  <g id="dkLift" style="transform-origin:65px 112px"><rect x="60" y="48" width="10" height="66" rx="5" fill="var(--ac)" opacity=".85"/>
+   <g id="dkJaw" transform="translate(65 48)"><circle r="7" fill="var(--tx)"/>
+    <path class="cl-claw" id="dkL" d="M-3 0 Q-18 -6 -14 -26 Q-9 -14 -2 -10Z" fill="var(--ac2)"/>
+    <path class="cl-claw" id="dkR" d="M3 0 Q18 -6 14 -26 Q9 -14 2 -10Z" fill="var(--ac2)"/></g></g></g>
+  <g id="dkBottle" opacity=".0"><rect x="150" y="88" width="26" height="54" rx="9" fill="none" stroke="var(--wn)" stroke-width="3"/></g></svg>
+ <div class="row"><button class="btn sm" data-d="open" ${k.grip===undefined?'disabled':''}>Open claws</button><button class="btn sm pri" data-d="grip" ${k.grip===undefined?'disabled':''}>Grip</button>
+ <button class="btn sm" data-d="home">Home all</button><span class="mu" id="dkInfo" style="font-size:12px"></span></div>`}
+function sqDeckLive(){const k=clawCh(),f=i=>{const c=S.c[i];return clamp((S.cur[i]-c.mn)/((c.mx-c.mn)||1),0,1)};
+ if($('#dkLift')&&k.lift!==undefined)$('#dkLift').style.transform=`rotate(${(f(k.lift)-.5)*-70}deg)`;
+ if($('#dkSw')&&k.swivel!==undefined)$('#dkSw').style.transform=`scaleX(${1-Math.abs(f(k.swivel)-.5)*.5})`;
+ if(k.grip!==undefined&&$('#dkL')){const p=f(k.grip),a=(1-p)*26;$('#dkL').style.transform=`rotate(${-a+8}deg)`;$('#dkR').style.transform=`rotate(${a-8}deg)`;
+  $('#dkBottle').setAttribute('opacity',p>.55?.9:0);$('#dkInfo').textContent=p>.55?'gripping':'open'}}
+function sqLive(){if(!SQ.on)return;$$('#sqgrid .sqt').forEach(t=>{const i=+t.dataset.i,c=S.c[i],v=S.cur[i];if(c===undefined)return;
+ if(drag[i]&&Date.now()-drag[i]<500)return;const[d]=disp(c,v);$('[data-q=val]',t).textContent=d;
+ const sl=$('[data-q=sl]',t);if(sl){sl.value=v;sl.style.setProperty('--p',pct(c,v)+'%')}
+ const db=$('[data-q=dig]',t);if(db)db.textContent=v>=.5?'ON':'OFF'});sqDeckLive()}
+const _lu=liveUpdate;liveUpdate=function(){_lu();sqLive()};
+function sqBuild(animFrom){
+ const ids=enOn();if(!ids.length){sqClose();return}
+ SQ.sig=ids.join(',');$('#sqgrid').innerHTML=ids.map(tileHTML).join('');$('#sqdeck').innerHTML=deckHTML();sqFit();$('#sqbar b').textContent=`Squeeze · ${ids.length} channel${ids.length>1?'s':''} ON`;sqDeckLive();
+ if(animFrom){ /* FLIP: each tile starts on top of its original card and glides into place */
+  $$('#sqgrid .sqt').forEach((t,k)=>{const src=animFrom[+t.dataset.i];if(!src)return;const r=t.getBoundingClientRect();
+   const dx=src.left-r.left,dy=src.top-r.top,sx=src.width/r.width,sy=src.height/r.height;
+   t.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,opacity:.9},{transform:'none',opacity:1}],{duration:520,delay:k*28,easing:'cubic-bezier(.2,.9,.25,1.05)',fill:'backwards'})});
+  const d=$('#sqdeck');if(!d.classList.contains('hide'))d.animate([{transform:'scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:500,delay:180,easing:'ease-out',fill:'backwards'})}}
+function sqOpen(){const ids=enOn();if(!ids.length)return;
+ const from={};ids.forEach(i=>{const e=$('#c'+i);if(e){const r=e.getBoundingClientRect();from[i]={left:r.left,top:r.top,width:r.width,height:r.height}}});
+ const el=$('#sq');el.classList.remove('hide');SQ.on=true;sqBuild(from);requestAnimationFrame(()=>el.classList.add('on'));document.body.style.overflow='hidden'}
+function sqClose(){if(!SQ.on)return;SQ.on=false;const el=$('#sq');el.classList.remove('on');document.body.style.overflow='';setTimeout(()=>el.classList.add('hide'),260)}
+document.body.insertAdjacentHTML('beforeend','<div id="sq" class="sq hide"><div class="sqbar" id="sqbar"><b></b><button class="btn sm" id="sqx">Release ⤢</button></div><div class="sqbody" id="sqbody"><div class="sqdeck hide" id="sqdeck"></div><div class="sqgrid" id="sqgrid"></div></div></div>');
+$('#t-ch').addEventListener('click',e=>{if(e.target.closest('#sqbtn'))sqOpen()});
+$('#sqx').onclick=sqClose;
+addEventListener('keydown',e=>{if(e.key==='Escape')sqClose()});
+addEventListener('resize',()=>{if(SQ.on)sqFit()});
+$('#sqgrid').addEventListener('input',e=>{const t=e.target,tile=t.closest('.sqt');if(!tile||t.dataset.q!=='sl')return;const i=+tile.dataset.i,c=S.c[i],v=+t.value;
+ drag[i]=Date.now();S.cur[i]=v;c.v=v;t.style.setProperty('--p',pct(c,v)+'%');$('[data-q=val]',tile).textContent=disp(c,v)[0];sendSet(i,v);sqDeckLive()});
+$('#sqgrid').addEventListener('change',e=>{const t=e.target,tile=t.closest('.sqt');if(tile&&t.dataset.q==='en')tx({t:'en',ids:[+tile.dataset.i],on:t.checked})});
+$('#sqgrid').addEventListener('click',e=>{const b=e.target.closest('[data-q=dig]');if(!b)return;const i=+b.closest('.sqt').dataset.i;sendSet(i,S.cur[i]>=.5?0:1)});
+$('#sqdeck').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=clawCh(),a=b.dataset.d;
+ if(a==='open'&&k.grip!==undefined)sendSet(k.grip,S.c[k.grip].c);
+ else if(a==='grip'&&k.grip!==undefined){const c=S.c[k.grip];sendSet(k.grip,c.mn+(c.mx-c.mn)*.7)} /* 70% of travel, never the hard limit */
+ else if(a==='home')tx({t:'center',ids:enOn()})});
+const _om=onMsg;onMsg=function(m){_om(m);sqButton();
+ if(SQ.on&&(m.t==='ens'||m.t==='ch'||m.t==='chs'||m.t==='full')){const sig=enOn().join(',');if(sig!==SQ.sig)sqBuild(null);else sqLive()}};
+if(S.ready)renderChannels();
 </script>
 </body>
 </html>
