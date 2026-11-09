@@ -492,6 +492,8 @@ _run_checks_prev = Y.run_checks
 def run_checks(P):
     """Everything v18 checks, plus: thread engagement of all disc screws and the tooth-mesh report from the built claws."""
     rep = _run_checks_prev(P)
+    os.makedirs(Y.OUT, exist_ok=True)
+    json.dump(rep, open(os.path.join(Y.OUT, "_sweep_partial.json"), "w"))          # keep the (long) sweep even if a later check fails
     rep["screw_engagement"] = screw_engagement(P)
     import tempfile
     import trimesh
