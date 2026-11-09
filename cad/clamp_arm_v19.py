@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
 """
-Project Clamp v19 - v18 made rugged, after our print test of v18.
+Project Clamp v19 - v18.1 made rugged, after our print test of v18.
 
-What broke on v18 (nothing snapped fully; the servo was commanded past its limits and overturned):
+Base: clamp_arm_v18_1 (the servo as measured: 52.0 mm across the servo and both discs, flat fork plates). The brief named
+v18; the branch's own the project notes says v18.1 is the current version, so v19 is built on that.
+
+What broke on the printed v18 (nothing snapped fully; the servo was commanded past its limits and overturned):
   the lift servo's housing, the grip servo's housing, and the claw gear mesh.
-What v19 changes (all numbers are in the constants below; v18 is imported as the base, nothing old is edited):
-  1. Servo housings. Every servo (lift, grip, swivel) slides into a printed pocket that wraps its whole case
-     (two side walls, a back wall, and a plate over each disc face with a slot for the output / idler boss). The wire
-     leaves through the slot on the idler-boss side, next to that boss, and out of the open front end. No door.
-  2. Claws on one rigid frame. The head is now a C: a tall back plate ties the grip-servo housing to a top bridge and
-     a bottom plate; the right claw's axle is held at both ends (column above with a rib to the back plate, thick
-     plate below). The claw axes are 24.3 mm apart (v18: 30.3). Gears: module 2, 12 teeth, 25 deg, 11 mm wide
-     (v18: 15 teeth, 20 deg, 8 mm), tooth sector 44..172 deg, so the mesh is complete from -59.5 to +17.5 deg
-     (v18: only down to -32.5; the old open angle is -30).
-  3. Disc screws. 3.3 mm of plastic under each head (v18: 4.0) and wider hub rings, so a 2 x 7 mm screw (7 mm under
-     the head) reaches 3.7 mm into the 4 mm disc. The model said exactly 4.00 mm seat-to-disc-face in v18, so the
-     "about 1 mm" we measured fits a 7 mm that INCLUDES the 1.6 mm head (7 - 1.6 - 4.0 = 1.4 mm).
-  4. The arm's bend is 24 mm high (v18: 20); the follower keeps 20 (see FOLLOWER_RISE).
-  5. Printed hard stops: arc slots in the claws that ride on posts of the head (open and close), and stop blocks
-     on the base housing that the arm's fork meets at both ends of the lift travel. Firmware limits sit inside them.
+What v19 changes (numbers are the constants below; nothing old is edited):
+  1. Servo housings. Every servo (lift, grip, swivel) slides into a printed pocket that wraps its whole case: a back wall,
+     two side walls the full length of the case, and a plate over each disc face (thick behind the discs, only ~1.2 mm
+     under them: the real servo leaves 1.5 mm between case and disc) with a U-slot for the boss. The wire leaves through
+     the slot on the idler-boss side and out of the open front. No door. Walls are 2.4 mm (v18: 2.0), the front 10 mm of the
+     side walls is solid, and a 3 mm bumper block under the lift housing's front-bottom corner is the follower's printed stop.
+  2. Claws on one rigid frame. The head is a C: a tall back plate ties the grip-servo housing to a top bridge and an 8 mm
+     bottom plate; the right claw's axle is held at both ends (column from the top bridge, with a rib to the back plate,
+     and the bottom plate). Claw axes 24.3 mm apart (v18: 30.3). Gears: module 2, 12 teeth, 25 deg, 11 mm wide (v18: 15
+     teeth, 20 deg, 8 mm), tooth sector 44..172 deg: the mesh is complete from -59.5 to +17.5 deg (v18: only down to -32.5,
+     2.5 deg past the old -30 open angle, which is why the teeth let go when fully open).
+  3. Disc screws. 3.3 mm of plastic under each head (v18/v18.1: 4.0), hub rings 12.25 (v18: 11), so a 2 x 7 mm screw
+     (7 mm under the head) goes 3.7 mm into the 4 mm disc. Where v18's "extra 2 mm" came from: v17/v18 used a 55.6 mm
+     span, the real servo is 52.0, so each plate sat 1.8 mm off its disc (v18.1 fixed that). If the 7 mm INCLUDES the
+     1.6 mm head the engagement is 2.1 mm: measure your screws.
+  4. The arm's bend is 24 mm high (v18: 20). The follower keeps 20: with both at 24 the links touch at -20.5 deg, above the
+     -28.6 pick angle (see FOLLOWER_RISE).
+  5. Printed hard stops: an arc slot in each claw rides on a post of the head (open and close); the lift has the arm/follower
+     rim contact at the bottom and the bumper block at the top. Firmware limits sit inside them.
 
     python clamp_arm_v19.py      # writes out_v19/ and print_kit/with_swivel, print_kit/no_swivel
 """
@@ -30,13 +37,14 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import clamp_arm_v18 as V18  # noqa: E402
+import clamp_arm_v18_1 as V181  # noqa: E402
 from build123d import Plane, mirror  # noqa: E402
 from clamp_arm import box, cyl_y, cyl_z, involute_gear, prism  # noqa: E402
 from shapely import affinity  # noqa: E402
 from shapely.geometry import LineString, MultiPoint, Point, Polygon  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
+V18 = V181.V18
 V17, V16, Y, Z = V18.V17, V18.V16, V18.Y, V18.Z
 W, PT = Y.W, Y.PT
 Y.OUT = os.path.join(Y.ROOT, "out_v19")
@@ -88,6 +96,11 @@ V18.BASE_SEAT = Y.YAW_BOT - UNDER_HEAD
 V18.BASE_ZB = V18.BASE_SEAT - V18.DS_HEAD[1]
 Y.PED_FLOOR = (V18.BASE_ZB - 1.0 - 3.0, V18.BASE_ZB - 1.0)
 SEAT_Z = V18.SEAT_Z
+# v18.1's plates are flat on the discs (3.5 mm) and its hub is 2.1 (4.0 under the head); 3.3 under the head needs a 1.4 mm hub
+V17.HUB_T = V16.HUB_T = 1.4
+V17.HUB_OUT = V17.PLATE_OUT + V17.HUB_T
+V17.ZB_YAW = Y.YAW_BOT + V17.RECESS_D - Y.PLATE_T - V17.HUB_T
+assert abs(V18.ARM_HUB_OUT - V17.HUB_OUT) < 1e-9 and abs(V18.BASE_ZB - V17.ZB_YAW) < 1e-9
 
 # ============================== LINKS: BEND ==============================
 ARM_RISE, FOLLOWER_RISE = 24.0, 20.0     # arm 20 -> 24 mm (the +20 % asked for); the follower stays 20 so the links still reach -28.6
@@ -135,13 +148,16 @@ def housing(x0, inner_lo, inner_hi, set_screw):
 
     h = bx(xb, x0, ax0 - CW, ax1 + CW, w0 - CW, w1 + CW)                                    # back wall
     h = h + bx(xb, xf, ax0 - CW, ax1 + CW, w0 - CW, w0) + bx(xb, xf, ax0 - CW, ax1 + CW, w1, w1 + CW)   # side walls
-    h = h + bx(xb, xf, ax0 - CW, ax0, w0 - CW, w1 + CW) + bx(xb, xf, ax1, ax1 + CW, w0 - CW, w1 + CW)   # disc-face plates
+    thick_end = xs - Z.DISC_R - 0.8                                                         # the discs' footprint starts here
+    thin = max(0.8, min(CW, (Z.FACE - V17.DISC_T) - (BODY_AX / 2 + AX_CLR) - 0.3))          # room between case face and disc: only ~1.5 mm
+    h = h + bx(xb, thick_end, ax0 - CW, ax0, w0 - CW, w1 + CW) + bx(xb, thick_end, ax1, ax1 + CW, w0 - CW, w1 + CW)     # thick plates, behind the discs
+    h = h + bx(thick_end - 0.01, xf, ax0 - thin, ax0, w0 - CW, w1 + CW) + bx(thick_end - 0.01, xf, ax1, ax1 + thin, w0 - CW, w1 + CW)   # thin, under them
     h = h - bx(x0, xf + 1, ax0, ax1, w0, w1)                                                # cavity, open at the front
 
     def slot_poly(sw):
         return unary_union([sbox(xs, wmid - sw / 2, xf + 2, wmid + sw / 2), circ(xs, wmid, sw / 2)])
 
-    for side, (a_in, a_out), sw in ((-1, (ax0, ax0 - CW), SLOT_OUT_W), (1, (ax1, ax1 + CW), SLOT_WIRE_W)):
+    for side, (a_in, a_out), sw in ((-1, (ax0, ax0 - thin), SLOT_OUT_W), (1, (ax1, ax1 + thin), SLOT_WIRE_W)):
         lo, hi = sorted((a_in, a_out))
         sp = slot_poly(sw)
         # slot polygon is drawn in (x, width) coordinates; map it onto the plate
@@ -155,8 +171,8 @@ def housing(x0, inner_lo, inner_hi, set_screw):
     wall_poly = smooth(sbox(x0, ax0, xf, ax1), 0, 1)
     for wdw in win(wall_poly, unary_union(keep_s), pitch=9.0, rim=3.0, axis=90.0):
         h = h - (prism(wdw, w0 - CW - 1, w1 + CW + 1, spline=False) if axis_a else xz_poly(wdw, w0 - CW - 1, w1 + CW + 1))
-    plate_poly = smooth(sbox(x0, w0, xf, w1), 0, 1)
-    for wdw in win(plate_poly, unary_union([slot_poly(SLOT_WIRE_W + 6.0), sbox(xf - 6.0, w0 - 1, xf + 1, w1 + 1)]), pitch=9.0, rim=3.0, axis=0.0):
+    plate_poly = smooth(sbox(x0, w0, thick_end, w1), 0, 1)                                  # windows only in the thick plates
+    for wdw in win(plate_poly, unary_union([sbox(thick_end - 3.0, w0 - 1, thick_end + 1, w1 + 1)]), pitch=9.0, rim=3.0, axis=0.0):
         h = h - (xz_poly(wdw, ax0 - CW - 1, ax1 + CW + 1) if axis_a else prism(wdw, ax0 - CW - 1, ax1 + CW + 1, spline=False))
     return h
 
