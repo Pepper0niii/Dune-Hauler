@@ -6,7 +6,7 @@
 |---|---|---|
 | `main` | This guide only (README, the project notes, CONTRIBUTING.md, this page) | placeholder README |
 | `AI-Robot` | The voice-controlled fetch robot ("Max") | `max-robot-kit` (`8262f66`) + one commit: status banner, name, clone command |
-| `Clamp-Arm` | The clamp arm, **v19** (current) | an earlier work branch (`6aed307`) merged with an earlier work branch (`9043f81`), plus `INDEX.md` and the project notes; then v18.1 (`78b4d25`) and v19 (`83f4184`) added on top |
+| `Clamp-Arm` | The clamp arm, **v19** (current) | an earlier work branch (`6aed307`) merged with an earlier work branch (`9043f81`), plus `INDEX.md` and the project notes; then v18.1 (`78b4d25`), v19 (`83f4184`) and the completed v19 (`21f3b51`: assembly fixes, 3D viewer and guide) added on top |
 | `ESP-Web-Apps` | ESP32 servo tester | unchanged (`bd50f9a`) |
 
 The new branches **contain** the old commits as ancestors, so nothing is lost and `git log` still shows the whole history.
@@ -30,7 +30,7 @@ Not deleted (branch deletion is our call). Each is fully contained in `Clamp-Arm
 
 | Branch | Last commit | Content |
 |---|---|---|
-| an earlier work branch | `78b4d25` | The v18.1 work (52.0 mm refit). `Clamp-Arm` is at or past it. |
-| an earlier work branch | `83f4184` | The v19 work: the same commit as `Clamp-Arm`. |
+| an earlier work branch | `21f3b51` | The v18.1 work (52.0 mm refit), then the v19 check and completion. The same commit as `Clamp-Arm`. |
+| an earlier work branch | `83f4184` | The first v19 work. `Clamp-Arm` is past it. |
 
 To read an old commit, use its hash: `git show 6aed307`. It is reachable from `Clamp-Arm`.
