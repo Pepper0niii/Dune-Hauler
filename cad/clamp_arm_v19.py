@@ -361,6 +361,38 @@ CRAB_STOP["close"] = round(PHC - 0.7, 2)                     # printed close sto
 PHI_FW_CLOSE = round(CRAB_STOP["close"] - 0.8, 2)            # firmware limit inside it
 
 
+# ============================== SCREW DEPTH GAUGE (added to the fit test) ==============================
+# Even v18.1 (4.0 mm of plastic, 3.0 mm of thread in the disc if the 7 mm is under the head) did not reach far enough on the
+# printed arm, and the model cannot tell us whether the 7 mm is under the head or overall. This half ring sits flat on a real servo
+# disc (its 5 holes are on the disc's 14 mm circle) and has a different amount of plastic under each head. Drive the servo's own
+# screws into the 5 holes: the one that bites well and still lets the head sit flat is the number for UNDER_HEAD.
+GAUGE_T = (2.6, 3.0, 3.3, 3.6, 4.0)                    # plastic under the head, in order around the arc (k = 0..4)
+GAUGE_XZ = (84.0, 0.0)                                  # ring centre on the coupon (xz plane, flat side at y = 0, built up to +y)
+
+
+def screw_depth_gauge():
+    cx, cz = GAUGE_XZ
+    g = None
+    for k, t in enumerate(GAUGE_T):
+        a0, a1 = 22.5 + 45.0 * k - 22.5, 22.5 + 45.0 * k + 22.5
+        pts = [(cx + 4.4 * math.cos(math.radians(a)), cz + 4.4 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 12)]
+        pts += [(cx + 10.0 * math.cos(math.radians(a)), cz + 10.0 * math.sin(math.radians(a))) for a in np.linspace(a1, a0, 12)]
+        sec = xz_poly(Polygon(pts), 0.0, t + V18.DS_HEAD[1])                        # top at t + 1.6: the head's counterbore is 1.6 deep
+        x, z = cx + Z.DISC_HOLE_R * math.cos(math.radians(22.5 + 45.0 * k)), cz + Z.DISC_HOLE_R * math.sin(math.radians(22.5 + 45.0 * k))
+        sec = sec - cyl_y(x, z, V18.DS_HOLE_R, -1, t + 3) - cyl_y(x, z, V18.DS_CB_R, t, t + 3)
+        g = sec if g is None else g + sec
+    return g + box(69.9, 74.6, 0.0, 2.0, -4.0, 4.0)                                  # bridge to the coupon's nut block
+
+
+_make_fit_test_prev = Y.make_fit_test
+
+
+def make_fit_test():
+    return _make_fit_test_prev() + screw_depth_gauge()
+
+
+Y.make_fit_test = make_fit_test
+
 # ============================== SILICONE GRIPPER: same tip-to-tip range on the new axes ==============================
 V18_TIP_GAPS = (115.9, -2.6)                                   # v18: tip gap at the open end / at the closed (squeezing) end
 PHI_SIL = (W.phi_for(V18_TIP_GAPS[0], tips=True), W.phi_for(V18_TIP_GAPS[1], tips=True))
