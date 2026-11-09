@@ -79,7 +79,7 @@ Y.knuckle = knuckle
 UNDER_HEAD = 3.3                    # plastic under every head (v18: 4.0)
 V18.UNDER_HEAD = UNDER_HEAD
 V18.INTO_DISC = V18.DISC_SCREW_L - UNDER_HEAD                    # 3.7 mm if the 7 mm is under the head
-V18.HUB_R = 12.5                    # hub rings 1.5 mm wider than v18 (wall round the counterbores 2.8 mm)
+V18.HUB_R = 12.25                   # hub rings 1.25 mm wider than v18 (wall round the counterbores 2.55 mm); NOT 12.5: that equals the arm plate's own radius and breaks the STL
 V18.HEAD_POCKET_R = 2.9             # jaw_left's pockets from below (Ø5.8 for the Ø5 head)
 V18.SEAT_Z = GEAR_T - UNDER_HEAD
 V18.ARM_SEAT = Z.FACE + UNDER_HEAD
@@ -106,6 +106,7 @@ def bend_outline(x0, z0, half_h):
 
 V17.bend_outline = bend_outline
 V17.BEND = bend_pts(ARM_RISE)
+V17.KNEE_DEG = math.degrees(math.atan2(ARM_RISE, KNEE_RUN))     # the arm's knee (58.0 deg); the follower's is 53.1
 
 # ============================== SERVO HOUSING ==============================
 CW = 2.4                            # housing wall (v18: 2.0)
