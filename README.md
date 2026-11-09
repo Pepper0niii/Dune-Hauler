@@ -10,7 +10,7 @@ the map. Pick a branch below, open it, and start with its README.
 | Branch | What it is | Status | Open it |
 |---|---|---|---|
 | **`AI-Robot`** | A voice-controlled fetch robot ("Max"): RC truck (Traxxas Maxx 4S) + NVIDIA Jetson Orin Nano Super + Raspberry Pi Pico safety board + camera, mic, speaker and a clamp. Runs fully offline. Software, Pico firmware, tests and a build guide with a Qatar shopping list. | **Study: not built or tried yet.** Written and checked in a simulator only. Nothing has run on the real Jetson, Pico or truck. | [Browse](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot) · [Guide](https://github.com/Pepper0niii/Dune-Hauler/blob/AI-Robot/docs/KIT.md) |
-| **`Clamp-Arm`** | The 3D-printed arm with a crab-claw gripper for 200 ml and 330 ml bottles: parametric Python CAD, resin print kits (Phrozen TR300), RDS3225 servos, 3D viewers, Arduino firmware. Versions v1 to v18.1. | **v18.1 is current** (v18 refitted to the measured 52 mm servo). v18 is the last version reported as printed and tested. | [Browse](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm) · [Version index](https://github.com/Pepper0niii/Dune-Hauler/blob/Clamp-Arm/INDEX.md) · [Print kit](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm/print_kit) |
+| **`Clamp-Arm`** | The 3D-printed arm with a crab-claw gripper for 200 ml and 330 ml bottles: parametric Python CAD, resin print kits (Phrozen TR300), RDS3225 servos, 3D viewers, Arduino firmware. Versions v1 to v19. | **v19 is current**: v18.1 made rugged (a printed housing round every servo, claws on one rigid frame, printed hard stops, hard-coded firmware limits). **Not printed or tested yet.** v18 is the last version reported as printed and tested. | [Browse](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm) · [Version index](https://github.com/Pepper0niii/Dune-Hauler/blob/Clamp-Arm/INDEX.md) · [Print kit](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm/print_kit) · [Design B, no swivel](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm/print_kit/no_swivel) · [v19 write-up and checks](https://github.com/Pepper0niii/Dune-Hauler/blob/Clamp-Arm/README.md) · [v19 firmware](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm/firmware/clamp_arm_v19) |
 | **`ESP-Web-Apps`** | ESP32 servo tester: the ESP32 makes its own Wi-Fi hotspot and serves a phone web app that drives a 16-channel PCA9685 board (servos, ESCs, LEDs). Has an add-on with a live emulator of the clamp arm. | v1.1.0. Runs on a real ESP32 + PCA9685. Servo motion under real load **not** tested yet. | [Browse](https://github.com/Pepper0niii/Dune-Hauler/tree/ESP-Web-Apps) · [Getting started](https://github.com/Pepper0niii/Dune-Hauler/blob/ESP-Web-Apps/docs/GETTING-STARTED.md) |
 
 ### How they fit together
@@ -27,7 +27,7 @@ the map. Pick a branch below, open it, and start with its README.
 ```
 
 Known gap: the robot's config has a generic `clamp` (open/close pulses) and an optional `lift` servo. It does not yet
-use the arm's v18.1 geometry, limits or firmware. Connecting them is open work.
+use the arm's v19 geometry, limits or firmware. Connecting them is open work.
 
 ## What things are called
 
@@ -37,7 +37,7 @@ One robot or part sometimes has several names in the files. This is the translat
 |---|---|
 | **Project-Clamp** | This repository (the name stays) |
 | **AI Robot**, **Max**, **fetchbot** | The same thing: the `AI-Robot` branch. "Max" is its spoken name and wake word; `fetchbot` is the name of its background service in the code |
-| **Clamp**, **clamp arm**, **v18.1** | The printed arm and gripper on the `Clamp-Arm` branch; `vN` is the design version (v1 oldest, v18.1 newest) |
+| **Clamp**, **clamp arm**, **v19** | The printed arm and gripper on the `Clamp-Arm` branch; `vN` is the design version (v1 oldest, v19 newest; v18.1 is the 52 mm refit between v18 and v19) |
 | **`out_vN/`** (in `Clamp-Arm`) | Everything the CAD script of version N produced (3D files, viewer data, a report). Not a release folder |
 | **`print_kit/`** | The print-ready files for the current version |
 | **ESP32 servo tester**, **16 Channel Servo Tester** | The `ESP-Web-Apps` branch (the app's own name is "16 Channel Servo Tester") |
@@ -65,7 +65,7 @@ Or, in a clone you already have: `git fetch origin && git switch AI-Robot`.
 
 1. First real bring-up of the AI Robot on the Jetson and truck (`docs/BRINGUP_PROMPT.md` on that branch). Until then it
    stays "study".
-2. Print and test the v18.1 clamp arm.
+2. Print and test the v19 clamp arm (Design B, no swivel, first).
 3. Connect the arm to the robot (clamp/lift limits and geometry).
 4. Test servo motion under load with the ESP32 tester.
 
