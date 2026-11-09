@@ -569,6 +569,29 @@ V17.hardware_list = hardware_list
 V18.hardware_list = hardware_list
 
 
+# ---- fixed base (Design B): screwdriver holes over the two front car screws ----
+# The lift housing's top and bottom walls lie right above the car screws at x -14 (the v18.1 cup only held the servo's far
+# end, so they were open). Ø7 holes through both walls let the screw drop in from the top and the driver reach it. The base is
+# screwed to the car before the lift servo goes in.
+CAR_DRV_R = 3.5
+_make_base_with_bumper = Y.make_base
+
+
+def make_base(swivel):
+    b = _make_base_with_bumper(swivel)
+    if swivel:
+        return b
+    for it in V16.hardware_list()["items"]:
+        if it["kind"] == "screw" and "base to car" in it["label"]:
+            x, y, z = it["p"]
+            if x > -30.0:                                            # the two under the housing (the back two are clear)
+                b = b - cyl_z(x, y, CAR_DRV_R, Y.FLOOR_Z[1] + 6.0, 30.0)
+    return b
+
+
+Y.make_base = make_base
+
+
 def stop_pins():
     """The two M3 x 12 stop pins as they stand in the head (shank only), for the checks: they are hardware, not printed."""
     out = None
