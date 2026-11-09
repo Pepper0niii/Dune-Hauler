@@ -6,7 +6,7 @@
 //
 // Serial commands (115200 baud), one per line (unchanged from v17/v18):
 //   Y <deg>    swivel, -90..90        (direct drive: arm angle = servo angle)
-//   L <deg>    arm angle, LIFT_MIN_DEG..LIFT_MAX_DEG = -31..27 (clamped here; the printed stops are at -33.25 and +30.0)
+//   L <deg>    arm angle, LIFT_MIN_DEG..LIFT_MAX_DEG = -31..27 (clamped here; the printed stops are at -33.25 and +29.0)
 //   G <mm>     FINGERTIP opening (toothed V-jaws: 0..93, clamped to the claw limits below)
 //   D <mm>     close on a round object of this diameter. Toothed V-jaws: 44..66 mm. Silicone: same as G.
 //   C          mark contact: the camera saw the skins touch the object at the current opening
@@ -16,7 +16,7 @@
 // LIMITS (the point of v19). They are constants, not settings, and they are applied twice: to the angles before they are turned
 // into pulses, and to the pulses themselves (limitUs), so a wrong command, a bad calibration number or a bug cannot drive past them.
 // Each firmware limit sits inside a printed stop:
-//   lift   firmware -31 .. +27   printed stops: arm meets follower at -33.25, follower meets the base housing at +30.0
+//   lift   firmware -31 .. +27   printed stops: arm meets follower at -33.25, follower meets the base housing's bumper block at +29.0 (the servo case is reached at +30.5)
 //   grip   crab    -30 .. 3.83   printed stops: claw arc slots at -38 and 4.63 (left claw; the right claw's slots are 1 deg longer)
 //   grip   silicone -12 .. 14.45 printed stops: -17.02 and 16.95
 // The firmware limits keep ~2-8 deg clear of the stops on purpose: a servo that reaches a stop is already overtorquing.
@@ -47,7 +47,7 @@ const float VJ_AX = 46.0, VJ_AY = -32.0, VJ_HALF = 45.0, VJ_BIS = 88.0;   // V a
 const float V_SQUEEZE = 0.8;                                 // mm the teeth press into the object, per side
 float gapMax = 110;
 const float PICK_DEG = -28.6;            // 120 mm links; claws at the same height as v16's -35
-// HARD LIMITS on the lift angle (deg): inside the printed stops (-33.25 arm/follower, +30.0 follower/housing).
+// HARD LIMITS on the lift angle (deg): inside the printed stops (-33.25 arm/follower, +29.0 follower/housing bumper).
 const float LIFT_MIN_DEG = -31.0, LIFT_MAX_DEG = 27.0;
 
 Servo yawS, liftS, gripS;

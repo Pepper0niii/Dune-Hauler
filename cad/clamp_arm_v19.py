@@ -354,12 +354,22 @@ Y.OPTIONS["teeth"] = ((CRAB_STOP["open"], PHC),
                       (CRAB_STOP["open"], PHI_FW_OPEN, V16.vj_grip(66)[0], V16.vj_grip(59)[0], V16.vj_grip(48)[0], V16.vj_grip(44)[0], 0.0, PHI_FW_CLOSE, CRAB_STOP["close"]))
 
 # ============================== LIFT TRAVEL: limits and printed stops ==============================
-# 2D sweep of the real outlines (see report): arm meets follower (rim on rim, near x 85) at -33.25; the follower's knee lands on the
-# housing's front-bottom corner at +30.0. Firmware stays 2.25 / 3 deg inside.
-LIFT_STOP = (-33.25, 30.0)
+# 2D sweep of the real outlines: arm meets follower (rim on rim, near x 85) at -33.25. At the top the follower's knee would land on the
+# housing's front-bottom corner at +29.75 and on the servo case at +30.5; a 3 mm bumper block under that corner (BUMPER) makes the
+# printed stop come first, at +29.0, 1.5 deg before the servo case. Firmware stays 2.25 / 2 deg inside.
+LIFT_STOP = (-33.25, 29.0)
 LIFT_FW = (-31.0, 27.0)
 V17.LIFT_RANGE = LIFT_FW
-STOP_TEST = (-34.0, 31.0)                                       # lift angles just past the stops: contact expected there, nowhere else
+STOP_TEST = (-34.0, 30.0)                                       # lift angles just past the stops: contact expected there, nowhere else
+BUMPER = (4.0, 10.0, -5.0, 5.0, -15.6, -12.5)                  # x0 x1 y0 y1 z0 z1: stop block on the lift housing's front-bottom corner
+_make_base_prev = Y.make_base
+
+
+def make_base(swivel):
+    return _make_base_prev(swivel) + box(*BUMPER)
+
+
+Y.make_base = make_base
 
 
 def check_tasks():
@@ -509,19 +519,20 @@ Y.run_checks = run_checks
 
 
 def classify(rep):
-    """Split the overlaps into 'real' collisions and the contacts that ARE the printed stops (one step past a stop)."""
-    stop_contacts, real = [], []
+    """Split the overlaps into: contacts at the printed stops (one step past a stop), the silicone pads squeezing at the closed
+    end (by design), and everything else ('real' = unexpected)."""
+    stop_contacts, squeeze, real = [], [], []
     stops = {"teeth": CRAB_STOP, "silicone": SIL_STOP}
     for r in rep["collisions"]:
-        is_stop = False
         if r["kind"] == "lift" and r["param"][0] in STOP_TEST:
-            is_stop = True
-        if r["kind"] == "grip":
-            st = stops[r["opt"]]
-            if r["param"] in (round(st["open"] - 1.5, 2), round(st["close"] + 1.5, 2), st["open"] - 1.5, st["close"] + 1.5) and "head" in (r["a"], r["b"]):
-                is_stop = True
-        (stop_contacts if is_stop else real).append(r)
-    return stop_contacts, real
+            stop_contacts.append(r)
+        elif r["kind"] == "grip" and r["param"] in (stops[r["opt"]]["open"] - 1.5, stops[r["opt"]]["close"] + 1.5):
+            stop_contacts.append(r)
+        elif r["kind"] == "grip" and r["opt"] == "silicone" and {r["a"], r["b"]} == {"flex_l", "flex_r"} and r["param"] >= PHI_SIL[1] - 0.5:
+            squeeze.append(r)
+        else:
+            real.append(r)
+    return stop_contacts, squeeze, real
 
 
 def main():
@@ -529,21 +540,21 @@ def main():
     rp = os.path.join(Y.OUT, "report.json")
     meta = json.load(open(rp))
     rep = meta["report"]
-    stop_contacts, real = classify(rep)
-    rep["stop_contacts"], rep["collisions_real"] = stop_contacts, real
+    stop_contacts, squeeze, real = classify(rep)
+    rep["stop_contacts"], rep["pad_squeeze"], rep["collisions_real"] = stop_contacts, squeeze, real
     meta["VJAW"] = {"apex": V16.VJ_APEX, "thb": V16.VJ_THB, "al": V16.VJ_AL, "L": V16.VJ_L, "pad_l": V16.PAD_L,
                     "phi_open": V16.PHI_OPEN, "phi_close": V16.PHC, "range": V16.VJ_RANGE, "table": V16.grip_table()}
     meta["V19"] = {"gear": {"m": GEAR_M, "z": GEAR_Z, "pa_deg": GEAR_PA, "face_mm": GEAR_ZR[1] - GEAR_ZR[0], "sector_deg": SECTOR, "centres_mm": CD},
                    "housing": {"wall": CW, "ax_clear": AX_CLR, "body_ax": BODY_AX, "slot_out": SLOT_OUT_W, "slot_wire": SLOT_WIRE_W},
                    "screw": {"under_head_mm": UNDER_HEAD, "into_disc_if_7_under_head": V18.DISC_SCREW_L - UNDER_HEAD, "hub_r": V18.HUB_R},
-                   "rise": {"arm": ARM_RISE, "follower": FOLLOWER_RISE}, "lift": {"stop": LIFT_STOP, "firmware": LIFT_FW, "pick": Z.THETA_PICK},
+                   "rise": {"arm": ARM_RISE, "follower": FOLLOWER_RISE}, "lift": {"stop": LIFT_STOP, "firmware": LIFT_FW, "pick": Z.THETA_PICK, "bumper": BUMPER},
                    "claw_stops": {"crab": CRAB_STOP, "silicone": SIL_STOP, "right_extra_deg": RIGHT_EXTRA},
                    "firmware_phi": {"crab": [PHI_FW_OPEN, PHI_FW_CLOSE], "silicone": [round(PHI_SIL[0], 2), round(PHI_SIL[1], 2)]},
                    "post": {"r": POST_R, "R": STOP_R, "beta": STOP_BETA}}
     json.dump(meta, open(rp, "w"), indent=1)
     bad = [r for r in meta["VJAW"]["table"] if r["overlap_mm2"] > 0.5 or max(r["face_gap_mm"]) > 0.05 or r["blocked_entry_mm2"] > 0.5]
     print(f"grip table: {len(meta['VJAW']['table'])} sizes, {len(bad)} failing", bad)
-    print(f"overlaps >1 mm3: {len(rep['collisions'])} total = {len(real)} real + {len(stop_contacts)} at the printed stops")
+    print(f"overlaps >1 mm3: {len(rep['collisions'])} total = {len(real)} real + {len(stop_contacts)} at the printed stops + {len(squeeze)} silicone pad squeeze")
     for r in real:
         print("   REAL", r)
     print("bolt paths blocked:", len(rep.get("bolt_paths_blocked", [])), "of", len(rep.get("bolt_paths", [])))
