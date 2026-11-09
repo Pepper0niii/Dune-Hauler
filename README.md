@@ -47,7 +47,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 
 - From `print_kit/no_swivel/`: `tough_resin/` (`arm`, `follower`, `head`, `base`) plus **one** gripper folder: `gripper_teeth/` (crab claws) or `gripper_silicone/` (claws + the two `FLEX` pads). `fit_test` is optional. Set `HAS_SWIVEL = false` (and `TEETH = true` for the crab claws) in `firmware/clamp_arm_v19/clamp_arm_v19.ino`.
 - **Sizes against v18.1** (as oriented for printing): the arm is 138.1 × 55.8 × 98.3 mm (v18.1: 137.6 × 55.8 × 98.2) and the follower is unchanged, so the longest part needs the same room. The base is 66.8 × 56.4 × 60.8 (v18.1: 66.8 × 50.3 × 53.9), the head 75.9 × 62.4 × 72.5 (77.2 × 53.1 × 68.4), the claws 2-4 mm longer. Check the plate layout for the base and the head.
-- Resin: about 174 ml of TR300 (plus 55 ml of Tenacious Flex for the silicone gripper). Hardware per `PRINT_LIST.md`: 12 of the servos' own 2 × 7 screws, M3 × 8 ×2, × 12 ×6, × 20 ×3, × 25 ×1, 12 nuts, 8 bearings.
+- Resin: about 170 ml of TR300 (plus 55 ml of Tenacious Flex for the silicone gripper). Hardware per `PRINT_LIST.md`: 12 of the servos' own 2 × 7 screws, M3 × 8 ×2, × 12 ×6, × 20 ×3, × 25 ×1, 12 nuts, 8 bearings.
 
 ### The screw question
 
