@@ -1,0 +1,513 @@
+{
+ "ARM_L": 120.0,
+ "G1H": [
+  -50.0,
+  28.0
+ ],
+ "S2": [
+  0.0,
+  -40.0
+ ],
+ "PA": [
+  0.0,
+  -15.15
+ ],
+ "PB": [
+  0.0,
+  15.15
+ ],
+ "THETA_PICK": -28.6,
+ "YAW_XY": [
+  -28.0,
+  0.0
+ ],
+ "PAD_MID": [
+  55.5,
+  -32.5
+ ],
+ "TIP_PT": [
+  129.0,
+  -31.5
+ ],
+ "PHI_RANGE": [
+  -12.0,
+  14.5
+ ],
+ "TIP_T": [
+  77.04272683471908,
+  -7.138323525115606
+ ],
+ "PHI_T": [
+  -30.0,
+  5.34
+ ],
+ "XB": 53.69,
+ "B": -45.0,
+ "PAD_SKIN": 10.0,
+ "FING_SKIN": 11.0,
+ "BOTTLE": 65.0,
+ "RING_Z": [
+  [
+   -3.0,
+   3.0
+  ],
+  [
+   -12.0,
+   -6.0
+  ]
+ ],
+ "report": {
+  "grip": [],
+  "lift": [],
+  "yaw": [],
+  "disc_contact": "skipped",
+  "bolt_paths": [],
+  "bolt_paths_blocked": [],
+  "checks_skipped": true,
+  "collisions": [],
+  "volumes_cm3": {
+   "arm": 15.83,
+   "follower": 5.45,
+   "head": 25.25,
+   "jaw_l": 20.35,
+   "jaw_r": 20.98,
+   "jaw_l_t": 10.63,
+   "jaw_r_t": 11.27,
+   "base": 21.09,
+   "base_fixed": 15.96,
+   "pedestal": 12.57,
+   "fit_test": 6.81,
+   "flex_l": 22.05
+  },
+  "v13_volumes_cm3": {
+   "arm": 27.07,
+   "follower": 11.0,
+   "head": 30.17,
+   "jaw_l": 21.83,
+   "jaw_r": 22.67,
+   "base": 30.12,
+   "base_fixed": 24.43,
+   "pedestal": 25.21
+  },
+  "tough_parts_cm3": {
+   "with_swivel_silicone": 121.5,
+   "with_swivel_teeth": 102.1,
+   "no_swivel_silicone": 103.8,
+   "no_swivel_teeth": 84.4
+  },
+  "v13_with_swivel_cm3": 168.1,
+  "lift_torque_kgcm_500ml": 16.5,
+  "stress": {
+   "bottle_x3_N": 16.5,
+   "arm_beam_MPa": 7.2,
+   "fork_at_stall_MPa": 6.6,
+   "follower_axial_N": 42.7,
+   "follower_stress_MPa": 1.37
+  },
+  "tip_gap_range_mm": [
+   -2.6,
+   115.9
+  ],
+  "teeth_tip_gap_range_mm": [
+   0.0,
+   93.5
+  ],
+  "pad_k_N_per_mm_est": 6.0,
+  "pad_travel_mm": 5.2,
+  "tip_k_N_per_mm_est": 3.8,
+  "tip_travel_mm": 1.45,
+  "flex_fit_mm3": [
+   0,
+   0
+  ],
+  "part_size_mm": {
+   "tough_resin/fit_test.stl": [
+    82.0,
+    59.0,
+    24.0
+   ],
+   "tough_resin/arm.stl": [
+    139.0,
+    41.5,
+    63.2
+   ],
+   "tough_resin/follower.stl": [
+    133.0,
+    32.0,
+    10.0
+   ],
+   "tough_resin/head.stl": [
+    64.0,
+    53.1,
+    77.2
+   ],
+   "tough_resin/base.stl": [
+    49.0,
+    46.0,
+    66.8
+   ],
+   "tough_resin/pedestal.stl": [
+    66.0,
+    56.0,
+    57.8
+   ],
+   "gripper_silicone/jaw_left.stl": [
+    92.9,
+    56.8,
+    51.5
+   ],
+   "gripper_silicone/jaw_right.stl": [
+    94.3,
+    56.5,
+    51.5
+   ],
+   "gripper_silicone/FLEX_left.stl": [
+    98.0,
+    18.4,
+    34.9
+   ],
+   "gripper_silicone/FLEX_right.stl": [
+    98.0,
+    18.4,
+    34.9
+   ],
+   "gripper_teeth/jaw_left.stl": [
+    95.5,
+    41.9,
+    20.0
+   ],
+   "gripper_teeth/jaw_right.stl": [
+    96.9,
+    41.6,
+    20.0
+   ]
+  }
+ },
+ "VJAW": {
+  "apex": [
+   46.0,
+   -32.0
+  ],
+  "thb": 88.0,
+  "al": 45.0,
+  "L": 37.0,
+  "pad_l": 8.0,
+  "phi_open": -30.0,
+  "phi_close": 5.34,
+  "range": [
+   44,
+   66
+  ],
+  "table": [
+   {
+    "D": 44,
+    "phi": 1.11,
+    "centre_x": 46.8,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 14.8,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 11.3
+   },
+   {
+    "D": 46,
+    "phi": -0.62,
+    "centre_x": 47.3,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     0.0
+    ],
+    "clear_of_head_mm": 14.3,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 15.9
+   },
+   {
+    "D": 47,
+    "phi": -1.47,
+    "centre_x": 47.56,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     0.0
+    ],
+    "clear_of_head_mm": 14.1,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 18.2
+   },
+   {
+    "D": 48,
+    "phi": -2.32,
+    "centre_x": 47.84,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     0.0
+    ],
+    "clear_of_head_mm": 13.8,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 20.5
+   },
+   {
+    "D": 50,
+    "phi": -3.99,
+    "centre_x": 48.41,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 13.4,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 25.0
+   },
+   {
+    "D": 52,
+    "phi": -5.64,
+    "centre_x": 49.01,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 13.0,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 29.5
+   },
+   {
+    "D": 55,
+    "phi": -8.07,
+    "centre_x": 49.98,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 12.5,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 36.1
+   },
+   {
+    "D": 58,
+    "phi": -10.43,
+    "centre_x": 51.02,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 12.0,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 42.4
+   },
+   {
+    "D": 59,
+    "phi": -11.2,
+    "centre_x": 51.38,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 11.9,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 44.5
+   },
+   {
+    "D": 60,
+    "phi": -11.97,
+    "centre_x": 51.75,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     0.0
+    ],
+    "clear_of_head_mm": 11.8,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 46.6
+   },
+   {
+    "D": 61,
+    "phi": -12.72,
+    "centre_x": 52.12,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 11.6,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 48.6
+   },
+   {
+    "D": 62,
+    "phi": -13.47,
+    "centre_x": 52.5,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     0.0
+    ],
+    "clear_of_head_mm": 11.5,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 50.6
+   },
+   {
+    "D": 64,
+    "phi": -14.94,
+    "centre_x": 53.29,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 11.3,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 54.5
+   },
+   {
+    "D": 65,
+    "phi": -15.66,
+    "centre_x": 53.69,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     -0.0,
+     -0.01
+    ],
+    "clear_of_head_mm": 11.2,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 56.5
+   },
+   {
+    "D": 66,
+    "phi": -16.38,
+    "centre_x": 54.1,
+    "overlap_mm2": 0.0,
+    "face_gap_mm": [
+     0.0,
+     -0.0
+    ],
+    "clear_of_head_mm": 11.1,
+    "blocked_entry_mm2": 0.0,
+    "pad_gap_mm": 58.4
+   }
+  ]
+ },
+ "V18": {
+  "disc_screw": "2 x 7 self-tapping round head (servo's bag)",
+  "hole_d": 2.6,
+  "counterbore_d": 5.4,
+  "plastic_under_head_mm": 4.0,
+  "into_disc_mm": 3.0,
+  "hub_r": 11.0,
+  "arm_hub_out": 31.6,
+  "base_hub_bottom": -108.6,
+  "ped_floor": [
+   -112.6,
+   -109.6
+  ],
+  "disc_screws_per_build": {
+   "A": 16,
+   "B": 12
+  },
+  "per_servo": {
+   "grip": 4,
+   "lift": 8,
+   "swivel": 4
+  }
+ },
+ "V17": {
+  "ARM_L": 120.0,
+  "bend": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    15.0,
+    0.0
+   ],
+   [
+    30.0,
+    20.0
+   ],
+   [
+    90.0,
+    20.0
+   ],
+   [
+    105.0,
+    0.0
+   ],
+   [
+    120.0,
+    0.0
+   ]
+  ],
+  "knee_deg": 53.1,
+  "theta_pick": -28.6,
+  "pick_reach_mm": {
+   "v16": 183.3,
+   "v17": 206.7
+  },
+  "lift_torque_kgcm": {
+   "500ml_silicone": 16.5,
+   "330ml_crab": 10.2
+  },
+  "follower_underside_at_pick": {
+   "x_mm": [
+    30.0,
+    45.0,
+    60.0,
+    75.0
+   ],
+   "v16": [
+    -67.7,
+    -78.2,
+    -88.7,
+    -100.5
+   ],
+   "v17": [
+    -45.5,
+    -48.0,
+    -56.2,
+    -64.4
+   ]
+  },
+  "disc": {
+   "span": 52.0,
+   "t": 4.0,
+   "recess": [
+    20.4,
+    0.0
+   ],
+   "hub": 2.1,
+   "screw_into_disc": 2.4
+  },
+  "lift_range_deg": [
+   -31.0,
+   29.0
+  ],
+  "xbar_clear_mm": 15.0,
+  "jaw_right_support_mm": 8.0,
+  "cal_z_mm": 59.0
+ },
+ "V18_1": {
+  "disc_span": 52.0,
+  "plate_inside_faces": 52.0,
+  "recess": 0.0,
+  "collar": 1.2,
+  "hub_t": 2.1,
+  "arm_width_at_hubs": 63.2,
+  "arm_width_at_hubs_v18": 66.8,
+  "grip_c": 34.0,
+  "yaw_bot": -103.0,
+  "ped_floor": [
+   -112.6,
+   -109.6
+  ]
+ }
+}

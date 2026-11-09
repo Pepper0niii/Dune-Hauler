@@ -1,4 +1,4 @@
-# Project Clamp v18 - Design B: no swivel (2 servos, fixed base)
+# Project Clamp v18.1 - Design B: no swivel (2 servos, fixed base)
 
 All 11 STL files are checked watertight. Units: mm.
 Rigid parts: **Phrozen TR300**. Silicone parts: **Siraya Tech Tenacious Flex Black 70A**.
@@ -8,11 +8,11 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 
 | # | File | Resin | Size (mm) | What it is | Orientation |
 |---|---|---|---|---|---|
-| 1 | `tough_resin/fit_test.stl` | TR300 | 82.0 × 38.6 × 63.8 | PRINT FIRST - a fork gauge whose disc seats (55.6 mm apart) must take BOTH discs of a servo with the holes lining up (Ø2.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18 uses 2 notches), and a block with a nut pocket + countersink | pre-oriented (x 90°, x 15°), 63.8 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings |
+| 1 | `tough_resin/fit_test.stl` | TR300 | 82.0 × 38.5 × 63.2 | PRINT FIRST - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (Ø2.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18.1 uses 2 notches), and a block with a nut pocket + countersink | pre-oriented (x 90°, x 15°), 63.2 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings |
 | 2 | `tough_resin/base.stl` | TR300 | 66.8 × 50.3 × 53.9 | shoulder: windowed cup for the lift servo (1 x M3 set screw) + clevis for the follower (S2). Swivel kit: bolted to the swivel servo's output disc (bottom) with 4 of the servo's own 2 x 7 self-tapping screws and centred on its top disc by a collar. Fixed kit: 4 x countersunk M3 x 12 to the car | pre-oriented (y -90°, x 15°), 53.9 mm tall: import as is; keep supports out of the cup and the S2 clevis |
-| 3 | `tough_resin/arm.stl` | TR300 | 138.3 × 55.8 × 99.7 | main link, 120 mm between pivots, bent up 20 mm (53° knees) to clear the car: fork on BOTH lift-servo discs (each disc seats in a 20.4 x 1.5 mm recess; 4 of the servo's own 2 x 7 self-tapping screws through a hub ring, heads flush), cross piece 15 mm in front of the servo for the wire, I-section beam with diamond windows, G1 boss with 2 x 3x8x3 bearings | pre-oriented (y 30°, x 15°), 99.7 mm tall: import as is; supports off the hub faces and the G1 pockets |
+| 3 | `tough_resin/arm.stl` | TR300 | 137.6 × 55.8 × 98.2 | main link, 120 mm between pivots, bent up 20 mm (53° knees) to clear the car: fork on BOTH lift-servo discs (plates sit flat on the discs, inside faces 52.0 mm apart; 4 of the servo's own 2 x 7 self-tapping screws through a hub ring, heads flush), cross piece 15 mm in front of the servo for the wire, I-section beam with diamond windows, G1 boss with 2 x 3x8x3 bearings | pre-oriented (y 30°, x 15°), 98.2 mm tall: import as is; supports off the hub faces and the G1 pockets |
 | 4 | `tough_resin/follower.stl` | TR300 | 120.2 × 44.5 × 73.4 | parallel link S2 -> G2, 120 mm, the same 20 mm bend as the arm (keeps the gripper level), I-section with diamond windows, 2 x 3x8x3 bearings in each end | pre-oriented (y 30°, x 15°), 73.4 mm tall: import as is; supports off the bearing pockets |
-| 5 | `tough_resin/head.stl` | TR300 | 79.0 × 53.1 × 68.4 | gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right: column with a nut slot above, an 8 mm support below braced by two gussets and a cross plate | pre-oriented (y -90°, x 20°), 68.4 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup |
+| 5 | `tough_resin/head.stl` | TR300 | 77.2 × 53.1 × 68.4 | gripper body: windowed cup for the grip servo (1 x M3 set screw), clevis for G1/G2, and a clevis for jaw_right: column with a nut slot above, an 8 mm support below braced by two gussets and a cross plate | pre-oriented (y -90°, x 20°), 68.4 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup |
 | 6 | `gripper_silicone/jaw_left.stl` | TR300 | 92.9 × 50.7 × 69.6 | SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone | pre-oriented (x 30°), 69.6 mm tall: import as is; supports on the outer face; keep the teeth and the blade groove clean |
 | 7 | `gripper_silicone/jaw_right.stl` | TR300 | 94.3 × 50.4 × 69.4 | SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) | pre-oriented (x -30°), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 | 8 | `gripper_silicone/FLEX_left.stl` | Tenacious Flex | 98.0 × 18.4 × 34.9 | SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex) | UPRIGHT on its flat bottom, NO supports, rafts off |
@@ -20,20 +20,20 @@ Slice them in your resin printer's slicer (Chitubox, Lychee or the printer's own
 | 10 | `gripper_teeth/jaw_left.stl` | TR300 | 69.7 × 41.9 × 81.7 | CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90° V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) | pre-oriented (y 45°), 81.7 mm tall: import as is; supports on the outer face; keep the teeth clean |
 | 11 | `gripper_teeth/jaw_right.stl` | TR300 | 70.7 × 41.6 × 82.7 | CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) | pre-oriented (y 45°), 82.7 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth |
 
-One of each. Resin including supports: silicone gripper build about 138 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 113 ml TR300 and no silicone.
+One of each. Resin including supports: silicone gripper build about 138 ml TR300 + 55 ml Tenacious Flex; toothed clamp build about 114 ml TR300 and no silicone.
 
 ## 1. Fit test and shrinkage calibration first (15 minutes)
 
 Phrozen doesn't publish a shrinkage figure for TR300, so measure your own. Print `fit_test` exactly as the parts will be printed (as oriented in the file, same layer height, wash and 15 min dry cure), then check it with calipers:
 
 - **Shrinkage, X/Y:** crossbar back face to the end of the block is drawn **62.00 mm**. If you measure M, set the slicer's X and Y scale to 62.00 / M × 100 %.
-- **Shrinkage, Z:** the outside of the two gauge pads is drawn **59.60 mm**. If you measure M, set Z scale = 59.60 / M × 100 %.
-- **Disc gauge:** built like the real forks: each pad has a 20.4 x 1.5 mm disc seat, and the seats are 55.60 mm apart (your measured disc span). Put both discs on a servo and slide the gauge over them: both discs must drop into the seats with the 4 holes lining up. Drop one of the servo's 2 × 7 screws through each hole: it must reach the disc's hole without touching the sides (don't screw it in here).
+- **Shrinkage, Z:** the outside of the two gauge pads is drawn **59.00 mm**. If you measure M, set Z scale = 59.00 / M × 100 %.
+- **Disc gauge:** built like the real fork: two flat pads whose inside faces are 52.00 mm apart (your measured servo + both discs). Put both discs on a servo and slide the gauge over them: it should go on snugly, with a little flex at most, and the 4 holes line up. Drop one of the servo's 2 × 7 screws through each hole: it must reach the disc's hole without touching the sides (don't screw it in here).
 - **Bearing pockets** (1-3 notches = 8.05 / 8.15 / 8.25 mm): the parts use the **2-notch** pocket. Push a 3×8×3 into each with a flat screwdriver handle and note the one that is a firm push.
 - **Nut pockets** (1-3 dimples = 5.6 / 5.7 / 5.8 mm across flats): the parts use **5.7**. A nut must drop in and stay.
 - **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.
 
-If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v18.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.
+If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.
 
 ## 2. Print
 
@@ -43,6 +43,7 @@ If everything matches the drawn sizes, print the kit at 100 %. If not, the calcu
 
 | Interface | Printed | Takes | Note |
 |---|---|---|---|
+| Fork plates on the discs | flat, inside faces 52.0 apart | servo + both discs 52.0 across (measured) | plates sit flat on the discs; slide on with a little flex at most |
 | Bearing pocket | Ø8.15 x 3.0 deep, 0.4 mm lead-in | 3x8x3 bearing, Ø8.00 x 3 | light press; fit_test 1-3 notches = 8.05 / 8.15 / 8.25 |
 | Bore between bearings | Ø6.6 | outer ring ID ~6.7 | clears the shields, stops the outer rings |
 | Inner-ring rings | Ø4.2 x 0.2 high | inner ring ~Ø4.4-5 | press only the inner ring |
@@ -52,7 +53,6 @@ If everything matches the drawn sizes, print the kit at 100 %. If not, the calcu
 | Nut pocket | 5.7 across flats x 2.6 deep | M3 nut 5.5 AF x 2.4 | fit_test rows: 5.6 / 5.7 / 5.8 |
 | Servo cup | 40.4 x 20.4 | RDS3225 case 40 x 20 | 0.2 mm per side |
 | Gear mesh | teeth 0.25 thin, centres +0.3 |  | about 0.7 mm backlash |
-| Disc seat in each fork plate | Ø20.4 x 1.5 deep, floors 55.60 apart | servo disc Ø20 x 4, outer faces 55.6 apart | disc seats in the plate; fork inside 52.6 |
 | Disc screw holes (every disc joint) | Ø2.6 through, Ø5.4 counterbore, flat seat | the servo's 2 x 7 self-tapping screws | 4 mm under the head, 3 mm into the 4 mm disc |
 
 ## 3. Assembly
@@ -60,13 +60,13 @@ If everything matches the drawn sizes, print the kit at 100 %. If not, the calcu
 1. **Bearings:** press one 3×8×3 into each side of every boss: both ends of the follower and the arm's G1 boss (each boss takes 2), and jaw_right (one into the bottom of the knuckle, one into the top). Push them in straight against the shoulder with a flat screwdriver handle; a drop of CA glue if one is loose.
 2. **Centre every servo** (1500 µs), then fit both discs on each one with their centre screws.
 3. **Base:** screw it to the car with 4 × M3 × 12 (heads in the floor's cones, nuts under the car). Do this before the lift servo goes in: a straight screwdriver reaches all four holes.
-4. **Lift servo:** slide its far end into the base's cup and tighten the set screw. Screw the arm's two plates to the two discs with the arm horizontal: each disc drops into the 20.4 mm recess on the inside of its plate, then 4 of the lift servo's 2 × 7 screws through each hub ring (8 in all).
+4. **Lift servo:** slide its far end into the base's cup and tighten the set screw. Screw the arm's two plates to the two discs with the arm horizontal: the plates sit flat on the discs (inside faces 52.0 mm apart: a snug slide, at most a little flex), then 4 of the lift servo's 2 × 7 screws through each hub ring (8 in all).
 5. **Follower:** drop a nut into the hex pocket on the S2 cheek, then push an M3 × 20 through the cone on the other cheek and the follower's bearings, and tighten into the nut. Snug: the bearings turn, the screw doesn't.
 6. **Head:** slide the grip servo's far end into the head's cup (shaft down) and tighten its set screw. jaw_right: drop a nut into the slot in the head's column, hold jaw_right between the column and the head's thick support, then push an M3 × 25 up through the support, both bearings and the column, and tighten into the nut. jaw_left: line it up mirror-image to jaw_right (pads parallel, about 65 mm apart) and screw it to the output disc from below with 4 of the grip servo's 2 × 7 screws.
 7. **Head onto the arm:** nuts in the hex pockets, then M3 × 20 through the head's G1 cheeks and the arm's bearings, and through the G2 cheeks and the follower's bearings, nuts.
 8. **Silicone gripper only:** slide each `FLEX` piece onto its claw's blade **from the front**. The toothed clamp needs nothing more.
 
-The 3D assembly guide (`viewer/assembly_v18.html`) shows every one of these steps with each screw, nut and bearing in place.
+The 3D assembly guide (`viewer/assembly_v18.1.html`) shows every one of these steps with each screw, nut and bearing in place.
 
 ## Post-processing
 
@@ -94,12 +94,12 @@ The 3D assembly guide (`viewer/assembly_v18.html`) shows every one of these step
   - 4 × M3 × 12 + 4 nuts: the base to the car (heads in the floor's cones, nuts under the car).
 - From the servo boxes: each disc's own centre screw, and the 2 × 7 disc screws above (if the lift servo's bag has fewer than 8, the same small self-tapping screws are sold everywhere).
 - Optional: a little PTFE dry lube or silicone grease on the claw teeth.
-- 6.0–6.8 V BEC rated at least 6 A; Arduino/ESP32 with `firmware/clamp_arm_v17/clamp_arm_v17.ino` (unchanged in v18) (set `HAS_SWIVEL = false`, and `TEETH = true` if you fit the toothed clamp; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)
+- 6.0–6.8 V BEC rated at least 6 A; Arduino/ESP32 with `firmware/clamp_arm_v17/clamp_arm_v17.ino` (unchanged since v17) (set `HAS_SWIVEL = false`, and `TEETH = true` if you fit the toothed clamp; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)
 
 ## Prompt for the session that runs the printer
 
 ```
-I have a resin (MSLA) 3D printer. Attached is print_kit_v18_no_swivel.zip with STL files and manifest.json.
+I have a resin (MSLA) 3D printer. Attached is print_kit_v18.1_no_swivel.zip with STL files and manifest.json.
 1. Unzip it and read manifest.json (resin and orientation for each part; one of each).
 2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.
 3. First job: fit_test only, on 3-5 mm supports. Wait for my result before the rest.

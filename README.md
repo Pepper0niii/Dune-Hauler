@@ -4,7 +4,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v18 (current):** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
+- **v18.1 (current):** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
+- **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
 - **v16:** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
   - **Design A, with swivel:** print kit in `print_kit/with_swivel/`.
@@ -14,7 +15,46 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
 
+## v18.1: fitted to the servo as measured (52 mm)
+
+![v18.1](docs/v18.1_fit.png)
+
+- 3D viewer · assembly guide
+- Source: `cad/clamp_arm_v18_1.py`, built on v18. Firmware: `firmware/clamp_arm_v17/` (unchanged).
+
+**The problem in v18:** the lift servo with both discs measures **52.0 mm** across, but v17 and v18 used the seller drawing's 55.6 mm. So the arm's fork was 3.6 mm too wide: each plate sat 1.8 mm away from its disc, and the servo's 7 mm screws only reached 1.2 mm into the disc. v16 (51.6 mm) fitted with a little flex.
+
+**v18.1:**
+
+- **Span 52.0 mm** on all three servos (same servo, same discs). The arm's fork, the head (grip servo) and the swivel base all follow.
+- **Flat plates, like v16:** the arm's plates and the swivel base's bottom plate sit flat on the discs, with no recess, so nothing has to spread over the discs. The plates' inside faces are **52.0 mm** apart: a snug slide, a little flex at most.
+- **Swivel collar:** the base's collar on the top disc is back to v16's 1.2 mm.
+- **Screws:** every disc joint still uses the servos' own **2 × 7 mm self-tapping screws**, with 4 mm of plastic under each head, **3 mm into the disc**, heads flush. That is 16 with swivel and 12 without.
+- **Arm width at the hubs:** **63.2 mm** (v18: 66.8, v16: 61.6).
+- **Fit test:** the disc gauge has flat pads 52.0 mm apart. Slide it over a servo with both discs on before printing the rest. The Z calibration length (outside of the pads) is now **59.00 mm**.
+- **Swivel build:** the arm sits 3.6 mm lower on the car than v18, with the same pick angle (−28.6°). If the claws touch the ground, trim `PICK_DEG` in the firmware.
+
+### Checks
+
+- Exported first without the clash checks (the files were wanted fast); the checks were then run on the same design:
+  - 868 part pairs across the arm's travel, both grippers and both builds: **0 collisions**.
+  - 62 screw paths: **0 blocked**. That covers every disc screw's path and head room.
+  - The discs touch the plates without overlapping them (disc contact check: 0 overlap).
+- 15 bottle sizes from 44 to 66 mm pass the crab-claw grip check.
+- Every STL is watertight.
+
+- **TR300:**
+
+  | Build | Silicone gripper | Crab claws |
+  |---|---|---|
+  | Swivel | 122 cm³ | 102 cm³ |
+  | Fixed | 104 cm³ | 84 cm³ |
+
+---
+
 ## v18: every servo joint takes the servos' own screws
+
+*Superseded by v18.1: v18's fork was drawn for a 55.6 mm span; the real servo is 52.0 mm.*
 
 ![v18](docs/v18_disc_joints.png)
 
