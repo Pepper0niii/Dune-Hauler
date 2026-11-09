@@ -11,7 +11,7 @@
    "file": "tough_resin/fit_test.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "PRINT FIRST - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (\u00d82.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18.1 uses 2 notches), and a block with a nut pocket + countersink The half ring at the far end is a SCREW DEPTH GAUGE: five holes on the disc's 14 mm circle with 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head; sit it flat on a real disc and drive the servo's own 2 x 7 screws to find the right depth.",
+   "purpose": "OPTIONAL (not needed if your printing is already accurate) - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (\u00d82.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18.1 uses 2 notches), and a block with a nut pocket + countersink The half ring at the far end is a SCREW DEPTH GAUGE: five holes on the disc's 14 mm circle with 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head; sit it flat on a real disc and drive the servo's own 2 x 7 screws to find the right depth.",
    "orientation": "pre-oriented (x 90\u00b0, x 15\u00b0), 63.2 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings",
    "watertight": true,
    "volume_cm3": 7.38,

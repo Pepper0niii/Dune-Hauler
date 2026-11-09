@@ -6,7 +6,7 @@ A map of this folder. The full design history, with measurements, is in [`README
 
 | You want to | Go to |
 |---|---|
-| **Print it** | [`print_kit/`](print_kit/): `with_swivel/` (Design A, 3 servos) or `no_swivel/` (Design B, 2 servos). Each has `PRINT_LIST.md`. Print `fit_test` first. |
+| **Print it** | [`print_kit/`](print_kit/): `with_swivel/` (Design A, 3 servos) or `no_swivel/` (Design B, 2 servos). Each has `PRINT_LIST.md`. `fit_test` is optional (a calibration coupon; skip it if your printing is already accurate). |
 | **Look at it in 3D** | `viewer/v18.1.html` and `viewer/assembly_v18.1.html` (the v18.1 design; **no v19 viewer was generated**, `out_v19/viewer/` has the STL and JSON data) |
 | **Change the design** | `cad/clamp_arm_v19.py` (builds on v18.1 → v18 → v17 → v16 → ... → `clamp_arm.py`) |
 | **Wire and run the servos** | `firmware/clamp_arm_v19/clamp_arm_v19.ino` (new in v19: hard-coded lift and grip limits; v18 and v18.1 use `clamp_arm_v17/`) |
