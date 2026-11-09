@@ -186,12 +186,16 @@ Y.windowed_cup = windowed_cup
 
 
 # ============================== CLAW STOPS (arc slot in the claw, post on the head) ==============================
-POST_R, SLOT_HW, SLOT_WALL = 2.8, 3.0, 2.4      # post, slot half-width (post + 0.2), plastic round the slot's ends
+# The stop posts are M3 x 12 countersunk screws (put in from below LAST, into a nut in the bottom plate): printed posts made the
+# claws impossible to fit (a post in a closed slot, the column or disc above, the plate below). Same stop angles: 0.2 mm play.
+POST_R, SLOT_HW, SLOT_WALL = 1.5, 1.7, 2.4      # M3 shank, slot half-width (shank + 0.2), plastic round the slot's ends
 STOP_R = 13.2                                   # post distance from its claw axis
 STOP_BETA = 228.5                               # world angle of the left post as seen from PA (deg); the right one mirrors it
 CRAB_STOP = {"open": -38.0, "close": None}      # printed stop angles (firmware limits sit inside: -30 open; see PHI_FW)
 SIL_STOP = {"open": None, "close": None}
 _STOP = {"cur": CRAB_STOP}
+NUT_R = V16.NUT_AF / math.sqrt(3)                 # hex pocket for the stop pins' nuts (5.7 across flats)
+CENTRE_HOLE_R = 3.2                              # jaw_left: through-hole for the disc's centre screw (put in last, from below)
 RIGHT_EXTRA = 1.0                               # right claw's slot is 1 deg longer each end: the servo-driven left claw stops first
 
 
@@ -217,7 +221,10 @@ def stop_shapes(extra=0.0):
 
 # ============================== HEAD: one rigid C frame ==============================
 LA = V16.LA_Z                                                    # lower plate z (-11.2 .. -3.2)
-POST_TOP = 2.6
+PIN_L = 12.0                                                     # stop pin: M3 x 12 countersunk, head flush under the plate
+POST_TOP = LA[0] + PIN_L                                         # its tip: 3.8 mm up into the claw's slot
+DRIVER_R, CENTRE_DRV_R = 2.8, 3.4                                # holes in the plate under jaw_left (claws straight ahead): driver to its 4 disc screws + centre screw
+PLATE_FRONT_X = 10.0                                             # plate trimmed in front of this: the crab finger slides over it
 COL_R = 6.0
 
 
@@ -259,14 +266,19 @@ def make_head():
     # bottom plate: back plate -> both claw axes; two stop posts
     lp = unary_union([circ(*PA, 12.8), circ(*PB, 12.8), sbox(-36.0, PA[1] - 12.8, -8.0, PB[1] + 12.8),
                       circ(*stop_post(-1), 5.4), circ(*stop_post(1), 5.4)])
-    lp = smooth(lp, 3, 0)
+    lp = smooth(lp, 3, 0).difference(sbox(PLATE_FRONT_X, -80, 80, 80))
     lp = cut(lp, win(lp, unary_union([circ(*PA, 8.0), circ(*PB, 9.0), circ(*stop_post(-1), 7.5), circ(*stop_post(1), 7.5), sbox(-37, -40, -31, 40)]),
                      pitch=10.0, rim=2.4, axis=0.0))
     h = h + prism(lp, *LA, spline=False)
     h = h + cyl_z(px, py, V16.IR_R, LA[1] - 0.01, V16.CLAW_Z0)
-    for sd in (-1, 1):
+    for x, y in V16.disc_pts(*PA):                               # screwdriver holes to jaw_left's 4 disc screws (claws straight ahead)
+        h = h - cyl_z(x, y, DRIVER_R, LA[0] - 1, LA[1] + 0.5)
+    h = h - cyl_z(*PA, CENTRE_DRV_R, LA[0] - 1, LA[1] + 0.5)              # and to the disc's centre screw
+    for sd in (-1, 1):                                           # stop pins: M3 x 12 from below, nut in a hex pocket on top
         x, y = stop_post(sd)
-        h = h + cyl_z(x, y, POST_R, LA[1] - 0.01, POST_TOP)
+        h = h - cyl_z(x, y, FREE_R, LA[0] - 1, LA[1] + 1) - V16.countersink((x, y, LA[0]), 1, "z")
+        h = h - prism(Polygon([(x + NUT_R * math.cos(math.radians(30 + 60 * k)), y + NUT_R * math.sin(math.radians(30 + 60 * k))) for k in range(6)]),
+                      LA[1] - V16.NUT_T, LA[1] + 0.5, spline=False)
     # axle: M3 x 25 countersunk from below, nut trapped in the column
     h = h - cyl_z(px, py, FREE_R, LA[0] - 1, LA[0] + V17.JR_SCREW + 1.2)
     h = h - V16.countersink((px, py, LA[0]), 1, "z")
@@ -285,7 +297,7 @@ def finish_claw(k, side):
     k = k + prism(lobe, -3.0, 3.0, spline=False)
     if side < 0:
         px, py = PA
-        k = k - cyl_z(px, py, Z.DISC_SCREW_HEAD, GEAR_T - 3.0, GEAR_T + 1)
+        k = k - cyl_z(px, py, Z.DISC_SCREW_HEAD, GEAR_T - 3.0, GEAR_T + 1) - cyl_z(px, py, CENTRE_HOLE_R, -8, GEAR_T - 2.9)
         for x, y in V16.disc_pts(px, py):
             k = k - cyl_z(x, y, V18.DS_HOLE_R, -8, GEAR_T + 1) - cyl_z(x, y, V18.HEAD_POCKET_R, -8, V18.SEAT_Z)
         return k - prism(slot, -4.0, 4.0, spline=False)
@@ -538,6 +550,15 @@ def hardware_list():
     hw["fits"].append(["Disc screw holes (every disc joint)", f"Ø{2 * V18.DS_HOLE_R:.1f} through, Ø{2 * V18.DS_CB_R:.1f} counterbore, flat seat",
                        "the servo's 2 x 7 self-tapping screws",
                        f"{UNDER_HEAD:.1f} mm of plastic under the head, {V18.DISC_SCREW_L - UNDER_HEAD:.1f} mm into the 4 mm disc (if the 7 mm is under the head)"])
+    ho = hw["head_origin"]
+    for sd, nm in ((-1, "jaw_left"), (1, "jaw_right")):
+        x, y = stop_post(sd)
+        hw["items"].append({"kind": "nut", "step": "head", "p": [round(x + ho[0], 3), round(y + ho[1], 3), round(LA[1] - 1.2 + ho[2], 3)], "d": [0, 0, 1],
+                            "label": f"M3 nut in the bottom plate's hex pocket under {nm} (stop pin)", "build": "AB", "grip": "both", "frame": "head", "ins": [0, 0, -1]})
+        hw["items"].append({"kind": "screw", "step": "head", "p": [round(x + ho[0], 3), round(y + ho[1], 3), round(LA[0] + ho[2], 3)], "d": [0, 0, 1],
+                            "label": f"M3 x 12 countersunk, {nm}'s stop pin (from below, last)", "build": "AB", "grip": "both", "frame": "head", "L": 12})
+    hw["fits"].append(["Claw stop pins", f"M3 x 12 shank in a {2 * SLOT_HW:.1f} mm arc slot", "M3 screw Ø3.0",
+                       "0.2 mm play: the claw stops on the screw, not on the gear teeth"])
     hw["fits"].append(["Servo housing", f"inside {20 + 2 * Y.CUP_CLR:.1f} wide x {BODY_AX + 2 * AX_CLR:.1f} along the shaft, walls {CW:.1f}",
                        "RDS3225 case 40 x 20 x 40.5", "wire leaves through the slot on the idler-boss side and the open front"])
     return hw
@@ -548,11 +569,23 @@ V17.hardware_list = hardware_list
 V18.hardware_list = hardware_list
 
 
+def stop_pins():
+    """The two M3 x 12 stop pins as they stand in the head (shank only), for the checks: they are hardware, not printed."""
+    out = None
+    for sd in (-1, 1):
+        x, y = stop_post(sd)
+        c = cyl_z(x, y, POST_R, LA[1] - 0.01, POST_TOP)
+        out = c if out is None else out + c
+    return out
+
+
 _run_checks_prev = Y.run_checks
 
 
 def run_checks(P):
     """Everything v18 checks, plus: thread engagement of all disc screws and the tooth-mesh report from the built claws."""
+    P = dict(P)
+    P["head"] = P["head"] + stop_pins()             # the stop pins turn with nothing: check the claws against head + pins
     rep = _run_checks_prev(P)
     os.makedirs(Y.OUT, exist_ok=True)
     json.dump(rep, open(os.path.join(Y.OUT, "_sweep_partial.json"), "w"))          # keep the (long) sweep even if a later check fails
