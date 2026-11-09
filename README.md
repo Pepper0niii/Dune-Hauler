@@ -4,7 +4,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v18.1 (current):** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
+- **v19 (current, not printed or tested):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
+- **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
 - **v16:** v15 re-cut for hardware you can order online today from one shop, Voltaat: 3 × 8 × 3 bearings, countersunk M3 screws in 8 / 12 / 20 mm, M3 nuts, no washers. Print-ready (pre-oriented STLs, shrinkage calibration coupon), with a 3D assembly guide.
@@ -14,6 +15,47 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v19: v18.1 made rugged (not printed or tested)
+
+- Source: `cad/clamp_arm_v19.py`, built on **v18.1** (the brief named v18; this branch's the project notes says v18.1 is current, and v18's 55.6 mm span was wrong). Firmware: `firmware/clamp_arm_v19/` (new). Data: `out_v19/`. Print lists: `cad/make_print_kit_docs_v19.py`.
+- **Nothing has been printed or tested at v19, and strength was not verified.** The checks below are geometry checks. No v19 3D viewer or assembly guide was generated (those pages are made outside this script); `out_v19/viewer/` holds the STL and JSON data.
+
+**What failed on the printed v18:** the lift servo's housing, the grip servo's housing and the claw gear mesh were damaged by an overturned servo (commanded past its limits; it never stalled by itself). The teeth slipped because the two claws were tied together weakly with their axes far apart, and let go when fully open.
+
+| # | Ask | What v19 does |
+|---|---|---|
+| 1 | Housing for every servo | Lift, grip and swivel servos slide into a pocket that wraps the whole case: back wall, two side walls the full length of the case, and a plate over each disc face. Walls are 2.4 mm (v18: 2.0). Fit: 0.2 mm per side across the width, 0.25 mm along the shaft. The housing is part of the structure (the base, the head and the pedestal). No door: the servo slides in from the front and a set screw holds it. |
+| 2 | Wire exit | A U-slot (15 mm wide) in the plate on the idler-boss side, next to the boss, open to the front; the output side has an 11 mm boss slot. Under the discs the plates are only 1.2 mm thick: the real servo leaves 1.5 mm between case and disc (thick 2.4 mm plates sit behind the discs). |
+| 3 | Claws on one rigid frame | The head is a C: a tall back plate ties the grip-servo housing to a top bridge and an 8 mm bottom plate. jaw_right's axle is held at both ends: a column from the top bridge (with a rib to the back plate) and the bottom plate. Claw axes **24.3 mm** apart (v18: 30.3). Teeth: module 2, **12 teeth, 25°, 11 mm wide** (v18: 15 teeth, 20°, 8 mm): root-section proxy (width x thickness squared) +46 %. All 15 bottle sizes 44-66 mm still pass. |
+| 4 | Open margin | The tooth sector is 44..172° (v18: 32..148°). Built claws: teeth complete from **-59.5° to +19.5°** (v18: only down to **-32.5°**, 2.5° past the old open angle, which is why they let go). Open is still -30° (92.7 mm tip to tip). The printed open stop is -38° (111.3 mm). At -45° no tooth is missing and nothing overlaps. |
+| 5 | Disc screws | **3.3 mm of plastic under every head** (v18.1: 4.0), hub rings 12.25 mm (v18: 11). Measured on the built solids, all 16 screws: seat to disc face 3.3 mm, gap 0.0, so a 2 × 7 screw with 7 mm **under the head** goes **3.7 mm** into the 4 mm disc. If the 7 mm **includes** the 1.6 mm head: 2.1 mm. Ø2.6 hole kept. See "The screw question". |
+| 6 | Bend | See "Bend". |
+| 7 | Printed stops | Claws: an arc slot in each claw rides on a Ø5.6 post of the head's bottom plate, at -38° (open) and +4.63° (close; the fingertips are still 1.9 mm apart). The right claw's slots are 1° longer, so the servo-driven left claw stops first. Silicone claws: -17.0° / +16.9°. Lift: arm meets follower rim on rim at -33.25° (as in v18); at the top a 3 mm bumper block under the lift housing's front-bottom corner stops the follower at +29.0°, 1.5° before it would reach the servo case (+30.5°). |
+| 8 | Firmware limits | `firmware/clamp_arm_v19/clamp_arm_v19.ino`: constants, applied to the angle and again to the pulse. Lift **-31..+27°**. Grip crab **-30..+3.83°**, silicone **-12..+14.45°**. `Y`, `L`, `G`, `D`, `C`, `S`, `P` and 115200 baud are unchanged. |
+
+### The screw question
+
+- **The "extra 2 mm":** the v18 model had exactly 4.00 mm from head seat to disc face (measured), so it is not in the model's stack. It is in the model's disc position: v17/v18 used a 55.6 mm span, the real servo is 52.0 mm, so each plate sat 1.8 mm off its disc. 4.0 + 1.8 = 5.8, and 7 - 5.8 = **1.2 mm**, which is the "about 1 mm" measured. That also says the 7 mm is **under the head**. v18.1 fixed the span (4.0 plastic, 3.0 mm of thread).
+- **You report that even v18.1 does not reach far enough.** I cannot tell from the model why (screw length, disc hole depth and finish are not in it). v19 goes to 3.3 mm (3.7 mm of thread) and `fit_test` gets a **screw depth gauge**: a half ring that sits flat on a real disc with five holes of 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head. Drive the servo's own screws into it; the constant `UNDER_HEAD` in `cad/clamp_arm_v19.py` is the one number to change. Do not go below 3.0 mm by changing the constant alone: with 7 mm under the head, 2.6 mm of plastic lets the tip come out of the disc's inner face by 0.4 mm, and only 0.3 mm of gap sits above the housing plate. If the 2.6 hole is the only one that works, the housing plate would have to change too.
+
+### Bend
+
+- Reading confirmed: "20 % longer" = the arm's rise **20 -> 24 mm**, links still 120 mm.
+- **Both links at 24 mm do not work:** the arm's far end lands on the follower's flat top at **-20.5°**, above the -28.6° pick angle (a different knee run does not change this). So the **arm is 24 mm and the follower stays 20 mm** (`ARM_RISE`, `FOLLOWER_RISE`). Lowest travel angle: **-33.25°** (arm meets follower), as in v18.1. Firmware lowest: -31°. Knee 58° on the arm. Setting `FOLLOWER_RISE = 24` gives the literal reading (lowest -20.5°).
+
+### Checks
+
+- **1,030 part pairs** across the arm's travel (lift -34..+30° in 7 poses, swivel -90/0/90, claws from the open stop to the close stop), both grippers, both builds: **0 unexpected collisions**. 17 overlaps, all deliberate: 16 are poses one step past a printed stop (the stops engaging), 1 is the silicone pads squeezing at their closed end. At +30.0° the follower touches the bumper block and **not** the lift servo.
+- **62 screw paths: 0 blocked.** Thread engagement for all 16 disc screws: 3.7 mm (7 mm under the head), table in `out_v19/report.json` (`screw_engagement`).
+- Stops tested on the built head and claws (run before the v18.1 re-base; the final sweep shows the same 8.8 / 2.2 mm³ at 1.5° past): contact at the stop angle, clear 0.3° before it, overlap 1.7 mm³ at 0.4° past, 8.8 mm³ at 1.5° past (right claw 2.2 mm³: its slots are 1° longer).
+- 15 of 15 bottle sizes pass the crab-claw grip check (angles 1.11° for 44 mm to -16.51° for 66 mm).
+- Every STL in both kits is watertight (the arm failed once with hub ring 12.5 mm = the plate's own radius; 12.25 fixed it).
+- Firmware: not compiled with the Arduino toolchain. A host build with a small shim (both gripper settings) held every pulse inside the limits for extreme commands, and reproduced the CAD numbers (tip gap 92.7 mm at -30°, claw angles for 44 / 59 / 66 mm).
+- **Could not check:** strength of anything (housing walls, slot ends, posts, gears: no load test, no analysis), the wire exit position on a real servo, the servo's length along the shaft with calipers (**40.5 mm is from the DS3225 sheet**, no RDS3225 dual-shaft sheet was found; the plan assumed 40.5 + 0.5 mm of play), the two screw readings above, and fits on a print.
+- **Heavier:** head 47.9 cm³ (v18.1: 25.3), TR300 per build +28..36 cm³: swivel 157 cm³ with silicone claws / 138 with crab claws (v18.1: 122 / 102), fixed 132 / 113 (104 / 84). Lift torque (arm level, 330 ml bottle, crab claws) 10.7 kg·cm, 17.0 with silicone claws and a 500 ml bottle (servo rated 25).
+
+---
 
 ## v18.1: fitted to the servo as measured (52 mm)
 

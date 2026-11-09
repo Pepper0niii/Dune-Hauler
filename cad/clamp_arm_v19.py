@@ -529,13 +529,16 @@ def mesh_report(left, right):
     return {"rows": out, "complete_from_phi_above": first_bad_open, "complete_up_to_phi_below": first_bad_close}
 
 
+_hardware_list_prev = V18.hardware_list              # v18.1's (it wraps v18's); keep it before the name below is re-pointed at v19's
+
+
 def hardware_list():
-    hw = V18.hardware_list()
-    hw["fits"] = [f for f in hw["fits"] if not f[0].startswith("Disc screw holes")]
+    hw = _hardware_list_prev()
+    hw["fits"] = [f for f in hw["fits"] if not f[0].startswith("Disc screw holes") and f[0] != "Servo cup"]
     hw["fits"].append(["Disc screw holes (every disc joint)", f"Ø{2 * V18.DS_HOLE_R:.1f} through, Ø{2 * V18.DS_CB_R:.1f} counterbore, flat seat",
                        "the servo's 2 x 7 self-tapping screws",
                        f"{UNDER_HEAD:.1f} mm of plastic under the head, {V18.DISC_SCREW_L - UNDER_HEAD:.1f} mm into the 4 mm disc (if the 7 mm is under the head)"])
-    hw["fits"].append(["Servo housing", f"inside {40 + 2 * Y.CUP_CLR:.1f} wide x {BODY_AX + 2 * AX_CLR:.2f} along the shaft, walls {CW:.1f}",
+    hw["fits"].append(["Servo housing", f"inside {20 + 2 * Y.CUP_CLR:.1f} wide x {BODY_AX + 2 * AX_CLR:.1f} along the shaft, walls {CW:.1f}",
                        "RDS3225 case 40 x 20 x 40.5", "wire leaves through the slot on the idler-boss side and the open front"])
     return hw
 

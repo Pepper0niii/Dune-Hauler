@@ -1,4 +1,4 @@
-# Print kits (v18.1, pre-oriented)
+# Print kits (v19, pre-oriented; not printed or tested)
 
 | Folder | Build | Servos |
 |---|---|---|
@@ -13,4 +13,4 @@ Each kit has:
 
 Hardware: ONE online shop, Voltaat (voltaat.com, Doha): 8 × 3×8×3 bearings, M3 countersunk (flat-head) screws in 8 / 12 / 20 / 25 mm 5-piece packs (8 mm only for the set screws), M3 nuts in 5-piece packs - about QAR 31. No washers. Every part that bolts to a servo disc uses the small 2 x 7 mm self-tapping screws that come with the servos: 16 with swivel (grip 4, lift 8, swivel 4), 12 without. Print `fit_test` first.
 
-The STLs are **pre-oriented** for resin printing (see each kit's `orientation.json`): import them as they are and add auto supports. Print `fit_test` first and calibrate shrinkage (PRINT_LIST.md, section 1). 3D assembly guide:  (`viewer/assembly_v18.1.html`).
+The STLs are **pre-oriented** for resin printing (see each kit's `orientation.json`): import them as they are and add auto supports. Print `fit_test` first and calibrate shrinkage (PRINT_LIST.md, section 1). No v19 assembly guide was generated; the v18.1 guide (`viewer/assembly_v18.1.html`) shows the same step order but the old head, base and pedestal.
