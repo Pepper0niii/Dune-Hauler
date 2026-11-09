@@ -5,3 +5,4 @@ out_v*/_check_parts/
 out_v*/viewer/*.stl
 out_v*/*.step
 v*_spline_claw.zip
+out_v*/_sweep_partial.json

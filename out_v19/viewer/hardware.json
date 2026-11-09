@@ -1149,6 +1149,90 @@
 1,
 0
 ]
+},
+{
+"kind": "nut",
+"step": "head",
+"p": [
+161.253,
+-22.036,
+-32.4
+],
+"d": [
+0,
+0,
+1
+],
+"label": "M3 nut in the bottom plate's hex pocket under jaw_left (stop pin)",
+"build": "AB",
+"grip": "both",
+"frame": "head",
+"ins": [
+0,
+0,
+-1
+]
+},
+{
+"kind": "screw",
+"step": "head",
+"p": [
+161.253,
+-22.036,
+-39.2
+],
+"d": [
+0,
+0,
+1
+],
+"label": "M3 x 12 countersunk, jaw_left's stop pin (from below, last)",
+"build": "AB",
+"grip": "both",
+"frame": "head",
+"L": 12
+},
+{
+"kind": "nut",
+"step": "head",
+"p": [
+161.253,
+22.036,
+-32.4
+],
+"d": [
+0,
+0,
+1
+],
+"label": "M3 nut in the bottom plate's hex pocket under jaw_right (stop pin)",
+"build": "AB",
+"grip": "both",
+"frame": "head",
+"ins": [
+0,
+0,
+-1
+]
+},
+{
+"kind": "screw",
+"step": "head",
+"p": [
+161.253,
+22.036,
+-39.2
+],
+"d": [
+0,
+0,
+1
+],
+"label": "M3 x 12 countersunk, jaw_right's stop pin (from below, last)",
+"build": "AB",
+"grip": "both",
+"frame": "head",
+"L": 12
 }
 ],
 "head_origin": [
@@ -1221,6 +1305,12 @@
 "\u00d82.6 through, \u00d85.4 counterbore, flat seat",
 "the servo's 2 x 7 self-tapping screws",
 "3.3 mm of plastic under the head, 3.7 mm into the 4 mm disc (if the 7 mm is under the head)"
+],
+[
+"Claw stop pins",
+"M3 x 12 shank in a 3.4 mm arc slot",
+"M3 screw \u00d83.0",
+"0.2 mm play: the claw stops on the screw, not on the gear teeth"
 ],
 [
 "Servo housing",

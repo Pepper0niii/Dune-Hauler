@@ -25,10 +25,10 @@
    "file": "tough_resin/base.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "shoulder: housing for the lift servo (wraps its whole case; the wire leaves through the slot on the +y plate and the open front; 1 x M3 set screw) + clevis for the follower (S2) + a bumper block under the front-bottom corner (the printed stop at +29 deg). Swivel kit: bolted to the swivel servo's output disc (bottom) with 4 of the servo's own 2 x 7 screws (3.3 mm of plastic under each head)",
+   "purpose": "shoulder: housing for the lift servo (wraps its whole case; the wire leaves through the slot on the +y plate and the open front; 1 x M3 set screw) + clevis for the follower (S2) + a bumper block under the front-bottom corner (the printed stop at +29 deg). Swivel kit: bolted to the swivel servo's output disc (bottom) with 4 of the servo's own 2 x 7 screws (3.3 mm of plastic under each head). Fixed kit: 4 x countersunk M3 x 12 to the car, the front two through \u00d87 holes in the lift housing's walls",
    "orientation": "pre-oriented (y -90\u00b0, x 15\u00b0), 60.8 mm tall: import as is; keep supports out of the cup and the S2 clevis",
    "watertight": true,
-   "volume_cm3": 23.24,
+   "volume_cm3": 22.73,
    "size_mm": [
     66.8,
     56.4,
@@ -67,26 +67,26 @@
    "file": "tough_resin/head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gripper body, one rigid C frame: housing for the grip servo (wraps its whole case, 1 x M3 set screw), clevis for G1/G2, a tall back plate tying the housing to a top bridge and an 8 mm bottom plate, and the column (nut slot, with a rib to the back plate) + bottom plate that hold jaw_right's axle at both ends (M3 x 25 from below); two stop posts on the bottom plate",
-   "orientation": "pre-oriented (y -90\u00b0, x 20\u00b0), 73.1 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup",
+   "purpose": "gripper body, one rigid C frame: housing for the grip servo (wraps its whole case, 1 x M3 set screw), clevis for G1/G2, a tall back plate tying the housing to a top bridge and an 8 mm bottom plate, and the column (nut slot, with a rib to the back plate) + bottom plate that hold jaw_right's axle at both ends (M3 x 25 from below); two M3 x 12 stop pins (screws up from below into nuts in the bottom plate) and five holes in the plate under jaw_left so a screwdriver reaches its disc screws",
+   "orientation": "pre-oriented (y -90\u00b0, x 20\u00b0), 72.5 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup",
    "watertight": true,
-   "volume_cm3": 47.92,
+   "volume_cm3": 45.83,
    "size_mm": [
     75.9,
     62.4,
-    73.1
+    72.5
    ]
   },
   {
    "file": "gripper_silicone/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on a post of the head: the printed open/close stop.",
+   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (x 30\u00b0), 69.6 mm tall: import as is; supports on the outer face; keep the teeth and the blade groove clean",
    "watertight": true,
-   "volume_cm3": 19.51,
+   "volume_cm3": 19.22,
    "size_mm": [
-    96.5,
+    95.2,
     52.2,
     69.6
    ]
@@ -95,12 +95,12 @@
    "file": "gripper_silicone/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on a post of the head: the printed open/close stop.",
+   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (x -30\u00b0), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 20.1,
+   "volume_cm3": 20.08,
    "size_mm": [
-    96.5,
+    95.2,
     51.8,
     69.4
    ]
@@ -137,12 +137,12 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on a post of the head: the printed open/close stop.",
+   "purpose": "CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (y 45\u00b0), 81.2 mm tall: import as is; supports on the outer face; keep the teeth clean",
    "watertight": true,
-   "volume_cm3": 10.07,
+   "volume_cm3": 9.79,
    "size_mm": [
-    73.1,
+    72.2,
     41.7,
     81.2
    ]
@@ -151,12 +151,12 @@
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on a post of the head: the printed open/close stop.",
+   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (y 45\u00b0), 82.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 10.6,
+   "volume_cm3": 10.59,
    "size_mm": [
-    73.1,
+    72.3,
     41.3,
     82.2
    ]
@@ -165,23 +165,23 @@
  "hardware": {
   "shop": "Voltaat, Doha (voltaat.com) - online, delivers in Qatar",
   "bearing 3x8x3 (VT-1666)": 8,
-  "M3 stainless flat-head (countersunk) Phillips screws": 10,
-  "M3 nuts": 10,
+  "M3 stainless flat-head (countersunk) Phillips screws": 12,
+  "M3 nuts": 12,
   "washers": 0,
   "screws_by_length": {
    "M3x8": 2,
-   "M3x12": 4,
+   "M3x12": 6,
    "M3x20": 3,
    "M3x25": 1
   },
   "voltaat_5pc_packs": {
    "M3x8": 1,
-   "M3x12": 1,
+   "M3x12": 2,
    "M3x20": 1,
    "M3x25": 1,
-   "M3 nuts": 2
+   "M3 nuts": 3
   },
-  "approx_cost_QAR": 30,
+  "approx_cost_QAR": 32,
   "from_the_servo_bags": {
    "2x7 self-tapping round head": 12,
    "per servo": {
@@ -191,7 +191,7 @@
   }
  },
  "resin_needed_ml_estimate": {
-  "tough": 174,
+  "tough": 170,
   "tenacious_flex": 55
  }
 }
