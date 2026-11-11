@@ -141,7 +141,7 @@ for p in parts:
         ax.plot(np.array(x) - XD, np.array(y) - DECK, color="#1f4e79", lw=.7, label="arm at pick (-28.6°)" if first else None)
         first = False
 fillp(S["base"], color="#555", alpha=.8, lw=0, label="v19 fixed base")
-fillp(sil(P), color="#2e8b57", alpha=.9, lw=0, label="new 15 mm plate")
+fillp(sil(P), color="#2e8b57", alpha=.9, lw=0, label="new car plate")
 ax.fill([-75, 0, 0, -75], [0, 0, -12, -12], color="#c8b89a", label="car deck (flat part)")
 ax.axhline(0, color="k", lw=.8)
 ax.axvline(0, color="k", lw=.8, ls="--")

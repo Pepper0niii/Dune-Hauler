@@ -9,7 +9,8 @@ from build123d import (Box, Cylinder, Cone, Location, Pos, Align, Mode, fillet, 
                        BuildPart, BuildSketch, Locations, extrude, Rectangle, Polygon, Plane)
 
 # ---- numbers you may want to change ----
-THICK = 15.0          # plate thickness (team: about 1.5 cm)
+THICK = 10.0          # plate thickness (team first asked ~15 mm, then left it to judgment above 4 mm; 10 keeps the
+                      # 7 mm insert holes and the M3 x 12 tip inside it, and 5 mm less lift for the claws)
 WIDTH = 88.0          # across the car; the flat deck measured 91 mm
 X_FRONT = 6.0         # front edge in base coordinates (base front face is x=+10; the arm's follower dips below the
                       # floor level from x=10.5 forward at the lowest angle, so the plate stops short of that)
@@ -18,7 +19,7 @@ ON_DECK = 58.0        # length of plate resting on the deck (measured flat lengt
 INSERT_D = 4.0        # heat-set insert hole for M3 (check your inserts' packet; 4.0-4.2 is common)
 INSERT_DEPTH = 7.0    # insert length 4-5.7 mm + room for melt
 SCREW_D = 3.2         # below the insert: room for the M3 x 12 tip
-SCREW_DEPTH = 12.0
+SCREW_DEPTH = THICK + 1.0   # through: the M3 x 12 tip ends about 1 mm above the bottom
 BASE_HOLES = [(-37.5, -16.0), (-37.5, 16.0), (-14.0, -18.0), (-14.0, 18.0)]   # v16/v19 'base to car' screws
 DECK_HOLES = [(-14.0, -37.0), (-14.0, 37.0), (-37.5, -37.0), (-37.5, 37.0)]
 M3_CLEAR = 3.4
