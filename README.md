@@ -4,6 +4,7 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
+- **v20 FDM car plate (new, not printed or tested):** a 15 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are the v19 parts, unchanged. Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
 - **v19 (current, not printed or tested):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
@@ -15,6 +16,25 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v20 FDM car plate (not printed or tested)
+
+**What it is.** A plate between the v19 Design B fixed base and the car, for our Bambu Lab P1S in PLA (used at about 20 °C, so PLA is fine). The car is a "Wild Rider" remote-control rock crawler, with the body, front bumper and front body posts removed. The base sits on the flat part of the chassis deck in front of the round cap, with the arm pointing forward.
+
+**Car, as measured by us with calipers (hand sketch):** about 39 × 25 cm overall; flat deck about 91 mm wide and about 61.6 mm long from the round cap forward. A rectangular part was not measured, so the plate is kept toward the front. These numbers are not checked against the car.
+
+**The plate** (`docs/v20_car_plate_top.png`): 73 × 88 × 15 mm, 91 cm³ solid.
+- **Base to plate:** 4 heat-set M3 inserts at the base's car-screw positions (x -37.5, y ±16; x -14, y ±18), Ø4.0 × 7 deep, then Ø3.2 to 12 mm for the M3 × 12 tip. The base's own countersunk M3 × 12 screws go in from the top as before.
+- **Plate to car**, choose one or combine: (1) two 6 mm zip-tie channels across the top behind the base, with notches down the side edges, so ties wrap the whole chassis tub; (2) 4 countersunk M3 through holes in the side wings (y ±37) to screw into the deck with nuts below (the plate is also the drilling template); (3) double-sided foam tape on the flat underside.
+- **Placement:** 58 mm rests on the deck, 15 mm sticks out past the deck's front edge. The front edge is at x = +6 in base coordinates with a 3 mm top chamfer, because the follower dips below the floor line from x = 10.5 forward at the lowest angle.
+
+**Checks** (`cad/check_car_plate_v20.py`, numbers in `out_v20_car_plate/report.json`):
+- STL watertight; plate and base overlap 0 mm³ (they only touch); 4 of 4 base screw paths clear in the base floor and the plate.
+- Arm, follower, head and both crab claws at 61 angles (every 1° from -31 to +27, plus the printed stops at -33.25 and +29): 0 collisions with the plate; closest is the follower, 4.2 mm above the plate top at -33.25°.
+- **Keep-out zone in front of the car** (`docs/v20_car_plate_side.png`): from 75 mm to 258 mm ahead of the deck's front edge, the head and claws swing down to 46.8 mm below the deck top. Between the deck edge and 75 mm, car parts may rise only as high as the table in the report allows (for example 9.9 mm at 60 mm, 3.3 mm at 70 mm). Nothing in front of the car is modelled, so this has to be checked on the car.
+- **Ground:** the lowest point of the head is 61.8 mm below the plate top (46.8 mm below the deck top). The deck must be more than about 50 mm above the ground, or the head touches the ground at the lowest angle.
+
+**Not done:** not printed; the car's front area and deck height are not measured; insert hole size taken as Ø4.0 (common for M3 inserts) and not checked against our inserts. The arm itself is unchanged v19 (resin fits), so `check_interface.py` and the v19 checks still apply to it.
 
 ## v19: v18.1 made rugged (not printed or tested)
 

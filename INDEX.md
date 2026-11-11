@@ -50,6 +50,7 @@ Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 | v18 | Every servo joint uses the servos' own 2 × 7 mm self-tapping screws | `out_v18/` | `viewer/v18.html`, `assembly_v18.html` | uses `clamp_arm_v17/` |
 | v18.1 | Fitted to the measured servo (52.0 mm with both discs): flat fork plates like v16, the 2 × 7 screws reach 3 mm into every disc | `out_v18.1/` | `viewer/v18.1.html`, `assembly_v18.1.html` | uses `clamp_arm_v17/` |
 | **v19** | **Rugged: a printed housing round every servo, claws on one rigid C frame (axes 24.3 mm, 12 teeth 11 mm wide, mesh complete from -60° to +20°), 3.3 mm under the disc screws, arm bend 24 mm, M3 stop pins for the claws, hard firmware limits; assembly-checked** | `out_v19/` | `viewer/v19.html`, `assembly_v19.html` | `clamp_arm_v19/` |
+| v20 FDM car plate | 15 mm PLA plate that puts the v19 Design B base on the Wild Rider's front deck (heat-set inserts, zip-tie channels, optional M3 to the deck); arm unchanged | `out_v20_car_plate/` | `docs/v20_car_plate_side.png` | `clamp_arm_v19/` |
 
 "none" under Firmware means that version did not change the control code; use the nearest earlier sketch.
 
@@ -61,6 +62,7 @@ From the root of this branch:
 pip install -r cad/requirements.txt        # build123d==0.13.0, shapely
 python cad/clamp_arm_v19.py                  # writes out_v19/ and print_kit/with_swivel, print_kit/no_swivel (about 22 minutes on 4 cores)
 python cad/make_print_kit_docs_v19.py v19    # then writes PRINT_LIST.md + manifest.json for both kits
+python cad/car_plate_v20.py && python cad/check_car_plate_v20.py   # v20 FDM car plate + its checks (a few minutes)
 python cad/check_assembly_v19.py              # can every part be put in, can a screwdriver reach every screw (about 25 minutes)
 python cad/make_viewer_data.py v19            # data for viewer/v19.html and viewer/assembly_v19.html (out_v19/viewer/*.json)
 python cad/check_interface.py clamp_arm_v19   # the fixed link interface (arm, follower and their joints): must print LINK INTERFACE OK
