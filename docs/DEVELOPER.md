@@ -23,7 +23,8 @@ docs/                          guides; docs/img holds screenshots (generated) an
 16-channel-servo-tester/
   README.md                    project-level readme (short; links to ../docs)
   src/                         what is copied to the board (deploy.ps1 compiles every .py except main.py to .mpy)
-    main.py                    boot: starts the Wi-Fi AP FIRST, then loads App; watchdog, crash counter, BOOT-hold reset
+    main.py                    two lines: puts /rom first in sys.path and calls start.go() (nothing compiled at boot)
+    start.py                   boot: starts the Wi-Fi AP FIRST, then loads App; watchdog, crash counter, BOOT-hold reset
     app.py                     App class: state, hub wiring, add-ons, driver/settings/backup handlers, persistence glue
     chmsg.py                   ChannelMixin: channel / scene / sequence / preset handlers and m_lim + change_limits
     limits.py                  THE limits rule: set_limits (by name, whole numbers, all-or-nothing), repair, reset
@@ -80,10 +81,24 @@ It must end with `RESULT  : OK`. It prints MicroPython version, add-ons found, p
 the limits checks on the real flash (one channel is changed, checked and put back exactly as it was).
 `tools\start.ps1 -Port COM5` runs deploy + board_check in one go (it never flashes/erases unless given `-Flash`).
 
+**Firmware:** the board runs the project firmware `firmware/ESP32_SERVO_TESTER-v1.29.0-romfs.bin` (MicroPython 1.29.0
++ ROMFS + an 80 KB starting Python heap; recipe in `firmware/BUILD.md`, board files in `firmware/board/`). Flash it with
+`tools\flash.ps1` (`-SkipErase` keeps `/data`; `-ManualBoot` for this board: hold BOOT, tap EN, release BOOT). If a
+flash keeps stopping part-way ("No more data to read from the serial port"), the board is resetting during the write:
+unplug servo power, use a short cable without a hub. Python changes never need a new firmware.
+
 **Deploying:** `deploy.ps1` compiles every `src/*.py` except `main.py` with `mpy-cross -march=xtensawin` into
-`%TEMP%\16-channel-servo-tester-mpy`, copies the `.mpy` files, and deletes the matching `.py` from the board (MicroPython
-imports a `.py` before a `.mpy` of the same name, so a stale `.py` would win). Then `www/` and `main.py`, then it clears
-`data/crash.json` and resets. Every mpremote call is retried 3 times ("could not enter raw repl" is common while the app runs).
+`%TEMP%\16-channel-servo-tester-mpy`. With the project firmware it writes them into the 128 KB `romfs` partition
+(`mpremote romfs deploy`), where they run from flash in place, and removes any `.py` / `.mpy` copies of them from the
+file system; `main.py` mounts `/rom` first in `sys.path` and prints "app code runs from flash (romfs)". On stock
+MicroPython it copies the `.mpy` files to the file system instead (works, much less free RAM). Then `www/` and
+`main.py`, then it clears `data/crash.json` and resets. Every mpremote call is retried 3 times.
+
+**Load test on the real board:** `mpremote connect COM5 run 16-channel-servo-tester/dev/board_soak.py` starts the real
+app and 3 WebSocket "phones" over the board's own network stack (127.0.0.1) for 3 minutes: sliders 8/s each, a full
+page reload every ~5 s each, limit changes saved to flash, the 89 KB page downloaded every 15 s. It reports the lowest
+free memory of both heaps and the app's own guard log, then restores `/data` and restarts the board. (Each fake phone
+costs the board TWO sockets, so it is harsher than real phones.)
 
 ## Runtime model
 
@@ -112,12 +127,18 @@ imports a `.py` before a `.mpy` of the same name, so a stale `.py` would win). T
 - **Persistence:** `store.py` writes JSON files under `/data` (`settings.json`, `channels.json`, `scenes.json`, `seqs.json`,
   `profiles.json`, `presets.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
   `mark(name)` then let it flush, or `save_now(name)` for things that must survive an immediate power cut.
-- **Memory (measured on our board, v2.0.0, .mpy deploy):** boot line "ready ... free RAM 44 KB" on 5 of 5
-  cold boots; `board_check.py`: 64 KB before / 52 KB after creating the App; flash 1744 KB free. With plain .py files
-  the same code failed to boot ("WiFi Out of Memory", "no memory for i2c master bus", OSError -202/-203). Keep new code
-  small and avoid big temporary lists; check free RAM with `board_check.py` and the boot line after adding features.
+- **Memory (measured on our board, v2.0.0 final: project firmware + ROMFS + 80 KB heap + GC every 12 KB):**
+  normal cold boot, idle with the hotspot up: Python heap **82 KB free**, Wi-Fi / network (ESP-IDF) memory **83 KB
+  free** (the serial console prints a `[mem]` line every minute; the System panel shows the lowest values seen).
+  The app needs ~45 KB of Python heap (its code runs from flash). Before these fixes: 44 KB / ~26 KB, and a 3-phone
+  load test ran it out of memory. Under the harsh `board_soak.py` load the Python heap never fell below 35 KB free;
+  the network-memory guard dropped a phone at 5-7 KB instead of failing (that test's own set-up uses ~60 KB of
+  network memory, so it reads much lower than the real app).
+- **Memory rules learned the hard way:** never let the board compile the app (ship .mpy in ROMFS; `main.py` is two
+  lines); do not use the docs' `gc.threshold(mem_free//4 + mem_alloc)` formula (it let ~70 KB of garbage pile up, and
+  a full heap grows by taking a big block of Wi-Fi memory for good); build big replies lazily (`Client.later`).
 
-## Verified / not verified (handoff, 2026-11-11, v2.0.0)
+## Verified / not verified (handoff, 2026-11-11, v2.0.0 incl. the memory work)
 
 Verified:
 - `tools\test.ps1`: all 8 test files pass (limits a-d, selftest, add-ons, profiles, LED, hub, calibration, security).

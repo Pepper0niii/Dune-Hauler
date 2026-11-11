@@ -10,6 +10,21 @@ the Clamp add-on inside this app is the only arm controller.
 
 ### What changed from v1.x
 
+**Memory: tested under load on the real board and fixed (after the first 2.0.0 commit).** A 3-phone load test
+(`dev/board_soak.py`) on the plain-MicroPython build ran the board out of memory (Python heap down to 8 KB, Wi-Fi /
+socket memory down to 376 bytes, page loads failing). Measured: the app's code took ~70 KB of the ~115 KB Python heap.
+- **Project firmware** `firmware/ESP32_SERVO_TESTER-v1.29.0-romfs.bin`: MicroPython 1.29.0 + ROMFS. `deploy.ps1` puts
+  the compiled app into a 128 KB flash partition and it runs from flash in place (the app then needs ~45 KB of RAM
+  instead of ~110 KB). The Python heap starts at 80 KB instead of 56 KB, so it no longer doubles itself into Wi-Fi
+  memory. Settings survive a firmware update (`tools\flash.ps1 -SkipErase`).
+- A page (re)load no longer builds its ~9 KB of messages at once: each is built when it is sent; only the last 15 log
+  lines are sent; `main.py` is two lines (start-up code in `start.py`, also in flash). Each phone's send queue is capped at 8 KB (a phone that falls behind reconnects with fresh data).
+  Messages are written without an extra copy. Garbage is collected after every 12 KB allocated.
+- Result, normal cold boot with the hotspot up: Python memory 82 KB free (was 44 KB), Wi-Fi / network memory 83 KB
+  free (was ~26 KB). A `[mem]` line on the serial console every minute; lowest values in the System panel.
+- New guard for the Wi-Fi / network memory (`LOW_IDF`, 8 KB): clean up, and if still low drop the oldest phone
+  instead of letting a socket or the driver fail. The system info shows the lowest value seen (`mi`).
+
 **Fixed: typing Max = 1500 gave Home 1500 / Max 2000.** Causes, all confirmed in the code:
 - `engine.cfg()` silently dropped **both** min and max when the new set had `min >= max`. With min = home = 1500 and
   max = 2000 (the grip channel), typing max = 1500 was thrown away without a message.

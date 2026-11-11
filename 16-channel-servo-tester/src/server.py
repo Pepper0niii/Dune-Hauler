@@ -10,15 +10,16 @@ CAPTIVE = ('/generate_204', '/gen_204', '/hotspot-detect.html', '/library/test/s
            '/connecttest.txt', '/ncsi.txt', '/redirect', '/canonical.html', '/success.txt', '/check_network_status.txt')
 
 
-def frame(op, payload):
-    n = len(payload)
+def head(op, n):
     if n < 126:
-        h = bytes((0x80 | op, n))
-    elif n < 65536:
-        h = bytes((0x80 | op, 126)) + n.to_bytes(2, 'big')
-    else:
-        h = bytes((0x80 | op, 127)) + n.to_bytes(8, 'big')
-    return h + payload
+        return bytes((0x80 | op, n))
+    if n < 65536:
+        return bytes((0x80 | op, 126)) + n.to_bytes(2, 'big')
+    return bytes((0x80 | op, 127)) + n.to_bytes(8, 'big')
+
+
+def frame(op, payload):
+    return head(op, len(payload)) + payload
 
 
 async def read_frame(r):
@@ -42,12 +43,14 @@ async def read_frame(r):
 MAX_CLIENTS = 3         # phones connected at the same time (v2: a 4th is refused, see Server.ws)
 IDLE_MS = 20000         # a phone silent this long (pages ping every 8 s) is considered gone when the room is full
 MAX_QUEUE = 60          # a phone that falls this far behind is dropped (it reconnects and gets a fresh full state)
+MAX_QBYTES = 8192       # v2: ... or that has this many bytes waiting (60 big messages could fill the whole heap)
 
 
 class Client:
     def __init__(self, w):
         self.w = w
         self.out = []
+        self.qb = 0                     # bytes waiting in self.out
         self.live = None
         self.alive = True
         self.fails = 0
@@ -55,10 +58,21 @@ class Client:
         self.ev = asyncio.Event()       # set whenever there is something to send: the task sleeps otherwise
 
     def push(self, m):
+        if len(self.out) >= MAX_QUEUE or self.qb + len(m) > MAX_QBYTES:
+            self.alive = False
+            self.out = []               # free the backlog at once
+            self.qb = 0
+        else:
+            self.out.append(m)
+            self.qb += len(m)
+        self.ev.set()
+
+    def later(self, fn):
+        # queue a message that is only built (fn() -> dict -> JSON) when it is its turn to be sent
         if len(self.out) >= MAX_QUEUE:
             self.alive = False
         else:
-            self.out.append(m)
+            self.out.append(fn)
         self.ev.set()
 
     def send(self, obj):
@@ -75,13 +89,18 @@ class Client:
             try:
                 if self.out:
                     m = self.out.pop(0)
+                    if callable(m):
+                        m = json.dumps(m()).encode()
+                    else:
+                        self.qb -= len(m)
                 elif self.live is not None:
                     m, self.live = self.live, None
                 else:
                     self.ev.clear()
                     await self.ev.wait()
                     continue
-                self.w.write(frame(1, m))
+                self.w.write(head(1, len(m)))  # header and payload written separately: no copy of the message
+                self.w.write(m)
                 await self.w.drain()
                 await sleep_ms(0)
             except MemoryError:                 # heap too full right now: free what we can and try this frame again
@@ -91,6 +110,8 @@ class Client:
                     self.alive = False
                 else:
                     self.out.insert(0, m)
+                    if not callable(m):
+                        self.qb += len(m)
                     await sleep_ms(100)
             except Exception:
                 self.alive = False

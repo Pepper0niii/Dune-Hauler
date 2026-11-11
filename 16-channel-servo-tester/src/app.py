@@ -19,6 +19,7 @@ from server import Server, dns_server
 NAME = '16 Channel Servo Tester'
 VERSION = '2.0.0'
 IP = '192.168.4.1'
+GC_EVERY = 12 * 1024   # bytes allocated between garbage collections (see main())
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
 HW_KEYS = ('addr', 'sda', 'scl', 'i2cf', 'oe')
 WIFI_KEYS = ('pw', 'wch', 'hide')
@@ -279,7 +280,8 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
 
     def sysinfo(self):
         return {'t': 'sys', 'up': ticks_diff(ticks_ms(), self.t0) // 1000, 'mem': self.hw.mem(),
-                'mm': self.min_mem if self.min_mem < (1 << 29) else 0, 'cl': self.n_clients(),
+                'mm': self.min_mem if self.min_mem < (1 << 29) else 0,
+                'mi': self.min_idf if self.min_idf < (1 << 29) else 0, 'cl': self.n_clients(),
                 'fs': self.store.free_kb(), 'ip': IP, 'led': self.led_name,
                 'wl': self.wifi_n if hasattr(self.hw, 'stations') else -1, 'rc': self.rc, 'safe': self.safe,
                 'cr': self.crash}
@@ -316,17 +318,22 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
 
     # ---------- server callbacks ----------
     def hello_msgs(self, cl):
+        # v2: a page (re)load needs ~9 KB of messages. They are queued as small recipes and each one is only turned
+        # into JSON when it is its turn to be sent, so at most one of them is in memory at a time.
         gc.collect()
-        self.send_ch(cl)
-        cl.send(self.full(True))
-        cl.send(self.lists())
-        cl.send(self.prof_status())
+        later = getattr(cl, 'later', None) or (lambda fn: cl.send(fn()))
+        for o in (0, 4, 8, 12):
+            later(lambda o=o: {'t': 'cpart', 'o': o, 'c': self.ch[o:o + 4]})
+        later(lambda: self.full(True))
+        later(self.lists)
+        later(self.prof_status)
+        return later
 
     async def hello(self, cl):
-        self.hello_msgs(cl)
-        cl.send(self.seqmsg())
-        cl.send(self.sysinfo())
-        cl.send({'t': 'logs', 'l': self.logs})
+        later = self.hello_msgs(cl)
+        later(self.seqmsg)
+        later(self.sysinfo)
+        later(lambda: {'t': 'logs', 'l': self.logs[-15:]})
 
     async def on_msg(self, cl, m):
         t = str(m.get('t', ''))
@@ -507,6 +514,12 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
         self.hw.wifi(self.s, NAME)
         self.hw_init()
         await self.srv.start()
+        if MP:
+            # v2: collect garbage after every 12 KB allocated, not only when the heap is full. When it gets full the
+            # heap GROWS by taking a big block (measured: ~60 KB) of the Wi-Fi / socket memory and keeps it.
+            # (The formula in the MicroPython docs, mem_free/4 + mem_alloc, let ~70 KB of garbage pile up first.)
+            gc.collect()
+            gc.threshold(GC_EVERY)
         self.booted = True
         self.led_refresh()
         if self.captive:

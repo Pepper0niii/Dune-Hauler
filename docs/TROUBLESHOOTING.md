@@ -63,8 +63,20 @@ Almost always the cable or USB port. Use a short cable straight into the PC and 
 Another program holds the port. Close serial monitors, other terminals, Thonny, and any previous `repl.ps1` window.
 
 **Download of MicroPython fails**
-No internet, or a firewall. Download `ESP32_GENERIC-20260824-v1.29.0.bin` from micropython.org/download/ESP32_GENERIC/
-and put it in a `firmware` folder in the repo; `flash.ps1` uses it if it is already there.
+Only with `flash.ps1 -Stock`. The normal project firmware (`firmware\ESP32_SERVO_TESTER-v1.29.0-romfs.bin`) is in the
+repository and needs no download. For `-Stock`: download `ESP32_GENERIC-20260824-v1.29.0.bin` from
+micropython.org/download/ESP32_GENERIC/ into the `firmware` folder.
+
+**Flashing stops part-way: "No more data to read from the serial port"**
+The board reset itself during the write - nearly always power or the USB link. Unplug the servos' power (or the
+PCA9685) while flashing, use a short data cable straight into the laptop (no hub or dock), and do not touch the board
+until it says "Hash of data verified". Then put the board in download mode again (hold BOOT, tap EN, release BOOT) and
+flash again with `tools\flash.ps1 -SkipErase -ManualBoot`. Your settings are not affected: they live in a separate area.
+A half-written firmware only makes the board restart in a loop ("No bootable app partitions") until it is flashed.
+
+**Serial log says "romfs not used ... loading the app from the file system"**
+The board has stock MicroPython, or the code was never written to its ROMFS area. It works, but with much less free
+memory. Flash the project firmware once (`tools\flash.ps1 -SkipErase -ManualBoot`), then `tools\deploy.ps1`.
 
 ## Copying the app (deploy)
 

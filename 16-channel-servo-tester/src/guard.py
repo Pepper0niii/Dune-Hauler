@@ -8,10 +8,12 @@ from util import asyncio, sleep_ms, ticks_ms, ticks_diff
 
 LOG_MAX = 30
 LOW_MEM = 14000         # bytes of free RAM below which the oldest phone connection is dropped
+LOW_IDF = 8000          # v2: bytes of free Wi-Fi / network (ESP-IDF) memory below which the same happens
 
 
 class GuardMixin:
     min_mem = 1 << 30
+    min_idf = 1 << 30
     drv_seen = None
 
     # ---------- event log ----------
@@ -119,6 +121,19 @@ class GuardMixin:
             if m < LOW_MEM and len(self.srv.clients) > 1:
                 self.srv.clients[0].alive = False       # its task closes the socket and frees the RAM
                 self.log('low memory (%d KB): dropped the oldest phone' % (m // 1024))
+        # v2: the other memory - Wi-Fi, sockets and I2C live in the ESP-IDF heap, which the Python heap borrows from
+        # when it grows. A collection hands empty borrowed blocks back; if that is still not enough, drop a phone.
+        idf = getattr(hw, 'idf', None)
+        if idf:
+            k = idf()
+            if k < self.min_idf:
+                self.min_idf = k
+            if k < LOW_IDF:
+                gc.collect()
+                k = idf()
+                if k < LOW_IDF and len(self.srv.clients) > 1:
+                    self.srv.clients[0].alive = False
+                    self.log('low network memory (%d KB): dropped the oldest phone' % (k // 1024))
         if n % 5 == 0:
             ok = getattr(hw, 'ap_ok', None)
             if ok and not ok():
@@ -127,6 +142,11 @@ class GuardMixin:
             if any(c.alive for c in self.srv.clients):
                 self.bc(self.sysinfo())
             gc.collect()
+        if n % 60 == 5:                                 # one line a minute on the USB serial console (diagnostics)
+            k = idf() if idf else -1
+            print('[mem] python free %d KB, network free %d KB, lowest seen %d / %d KB, phones %d' %
+                  (hw.mem() // 1024, k // 1024, self.min_mem // 1024 if self.min_mem < (1 << 29) else -1,
+                   self.min_idf // 1024 if self.min_idf < (1 << 29) else -1, len(self.srv.clients)))
         if n == 30:
             h = getattr(hw, 'healthy', None)            # 30 s without crashing: forget earlier crashes
             if h:

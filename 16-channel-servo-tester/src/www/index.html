@@ -614,7 +614,7 @@ function renderLog(){const e=$('#evlog');if(!e)return;const f=u=>String(Math.flo
  e.innerHTML=S.logs.length?S.logs.slice().reverse().map(l=>`<div><span>${f(l[0])}</span> ${esc(l[1])}</div>`).join(''):'<small class="mu">Nothing logged yet.</small>'}
 function renderSys(){const e=$('#sysinfo');if(!e)return;const y=S.sys||{};
  e.innerHTML=`<span>Firmware</span><b>${esc(S.name||'')} v${esc(S.ver||'')}</b><span>Uptime</span><b>${y.up!==undefined?Math.floor(y.up/3600)+'h '+Math.floor(y.up%3600/60)+'m '+y.up%60+'s':'-'}</b>
- <span>Free RAM</span><b>${y.mem>0?(y.mem/1024).toFixed(0)+' KB':'-'}</b><span>Free flash</span><b>${y.fs>0?y.fs+' KB':'-'}</b><span>Phones connected</span><b>${y.cl??'-'}</b><span>Wi-Fi devices joined</span><b>${y.wl>=0?y.wl:'-'}</b><span>Lowest free RAM</span><b>${y.mm>0?(y.mm/1024).toFixed(0)+' KB':'-'}</b><span>Last start</span><b>${esc(y.rc||'-')}</b>`;
+ <span>Free RAM</span><b>${y.mem>0?(y.mem/1024).toFixed(0)+' KB':'-'}</b><span>Free flash</span><b>${y.fs>0?y.fs+' KB':'-'}</b><span>Phones connected</span><b>${y.cl??'-'}</b><span>Wi-Fi devices joined</span><b>${y.wl>=0?y.wl:'-'}</b><span>Lowest free RAM</span><b>${y.mm>0?(y.mm/1024).toFixed(0)+' KB':'-'}</b><span>Lowest free network memory</span><b>${y.mi>0?(y.mi/1024).toFixed(0)+' KB':'-'}</b><span>Last start</span><b>${esc(y.rc||'-')}</b>`;
  const L={off:'LED off',boot:'Starting up',nowifi:'Waiting for a device to join Wi-Fi',nopage:'Wi-Fi joined, page not connected',fault:'Driver board not found',ok:'All good (solid)',live:'All good, output ON (solid + dip)',safe:'SAFE MODE'};
  const l=$('#ledNow');if(l)l.textContent=L[y.led]||'-'}
 $('#t-drv').addEventListener('click',e=>{
