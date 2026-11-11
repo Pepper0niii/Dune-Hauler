@@ -4,6 +4,7 @@
 #   raw:   12-bit counts 0..4096         dig: 0 / 1
 import math
 from util import ticks_ms, ticks_diff, clamp
+import limits
 
 NCH = 16
 OSC = 25000000.0
@@ -19,20 +20,29 @@ DEFAULT_SETTINGS = {
     'freq': 50.0, 'osc': 1.0, 'addr': 0x40, 'sda': 21, 'scl': 22, 'i2cf': 400000, 'oe': -1,
     'outdrv': True, 'invrt': False, 'outne': 0, 'allcall': True, 'och': False,
     'boot': 'off', 'bootp': '', 'fs': 0, 'master': True,
-    'pw': 'servotester', 'open': False, 'wch': 6, 'hide': False,
-    'theme': 'dark', 'acc': 175, 'units': 'us',
+    'pw': 'servotester', 'pwok': False, 'wch': 6, 'hide': False,
+    'theme': 'dark', 'acc': 175, 'units': 'us', 'act': '', 'led': True, 'ledp': 2,
+    'btn': 0, 'idle': 0,
 }
 SETTINGS_SCHEMA = {
     'freq': ('f', 24, 1526), 'osc': ('f', 0.8, 1.2), 'addr': ('i', 0x08, 0x77), 'sda': ('i', 0, 39),
     'scl': ('i', 0, 39), 'i2cf': ('e', (100000, 400000, 1000000)), 'oe': ('i', -1, 39),
     'outdrv': ('b',), 'invrt': ('b',), 'outne': ('i', 0, 3), 'allcall': ('b',), 'och': ('b',),
     'boot': ('e', ('off', 'restore', 'profile')), 'bootp': ('s', 24), 'fs': ('i', 0, 3600),
-    'pw': ('s', 63), 'open': ('b',), 'wch': ('i', 1, 11), 'hide': ('b',),
+    'pw': ('s', 63), 'pwok': ('b',), 'wch': ('i', 1, 11), 'hide': ('b',),   # pwok: first-setup password chosen (sec.py)
     'theme': ('e', ('dark', 'light')), 'acc': ('i', 0, 360), 'units': ('e', ('us', 'deg', 'pct')),
+    'led': ('b',), 'ledp': ('i', 0, 39),    # status LED on/off and its GPIO (D2 = GPIO2 on most ESP32 dev boards)
+    'btn': ('i', -1, 39),                   # GPIO of a button that works as a hardware E-STOP (0 = BOOT button, -1 = none)
+    'idle': ('i', 0, 720),                  # minutes without any change before all outputs switch off (0 = never)
+    'act': ('s', 24),          # name of the profile that is currently loaded ('' = none)
 }
+# Channel keys that make up a channel's saved setup (live state en / v / sw is not part of a profile's identity)
+CFG_KEYS = ('n', 'm', 'mn', 'mx', 'c', 'fmn', 'fmx', 'tt', 'rv', 'tr', 'a0', 'a1', 'sa', 'ph', 'g', 'gi', 'swp', 'swl', 'swh', 'swph',
+            'swf', 'pr')
+DRV_KEYS = ('freq', 'osc', 'outdrv', 'invrt', 'outne', 'allcall', 'och')
 CH_SCHEMA = {
-    'n': ('s', 24), 'm': ('e', MODES), 'mn': ('f', -100000, 100000), 'mx': ('f', -100000, 100000),
-    'c': ('f', -100000, 100000), 'tt': ('f', 0, 600), 'rv': ('b',), 'tr': ('f', -1000, 1000),
+    # min / home / max / factory limits are NOT here on purpose: only limits.set_limits() changes them
+    'n': ('s', 24), 'm': ('e', MODES), 'tt': ('f', 0, 600), 'rv': ('b',), 'tr': ('f', -1000, 1000),
     'a0': ('f', 0, 5000), 'a1': ('f', 0, 5000), 'sa': ('f', 1, 3600), 'ph': ('i', 0, 4095),
     'g': ('i', 0, 8), 'gi': ('b',), 'sw': ('b',), 'swp': ('f', 0.2, 600), 'swl': ('f', 0, 1),
     'swh': ('f', 0, 1), 'swph': ('f', 0, 1), 'swf': ('e', ('tri', 'sin', 'saw', 'sq')), 'pr': ('s', 24),
@@ -59,7 +69,7 @@ FULLON = 1      # signature: full-on
 
 def new_channel(mode='servo'):
     mn, mx, c = DEF[mode]
-    return {'n': '', 'en': False, 'm': mode, 'v': c, 'mn': mn, 'mx': mx, 'c': c, 'tt': 0, 'rv': False,
+    return {'n': '', 'en': False, 'm': mode, 'v': c, 'mn': mn, 'mx': mx, 'c': c, 'fmn': mn, 'fmx': mx, 'tt': 0, 'rv': False,
             'tr': 0, 'a0': 500, 'a1': 2500, 'sa': 180, 'ph': 0, 'g': 0, 'gi': False, 'sw': False,
             'swp': 4.0, 'swl': 0.0, 'swh': 1.0, 'swph': 0.0, 'swf': 'tri', 'pr': ''}
 
@@ -102,8 +112,9 @@ class Engine:
         self.master = bool(settings.get('master', True))
         self.sw_t0 = ticks_ms()
         self.t_last = ticks_ms()
-        self.changed = True
+        self.changed = self.dirty = True
         self.oe_hook = None
+        self.bad = []
         self.recalc()
 
     # ---- timing math ----
@@ -118,10 +129,12 @@ class Engine:
         c = self.ch[i]
         m = c['m']
         v = self.cur[i]
+        lo, hi = c['mn'], c['mx']
+        v = clamp(v, lo, hi)                          # every pulse is clipped to the saved limits, always
         if c['rv']:
-            v = c['mn'] + c['mx'] - v
+            v = lo + hi - v
         if m == 'servo':
-            t = (v + c['tr']) / self.tick_us
+            t = clamp(v + c['tr'], lo, hi) / self.tick_us    # trim can never push a pulse past min / max
         elif m == 'pwm':
             t = v * 40.96
         elif m == 'raw':
@@ -186,11 +199,27 @@ class Engine:
         now = ticks_ms()
         dt = ticks_diff(now, self.t_last) / 1000.0
         self.t_last = now
+        # Returns True while anything is still moving (the app then ticks again in 20 ms; otherwise it sleeps until
+        # the hub announces a change). A channel's PWM signature is only recomputed when it moves or `dirty` is set
+        # (every setter sets it, and the hub sets it for anything else); a switched-off channel is skipped entirely
+        # once its output is known to be off.
+        full = self.dirty
+        self.dirty = False
+        busy = False
         for i in range(NCH):
             c = self.ch[i]
+            if not c['en']:
+                v = c['v']
+                if v != self.cur[i]:
+                    self.cur[i] = v
+                    self.changed = True
+                self.vel[i] = 0.0
+                if self.last[i] != OFF:
+                    self.write(i)
+                continue
             tgt, swp = self.target(i, now)
             cur = self.cur[i]
-            if swp or not c['en'] or c['m'] == 'dig':
+            if swp or c['m'] == 'dig':
                 nv = tgt
                 self.vel[i] = 0.0
             else:
@@ -207,8 +236,13 @@ class Engine:
                     nv = tgt
             if nv != cur:
                 self.cur[i] = nv
-                self.changed = True
-            self.write(i)
+                self.changed = busy = True
+                self.write(i)
+            elif full or swp or self.last[i] is None:
+                self.write(i)
+            if swp:
+                busy = True
+        return busy
 
     # ---- setters (all clamp + keep groups in sync) ----
     def clampv(self, i, v):
@@ -226,7 +260,7 @@ class Engine:
         c = self.ch[i]
         c['v'] = self.clampv(i, v)
         self.vel[i] = 0.0
-        self.changed = True
+        self.changed = self.dirty = True
         if prop and c['g']:
             rng = c['mx'] - c['mn']
             p = (c['v'] - c['mn']) / rng if rng else 0.0
@@ -255,7 +289,7 @@ class Engine:
                 if on and not c['en']:
                     self.cur[j] = float(c['v'])
                 c['en'] = bool(on)
-        self.changed = True
+        self.changed = self.dirty = True
 
     def center(self, ids):
         for i in ids:
@@ -264,18 +298,12 @@ class Engine:
     def cfg(self, i, d):
         """Apply a validated partial channel config. Returns the keys actually changed."""
         c = self.ch[i]
-        cl = clean(d, CH_SCHEMA)
+        cl = clean(d, CH_SCHEMA)          # limits are not in CH_SCHEMA: they only change through limits.set_limits
         if 'm' in cl and cl['m'] != c['m']:
-            mn, mx, ce = DEF[cl['m']]
-            c.update(m=cl['m'], mn=mn, mx=mx, c=ce, v=ce, tr=0, tt=c['tt'])
-            self.cur[i] = float(ce)
-            for k in ('mn', 'mx', 'c'):
-                cl.pop(k, None)
-        mn = cl.get('mn', c['mn'])
-        mx = cl.get('mx', c['mx'])
-        if mn >= mx:
-            cl.pop('mn', None)
-            cl.pop('mx', None)
+            limits.reset(c, cl['m'])         # a mode change is a full reset of the limits to that mode's defaults
+            c['tr'] = 0
+            self.cur[i] = float(c['c'])
+        cl.pop('m', None)
         if 'swh' in cl or 'swl' in cl:
             lo, hi = cl.get('swl', c['swl']), cl.get('swh', c['swh'])
             if lo >= hi:
@@ -288,11 +316,10 @@ class Engine:
                 cl.pop('a0', None)
                 cl.pop('a1', None)
         c.update(cl)
-        c['c'] = clamp(c['c'], c['mn'], c['mx'])
         c['v'] = self.clampv(i, c['v'])
         if 'g' in cl and cl['g'] == 0:
             c['gi'] = False
-        self.changed = True
+        self.changed = self.dirty = True
         self.last[i] = None
         return cl
 
@@ -309,13 +336,22 @@ class Engine:
                 if c['swl'] >= c['swh']:
                     c['swl'], c['swh'] = 0.0, 1.0
             c['sw'] = bool(on)
-        self.changed = True
+        self.changed = self.dirty = True
 
     def apply_preset(self, ids, p):
+        """Returns a list of (channel, reason) for channels whose limits the preset could not set."""
         keys = {k: v for k, v in p.items() if k in CH_SCHEMA and k != 'n'}
+        lim = {k: p[k] for k in limits.KEYS if k in p}
+        bad = []
         for i in ids:
             self.cfg(i, keys)
-            self.set_value(i, self.ch[i]['c'] if 'c' in keys else self.ch[i]['v'], False)
+            if lim:
+                ok, msg = limits.set_limits(self.ch[i], lim)
+                if not ok:
+                    bad.append((i, msg))
+            self.set_value(i, self.ch[i]['c'] if 'c' in lim else self.ch[i]['v'], False)
+        self.last = [None] * NCH
+        return bad
 
     def preset_from(self, i):
         c = self.ch[i]
@@ -336,7 +372,7 @@ class Engine:
             except OSError:
                 self.drv.present = False
         self.write_all()
-        self.changed = True
+        self.changed = self.dirty = True
 
     def estop(self):
         for i in range(NCH):
@@ -349,7 +385,7 @@ class Engine:
             except OSError:
                 self.drv.present = False
         self.write_all()
-        self.changed = True
+        self.changed = self.dirty = True
 
     # ---- scenes ----
     def snapshot(self, ids=None):
@@ -372,21 +408,24 @@ class Engine:
             if en and not c['en']:
                 self.cur[i] = float(c['v']) if trans <= 0 else self.cur[i]
             c['en'] = bool(en)
-        self.changed = True
+        self.changed = self.dirty = True
 
     # ---- profiles ----
     def profile_snapshot(self):
-        keep = ('freq', 'osc', 'outdrv', 'invrt', 'outne', 'allcall', 'och')
-        return {'ch': [dict(c) for c in self.ch], 'drv': {k: self.s[k] for k in keep}}
+        return {'ch': [dict(c) for c in self.ch], 'drv': {k: self.s[k] for k in DRV_KEYS}}
 
     def apply_profile(self, p):
+        self.bad = []                       # (channel, reason) whose stored limits broke the rule and were reset
         for i, src in enumerate(p.get('ch', [])[:NCH]):
             base = new_channel(src.get('m', 'servo'))
             base.update({k: v for k, v in src.items() if k in base})
+            err = limits.repair(base)
+            if err:
+                self.bad.append((i, err))
             self.ch[i].clear()
             self.ch[i].update(base)
             self.cur[i] = float(base['v'])
             self.vel[i] = 0.0
         self.s.update(clean(p.get('drv', {}), SETTINGS_SCHEMA))
         self.recalc()
-        self.changed = True
+        self.changed = self.dirty = True

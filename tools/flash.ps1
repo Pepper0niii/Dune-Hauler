@@ -15,6 +15,7 @@ $ErrorActionPreference = 'Stop'
 $root = Get-RepoRoot
 $esptool = Get-VenvTool 'esptool.exe'
 $Port = Find-EspPort $Port
+Assert-PortFree $Port
 $fw = Join-Path $root "firmware\ESP32_GENERIC-$Version.bin"
 if (-not (Test-Path $fw)) {
   New-Item -ItemType Directory -Force (Split-Path $fw) | Out-Null
@@ -33,7 +34,7 @@ if ($ManualBoot) {
 }
 if (-not $SkipErase) {
   & $esptool --port $Port @before erase-flash
-  if ($LASTEXITCODE -ne 0) { throw "Erase failed. See docs\TROUBLESHOOTING.md (cable / BOOT button / baud rate)." }
+  if ($LASTEXITCODE -ne 0) { throw "ERASE FAILED: the board did not answer. Try: a different DATA cable straight into the PC; hold the BOOT button while it says 'Connecting...'; or run again with  -ManualBoot . See docs\TROUBLESHOOTING.md." }
 }
 & $esptool --port $Port --baud $Baud @before write-flash 0x1000 $fw
 if ($LASTEXITCODE -ne 0) { throw "Flashing failed. Try a shorter data cable straight into the PC, keep -Baud 115200, or use -ManualBoot. See docs\TROUBLESHOOTING.md." }

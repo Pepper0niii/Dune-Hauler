@@ -1,6 +1,6 @@
 # Tiny async HTTP + WebSocket server and captive-portal DNS responder.
-import json, os, hashlib, binascii
-from util import asyncio, sleep_ms, MP
+import json, os, hashlib, binascii, gc
+from util import asyncio, sleep_ms, MP, ticks_ms, ticks_diff
 
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 PORTAL = 'http://192.168.4.1/'
@@ -39,15 +39,36 @@ async def read_frame(r):
     return op, data
 
 
+MAX_CLIENTS = 3         # phones connected at the same time (v2: a 4th is refused, see Server.ws)
+IDLE_MS = 20000         # a phone silent this long (pages ping every 8 s) is considered gone when the room is full
+MAX_QUEUE = 60          # a phone that falls this far behind is dropped (it reconnects and gets a fresh full state)
+
+
 class Client:
     def __init__(self, w):
         self.w = w
         self.out = []
         self.live = None
         self.alive = True
+        self.fails = 0
+        self.seen = ticks_ms()          # last time this phone sent anything
+        self.ev = asyncio.Event()       # set whenever there is something to send: the task sleeps otherwise
+
+    def push(self, m):
+        if len(self.out) >= MAX_QUEUE:
+            self.alive = False
+        else:
+            self.out.append(m)
+        self.ev.set()
 
     def send(self, obj):
-        self.out.append(obj if isinstance(obj, bytes) else json.dumps(obj).encode())
+        if not isinstance(obj, bytes):
+            try:
+                obj = json.dumps(obj).encode()
+            except MemoryError:
+                gc.collect()
+                obj = json.dumps(obj).encode()
+        self.push(obj)
 
     async def run(self):
         while self.alive:
@@ -57,13 +78,26 @@ class Client:
                 elif self.live is not None:
                     m, self.live = self.live, None
                 else:
-                    await sleep_ms(20)
+                    self.ev.clear()
+                    await self.ev.wait()
                     continue
                 self.w.write(frame(1, m))
                 await self.w.drain()
                 await sleep_ms(0)
+            except MemoryError:                 # heap too full right now: free what we can and try this frame again
+                gc.collect()
+                self.fails += 1
+                if self.fails > 30:
+                    self.alive = False
+                else:
+                    self.out.insert(0, m)
+                    await sleep_ms(100)
             except Exception:
                 self.alive = False
+        try:
+            self.w.close()          # a dropped (too slow / broken) phone: free its socket so the reader task ends too
+        except Exception:
+            pass
 
 
 class Server:
@@ -83,8 +117,9 @@ class Server:
                 continue
             if live:
                 c.live = m
+                c.ev.set()
             else:
-                c.out.append(m)
+                c.push(m)
 
     # ---- HTTP ----
     async def reply(self, w, code, ctype, body=b'', extra=''):
@@ -105,6 +140,8 @@ class Server:
             if len(parts) < 2:
                 return
             method, path = parts[0], parts[1]
+            if MP:
+                print('[http]', method, path)       # visible on the serial console: shows what the phones ask for
             hdr = {}
             while True:
                 l = await r.readline()
@@ -124,7 +161,10 @@ class Server:
                 body = await r.readexactly(n)
             await self.route(method, path, hdr, body, w)
         except Exception as e:
-            if not MP:
+            if MP:
+                import sys
+                sys.print_exception(e)          # never silent: a request that fails on the board must show why
+            else:
                 print('http error:', repr(e))
         finally:
             try:
@@ -137,8 +177,13 @@ class Server:
         q = ''
         if '?' in path:
             path, q = path.split('?', 1)
-        if path in ('/', '/index.html') and method == 'GET':
+        pg = self.app.page_for(path) if method == 'GET' else None     # v2 pages: /cal, first-setup lock (sec.py)
+        if pg:
+            await self.file(w, self.app.www + '/' + pg, 'text/html; charset=utf-8')
+        elif path in ('/', '/index.html') and method == 'GET':
             await self.file(w, self.app.www + '/index.html', 'text/html; charset=utf-8')
+        elif path.startswith('/api/') and path != '/api/ping' and self.app.locked():
+            await self.reply(w, '403 Forbidden', 'text/plain', 'Set a new Wi-Fi password first (open http://192.168.4.1/)')
         elif path == '/api/export' and method == 'GET':
             w.write(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n'
                     b'Content-Disposition: attachment; filename="16-channel-servo-tester-backup.json"\r\n\r\n')
@@ -177,28 +222,39 @@ class Server:
                     break
                 w.write(b)
                 await w.drain()
+            if MP:
+                print('[http] sent', path)
         finally:
             f.close()
 
     # ---- WebSocket ----
     async def ws(self, r, w, hdr):
+        self.clients = [c for c in self.clients if c.alive]
+        if len(self.clients) >= MAX_CLIENTS:        # room full: forget phones that went silent (walked away, slept)
+            now = ticks_ms()
+            for c in self.clients:
+                if ticks_diff(now, c.seen) > IDLE_MS:
+                    c.alive = False
+                    c.ev.set()                      # its sender task wakes, sees alive=False and closes the socket
+            self.clients = [c for c in self.clients if c.alive]
+        if len(self.clients) >= MAX_CLIENTS:
+            await self.reply(w, '503 Service Unavailable', 'text/plain',
+                             'Too many phones connected (max %d). Close the app on another phone and try again.' % MAX_CLIENTS)
+            return
         key = hdr.get('sec-websocket-key', '')
         acc = binascii.b2a_base64(hashlib.sha1((key + GUID).encode()).digest()).strip().decode()
         w.write(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
                  'Sec-WebSocket-Accept: %s\r\n\r\n' % acc).encode())
         await w.drain()
-        if len(self.clients) >= 6:
-            self.clients = [c for c in self.clients if c.alive]
-            if len(self.clients) >= 6:
-                self.clients[0].alive = False
-                self.clients.pop(0)
         cl = Client(w)
         self.clients.append(cl)
         task = asyncio.create_task(cl.run())
+        self.app.client_joined()
         try:
             await self.app.hello(cl)
             while cl.alive:
                 op, data = await read_frame(r)
+                cl.seen = ticks_ms()
                 if op == 8:
                     break
                 if op == 9:
@@ -208,9 +264,14 @@ class Server:
                         msg = json.loads(data)
                     except ValueError:
                         continue
+                    if not self.app.screen(cl, msg):    # sec.py: shape, numbers, password rules
+                        continue
                     await self.app.on_msg(cl, msg)
         except Exception as e:
-            if not MP:
+            if MP:
+                import sys
+                sys.print_exception(e)          # a failing handshake / hello must never be silent on the board
+            else:
                 print('ws closed:', repr(e))
         finally:
             cl.alive = False
@@ -227,11 +288,14 @@ async def dns_server(ip='192.168.4.1'):
     s.setblocking(False)
     s.bind(('0.0.0.0', 53))
     ipb = bytes(int(x) for x in ip.split('.'))
+    busy = 0                # after a query, poll fast for a while (a phone sends several); otherwise sleep longer
     while True:
         try:
             data, addr = s.recvfrom(256)
+            busy = 50
         except OSError:
-            await sleep_ms(40)
+            await sleep_ms(30 if busy else 250)
+            busy = max(0, busy - 1)
             continue
         try:
             i = 12

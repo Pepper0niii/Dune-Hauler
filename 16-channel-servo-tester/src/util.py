@@ -27,5 +27,17 @@ async def sleep_ms(n):
     await asyncio.sleep(n / 1000)
 
 
+async def wait_ms(ev, ms):
+    """Wait until the Event is set or `ms` pass. Returns True if it was set. No polling: the task just sleeps."""
+    try:
+        if MP:
+            await asyncio.wait_for_ms(ev.wait(), ms)
+        else:
+            await asyncio.wait_for(ev.wait(), ms / 1000)
+        return True
+    except Exception:
+        return False
+
+
 def clamp(x, lo, hi):
     return lo if x < lo else hi if x > hi else x

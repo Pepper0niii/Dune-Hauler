@@ -1,28 +1,47 @@
-# 16 Channel Servo Tester - application logic (state, persistence, message handlers).
+# 16 Channel Servo Tester - application core: state, WebSocket message handlers (m_*), add-ons, persistence.
+# Design: handlers change state and then only ANNOUNCE it on the hub (hub.emit('ch', [3]) ...). Saving, telling the
+# phones, profile status, the engine wake-up and the LED are subscribers wired once in wire(); see hub.py.
 import json, gc, os
 from util import MP, asyncio, sleep_ms, ticks_ms, ticks_diff
 from engine import (Engine, NCH, DEFAULT_SETTINGS, SETTINGS_SCHEMA, BUILTIN_PRESETS, new_channel, clean, CH_SCHEMA)
+from hub import Hub
+from profiles import ProfileMixin
+from guard import GuardMixin
+from led import LedMixin
+from chmsg import ChannelMixin
+from calib import CalibMixin
+from sec import SecMixin
+import limits
 from store import Store
 from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '1.1.0'
+VERSION = '2.0.0'
 IP = '192.168.4.1'
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
 HW_KEYS = ('addr', 'sda', 'scl', 'i2cf', 'oe')
-WIFI_KEYS = ('pw', 'open', 'wch', 'hide')
+WIFI_KEYS = ('pw', 'wch', 'hide')
 
 
 def nm(x):
     return str(x).strip()[:24]
 
 
-class App:
-    def __init__(self, hw, root, www, port=80, captive=True):
+class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin):
+    def __init__(self, hw, root, www, port=80, captive=True, safe=False, crash=''):
         self.hw = hw
         self.www = www
         self.captive = captive
+        self.safe = safe                  # safe mode: the board crashed repeatedly at start-up (see main.py)
+        self.crash = crash                # text of the last crash, shown in the page
+        self.name = NAME
+        self.t0 = ticks_ms()
+        self.logs = []
+        self.wifi_n = 0
+        self.last_mark = 0
+        self.last_client = self.last_act = ticks_ms()
+        self.rc = hw.reset_cause() if hasattr(hw, 'reset_cause') else ''
         self.store = Store(root)
         self.s = dict(DEFAULT_SETTINGS)
         self.s.update(clean(self.store.load('settings', {}), SETTINGS_SCHEMA))
@@ -32,22 +51,98 @@ class App:
         self.seqs = self.store.load('seqs', {})
         self.presets = self.store.load('presets', {})
         self.seeded = self.store.load('seeded', [])
+        for n in self.store.restored:
+            self.log('%s.json was damaged: restored from its backup copy' % n)
         for n, f in (('settings', lambda: self.s), ('channels', lambda: self.ch), ('profiles', lambda: self.profiles),
                      ('scenes', lambda: self.scenes), ('seqs', lambda: self.seqs), ('presets', lambda: self.presets),
                      ('seeded', lambda: self.seeded)):
             self.store.register(n, f)
+        for n in self.store.restored:     # rewrite a damaged main file from the restored copy straight away
+            self.store.mark(n)
+        self.store.flush()
         self.addons = {}
-        self.scan_addons()
+        try:
+            self.scan_addons()
+        except Exception as e:
+            self.log('add-on scan failed: %r' % e)
         self.drv = PCA9685(None)
         self.eng = Engine(self.drv, self.s, self.ch)
         self.eng.oe_hook = lambda on: self.hw.oe(self.s['oe'], on)
         self.srv = Server(self, port)
         self.seq = {'name': '', 'step': 0, 'playing': False}
         self.seq_task = None
-        self.last_mark = 0
-        self.last_client = ticks_ms()
-        self.t0 = ticks_ms()
-        self.boot_state()
+        self.wake = asyncio.Event()       # wakes the engine loop (it sleeps completely while nothing moves)
+        self.led_ev = asyncio.Event()     # wakes the LED loop
+        self.hub = Hub(self.log)
+        self.wire()
+        try:
+            self.boot_state()
+        except Exception as e:
+            self.log('boot state failed: %r - outputs left off' % e)
+            self.all_off()
+        if safe:
+            self.log('SAFE MODE: repeated crashes at start-up, boot profile skipped. Last: ' + crash)
+        self.log('boot (%s) v%s' % (self.rc or 'start', VERSION))
+
+    # ---------- the web: everything that reacts to a change is subscribed here, once ----------
+    def wire(self):
+        on = self.hub.on
+        on('val ch ens full', self.s_chan)
+        on('set', self.s_set)
+        on('master', self.s_master)
+        on('ch', self.s_ch)
+        on('ens', self.s_ens)
+        on('drv', self.s_drv)
+        on('lists', self.s_lists)
+        on('full', self.s_full)
+        on('prof', self.s_prof)
+        on('ens set master drv clients full', self.led_refresh)
+
+    def s_chan(self, _=None):             # channel values / config changed: re-drive outputs, remember, count as activity
+        self.eng.dirty = True
+        self.wake.set()
+        self.store.mark('channels')
+        self.last_mark = self.last_act = ticks_ms()
+
+    def s_set(self, rb=False):            # settings changed: save at once, tell everyone
+        self.eng.dirty = True
+        self.wake.set()
+        self.save_now('settings')
+        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': bool(rb)})
+        if self.s['act']:
+            self.hub.emit('prof')
+
+    def s_drv(self, _=None):
+        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+
+    def s_master(self, _=None):
+        self.eng.dirty = True
+        self.wake.set()
+        self.store.mark('settings')
+        self.last_mark = ticks_ms()
+        self.bc({'t': 'master', 'on': self.eng.master})
+
+    def s_ch(self, ids=None):
+        if ids is not None and len(ids) == 1:
+            self.bc({'t': 'ch', 'i': ids[0], 'c': self.ch[ids[0]]})
+        else:
+            self.send_ch()
+        if self.s['act']:
+            self.hub.emit('prof')         # which channels now differ from the loaded profile
+
+    def s_ens(self, _=None):
+        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
+
+    def s_lists(self, _=None):
+        self.bc(self.lists())
+
+    def s_full(self, _=None):
+        self.send_ch()
+        self.bc(self.full(True))
+        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
+
+    def s_prof(self, _=None):
+        self.bc(self.prof_status())
 
     # ---------- add-ons: each is a folder  www/addons/<id>/  holding addon.json (+ page.html) ----------
     # addon.json: {"title", "desc", "ver", "profile": "<name>", "profile_data": {...}}.  Deleting the folder removes
@@ -108,14 +203,20 @@ class App:
             if self.s['bootp'] == pn:
                 self.s['bootp'], self.s['boot'] = '', 'off'
                 self.store.mark('settings')
+            if self.s['act'] == pn:
+                self.s['act'] = ''
+                self.store.remove('undo')
+                self.store.mark('settings')
             self.store.mark('profiles')
         if pn in self.seeded:
             self.seeded.remove(pn)
             self.store.mark('seeded')
         del self.addons[aid]
         self.store.flush()
-        self.bc(self.lists())
-        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+        self.hub.emit('lists')
+        self.hub.emit('set', False)
+        self.hub.emit('prof')
+        self.log('add-on "%s" deleted' % a['title'])
         self.toast(None, '%s deleted' % a['title'])
 
     # ---------- load / boot ----------
@@ -125,21 +226,27 @@ class App:
             src = raw[i] if isinstance(raw, list) and i < len(raw) and isinstance(raw[i], dict) else {}
             c = new_channel(src.get('m', 'servo') if src.get('m') in ('servo', 'pwm', 'raw', 'dig') else 'servo')
             c.update(clean(src, CH_SCHEMA))
+            for k in limits.ALL:
+                if k in src:
+                    c[k] = src[k]
             c['en'] = bool(src.get('en', False))
             try:
                 c['v'] = float(src.get('v', c['c']))
             except (TypeError, ValueError):
                 c['v'] = c['c']
-            if c['mn'] >= c['mx']:
-                c = new_channel(c['m'])
-            c['v'] = max(c['mn'], min(c['mx'], c['v']))
+            err = limits.repair(c)             # stored limits must obey the rule, else this channel goes to defaults
+            if err:
+                self.log('CH%d: saved limits were invalid (%s) - reset to defaults' % (i + 1, err))
             out.append(c)
         return out
 
     def boot_state(self):
-        b = self.s['boot']
+        b = 'off' if self.safe else self.s['boot']
         if b == 'profile' and self.s['bootp'] in self.profiles:
+            if not self.s['act']:
+                self.keep_undo()          # remember what was there before the boot profile took over
             self.apply_profile(self.s['bootp'])
+            self.s['act'] = self.s['bootp']
         elif b != 'restore':
             for c in self.ch:
                 c['en'] = False
@@ -161,10 +268,6 @@ class App:
             self.drv.present = False
 
     # ---------- state helpers ----------
-    def mark(self, name='channels'):
-        self.store.mark(name)
-        self.last_mark = ticks_ms()
-
     def save_now(self, name):
         self.store.mark(name)
         self.store.flush()
@@ -176,31 +279,33 @@ class App:
 
     def sysinfo(self):
         return {'t': 'sys', 'up': ticks_diff(ticks_ms(), self.t0) // 1000, 'mem': self.hw.mem(),
-                'cl': len([c for c in self.srv.clients if c.alive]), 'fs': self.store.free_kb(), 'ip': IP}
+                'mm': self.min_mem if self.min_mem < (1 << 29) else 0, 'cl': self.n_clients(),
+                'fs': self.store.free_kb(), 'ip': IP, 'led': self.led_name,
+                'wl': self.wifi_n if hasattr(self.hw, 'stations') else -1, 'rc': self.rc, 'safe': self.safe,
+                'cr': self.crash}
 
     def lists(self):
         return {'t': 'lists', 'scenes': {n: sorted(int(k) for k in sc) for n, sc in self.scenes.items()},
                 'seqs': self.seqs, 'profs': sorted(self.profiles), 'bootp': self.s['bootp'], 'boot': self.s['boot'],
                 'presets': {'b': BUILTIN_PRESETS, 'u': self.presets}, 'addons': list(self.addons.values())}
 
-    def full(self):
-        return {'t': 'full', 'name': NAME, 'ver': VERSION, 's': self.s, 'c': self.ch,
-                'cur': [round(x, 1) for x in self.eng.cur], 'master': self.eng.master, 'drv': self.drv_status(),
-                'ip': IP}
-
-    def seqmsg(self):
-        d = dict(self.seq)
-        d['t'] = 'seq'
+    def full(self, slim=False):
+        d = {'t': 'full', 'name': NAME, 'ver': VERSION, 's': self.s, 'cur': [round(x, 1) for x in self.eng.cur],
+             'master': self.eng.master, 'drv': self.drv_status(), 'ip': IP, 'safe': self.safe}
+        if not slim:
+            d['c'] = self.ch
         return d
+
+    def send_ch(self, cl=None):
+        for o in (0, 4, 8, 12):
+            m = {'t': 'cpart', 'o': o, 'c': self.ch[o:o + 4]}
+            if cl:
+                cl.send(m)
+            else:
+                self.bc(m)
 
     def bc(self, obj, skip=None):
         self.srv.broadcast(obj, skip=skip)
-
-    def bc_ch(self, ids=None):
-        if ids is not None and len(ids) == 1:
-            self.bc({'t': 'ch', 'i': ids[0], 'c': self.ch[ids[0]]})
-        else:
-            self.bc({'t': 'chs', 'c': self.ch})
 
     def toast(self, cl, msg, kind='ok'):
         m = {'t': 'toast', 'm': msg, 'k': kind}
@@ -210,18 +315,25 @@ class App:
             self.bc(m)
 
     # ---------- server callbacks ----------
-    async def hello(self, cl):
-        cl.send(self.full())
+    def hello_msgs(self, cl):
+        gc.collect()
+        self.send_ch(cl)
+        cl.send(self.full(True))
         cl.send(self.lists())
+        cl.send(self.prof_status())
+
+    async def hello(self, cl):
+        self.hello_msgs(cl)
         cl.send(self.seqmsg())
         cl.send(self.sysinfo())
-
-    def client_left(self):
-        self.last_client = ticks_ms()
+        cl.send({'t': 'logs', 'l': self.logs})
 
     async def on_msg(self, cl, m):
-        h = getattr(self, 'm_' + str(m.get('t', '')), None)
+        t = str(m.get('t', ''))
+        h = getattr(self, 'm_' + t, None)
         if h is None:
+            return
+        if not self.allow(cl, t):          # sec.py: first-setup lock and per-phone rate limit (E-STOP always passes)
             return
         try:
             h(cl, m)
@@ -243,93 +355,15 @@ class App:
 
     # ---------- channel control ----------
     def m_hello(self, cl, m):
-        cl.send(self.full())
-        cl.send(self.lists())
+        self.hello_msgs(cl)
 
     def m_ping(self, cl, m):
         pass
 
-    def m_set(self, cl, m):
-        i = int(m['i'])
-        if 0 <= i < NCH:
-            self.eng.set_value(i, m['v'])
-            self.mark()
-
-    def m_setp(self, cl, m):
-        for i in self.ids(m):
-            self.eng.set_pos(i, m['p'], False)
-        self.mark()
-
-    def m_en(self, cl, m):
-        self.eng.set_en(self.ids(m), m.get('on', False))
-        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
-        self.mark()
-
-    def m_center(self, cl, m):
-        self.eng.center(self.ids(m))
-        self.mark()
-
-    def m_cfg(self, cl, m):
-        i = int(m['i'])
-        if 0 <= i < NCH:
-            self.eng.cfg(i, m.get('d', {}))
-            self.bc_ch([i])
-            self.mark()
-
-    def m_cfgm(self, cl, m):
-        ids = self.ids(m)
-        for i in ids:
-            self.eng.cfg(i, m.get('d', {}))
-        self.bc_ch(ids)
-        self.mark()
-
-    def m_reset_ch(self, cl, m):
-        for i in self.ids(m):
-            self.ch[i].clear()
-            self.ch[i].update(new_channel())
-            self.eng.cur[i] = 1500.0
-        self.eng.last = [None] * NCH
-        self.bc_ch()
-        self.mark()
-
-    def m_sweep(self, cl, m):
-        self.eng.sweep(self.ids(m), m.get('on', False), m.get('d'), float(m.get('stag', 0)))
-        self.bc_ch()
-        self.mark()
-
-    def m_master(self, cl, m):
-        self.eng.set_master(m.get('on', True))
-        self.bc({'t': 'master', 'on': self.eng.master})
-        self.mark('settings')
-
-    def m_estop(self, cl, m):
-        self.stop_seq()
-        self.eng.estop()
-        self.bc_ch()
-        self.bc({'t': 'ens', 'e': [0] * NCH})
-        self.toast(None, 'EMERGENCY STOP - all outputs off', 'err')
-        self.mark()
-
-    def m_esccal(self, cl, m):
-        i = int(m['i'])
-        if 0 <= i < NCH:
-            asyncio.create_task(self.esccal(i))
-
-    async def esccal(self, i):
-        c = self.ch[i]
-        self.eng.set_en([i], True)
-        self.eng.set_value(i, c['mx'], False)
-        self.bc({'t': 'ens', 'e': [1 if x['en'] else 0 for x in self.ch]})
-        self.toast(None, 'ESC calibration: sending MAX. Power the ESC now (4 s)', 'warn')
-        await asyncio.sleep(4)
-        self.eng.set_value(i, c['mn'], False)
-        self.toast(None, 'ESC calibration: sending MIN (4 s)', 'warn')
-        await asyncio.sleep(4)
-        self.toast(None, 'ESC calibration finished', 'ok')
-
     # ---------- driver / settings ----------
     def m_drv(self, cl, m):
         d = clean(m.get('d', {}), SETTINGS_SCHEMA)
+        d.pop('act', None)          # which profile is loaded is only changed by the profile messages
         if not d:
             return
         s = self.s
@@ -338,9 +372,7 @@ class App:
         timing = 'freq' in d or 'osc' in d
         if timing:
             self.eng.recalc()
-        if any(k in d and d[k] != old[k] for k in HW_KEYS):
-            self.hw_init()
-        elif any(k in d and d[k] != old[k] for k in CHIP_KEYS):
+        if any(k in d and d[k] != old[k] for k in HW_KEYS) or any(k in d and d[k] != old[k] for k in CHIP_KEYS):
             self.hw_init()
         elif timing and self.drv.present:
             try:
@@ -348,19 +380,16 @@ class App:
                 self.eng.write_all()
             except OSError:
                 self.drv.present = False
-        rb = any(k in d and d[k] != old[k] for k in WIFI_KEYS)
         if 'bootp' in d or 'boot' in d:
-            self.bc(self.lists())
-        self.bc({'t': 's', 's': s, 'drv': self.drv_status(), 'rb': rb})
-        self.mark('settings')
-        self.save_now('settings')
+            self.hub.emit('lists')
+        self.hub.emit('set', any(k in d and d[k] != old[k] for k in WIFI_KEYS))
 
     def m_sleep(self, cl, m):
         if self.drv.present:
             self.drv.sleep(m.get('on', False))
             if not m.get('on', False):
                 self.eng.write_all()
-        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+        self.hub.emit('drv')
 
     def m_swrst(self, cl, m):
         try:
@@ -368,12 +397,12 @@ class App:
         except OSError:
             pass
         self.hw_init()
-        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+        self.hub.emit('drv')
         self.toast(cl, 'Software reset sent, driver re-initialised')
 
     def m_reinit(self, cl, m):
         self.hw_init()
-        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
+        self.hub.emit('drv')
         self.toast(cl, 'PCA9685 found' if self.drv.present else 'PCA9685 not found', 'ok' if self.drv.present else 'err')
 
     def m_scan(self, cl, m):
@@ -384,6 +413,7 @@ class App:
         cl.send(self.sysinfo())
 
     def m_reboot(self, cl, m):
+        self.hub.flush()
         self.store.flush()
         self.toast(None, 'Rebooting...', 'warn')
         asyncio.create_task(self.reboot_soon())
@@ -396,163 +426,6 @@ class App:
         self.store.wipe()
         self.toast(None, 'Factory reset - rebooting...', 'warn')
         asyncio.create_task(self.reboot_soon())
-
-    # ---------- scenes / sequences ----------
-    def m_scene_save(self, cl, m):
-        n = nm(m.get('name', ''))
-        if not n:
-            return self.toast(cl, 'Give the scene a name', 'err')
-        ids = self.ids(m) or None
-        self.scenes[n] = self.eng.snapshot(ids)
-        self.save_now('scenes')
-        self.bc(self.lists())
-        self.toast(cl, 'Scene "%s" saved' % n)
-
-    def m_scene_load(self, cl, m):
-        sc = self.scenes.get(m.get('name'))
-        if sc is None:
-            return self.toast(cl, 'Scene not found', 'err')
-        self.eng.apply_scene(sc, float(m.get('tr', 0) or 0))
-        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
-        self.mark()
-
-    def m_scene_del(self, cl, m):
-        if self.scenes.pop(m.get('name'), None) is not None:
-            self.save_now('scenes')
-            self.bc(self.lists())
-
-    def m_seq_save(self, cl, m):
-        n = nm(m.get('name', ''))
-        steps = []
-        for st in m.get('steps', [])[:64]:
-            steps.append({'s': str(st.get('s', ''))[:24], 't': round(max(0.0, float(st.get('t', 0))), 2),
-                          'h': round(max(0.0, float(st.get('h', 1))), 2)})
-        if not n or not steps:
-            return self.toast(cl, 'Name and at least one step needed', 'err')
-        self.seqs[n] = {'steps': steps, 'loop': bool(m.get('loop', False))}
-        self.save_now('seqs')
-        self.bc(self.lists())
-        self.toast(cl, 'Sequence "%s" saved' % n)
-
-    def m_seq_del(self, cl, m):
-        if self.seqs.pop(m.get('name'), None) is not None:
-            self.save_now('seqs')
-            self.bc(self.lists())
-
-    def m_seq_play(self, cl, m):
-        n = m.get('name')
-        if n in self.seqs:
-            self.stop_seq()
-            self.seq_task = asyncio.create_task(self.run_seq(n))
-
-    def m_seq_stop(self, cl, m):
-        self.stop_seq()
-
-    def stop_seq(self):
-        if self.seq_task:
-            try:
-                self.seq_task.cancel()
-            except Exception:
-                pass
-            self.seq_task = None
-        if self.seq['playing']:
-            self.seq['playing'] = False
-            self.bc(self.seqmsg())
-
-    async def run_seq(self, name):
-        seq = self.seqs[name]
-        self.seq.update(name=name, step=0, playing=True)
-        try:
-            while True:
-                for k, st in enumerate(seq['steps']):
-                    sc = self.scenes.get(st['s'])
-                    self.seq['step'] = k
-                    self.bc(self.seqmsg())
-                    if sc:
-                        self.eng.apply_scene(sc, st['t'])
-                        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
-                    await asyncio.sleep(max(0.05, st['t'] + st['h']))
-                if not seq.get('loop'):
-                    break
-        except asyncio.CancelledError:
-            pass
-        finally:
-            self.seq['playing'] = False
-            self.bc(self.seqmsg())
-
-    # ---------- profiles / presets ----------
-    def apply_profile(self, name):
-        self.eng.apply_profile(self.profiles[name])
-
-    def m_prof_save(self, cl, m):
-        n = nm(m.get('name', ''))
-        if not n:
-            return self.toast(cl, 'Give the profile a name', 'err')
-        self.profiles[n] = self.eng.profile_snapshot()
-        self.save_now('profiles')
-        self.bc(self.lists())
-        self.toast(cl, 'Profile "%s" saved' % n)
-
-    def m_prof_load(self, cl, m):
-        n = m.get('name')
-        if n not in self.profiles:
-            return self.toast(cl, 'Profile not found', 'err')
-        self.apply_profile(n)
-        self.hw_init()
-        self.bc(self.full())
-        self.bc({'t': 'ens', 'e': [1 if c['en'] else 0 for c in self.ch]})
-        self.mark()
-        self.mark('settings')
-        self.toast(None, 'Profile "%s" loaded' % n)
-
-    def m_prof_del(self, cl, m):
-        n = m.get('name')
-        if self.profiles.pop(n, None) is not None:
-            if self.s['bootp'] == n:
-                self.s['bootp'] = ''
-                self.s['boot'] = 'off'
-                self.save_now('settings')
-            self.save_now('profiles')
-            self.bc(self.lists())
-
-    def m_prof_boot(self, cl, m):
-        n = m.get('name') or ''
-        if n and n in self.profiles:
-            self.s['boot'], self.s['bootp'] = 'profile', n
-        else:
-            self.s['boot'], self.s['bootp'] = 'off', ''
-        self.save_now('settings')
-        self.bc(self.lists())
-        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
-
-    def m_preset_save(self, cl, m):
-        n = nm(m.get('name', ''))
-        i = int(m.get('i', 0))
-        if not n or not 0 <= i < NCH:
-            return self.toast(cl, 'Give the preset a name', 'err')
-        self.presets[n] = self.eng.preset_from(i)
-        self.save_now('presets')
-        self.bc(self.lists())
-        self.toast(cl, 'Preset "%s" saved' % n)
-
-    def m_preset_apply(self, cl, m):
-        n = m.get('name')
-        p = self.presets.get(n) or BUILTIN_PRESETS.get(n)
-        if not p:
-            return self.toast(cl, 'Preset not found', 'err')
-        ids = self.ids(m)
-        self.eng.apply_preset(ids, p)
-        for i in ids:
-            self.ch[i]['pr'] = n[:24]
-        if m.get('freq') and p.get('f'):
-            self.m_drv(cl, {'d': {'freq': p['f']}})
-        self.bc_ch()
-        self.mark()
-
-    def m_preset_del(self, cl, m):
-        if self.presets.pop(m.get('name'), None) is not None:
-            self.save_now('presets')
-            self.bc(self.lists())
 
     # ---------- backup / restore ----------
     async def export(self, w):
@@ -596,64 +469,48 @@ class App:
                 return False, 'unknown part'
         except Exception as e:
             return False, repr(e)
-        self.bc(self.full())
-        self.bc(self.lists())
+        self.log('imported ' + part)
+        self.hub.emit('full')
+        self.hub.emit('lists')
+        self.hub.emit('prof')
         return True, 'imported ' + part
 
-    # ---------- background tasks ----------
+    # ---------- background tasks (each sleeps until needed; none of them polls) ----------
     async def engine_loop(self):
+        live_t = 0
         while True:
+            busy = False
             try:
-                self.eng.tick()
+                busy = self.eng.tick()
+                if self.eng.changed:
+                    if not self.srv.clients:
+                        self.eng.changed = False
+                    else:
+                        now = ticks_ms()
+                        if ticks_diff(now, live_t) >= 66:        # live positions to the phones, at most 15 per second
+                            self.eng.changed = False
+                            live_t = now
+                            self.srv.broadcast(json.dumps({'t': 'live', 'c': [round(x, 1) for x in self.eng.cur]}).encode(),
+                                               live=True)
             except Exception as e:
                 print('engine:', repr(e))
-            await sleep_ms(20)
-
-    async def live_loop(self):
-        while True:
-            await sleep_ms(66)
-            if self.eng.changed:
-                self.eng.changed = False
-                if self.srv.clients:
-                    self.srv.broadcast(json.dumps({'t': 'live', 'c': [round(x, 1) for x in self.eng.cur]}).encode(),
-                                       live=True)
-
-    async def house_loop(self):
-        n = 0
-        while True:
-            await sleep_ms(1000)
-            n += 1
-            try:
-                if self.store.dirty and ticks_diff(ticks_ms(), self.last_mark) > 1500:
-                    self.store.flush()
-                live = [c for c in self.srv.clients if c.alive]
-                if live:
-                    self.last_client = ticks_ms()
-                elif (self.s['fs'] and any(c['en'] for c in self.ch)
-                      and ticks_diff(ticks_ms(), self.last_client) > self.s['fs'] * 1000):
-                    print('failsafe: no client, outputs off')
-                    self.eng.estop()
-                    self.mark()
-                if not self.drv.present and n % 3 == 0 and self.drv.i2c is not None:
-                    if self.drv.probe():
-                        self.hw_init()
-                        self.bc({'t': 's', 's': self.s, 'drv': self.drv_status(), 'rb': False})
-                if n % 5 == 0 and live:
-                    self.bc(self.sysinfo())
-                if n % 5 == 0:
-                    gc.collect()
-            except Exception as e:
-                print('house:', repr(e))
+            if busy or self.eng.changed:
+                await sleep_ms(20)
+            else:
+                self.wake.clear()
+                await self.wake.wait()                           # idle: no work at all until the hub wakes us
+                self.eng.t_last = ticks_ms() - 20                # first step after a rest is one normal step long
 
     async def main(self):
+        for fn in (self.hub.run, self.led_loop, self.engine_loop, self.house_loop, self.button_task):
+            asyncio.create_task(self.keep(fn))
         self.hw.wifi(self.s, NAME)
         self.hw_init()
         await self.srv.start()
-        asyncio.create_task(self.engine_loop())
-        asyncio.create_task(self.live_loop())
-        asyncio.create_task(self.house_loop())
+        self.booted = True
+        self.led_refresh()
         if self.captive:
-            asyncio.create_task(dns_server(IP))
-        print('%s v%s ready - Wi-Fi "%s" -> http://%s/' % (NAME, VERSION, NAME, IP))
-        while True:
-            await sleep_ms(1000)
+            asyncio.create_task(self.keep(lambda: dns_server(IP)))
+        gc.collect()
+        print('%s v%s ready - Wi-Fi "%s" -> http://%s/ (free RAM %d KB)' % (NAME, VERSION, NAME, IP, self.hw.mem() // 1024))
+        await asyncio.Event().wait()

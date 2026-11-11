@@ -18,6 +18,29 @@ of the output is harmless.
 **"Python ... is not installed"** or `python` is not recognised
 Install Python 3.9+ from python.org and tick **Add python.exe to PATH**. Open a *new* PowerShell window afterwards.
 
+**`start.ps1` (or another script) says BOARD NOT FOUND**
+No ESP32 USB port is visible. Use a **data** USB cable (charge-only cables are common), plug straight into the PC,
+and install the USB driver if Windows shows no COM port at all (see below).
+
+**It says DRIVER NOT FOUND**
+Windows sees a USB device but has no driver for it (yellow "!" in Device Manager). Install the driver for the chip next
+to the board's USB socket: Silicon Labs **CP210x** (silabs.com, "USB to UART bridge VCP drivers") or WCH **CH340 /
+CH9102** (wch-ic.com, CH341SER). Unplug and replug the board, run the command again.
+
+**It says PORT BUSY**
+Another program has the COM port open: close Thonny, the Arduino IDE, PuTTY, any serial monitor or an open
+`repl.ps1` window, then run the command again.
+
+**It says BOARD NOT RESPONDING or "The board does not answer after flashing"**
+Press **EN** (reset) on the board once, wait 3 seconds, run the command again. Check the cable is firmly in.
+
+**`start.ps1` says the board "did not answer as MicroPython"**
+The app on the board was busy. Press **EN** once and run it again. Only if this is a **brand-new** board (never set
+up) run `tools\start.ps1 -Flash`: that installs MicroPython and erases the board, so it is never done automatically.
+
+**`deploy.ps1` says COMPILE FAILED**
+A Python file has a syntax error (shown above the message). Nothing was copied, the board keeps the old version.
+
 **No COM port appears when the board is plugged in** (nothing new in `tools\ports.ps1`, Device Manager shows nothing)
 1. Try another USB **data** cable. Charge-only cables are very common.
 2. Plug straight into the PC, not into a hub.
@@ -51,7 +74,7 @@ and put it in a `firmware` folder in the repo; `flash.ps1` uses it if it is alre
 - Check MicroPython is on the board: run `tools\repl.ps1`; you should see a `>>>` prompt (press Ctrl+C if it is
   busy; Ctrl+] exits).
 
-**"N file(s) failed to copy"**
+**"COPY FAILED" / "N file(s) failed to copy"**
 Same causes as above. Run `deploy.ps1` again; it is safe to repeat.
 
 **The board keeps restarting after deploy**
@@ -65,8 +88,26 @@ Open `tools\repl.ps1` and press Ctrl+C then Ctrl+D to see the error message the 
 - You may have changed the name or made it *hidden* in the Driver tab. Re-flashing (see "Starting over") restores defaults.
 
 **It asks for a password and `servotester` does not work**
-Either you changed it in the Driver tab, or it was shorter than 8 characters (the board then falls back to
-`servotester`). If it is lost, [start over](#starting-over).
+You (or someone) already did the first setup and chose a new password. Forgot it? Switch the board off and on, then
+**hold the BOOT button for 5 seconds** within the first 10 seconds after power-up. The password goes back to
+`servotester` and the first-setup page comes back. (Your channels, limits and profiles are kept.)
+
+**Every page shows "First setup" / I cannot switch anything on**
+The board is locked until a new Wi-Fi password is chosen (10 to 63 plain characters, typed twice, not
+`servotester`). Only E-STOP and "OUTPUT off" work until then. This also happens after *Factory reset* and after the
+BOOT-button password reset. Backup export / import are refused while locked.
+
+**"Too many phones connected (max 3)" / the page will not connect on a 4th device**
+The board serves at most 3 phones at once. Close the page on another phone. A phone that went to sleep is dropped
+after about 20 seconds without a sign of life when someone else needs its place.
+
+**"Too many commands - slow down"**
+A phone sent more than about 30 commands per second (for example a stuck script). The extra commands are dropped;
+normal use never hits this. E-STOP is never limited.
+
+**The password is refused in the Driver tab**
+Same rules as the first setup: at least 10 characters, plain letters / digits / symbols, not `servotester`. There is
+no "open network" option any more: the hotspot is always WPA2.
 
 **Connected, but the page does not open**
 - Go to exactly `http://192.168.4.1/` (type `http://`; some browsers search instead).
@@ -77,6 +118,15 @@ Either you changed it in the Driver tab, or it was shorter than 8 characters (th
 **The page opens but values do not change / "disconnected" banner**
 The live connection (WebSocket) dropped. Reload the page. Keep the phone close; if the board resets while servos move,
 see the power section below.
+
+**Read the blue D2 LED first.** Slow blink: no device has joined the hotspot yet (join "16 Channel Servo Tester").
+Double blink: your device joined Wi-Fi but the page is not open (open http://192.168.4.1/, and turn mobile data off
+or use "stay connected" if the phone keeps leaving). Solid: the board is fine. Triple fast blink: the page works but
+the PCA9685 is not found (check power, SDA/SCL, address on the Driver tab).
+
+**Computer with two Wi-Fi adapters:** Windows may drop the board's hotspot because it has no internet. If the LED shows
+a slow blink while your computer says "connected", reconnect the adapter to the board's network and keep
+"Connect automatically" on. Opening the page again after a reset also fixes a stalled web server.
 
 ## PCA9685 and servos
 
@@ -112,9 +162,20 @@ and enter them; or work in µs.
 ## Starting over
 
 - **Soft reset of the app's data:** *Driver > Factory reset* (download a backup in *Profiles* first).
-- **Full reset (lost password, board misbehaving):** run `tools\flash.ps1` (erases everything, installs MicroPython),
-  then `tools\deploy.ps1`.
+- **Lost Wi-Fi password:** hold **BOOT** for 5 seconds right after power-up (see above). Nothing else is erased.
+- **Full reset (board misbehaving):** run `tools\flash.ps1` (erases everything, installs MicroPython),
+  then `tools\start.ps1`.
 - **Just reload the program after editing it:** `tools\deploy.ps1`.
 
 Still stuck? Note what the PowerShell window said and what the Driver tab shows, and ask whoever shared the project, or
 open the REPL (`tools\repl.ps1`) and copy the error text.
+
+## The board keeps restarting / the LED does a long-short flash
+
+That is **safe mode** (3 crashes in a row at start-up). Open the page, read the red banner and the Event log, then
+fix the cause.
+
+If the serial output shows `WiFi Out of Memory`, `no memory for i2c master bus` or `OSError: -202 / -203`, the board
+ran out of memory while starting. v2.0.0 avoids this by copying the program as precompiled `.mpy` files: run
+`tools\deploy.ps1` again (do not copy `.py` files by hand; an old `app.py` on the board is used instead of `app.mpy`). After 30 seconds of running normally the crash counter resets. A freeze longer than 20 seconds
+reboots the board by itself (watchdog); the reason of the last start is shown under Driver > System.

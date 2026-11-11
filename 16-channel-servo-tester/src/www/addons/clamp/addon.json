@@ -1,14 +1,14 @@
 {
-"title": "Project Clamp v18",
-"desc": "Arm controller with a live emulator: lift, claws (and swivel), bottle pick-up moves.",
-"ver": "1.0",
-"profile": "Project Clamp v18",
+"title": "Project Clamp v19",
+"desc": "Arm controller for Project Clamp v19 (Design B: lift + crab claws): big Lift and Grip buttons, guided calibration, live view of the arm.",
+"ver": "2.0",
+"profile": "Project Clamp v19",
 "page": true,
 "profile_data": {
 "ch": [
-{"n": "Swivel (design A)", "m": "servo", "mn": 833.3, "mx": 2166.7, "c": 1500, "v": 1500, "tt": 3, "a0": 1500, "a1": 2166.667, "sa": 90},
-{"n": "Lift (arm)", "m": "servo", "mn": 1270.4, "mx": 1714.8, "c": 1500, "v": 1500, "tt": 1.2, "a0": 1500, "a1": 2166.667, "sa": 90},
-{"n": "Grip (claws)", "m": "servo", "mn": 1411.1, "mx": 1607.4, "c": 1411.1, "v": 1411.1, "tt": 0.6, "a0": 1500, "a1": 2166.667, "sa": 90},
+{},
+{"n": "Lift (arm)", "m": "servo", "fmn": 1300, "mn": 1300, "c": 1500, "mx": 1700, "fmx": 1700, "v": 1500, "tt": 2.0, "a0": 1500, "a1": 2166.667, "sa": 90},
+{"n": "Grip (crab claws)", "m": "servo", "fmn": 1402, "mn": 1402, "c": 1500, "mx": 1625, "fmx": 1625, "v": 1500, "tt": 1.5, "a0": 1500, "a1": 2166.667, "sa": 90},
 {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 ],
 "drv": {"freq": 50, "osc": 1, "outdrv": true, "invrt": false, "outne": 0, "allcall": true, "och": false}

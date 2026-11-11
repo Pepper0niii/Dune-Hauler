@@ -18,10 +18,20 @@ def check(name, cond, extra=''):
         fails.append(name)
 
 
+_parts = [None] * 16
+
+
 async def recv_until(ws, t, timeout=3):
     end = asyncio.get_event_loop().time() + timeout
     while True:
         m = json.loads(await asyncio.wait_for(ws.recv(), max(0.05, end - asyncio.get_event_loop().time())))
+        if m['t'] == 'cpart':               # the 16 channels travel in four pieces: put them back together
+            _parts[m['o']:m['o'] + 4] = m['c']
+            if m['o'] != 12:
+                continue
+            m = {'t': 'chs', 'c': list(_parts)}
+        elif m['t'] == 'full':
+            m['c'] = list(_parts)
         if m['t'] == t:
             return m
 
@@ -75,7 +85,7 @@ async def main():
         check('1500us -> 307 counts', (on, off) == (0, 307), (on, off))
         await tx({'t': 'set', 'i': 0, 'v': 5000})
         check('value clamped to max 2500', bus.pwm(0)[1] == 512, bus.pwm(0))
-        await tx({'t': 'cfg', 'i': 0, 'd': {'mn': 1000, 'mx': 2000}})
+        await tx({'t': 'lim', 'i': 0, 'd': {'mn': 1000, 'mx': 2000}})
         await tx({'t': 'set', 'i': 0, 'v': 0})
         check('custom min limit enforced (1000us=205)', bus.pwm(0)[1] == 205, bus.pwm(0))
         await tx({'t': 'cfg', 'i': 0, 'd': {'rv': True}})
@@ -96,7 +106,8 @@ async def main():
         await tx({'t': 'cfg', 'i': 2, 'd': {'gi': True}})
         await tx({'t': 'set', 'i': 1, 'v': 1000})
         check('mirrored member goes opposite (2000)', abs(a.ch[2]['v'] - 2000) < 1, a.ch[2]['v'])
-        await tx({'t': 'cfg', 'i': 2, 'd': {'mn': 1000, 'mx': 2000, 'gi': False}})
+        await tx({'t': 'lim', 'i': 2, 'd': {'mn': 1000, 'mx': 2000}})
+        await tx({'t': 'cfg', 'i': 2, 'd': {'gi': False}})
         await tx({'t': 'set', 'i': 1, 'v': 1000})
         check('different limits stay proportional (ch2=1250)', abs(a.ch[2]['v'] - 1250) < 1, a.ch[2]['v'])
 
@@ -165,7 +176,8 @@ async def main():
         await settle(0.3)
         check('sequence ran and finished', a.seq['playing'] is False and 'Demo' in a.seqs)
         await tx({'t': 'prof_save', 'name': 'Prof1'})
-        await tx({'t': 'cfg', 'i': 9, 'd': {'n': 'Changed', 'mn': 700}})
+        await tx({'t': 'cfg', 'i': 9, 'd': {'n': 'Changed'}})
+        await tx({'t': 'lim', 'i': 9, 'd': {'mn': 700}})
         await tx({'t': 'prof_load', 'name': 'Prof1'})
         check('profile load restores channel config', a.ch[9]['n'] == '' and a.ch[9]['mn'] == 500, a.ch[9])
         await tx({'t': 'prof_boot', 'name': 'Prof1'})

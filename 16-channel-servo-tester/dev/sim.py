@@ -40,6 +40,7 @@ class FakeI2C:
 
 
 class SimHw:
+    locked = '--lock' in sys.argv    # simulator/tests skip the first-setup lock; run sim.py --lock to see it
     def __init__(self):
         self.bus = FakeI2C(present='--nodrv' not in sys.argv)
 
@@ -50,7 +51,7 @@ class SimHw:
         pass
 
     def wifi(self, s, ssid):
-        print('[sim] Wi-Fi AP "%s" (password %s)' % (ssid, 'open' if s['open'] else s['pw']))
+        print('[sim] Wi-Fi AP "%s" (password %s)' % (ssid, s['pw']))
 
     def mem(self):
         return 99999

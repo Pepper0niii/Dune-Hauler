@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First setup - 16 Channel Servo Tester</title>
+<style>
+:root{--bg:#10141a;--card:#1a212b;--tx:#e8edf3;--mu:#93a1b3;--ac:#3fa7ff;--ok:#2ecc71;--bad:#ff5d5d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:21px;margin:6px 0 4px}p{color:var(--mu);margin:6px 0 14px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+input{width:100%;font-size:18px;padding:12px;border-radius:10px;border:1px solid #33404f;background:#0d1117;color:var(--tx)}
+button{width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:12px;margin-top:14px;color:#fff;background:var(--ac)}
+button:disabled{opacity:.5}
+#estop{background:#d62828;font-size:22px;padding:18px;letter-spacing:.05em}
+#msg{min-height:24px;margin-top:12px;font-weight:600}.e{color:var(--bad)}.k{color:var(--ok)}
+.big{font-size:18px;color:var(--tx)}code{background:#0d1117;padding:2px 6px;border-radius:6px}
+</style></head><body><main>
+<h1>First setup</h1>
+<p>Before the servo tester can be used, choose your own Wi-Fi password. Everything stays switched OFF until then.</p>
+<div class="card" id="form">
+ <label for="pw">New Wi-Fi password (10 to 63 characters)</label>
+ <input id="pw" type="text" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="63">
+ <label for="pw2">Type it again</label>
+ <input id="pw2" type="text" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="63">
+ <button id="save" disabled>Save password</button>
+ <div id="msg"></div>
+</div>
+<div class="card" id="done" hidden>
+ <p class="big k">Password saved. The board is restarting its Wi-Fi.</p>
+ <p class="big">1. On your phone, join the Wi-Fi <b id="ssid">16 Channel Servo Tester</b> again with your NEW password.</p>
+ <p class="big">2. Open <code>http://192.168.4.1/</code></p>
+ <p>Write the password down. Forgot it? Hold the BOOT button on the board for 5 seconds right after switching it on: the password goes back to <code>servotester</code> and this page comes back.</p>
+</div>
+<button id="estop">E-STOP (all outputs OFF)</button>
+<p id="st">Connecting...</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);let ws=null;
+function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function msg(t,ok){const m=$('#msg');m.textContent=t;m.className=ok?'k':'e'}
+function check(){const a=$('#pw').value,b=$('#pw2').value;
+ if(a.length<10)return'At least 10 characters ('+a.length+' so far)';
+ if(!/^[\x20-\x7e]+$/.test(a))return'Use only plain letters, digits and symbols';
+ if(a==='servotester')return'Choose a password different from the default one';
+ if(a!==b)return b?'The two passwords are different':'Type the password again';return''}
+function upd(){const e=check();$('#save').disabled=!!e||!ws||ws.readyState!==1;msg(e,false)}
+$('#pw').oninput=upd;$('#pw2').oninput=upd;
+$('#save').onclick=()=>{if(check())return upd();$('#save').disabled=true;tx({t:'setpw',pw:$('#pw').value,pw2:$('#pw2').value})};
+$('#estop').onclick=()=>tx({t:'estop'});
+function conn(){ws=new WebSocket('ws://'+location.host+'/ws');
+ ws.onopen=()=>{$('#st').textContent='Connected to the board.';tx({t:'hello'});upd()};
+ ws.onclose=()=>{$('#st').textContent='Not connected - retrying...';upd();setTimeout(conn,1500)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==='full'&&m.name)$('#ssid').textContent=m.name;
+  else if(m.t==='toast'&&m.k==='err')msg(m.m,false);
+  else if(m.t==='setpw'){if(m.ok){$('#form').hidden=true;$('#done').hidden=false}else{msg(m.e,false);upd()}}}}
+setInterval(()=>tx({t:'ping'}),8000);conn();
+</script></body></html>

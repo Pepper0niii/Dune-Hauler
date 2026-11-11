@@ -21,10 +21,20 @@ def check(name, cond, extra=''):
         fails.append(name)
 
 
+_parts = [None] * 16
+
+
 async def recv_until(ws, t, timeout=3):
     end = asyncio.get_event_loop().time() + timeout
     while True:
         m = json.loads(await asyncio.wait_for(ws.recv(), max(0.05, end - asyncio.get_event_loop().time())))
+        if m['t'] == 'cpart':               # the 16 channels travel in four pieces: put them back together
+            _parts[m['o']:m['o'] + 4] = m['c']
+            if m['o'] != 12:
+                continue
+            m = {'t': 'chs', 'c': list(_parts)}
+        elif m['t'] == 'full':
+            m['c'] = list(_parts)
         if m['t'] == t:
             return m
 
@@ -50,15 +60,15 @@ async def main():
         shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(SRC, 'www'), WWW)
     a = make_app()
-    PN = 'Project Clamp v18'
+    PN = 'Project Clamp v19'
     check('profile seeded on first scan', PN in a.profiles)
     prof = a.profiles[PN]
     check('profile has 16 channel entries', len(prof['ch']) == 16)
-    check('lift/grip/swivel names', [c.get('n') for c in prof['ch'][:3]] == ['Swivel (design A)', 'Lift (arm)', 'Grip (claws)'])
-    # every limit is in the firmware's range: lift -31..29 deg and 7.407 us/deg
-    k = 2000 / 270
-    check('lift limits = firmware -31..+29', abs(prof['ch'][1]['mn'] - (1500 - 31 * k)) < 0.1 and abs(prof['ch'][1]['mx'] - (1500 + 29 * k)) < 0.1, prof['ch'][1])
-    check('grip open end = silicone phi -12', abs(prof['ch'][2]['mn'] - (1500 - 12 * k)) < 0.1, prof['ch'][2])
+    check('lift/grip names (design B, CH0 unused)', [c.get('n') for c in prof['ch'][:3]] == [None, 'Lift (arm)', 'Grip (crab claws)'])
+    # v19 numbers (see docs/CLAMP.md): direction-safe limits, home = neutral 1500
+    lim = lambda c: [c[k] for k in ('fmn', 'mn', 'c', 'mx', 'fmx')]
+    check('lift limits 1300..1500..1700', lim(prof['ch'][1]) == [1300, 1300, 1500, 1700, 1700], prof['ch'][1])
+    check('grip limits 1402..1500..1625', lim(prof['ch'][2]) == [1402, 1402, 1500, 1625, 1625], prof['ch'][2])
     check('add-on listed', 'clamp' in a.addons and a.lists()['addons'][0]['id'] == 'clamp')
     task = asyncio.create_task(a.main())
     for _ in range(200):          # wait until the server accepts connections (start-up time varies)
@@ -70,7 +80,7 @@ async def main():
             await asyncio.sleep(0.05)
     await asyncio.sleep(0.2)
     st, body = await get('/a/clamp')
-    check('page served', st == 200 and b'Project Clamp v18' in body, st)
+    check('page served', st == 200 and b'Project Clamp v19' in body, st)
     st, _ = await get('/a/..%2f..')
     check('bad id rejected', st == 404, st)
     async with websockets.connect('ws://127.0.0.1:%d/ws' % PORT) as ws:
@@ -80,7 +90,7 @@ async def main():
         # load the profile: channels take its limits
         await ws.send(json.dumps({'t': 'prof_load', 'name': PN}))
         full = await recv_until(ws, 'full')
-        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1270.4, full['c'][1])
+        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1300 and full['c'][2]['mx'] == 1625, full['c'][1])
         check('other channels reset to defaults', full['c'][5]['n'] == '' and full['c'][5]['mn'] == 500)
         # delete the profile by hand: the add-on must NOT re-seed it on a later boot
         await ws.send(json.dumps({'t': 'prof_del', 'name': PN}))

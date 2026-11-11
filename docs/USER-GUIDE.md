@@ -1,10 +1,22 @@
 # User guide
 
-Everything the web app can do, tab by tab. Open it at **http://192.168.4.1/** after joining the board's Wi-Fi
+For version **2.0.0** of the 16 Channel Servo Tester. Everything the web app can do, tab by tab. Open it at **http://192.168.4.1/** after joining the board's Wi-Fi
 (see [Getting started](GETTING-STARTED.md)). It works on a phone, tablet or computer.
 
-Contents: [The basics](#the-basics) - [Channels](#channels-tab) - [Sync](#sync-tab) - [Scenes](#scenes-tab) -
-[Profiles](#profiles-tab) - [Driver](#driver-tab) - [Safe first steps](#safe-first-steps) - [Glossary](#glossary)
+Contents: [The basics](#the-basics) - [Channels](#channels-tab) - [Calibrate a joint](#calibrate-a-joint) -
+[Sync](#sync-tab) - [Scenes](#scenes-tab) - [Profiles](#profiles-tab) - [Driver](#driver-tab) -
+[Project Clamp v19](#project-clamp-v19-page) - [Safe first steps](#safe-first-steps) - [Glossary](#glossary)
+
+## First setup: choose your Wi-Fi password
+
+The very first time (and after a factory reset) every page shows one screen only: **choose a new Wi-Fi password**,
+10 to 63 plain characters, typed twice, not `servotester`. Until you save it nothing can be switched on (E-STOP still
+works). After saving, the board restarts its Wi-Fi: join `16 Channel Servo Tester` again with the new password and open
+http://192.168.4.1/ again. Forgot it? Hold the board's **BOOT** button for 5 seconds within 10 seconds of switching it
+on: the password goes back to `servotester` and this screen comes back.
+
+At most **3 phones** can be connected at the same time. If a page sends commands too fast it is told to slow down
+(E-STOP and the calibration STOP are never held back).
 
 ## The basics
 
@@ -49,7 +61,9 @@ Tap the cog on a card to open **Settings**.
 |---|---|
 | **Mode** | *Servo (µs)* for servos and ESCs, *PWM %* for LEDs and motor drivers, *Raw counts* for the chip's 0-4095 steps, *Digital* for on/off loads such as relays |
 | **Preset** | Fills in sensible limits for a known part (SG90, MG996R, digital servo, ESC, LED ...). Save your own with *Save as preset* |
-| **Min / Max / Home** | The channel can never be driven outside min/max. Home is where it goes on *Home*, scenes and boot. The **=now** buttons copy the current position into the box, so you can move the servo to a safe end and capture it |
+| **Min / Max / Home** | The channel can never be driven outside min/max (trim included). Home is where it goes on *Home*, scenes and boot. **Whole numbers only.** Each box is saved on the board as soon as you leave it, and only that box changes. The **=now** buttons copy the current position into the box, so you can move the servo to a safe end and capture it |
+| **Factory limits** | The outer limits min and max can never go past (shown as `min .. max`; for servos 500 .. 2500 unless a profile sets tighter ones, like Project Clamp v19). They cannot be typed over |
+| **Calibrate** | Servo channels only: opens the button-only [calibration](#calibrate-a-joint) for this channel |
 | **Travel time** | Seconds for a full-range move. This is a speed limit: the output glides instead of jumping. 0 means as fast as the servo can go |
 | **Reverse** | Flips the direction |
 | **Trim µs** | Small offset to centre a horn that is mounted a few degrees off |
@@ -61,6 +75,37 @@ Tap the cog on a card to open **Settings**.
 | **Reset channel** | Back to factory defaults for this channel |
 
 **Always set min and max first** when you attach a new servo or mechanism. Everything else assumes they are right.
+
+**What the message under Min / Home / Max means.** The page only ever shows the values the board has actually stored.
+
+- Green *Saved on the board: min ... / home ... / max ...*: done, those are the stored values.
+- Red *Not saved: ...*: the board refused the change and **nothing** changed, for example *Min 1500 must be below Max
+  1500*, *Home 1200 must not be above Max 1100* or *Max 9999 is above the factory limit 2500*. The boxes go back to the
+  stored values. Change the other value first (for example lower Home before lowering Max), then try again.
+- Red *... is not a whole number - nothing was sent*: type digits only (no decimals, no minus sign).
+
+Nothing ever moves one value to make another one fit. (In v1.x typing Max = Min could be silently ignored, and
+lowering Max could silently drag Home down with it; both are fixed.) Changing the **Mode** asks first, because it resets
+Min / Home / Max to that mode's defaults.
+
+## Calibrate a joint
+
+Finds a joint's real min and max without you holding or pushing the mechanism. Buttons only. Open it with the
+**Calibrate** button in a channel's Settings (or on the Project Clamp page). The joint must be ON, OUTPUT on and the
+PCA9685 found; the page says so if not and offers a button to switch the joint on.
+
+1. **Start**: the joint moves slowly to its **neutral** (its Home value).
+2. **MAX side**: tap **+1 us** (the smallest step) or **+5 us**, or hold them to repeat, until the joint is at the end
+   you want. Tap **This is the MAX**. It is saved 5 us back toward neutral, so the servo never presses on its stop.
+   The joint goes back to neutral by itself.
+3. **MIN side**: the same with **-1 us / -5 us**, then **This is the MIN**.
+4. **Save min and max**. Neutral (Home) is never changed by calibration. *Redo MAX / Redo MIN* if one looks wrong.
+
+- The big red **STOP** bar is always at the bottom: it stops the joint where it is. **E-STOP** is next to it.
+- **Cancel** at any time keeps the old limits. Pressing E-STOP, switching the joint or OUTPUT off, closing the page or
+  losing Wi-Fi also cancels and keeps the old limits.
+- A max below neutral (or a min above it) is refused with a message.
+- The joint can never be nudged past the channel's factory limits.
 
 ## Sync tab
 
@@ -94,7 +139,12 @@ Typical use: build "arm up" and "arm down" scenes, then a "Wave" sequence that a
 A **profile** is a complete snapshot of the setup: every channel's name, mode, limits, calibration and sync group,
 plus the driver settings.
 
-- **Save / Load / Delete** profiles by name. Loading one replaces the current channel setup with the saved one
+- **Save / Load / Delete** profiles by name. Loading one replaces the current channel setup with the saved one and
+  switches **all outputs off** (switch channels on again when you are ready). The loaded profile is shown in the
+  **status bar** at the top of every tab, with how many channels are used, calibrated or edited since loading
+- **Unload** (status bar or the loaded profile's card): *Restore my previous setup* (what you had before the first
+  load), *Factory defaults*, or *Keep as is* (just detach). Use **Save** to update the profile with your edits,
+  **Revert** to throw the edits away, **Save as** to make a new profile. **Hide** collapses the bar
 - **★ Boot profile**: mark one to load automatically at power-up. Channels still come up **off** whatever the boot
   option is (see Driver > Boot)
 - **Add-ons**: installed add-on pages (such as [Project Clamp](CLAMP.md)). **Open** launches the page; **Delete**
@@ -109,6 +159,13 @@ plus the driver settings.
 
 The chip and the board itself.
 
+- **Diagrams** at the top: how the ESP32 is wired to the PCA9685 (SDA, SCL, VCC, GND, OE) and a picture of the
+  driver board with all 16 channels numbered. Click a channel to jump to it
+- **Status LED**: the blue **D2** LED on the ESP32 shows the health of the whole chain. **Solid** = all good (Wi-Fi
+  joined, page connected, driver found). Solid with a brief dip = all good and an output is ON. **Slow blink** =
+  nobody has joined the hotspot. **Double blink** = joined Wi-Fi but the page is not open. **Triple fast blink** =
+  page open but the PCA9685 is not found. **Fast flicker** = starting up. You can turn it off or change its GPIO
+  under *Status LED*. (The red PWR LED just shows power and cannot be controlled.)
 - **Status** and **I2C scan**: shows whether a PCA9685 answers and at what address. Start here when nothing moves
 - **PWM frequency**: 50 Hz suits analogue servos (preset chips for 50 Hz, 333 Hz digital servos, 1 kHz LEDs ...). The
   chip supports 24-1526 Hz. **Do not use a high frequency with an analogue servo**: it can overheat and break it
@@ -119,11 +176,20 @@ The chip and the board itself.
 - **I2C**: address, pins and bus speed (defaults: 0x40, GPIO21/22)
 - **Boot**: what happens at power-up: everything *off* (default), *restore* the last state, or load the boot *profile*
 - **Failsafe**: if no phone or browser has been connected for this many seconds while any channel is on, it acts like E-STOP (everything off). 0 disables it
-- **Wi-Fi**: network name is fixed to the project name; set the **password**, **channel**, make it **open** (no
-  password) or **hidden**. Changes apply after a reboot. Change the default password before sharing the device
+- **Wi-Fi**: network name is fixed to the project name; set the **password** (10+ characters, not the default),
+  **channel**, or make it **hidden**. Changes apply after a reboot. The hotspot is always WPA2 protected (there is no
+  open, no-password option) and the board never joins another Wi-Fi network
 - **Display**: theme, units (µs / ° / %), accent colour
 - **System info**: free memory and storage, version, uptime
 - **Reboot** and **Factory reset** (erases everything saved on the board: settings, profiles, scenes and sequences, then reboots. Download a backup first. Add-on *pages* are program files, not saved data, so they stay installed)
+
+## Project Clamp v19 page
+
+The add-on at **/a/clamp** (Open it from the Channels banner or Profiles > Add-ons) controls the Project Clamp v19 arm,
+Design B with the crab claws: a live drawing of the commanded position, big press-and-hold **Lift UP / DOWN** and
+**Grip OPEN / CLOSE** buttons, **HOME**, a per-joint ON switch, E-STOP, a button to load the built-in
+**Project Clamp v19** profile (lift 1300 / 1500 / 1700 us, grip 1402 / 1500 / 1625 us) and **Calibrate** buttons.
+There is no simulator or demo mode any more. Details: [CLAMP.md](CLAMP.md).
 
 ## Safe first steps
 
@@ -145,3 +211,14 @@ The chip and the board itself.
 | I2C | The two-wire connection (SDA, SCL) between the ESP32 and the PCA9685 |
 | Profile | A saved complete setup |
 | Add-on | A separate web page stored on the board that you can delete without affecting the rest |
+
+## Safety and self-repair
+
+- **E-STOP**: the red button in the page, or the board's **BOOT** button, turns every output off at once.
+- **Idle auto-off** (Driver > Boot & safety): all outputs turn off after N minutes without any activity.
+- **Event log** (Driver tab): the last things the board did, live (starts, E-STOPs, phones, driver found / lost,
+  profile actions, crashes).
+- **Safe mode**: if the board crashes three times in a row while starting, it comes up with all outputs OFF and
+  without the boot profile. The LED does a long-short flash and the page shows a red banner with the last error.
+  Fix the cause (usually a bad import or a damaged setting) and reboot.
+- Saved data is protected by a backup copy of each file; if a file is damaged the board restores the backup itself.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="data:,">
 <title>16 Channel Servo Tester</title>
 <style>
 :root{--h:175;--bg:#0a0e13;--s1:#111821;--s2:#17212c;--s3:#1f2c3b;--ln:#27384c;--tx:#e9eff6;--mu:#8ba0b8;
@@ -59,7 +60,7 @@ nav button.on{color:var(--ac);background:var(--acs)}
 .seg{display:inline-flex;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 11px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mu);cursor:pointer}
 .seg button.on{background:var(--ac);color:#04201c}
-.selbar-box{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:10;background:var(--s1);border:1px solid var(--ac);border-radius:var(--r);padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
+.selbar-box{position:sticky;top:calc(var(--hh,58px) + 4px);z-index:10;background:var(--s1);border:1px solid var(--ac);border-radius:var(--r);padding:10px;margin:8px 0;box-shadow:0 8px 30px #0006}
 .selbar-box .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;position:relative;overflow:hidden}
@@ -155,6 +156,33 @@ display:flex;flex-direction:column;justify-content:space-between;min-height:0;mi
 @media(prefers-reduced-motion:reduce){.sqv,.btn.sq:after{transition:none;animation:none}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
 @media(max-width:380px){.ttl small{display:none}.estop{padding:9px 8px;font-size:13px}}
+/* profile status bar */
+.pbar{max-width:1240px;margin:7px auto 0;border:1px solid var(--ln);border-radius:14px;background:var(--s1);padding:7px 10px}
+.pbrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pbrow .grow,.pbar .grow{flex:1}
+.pbk{font-size:10.5px;letter-spacing:.14em;color:var(--mu);font-weight:800}
+.pbn{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44vw}
+.pill.wn{background:#ffb02033;color:var(--wn)}.pill.mu{background:var(--s3);color:var(--mu)}
+.pbstat{font-size:12.5px;color:var(--mu);margin:8px 2px 6px}
+.pbstrip{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.pbc{position:relative;padding:6px 0;border-radius:7px;border:1px solid var(--ln);background:var(--s2);color:var(--mu);font-size:11px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;min-width:0}
+.pbc.used{color:var(--tx);border-color:var(--mu)}
+.pbc.cal{border-color:var(--ac);color:var(--ac);background:var(--acs)}
+.pbc.on{background:var(--ok);color:#03211a;border-color:transparent}
+.pbc.mod:after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--wn);border:1px solid var(--s1)}
+.pbleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mu);margin:7px 2px 2px}
+.pbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--ln)}
+.pbact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.pbask{margin-top:8px;padding:10px;border:1px solid var(--er);border-radius:12px;background:#ff4d5e14}
+.pbdet{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow:auto}
+.pbd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12.5px;background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:6px 9px}
+.pbd b{font-variant-numeric:tabular-nums}.pbd .t{font-weight:700;min-width:60px}
+.pbd small{flex:1 1 100%}
+.ck{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--s3);color:var(--mu);font-weight:700}.ck.y{background:var(--acs);color:var(--ac)}
+.card.edited:after{content:"edited";position:absolute;right:10px;top:0;font-size:10px;background:var(--wn);color:#2a1a00;padding:1px 8px;border-radius:0 0 8px 8px;font-weight:800}
+.vsvg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.vcell:hover rect:first-of-type{stroke-width:2.4}
+.evlog{max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace}.evlog span{color:var(--mu);margin-right:6px}.lerr{font-size:12.5px;min-height:1.1em;margin-top:4px}.lerr.bad{color:#ff6b6b;font-weight:700}.lerr.good{color:var(--ac)}.mut{opacity:.75}
 </style>
 </head>
 <body>
@@ -165,6 +193,7 @@ display:flex;flex-direction:column;justify-content:space-between;min-height:0;mi
   <div class="master"><label class="sw"><input type="checkbox" id="master" checked><span class="knob"></span></label>OUTPUT</div>
   <button class="estop" id="estop">E-STOP</button>
  </div>
+ <div class="pbar hide" id="pbar"></div>
 </header>
 <main>
  <div id="banner"></div>
@@ -180,7 +209,8 @@ display:flex;flex-direction:column;justify-content:space-between;min-height:0;mi
 'use strict';
 const N=16,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const S={ready:false,s:{units:'us',theme:'dark',acc:175},c:[],cur:[],master:true,drv:{},ip:'192.168.4.1',ws:false,
- L:{scenes:{},seqs:{},profs:[],presets:{b:{},u:{}},bootp:'',boot:'off'},sel:new Set(),open:new Set(),sys:{},seq:{playing:false},
+ ps:{act:'',mod:[],dm:false,undo:false,boot:''},
+ L:{scenes:{},seqs:{},profs:[],presets:{b:{},u:{}},bootp:'',boot:'off'},sel:new Set(),open:new Set(),sys:{},logs:[],safe:false,seq:{playing:false},
  scan:null,tab:'ch',draft:{name:'',steps:[],loop:false}};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -202,12 +232,32 @@ function connect(){
  ws.onerror=()=>{try{ws.close()}catch(x){}};
 }
 setInterval(()=>tx({t:'ping'}),8000);
+const LBL={mn:'Min',c:'Home',mx:'Max'},LQ={},LM={};let lq=0;   // LM: last limits message per channel (survives re-renders)
+function sendLim(i,k,raw){const s=String(raw).trim(),el=$('#le'+i);
+ if(!/^\d{1,6}$/.test(s)){const msg=`${LBL[k]}: "${s}" is not a whole number - nothing was sent`;LM[i]={t:msg,k:'bad'};renderCard(i);return toast(msg,'err')}
+ const v=parseInt(s,10),q=++lq;LQ[q]={i,k,v};if(el){el.textContent='Saving...';el.className='lerr full'}
+ if(!ws||ws.readyState!==1){if(el){el.textContent='Not connected - nothing was saved';el.className='lerr full bad'}return}
+ tx({t:'lim',i,d:{[k]:v},q})}
+function onLimr(m){const p=LQ[m.q];delete LQ[m.q];if(m.i==null){toast(m.e||'Rejected','err');return}
+ if(m.v)Object.assign(S.c[m.i],m.v);let err=m.ok?'':m.e;if(m.ok&&p&&m.v&&m.v[p.k]!==p.v)err=`the board stored ${m.v[p.k]}, not ${p.v}`;
+ LM[m.i]={t:err?('Not saved: '+err+'. Showing the values stored on the board.'):`Saved on the board: min ${m.v.mn} / home ${m.v.c} / max ${m.v.mx}`,k:err?'bad':'good'};
+ if(editing(m.i))PEND.add(m.i);else renderCard(m.i);
+ if(err)toast(err,'err')}
+// never rebuild a card (or the grid) while a field in it is being typed into: the typed value would be lost
+const PEND=new Set();let PALL=false;
+function editing(i){const a=document.activeElement,c=$('#c'+i);return !!(a&&c&&c.contains(a)&&a.matches('input,select'))}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(PALL&&!busy('#t-ch')){PALL=false;renderChannels();renderSync()}
+ PEND.forEach(i=>{if(!editing(i)){PEND.delete(i);renderCard(i)}})},0));
 function busy(tab){const a=document.activeElement;return a&&a.matches&&a.matches('input,select')&&$(tab).contains(a)}
+const TAPS=[];   // listeners: TAPS.push(m=>...) runs after every message
 function onMsg(m){switch(m.t){
- case 'full':S.ready=true;S.name=m.name;S.ver=m.ver;S.s=m.s;S.c=m.c;S.cur=m.cur;S.master=m.master;S.drv=m.drv;S.ip=m.ip;applyTheme();renderAll();break;
+ case 'pstat':S.ps=m;break;
+ case 'full':S.ready=true;S.name=m.name;S.ver=m.ver;S.s=m.s;if(m.c)S.c=m.c;S.cur=m.cur;S.master=m.master;S.drv=m.drv;S.ip=m.ip;S.safe=!!m.safe;applyTheme();renderAll();break;
  case 'live':for(let i=0;i<N;i++)S.cur[i]=m.c[i];liveUpdate();break;
- case 'ch':S.c[m.i]=m.c;renderCard(m.i);renderSelBar();renderSync();break;
- case 'chs':S.c=m.c;renderChannels();renderSync();break;
+ case 'ch':S.c[m.i]=m.c;if(editing(m.i))PEND.add(m.i);else renderCard(m.i);renderSelBar();renderSync();break;
+ case 'limr':onLimr(m);break;
+ case 'chs':S.c=m.c;if(busy('#t-ch'))PALL=true;else{renderChannels();renderSync()}break;
+ case 'cpart':m.c.forEach((c,k)=>S.c[m.o+k]=c);if(m.o===12&&S.ready){if(busy('#t-ch'))PALL=true;else{renderChannels();renderSync()}}break;
  case 'ens':m.e.forEach((e,i)=>S.c[i].en=!!e);$$('.card').forEach(c=>{const i=+c.dataset.i;c.dataset.off=S.c[i].en?0:1;$('[data-a=en]',c).checked=!!S.c[i].en});renderSync();break;
  case 'master':S.master=m.on;$('#master').checked=m.on;renderBanner();break;
  case 's':S.s=m.s;S.drv=m.drv;applyTheme();renderHeader();renderBanner();if(!busy('#t-drv'))renderDrv();if(m.rb)toast('Wi-Fi changes apply after reboot','warn');break;
@@ -215,8 +265,10 @@ function onMsg(m){switch(m.t){
  case 'seq':S.seq=m;renderScenes(true);break;
  case 'sys':S.sys=m;renderSys();break;
  case 'scan':S.scan=m.a;renderDrv();break;
+ case 'log':S.logs.push(m.l);if(S.logs.length>30)S.logs.shift();renderLog();break;
+ case 'logs':S.logs=m.l;renderLog();break;
  case 'toast':toast(m.m,m.k);break;
-}}
+}for(const f of TAPS)try{f(m)}catch(x){console.error(x)}}
 function applyTheme(){const r=document.documentElement;r.dataset.theme=S.s.theme||'dark';r.style.setProperty('--h',S.s.acc??175)}
 
 /* ---------- helpers: units & gauge ---------- */
@@ -246,7 +298,7 @@ const TABS=[['ch','Channels','<path d="M4 20V10M10 20V4M16 20v-8M22 20V7"/>'],['
  ['prof','Profiles','<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/>'],
  ['drv','Driver','<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>']];
 function renderNav(){$('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')}
-$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+S.tab));renderNav();scrollTo(0,0)};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+S.tab));renderNav();scrollTo(0,0);if(S.tab==='drv')renderDrvVis()};
 function renderHeader(){
  $('#appname').textContent=S.name||'16 Channel Servo Tester';
  const d=S.drv||{};const ok=S.ws&&d.ok;
@@ -256,6 +308,7 @@ function renderHeader(){
 function renderBanner(){
  let h='';
  if(S.ready&&S.drv&&!S.drv.ok)h+=`<div class="banner er"><b>PCA9685 not detected</b> at 0x${(S.drv.addr||64).toString(16)} (SDA GPIO${S.s.sda} / SCL GPIO${S.s.scl}). The UI works but nothing is driven. Check wiring, then <a href="#" id="retry" style="color:inherit;font-weight:800">retry</a>.</div>`;
+ if(S.safe)h+=`<div class="banner er"><b>SAFE MODE</b>: the board crashed several times in a row while starting, so it came up with all outputs OFF and without the boot profile. ${esc((S.sys||{}).cr||'')} Check the Event log (Driver tab), fix the cause, then reboot.</div>`;
  if(S.ready&&!S.master)h+=`<div class="banner">Master OUTPUT is <b>OFF</b>: all channels are held low. Flip the OUTPUT switch (top right) to resume.</div>`;
  $('#banner').innerHTML=h;const r=$('#retry');if(r)r.onclick=e=>{e.preventDefault();tx({t:'reinit'})}}
 $('#master').onchange=e=>tx({t:'master',on:e.target.checked});
@@ -264,6 +317,7 @@ $('#estop').onclick=()=>tx({t:'estop'});
 /* ---------- channels tab ---------- */
 const F=(l,h,c='')=>`<label class="f ${c}"><span>${l}</span>${h}</label>`;
 const opt=(v,t,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${t}</option>`;
+const limn=(k,v)=>`<input type="number" inputmode="numeric" step="1" min="0" data-l="${k}" value="${v}">`;
 const num=(k,v,st='any')=>`<input type="number" inputmode="decimal" step="${st}" data-k="${k}" value="${v}">`;
 function presetOptions(){const b=S.L.presets.b||{},u=S.L.presets.u||{};
  return'<optgroup label="Built-in">'+Object.keys(b).map(n=>opt(n,esc(n))).join('')+'</optgroup>'+(Object.keys(u).length?'<optgroup label="My presets">'+Object.keys(u).map(n=>opt(n,esc(n))).join('')+'</optgroup>':'')}
@@ -275,9 +329,10 @@ function panelHTML(c,i){
  ${F('Mode',`<select data-k="m">${opt('servo','Servo (µs)',c.m)}${opt('pwm','PWM duty %',c.m)}${opt('raw','Raw counts',c.m)}${opt('dig','Digital on/off',c.m)}</select>`)}
  ${F('Preset',`<div class="inl"><select data-pre>${presetOptions()}</select><button class="btn sm" data-a="preapply">Apply</button></div>`,'full')}
  <h4>Limits &amp; home (${unit})</h4>
- ${F('Minimum',`<div class="inl">${num('mn',c.mn)}<button class="btn sm" data-a="now" data-k="mn" title="Use current value">=now</button></div>`)}
- ${F('Maximum',`<div class="inl">${num('mx',c.mx)}<button class="btn sm" data-a="now" data-k="mx">=now</button></div>`)}
- ${F('Home / center',`<div class="inl">${num('c',c.c)}<button class="btn sm" data-a="now" data-k="c">=now</button></div>`)}
+ ${F('Minimum',`<div class="inl">${limn('mn',c.mn)}<button class="btn sm" data-a="now" data-k="mn" title="Use current value">=now</button></div>`)}
+ ${F('Maximum',`<div class="inl">${limn('mx',c.mx)}<button class="btn sm" data-a="now" data-k="mx">=now</button></div>`)}
+ ${F('Home / center',`<div class="inl">${limn('c',c.c)}<button class="btn sm" data-a="now" data-k="c">=now</button></div>`)}
+  ${F('Factory limits (never exceeded)',`<div class="inl"><span class="mut">${c.fmn??''} .. ${c.fmx??''}</span>${c.m==='servo'?`<a class="btn sm" href="/cal?i=${i}">Calibrate</a>`:''}</div>`,'full')}<div class="lerr full ${(LM[i]||{}).k||''}" id="le${i}">${(LM[i]||{}).t||''}</div>
  ${dg?'':F('Travel time full range (s, 0 = instant)',num('tt',c.tt,'0.1'))}
  ${F('Reverse direction',`<label class="chk-l"><span class="sw"><input type="checkbox" data-k="rv" ${c.rv?'checked':''}><span class="knob"></span></span>${c.rv?'reversed':'normal'}</label>`)}
  ${sv?F('Trim (µs added to pulse)',num('tr',c.tr,'1')):''}
@@ -362,7 +417,7 @@ const gridClick=e=>{
  case'min':sendSet(i,c.mn);break;case'max':sendSet(i,c.mx);break;case'ctr':sendSet(i,c.c);break;
  case'step':{const v=clamp(+(S.cur[i]+ +b.dataset.d).toFixed(2),c.mn,c.mx);S.cur[i]=v;c.v=v;sendSet(i,v);liveUpdate();break}
  case'dig':sendSet(i,S.cur[i]>=.5?0:1);break;
- case'now':tx({t:'cfg',i,d:{[b.dataset.k]:S.cur[i]}});break;
+ case'now':sendLim(i,b.dataset.k,String(Math.round(S.cur[i])));break;
  case'preapply':tx({t:'preset_apply',name:$('[data-pre]',card).value,ids:[i],freq:false});break;
  case'presave':{const n=$('[data-pn]',card).value.trim();if(!n)return toast('Type a preset name first','err');tx({t:'preset_save',name:n,i});break}
  case'esc':tx({t:'esccal',i});break;
@@ -388,6 +443,8 @@ $('#t-ch').addEventListener('change',e=>{
  if(a==='en'){tx({t:'en',ids:[i],on:t.checked});return}
  if(a==='name'){tx({t:'cfg',i,d:{n:t.value}});return}
  if(a==='vi'){const x=parseFloat(t.value);if(!isNaN(x)){const v=clamp(fromDisp(c,x),c.mn,c.mx);S.cur[i]=v;sendSet(i,v);t.blur()}return}
+ if(t.dataset.l){sendLim(i,t.dataset.l,t.value);return}
+ if(k==='m'&&!confirm('Changing the mode resets Min / Home / Max to that mode\'s defaults. Continue?')){renderCard(i);return}
  if(k){let v=t.type==='checkbox'?t.checked:t.type==='number'?parseFloat(t.value):t.value;if(t.dataset.pc)v=v/100;if(typeof v==='number'&&isNaN(v))return;tx({t:'cfg',i,d:{[k]:v}})}});
 $('#t-ch').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
 </script>
@@ -480,8 +537,8 @@ function renderProfiles(){
  $('#t-prof').innerHTML=`<h2>Profiles (everything: all channels + driver settings)</h2>
  <div class="panel-sec"><div class="row"><input class="in" id="pfname" placeholder="Profile name, e.g. Robot arm" maxlength="24" style="flex:1;min-width:140px"><button class="btn pri" data-a="pfsave">Save current setup</button></div>
  <small class="mu">Saved in the ESP flash. Star a profile to load it automatically at power-on.</small></div>
- <div class="list">${ps.length?ps.map(n=>`<div class="item"><div class="t"><b>${esc(n)} ${n===bp?'<span class="pill">boot</span>':''}</b></div>
- <button class="btn sm pri" data-a="pfload" data-n="${esc(n)}">Load</button><button class="btn sm ${n===bp?'on':''}" data-a="pfboot" data-n="${esc(n)}">${n===bp?'★':'☆'}</button><button class="btn sm" data-a="pfdel" data-n="${esc(n)}">Delete</button></div>`).join(''):'<div class="empty">No profiles saved yet.</div>'}</div>
+ <div class="list">${ps.length?ps.map(n=>`<div class="item"><div class="t"><b>${esc(n)} ${n===S.ps.act?'<span class="pill">loaded</span>':''} ${n===bp?'<span class="pill">boot</span>':''}</b></div>
+ ${n===S.ps.act?`<button class="btn sm dng" data-a="pfunload">Unload</button>`:`<button class="btn sm pri" data-a="pfload" data-n="${esc(n)}">Load</button>`}<button class="btn sm ${n===bp?'on':''}" data-a="pfboot" data-n="${esc(n)}">${n===bp?'★':'☆'}</button><button class="btn sm" data-a="pfdel" data-n="${esc(n)}">Delete</button></div>`).join(''):'<div class="empty">No profiles saved yet.</div>'}</div>
  <h2>Add-ons (separate pages you can delete)</h2>
  <div class="list">${(S.L.addons||[]).length?S.L.addons.map(x=>`<div class="item"><div class="t"><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div>
  <a class="btn sm pri" href="/a/${esc(x.id)}">Open</a><button class="btn sm" data-a="addel" data-n="${esc(x.id)}">Delete</button></div>`).join(''):'<div class="empty">No add-ons installed.</div>'}</div>
@@ -495,7 +552,8 @@ function renderProfiles(){
 $('#t-prof').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n;
  if(a==='pfsave'){const name=$('#pfname').value.trim();if(!name)return toast('Type a profile name','err');tx({t:'prof_save',name})}
- else if(a==='pfload')tx({t:'prof_load',name:n});
+ else if(a==='pfload'){const run=()=>tx({t:'prof_load',name:n});(S.ps.act&&(S.ps.mod.length||S.ps.dm))?armed(b,run,'Discard your edits and load?'):run()}
+ else if(a==='pfunload'){PB.unload=true;PB.open=true;renderPBar();scrollTo(0,0)}
  else if(a==='pfboot')tx({t:'prof_boot',name:S.L.boot==='profile'&&S.L.bootp===n?'':n});
  else if(a==='pfdel')armed(b,()=>tx({t:'prof_del',name:n}),'Sure?');
  else if(a==='addel')armed(b,()=>tx({t:'addon_del',id:n}),'Delete page + profile?');
@@ -536,18 +594,29 @@ function renderDrv(){
  ${F('Bus speed',`<select class="in" data-d="i2cf">${opt(100000,'100 kHz',s.i2cf)}${opt(400000,'400 kHz',s.i2cf)}${opt(1000000,'1 MHz',s.i2cf)}</select>`)}</div>
  <small class="mu">Wiring: VCC to 3V3, GND to GND, SDA/SCL as above, servo power to the V+ terminal (5-6 V, separate supply, common GND).</small></div>
  <h2>Boot &amp; safety</h2><div class="panel-sec"><div class="row">${F('On power-up',`<select class="in" data-d="boot">${opt('off','All outputs OFF (safe)',s.boot)}${opt('restore','Restore last state',s.boot)}${opt('profile','Load boot profile'+(S.L.bootp?' ('+esc(S.L.bootp)+')':''),s.boot)}</select>`)}
- ${F('Failsafe: all off if no phone connected for (s, 0 = off)',`<input class="in" type="number" data-d="fs" value="${s.fs}">`)}</div></div>
+ ${F('Failsafe: all off if no phone connected for (s, 0 = off)',`<input class="in" type="number" data-d="fs" value="${s.fs}">`)}
+ ${F('Idle: all off after no activity for (min, 0 = off)',`<input class="in" type="number" data-d="idle" value="${s.idle||0}">`)}
+ ${F('Hardware E-STOP button GPIO (-1 = none, BOOT = 0, reboot to apply)',`<input class="in" type="number" data-d="btn" value="${s.btn??0}">`)}</div>
+ <small class="mu">Pressing the board's BOOT button (or the red E-STOP in the page) turns every output off at once.</small></div>
+ <h2>Status LED</h2><div class="panel-sec"><div class="row" style="gap:16px">${sw('led',s.led!==false,'Use the on-board D2 LED as a status light')}${F('LED GPIO',`<input class="in" type="number" data-d="ledp" value="${s.ledp??2}" style="width:90px">`)}</div>
+ <div class="kv" style="margin-top:10px"><span>Right now</span><b id="ledNow"></b><span>Solid</span><b>All good: Wi-Fi joined + page connected + driver found</b><span>Solid, brief dip</span><b>All good, and a channel output is ON</b><span>Slow blink</span><b>Hotspot up, no device has joined</b><span>Double blink</span><b>Device joined Wi-Fi, page not connected</b><span>Triple fast blink</span><b>Page connected but driver board NOT found</b><span>Fast flicker</span><b>Starting up</b><span>Long-short flash</span><b>SAFE MODE (crashed at start-up)</b></div>
+ <small class="mu">The red PWR LED is wired straight to power and can't be controlled. Tip: if you wired OE/SDA/SCL to the same GPIO, the LED stays off to avoid clashing.</small></div>
  <h2>Wi-Fi hotspot</h2><div class="panel-sec"><div class="kv"><span>Network name</span><b>${esc(S.name||'')}</b><span>Address</span><b>http://${S.ip}/</b></div>
- <div class="row" style="margin-top:12px">${F('Password (min 8)',`<input class="in" type="text" data-d="pw" value="${esc(s.pw)}">`)}${F('Channel',`<select class="in" data-d="wch">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>opt(c,c,s.wch)).join('')}</select>`)}</div>
- <div class="row" style="margin-top:10px;gap:16px">${sw('open',s.open,'Open network (no password)')}${sw('hide',s.hide,'Hidden name')}<button class="btn sm" data-a="reboot">Reboot to apply</button></div></div>
+ <div class="row" style="margin-top:12px">${F('Password (min 10)',`<input class="in" type="text" data-d="pw" value="${esc(s.pw)}">`)}${F('Channel',`<select class="in" data-d="wch">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>opt(c,c,s.wch)).join('')}</select>`)}</div>
+ <div class="row" style="margin-top:10px;gap:16px">${sw('hide',s.hide,'Hidden name')}<button class="btn sm" data-a="reboot">Reboot to apply</button></div></div>
  <h2>Display</h2><div class="panel-sec"><div class="row" style="gap:16px"><span class="seg">${['dark','light'].map(t=>`<button class="${s.theme===t?'on':''}" data-a="theme" data-v="${t}">${t}</button>`).join('')}</span>
  <span class="seg">${[['us','µs'],['deg','degrees'],['pct','percent']].map(t=>`<button class="${s.units===t[0]?'on':''}" data-a="units" data-v="${t[0]}">${t[1]}</button>`).join('')}</span></div>
  <div class="row" style="margin-top:10px"><span class="mu">Accent colour</span><input type="range" class="slider" min="0" max="360" value="${s.acc}" data-d="acc" style="flex:1;--p:${s.acc/3.6}%"></div></div>
+ <h2>Event log</h2><div class="panel-sec"><div class="evlog" id="evlog"></div></div>
  <h2>System</h2><div class="panel-sec"><div class="kv" id="sysinfo"></div><div class="row" style="margin-top:12px"><button class="btn" data-a="reboot">Reboot</button><button class="btn dng" data-a="factory">Factory reset</button></div></div>`;
- renderSys()}
+ renderSys();renderLog()}
+function renderLog(){const e=$('#evlog');if(!e)return;const f=u=>String(Math.floor(u/60)).padStart(2,'0')+':'+String(u%60).padStart(2,'0');
+ e.innerHTML=S.logs.length?S.logs.slice().reverse().map(l=>`<div><span>${f(l[0])}</span> ${esc(l[1])}</div>`).join(''):'<small class="mu">Nothing logged yet.</small>'}
 function renderSys(){const e=$('#sysinfo');if(!e)return;const y=S.sys||{};
  e.innerHTML=`<span>Firmware</span><b>${esc(S.name||'')} v${esc(S.ver||'')}</b><span>Uptime</span><b>${y.up!==undefined?Math.floor(y.up/3600)+'h '+Math.floor(y.up%3600/60)+'m '+y.up%60+'s':'-'}</b>
- <span>Free RAM</span><b>${y.mem>0?(y.mem/1024).toFixed(0)+' KB':'-'}</b><span>Free flash</span><b>${y.fs>0?y.fs+' KB':'-'}</b><span>Phones connected</span><b>${y.cl??'-'}</b>`}
+ <span>Free RAM</span><b>${y.mem>0?(y.mem/1024).toFixed(0)+' KB':'-'}</b><span>Free flash</span><b>${y.fs>0?y.fs+' KB':'-'}</b><span>Phones connected</span><b>${y.cl??'-'}</b><span>Wi-Fi devices joined</span><b>${y.wl>=0?y.wl:'-'}</b><span>Lowest free RAM</span><b>${y.mm>0?(y.mm/1024).toFixed(0)+' KB':'-'}</b><span>Last start</span><b>${esc(y.rc||'-')}</b>`;
+ const L={off:'LED off',boot:'Starting up',nowifi:'Waiting for a device to join Wi-Fi',nopage:'Wi-Fi joined, page not connected',fault:'Driver board not found',ok:'All good (solid)',live:'All good, output ON (solid + dip)',safe:'SAFE MODE'};
+ const l=$('#ledNow');if(l)l.textContent=L[y.led]||'-'}
 $('#t-drv').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='reinit')tx({t:'reinit'});else if(a==='scan')tx({t:'scan'});else if(a==='swrst')tx({t:'swrst'});
@@ -559,7 +628,7 @@ $('#t-drv').addEventListener('click',e=>{
 $('#t-drv').addEventListener('change',e=>{const t=e.target,k=t.dataset.d;if(!k)return;
  if(k==='sleep'){tx({t:'sleep',on:t.checked});return}
  let v=t.type==='checkbox'?t.checked:t.dataset.hex?parseInt(t.value,16):t.type==='number'||t.type==='range'?parseFloat(t.value):t.value;
- if(typeof v==='number'&&isNaN(v))return;if(k==='pw'&&!S.s.open&&v.length<8)return toast('Password needs 8+ characters','err');
+ if(typeof v==='number'&&isNaN(v))return;if(k==='pw'&&(v.length<10||v==='servotester'))return toast('Password needs 10+ characters and must not be the default','err');
  tx({t:'drv',d:{[k]:v}})});
 $('#t-drv').addEventListener('input',e=>{const t=e.target;if(t.dataset.d==='acc'){t.style.setProperty('--p',t.value/3.6+'%');document.documentElement.style.setProperty('--h',t.value)}});
 $('#t-drv').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
@@ -645,9 +714,147 @@ $('#sqdeck').addEventListener('click',e=>{const b=e.target.closest('[data-d]');i
  if(a==='open'&&k.grip!==undefined)sendSet(k.grip,S.c[k.grip].c);
  else if(a==='grip'&&k.grip!==undefined){const c=S.c[k.grip];sendSet(k.grip,c.mn+(c.mx-c.mn)*.7)} /* 70% of travel, never the hard limit */
  else if(a==='home')tx({t:'center',ids:enOn()})});
-const _om=onMsg;onMsg=function(m){_om(m);sqButton();
- if(SQ.on&&(m.t==='ens'||m.t==='ch'||m.t==='chs'||m.t==='full')){const sig=enOn().join(',');if(sig!==SQ.sig)sqBuild(null);else sqLive()}};
+TAPS.push(m=>{sqButton();
+ if(SQ.on&&(m.t==='ens'||m.t==='ch'||m.t==='chs'||m.t==='full')){const sig=enOn().join(',');if(sig!==SQ.sig)sqBuild(null);else sqLive()}});
 if(S.ready)renderChannels();
+</script>
+<script>
+'use strict';
+/* ---------- Profile status bar: always on top, shows what is loaded, what is calibrated, and how to unload ---------- */
+const PB={open:true,detail:false,unload:false,naming:false,sel:''};
+try{PB.open=localStorage.getItem('pbar')!=='0'}catch(x){}
+const DEFS={servo:[500,2500,1500],pwm:[0,100,0],raw:[0,4096,0],dig:[0,1,0]};
+function chInfo(c){
+ const d=DEFS[c.m]||DEFS.servo;
+ const limits=c.mn!==d[0]||c.mx!==d[1],home=c.c!==d[2],trim=!!c.tr,ang=c.m==='servo'&&(c.a0!==500||c.a1!==2500||c.sa!==180);
+ const cal=limits||home||trim||ang,other=!!(c.g||c.tt>0||c.rv||c.sw||c.pr||c.ph);
+ return{named:!!c.n,limits,home,trim,ang,cal,used:!!c.n||cal||other,on:!!c.en}}
+function showTab(t){S.tab=t;$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));renderNav();scrollTo(0,0)}
+function gotoCh(i){showTab('ch');setTimeout(()=>{const e=$('#c'+i);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});
+ e.animate([{boxShadow:'0 0 0 4px var(--ac)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1500})},80)}
+const MODE_TXT={servo:'servo',pwm:'PWM',raw:'raw',dig:'on/off'};
+function rangeTxt(c){return c.m==='servo'?`${Math.round(c.mn)}–${Math.round(c.mx)} µs`:c.m==='pwm'?`${c.mn}–${c.mx} %`:c.m==='dig'?'on / off':`${c.mn}–${c.mx} cnt`}
+function renderPBar(){
+ const el=$('#pbar');if(!el)return;
+ if(!S.ready){el.classList.add('hide');return}
+ el.classList.remove('hide');
+ if(PB.naming&&document.activeElement&&document.activeElement.id==='pbname')return;   // don't wipe what is being typed
+ const ps=S.ps,act=ps.act,mod=new Set(ps.mod),inf=S.c.map(chInfo),profs=S.L.profs||[];
+ const used=inf.filter(x=>x.used).length,cal=inf.filter(x=>x.cal).length,on=inf.filter(x=>x.on).length,dirty=mod.size>0||ps.dm;
+ const head=act?`<b class="pbn" title="${esc(act)}">${esc(act)}</b><span class="pill${dirty?' wn':''}">${dirty?'edited':'as saved'}</span>${ps.boot===act?'<span class="pill">★ boot</span>':''}`
+  :'<b class="pbn">No profile loaded</b><span class="pill mu">custom setup</span>';
+ let h=`<div class="pbrow"><span class="pbk">PROFILE</span>${head}<span class="grow"></span>${act?'<button class="btn sm dng" data-p="unload">Unload</button>':''}<button class="btn sm ghost" data-p="tog" aria-expanded="${PB.open}">${PB.open?'Hide ▴':'Show ▾'}</button></div>`;
+ if(PB.open){
+  h+=`<div class="pbstat">${used} of 16 channels set up · ${cal} calibrated · ${on} ON${mod.size?` · ${mod.size} edited`:''}${ps.dm?' · driver settings edited':''}</div>`;
+  h+=`<div class="pbstrip">${inf.map((x,i)=>`<button class="pbc${x.used?' used':''}${x.cal?' cal':''}${x.on?' on':''}${mod.has(i)?' mod':''}" data-p="go" data-i="${i}" title="${esc(S.c[i].n||'Channel '+(i+1))}${x.cal?' · calibrated':''}${x.on?' · ON':''}${mod.has(i)?' · edited':''}">${i+1}</button>`).join('')}</div>`;
+  h+=`<div class="pbleg"><span><i style="background:var(--ok)"></i>ON</span><span><i style="background:var(--acs);border-color:var(--ac)"></i>calibrated</span><span><i style="border-color:var(--mu)"></i>set up</span><span><i></i>unused</span><span><i style="background:var(--wn);border-radius:50%"></i>edited since load</span>
+   <button class="btn sm ghost" data-p="detail" style="margin-left:auto;padding:2px 8px">${PB.detail?'Details ▴':'Details ▾'}</button></div>`;
+  if(PB.detail){
+   h+=`<div class="pbdet">${inf.map((x,i)=>{if(!x.used&&!x.on)return'';const c=S.c[i];
+    return`<div class="pbd"><b>${String(i+1).padStart(2,'0')}</b><span class="t">${esc(c.n||'(unnamed)')}</span>
+    <span class="ck${x.limits?' y':''}">limits</span><span class="ck${x.home?' y':''}">home</span>${c.m==='servo'?`<span class="ck${x.ang?' y':''}">angle</span><span class="ck${x.trim?' y':''}">trim</span>`:''}${c.rv?'<span class="ck y">reversed</span>':''}${c.g?`<span class="ck y">group ${c.g}</span>`:''}
+    ${x.on?'<span class="pill">ON</span>':''}${mod.has(i)?'<span class="pill wn">edited</span>':''}
+    <small>${MODE_TXT[c.m]} · ${rangeTxt(c)} · home ${c.m==='servo'?Math.round(c.c)+' µs':c.c}${c.tt?` · ${c.tt}s travel`:''}</small></div>`}).join('')||'<div class="empty">No channel has been set up yet.</div>'}</div>`}
+  if(PB.unload&&act){
+   h+=`<div class="pbask"><b>Unload “${esc(act)}”?</b><div class="mu" style="font-size:13px;margin:4px 0 8px">All outputs switch OFF first.${dirty?' Your unsaved edits will be lost (except with “Keep channels”).':''}${ps.boot===act?' This is the boot profile: it loads again at the next power-up unless you switch ★ off.':''}</div>
+   <div class="pbact" style="margin-top:0">${ps.undo?'<button class="btn sm pri" data-p="u-restore">Restore my previous setup</button>':''}<button class="btn sm${ps.undo?'':' pri'}" data-p="u-defaults">Reset channels to defaults</button><button class="btn sm" data-p="u-keep">Keep channels, just unload</button><button class="btn sm ghost" data-p="cancel">Cancel</button></div></div>`}
+  else if(PB.naming){
+   h+=`<div class="pbact"><input class="in" id="pbname" maxlength="24" placeholder="Profile name, e.g. Robot arm" style="flex:1;min-width:140px"><button class="btn sm pri" data-p="dosave">Save</button><button class="btn sm ghost" data-p="cancel">Cancel</button></div>`}
+  else if(act){
+   h+=`<div class="pbact">${dirty?'<button class="btn sm pri" data-p="save">Save changes</button><button class="btn sm" data-p="revert">Revert changes</button>':''}<button class="btn sm" data-p="saveas">Save as new…</button><button class="btn sm" data-p="boot">${ps.boot===act?'★ Stop booting with it':'☆ Boot with it'}</button><button class="btn sm ghost" data-p="prof">All profiles ▸</button></div>`}
+  else{
+   h+=`<div class="pbact"><select class="in" id="pbsel" style="width:auto;max-width:46vw">${profs.length?profs.map(n=>opt(n,esc(n),PB.sel)).join(''):'<option value="">no profiles saved</option>'}</select><button class="btn sm pri" data-p="load" ${profs.length?'':'disabled'}>Load</button><button class="btn sm" data-p="saveas">Save as profile…</button><button class="btn sm" data-p="reset">Reset all channels</button></div>`}
+ }
+ el.innerHTML=h;
+ if(PB.naming){const i=$('#pbname');if(i)i.focus()}
+ $$('.card').forEach(c=>c.classList.toggle('edited',mod.has(+c.dataset.i)))}
+$('#pbar').addEventListener('click',e=>{
+ const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p,ps=S.ps;
+ switch(a){
+ case'tog':PB.open=!PB.open;try{localStorage.setItem('pbar',PB.open?'1':'0')}catch(x){}break;
+ case'detail':PB.detail=!PB.detail;break;
+ case'go':gotoCh(+b.dataset.i);return;
+ case'unload':PB.unload=true;PB.naming=false;PB.open=true;break;
+ case'cancel':PB.unload=false;PB.naming=false;break;
+ case'u-restore':case'u-defaults':case'u-keep':PB.unload=false;tx({t:'prof_unload',mode:a.slice(2)});break;
+ case'save':tx({t:'prof_update'});break;
+ case'revert':armed(b,()=>tx({t:'prof_revert'}),'Tap again: discard edits');return;
+ case'saveas':PB.naming=true;PB.unload=false;PB.open=true;break;
+ case'dosave':{const n=($('#pbname').value||'').trim();if(!n)return toast('Type a profile name','err');PB.naming=false;tx({t:'prof_save',name:n});break}
+ case'boot':tx({t:'prof_boot',name:ps.boot===ps.act?'':ps.act});return;
+ case'prof':showTab('prof');return;
+ case'load':{const n=$('#pbsel').value;if(n)tx({t:'prof_load',name:n});return}
+ case'reset':armed(b,()=>tx({t:'reset_ch',ids:[...Array(N).keys()]}),'Tap again: reset all 16');return}
+ renderPBar()});
+$('#pbar').addEventListener('change',e=>{if(e.target.id==='pbsel')PB.sel=e.target.value});
+$('#pbar').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pbname')$('[data-p=dosave]',$('#pbar')).click();if(e.key==='Escape'){PB.naming=false;PB.unload=false;renderPBar()}});
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px')).observe($('header'));
+TAPS.push(m=>{
+ if(m.t==='pstat'||m.t==='full'||m.t==='chs'||m.t==='ch'||m.t==='ens'||m.t==='lists'||m.t==='s'){
+  renderPBar();if(m.t==='pstat'&&!busy('#t-prof'))renderProfiles();renderDrvVis()}});
+</script>
+<script>
+'use strict';
+/* ---------- Driver tab visuals: wiring diagram (ESP32 <-> PCA9685) and the 16 channel headers ---------- */
+function wiringSVG(){
+ const s=S.s,d=S.drv||{},ok=!!d.ok,oe=s.oe>=0;
+ const R=[{y:62,a:'3V3',b:'VCC',c:'#ff4d5e',n:'3.3 V power'},{y:98,a:'GND',b:'GND',c:'#8ba0b8',n:'ground'},
+  {y:134,a:'GPIO '+s.sda,b:'SDA',c:'#4dabff',n:'I²C data'},{y:170,a:'GPIO '+s.scl,b:'SCL',c:'#ffd23f',n:'I²C clock'},
+  {y:206,a:oe?'GPIO '+s.oe:'not used',b:'OE',c:'#b07cff',n:oe?'output enable':'optional',off:!oe}];
+ const wire=R.map(r=>`<path d="M122 ${r.y}H238" stroke="${r.c}" stroke-width="4" stroke-linecap="round" fill="none"${r.off?' stroke-dasharray="2 8" opacity=".5"':''}/>
+  <circle cx="122" cy="${r.y}" r="5" fill="${r.c}"${r.off?' opacity=".5"':''}/><circle cx="238" cy="${r.y}" r="5" fill="${r.c}"${r.off?' opacity=".5"':''}/>
+  <text x="180" y="${r.y-9}" text-anchor="middle" font-size="9.5" fill="var(--mu)">${r.n}</text>
+  <text x="112" y="${r.y+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--tx)"${r.off?' opacity=".6"':''}>${r.a}</text>
+  <text x="248" y="${r.y+4}" font-size="11" font-weight="700" fill="var(--tx)">${r.b}</text>`).join('');
+ const addr='0x'+Number(s.addr).toString(16).toUpperCase().padStart(2,'0');
+ return`<svg class="vsvg" viewBox="0 0 360 346" role="img" aria-label="Wiring between the ESP32 and the PCA9685 servo driver">
+  <text x="64" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="var(--tx)">ESP32</text>
+  <text x="296" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="var(--tx)">PCA9685 driver</text>
+  <rect x="6" y="22" width="116" height="246" rx="12" fill="var(--s2)" stroke="var(--ln)" stroke-width="1.5"/>
+  <rect x="26" y="34" width="52" height="40" rx="4" fill="var(--s3)" stroke="var(--ln)"/><text x="52" y="58" text-anchor="middle" font-size="9" fill="var(--mu)">module</text>
+  <rect x="34" y="262" width="36" height="14" rx="3" fill="var(--s3)" stroke="var(--ln)"/><text x="52" y="272" text-anchor="middle" font-size="8" fill="var(--mu)">USB</text>
+  <rect x="238" y="22" width="116" height="246" rx="12" fill="var(--s2)" stroke="${ok?'var(--ok)':'var(--er)'}" stroke-width="1.8"/>
+  ${wire}
+  <text x="296" y="238" text-anchor="middle" font-size="10" fill="var(--mu)">address ${addr} · ${Math.round(s.i2cf/1000)} kHz</text>
+  <text x="296" y="254" text-anchor="middle" font-size="11" font-weight="800" fill="${ok?'var(--ok)':'var(--er)'}">${ok?'● detected':'○ not detected'}</text>
+  <rect x="262" y="260" width="28" height="16" rx="3" fill="var(--s3)" stroke="#ff4d5e"/><text x="276" y="272" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--tx)">V+</text>
+  <rect x="302" y="260" width="28" height="16" rx="3" fill="var(--s3)" stroke="#8ba0b8"/><text x="316" y="272" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--tx)">GND</text>
+  <path d="M276 276V300" stroke="#ff4d5e" stroke-width="4" stroke-linecap="round"/><path d="M316 276V300" stroke="#8ba0b8" stroke-width="4" stroke-linecap="round"/>
+  <rect x="246" y="300" width="108" height="34" rx="8" fill="var(--s2)" stroke="var(--wn)" stroke-width="1.5"/>
+  <text x="300" y="315" text-anchor="middle" font-size="10" font-weight="800" fill="var(--wn)">5–6 V supply</text><text x="300" y="327" text-anchor="middle" font-size="8.5" fill="var(--mu)">for the servos</text>
+  <text x="268" y="344" font-size="10" font-weight="800" fill="#ff4d5e">+</text><text x="312" y="344" font-size="12" font-weight="800" fill="#8ba0b8">−</text>
+  <text x="8" y="300" font-size="10" fill="var(--mu)">Never power servos from</text><text x="8" y="313" font-size="10" fill="var(--mu)">the ESP32 pins or USB.</text>
+  <text x="8" y="330" font-size="10" fill="var(--mu)">Supply − and driver GND</text><text x="8" y="343" font-size="10" fill="var(--mu)">share ground with the ESP.</text>
+ </svg>`}
+function boardSVG(){
+ const inf=S.c.map(chInfo);
+ const cell=i=>{const c=S.c[i],x=inf[i],col=x.on?'var(--ok)':x.cal?'var(--ac)':x.used?'var(--mu)':'var(--ln)';
+  const n=c.n||'',nm=n.length>6?n.slice(0,5)+'…':n;
+  return`<g class="vcell" data-i="${i}" style="cursor:pointer" opacity="${x.used||x.on?1:.65}"><title>Channel ${i+1} (board CH ${i})${n?' · '+esc(n):''}${x.cal?' · calibrated':''}${x.on?' · ON':''}</title>
+  <rect width="38" height="118" rx="7" fill="${x.on?'#2ee59d22':'var(--s2)'}" stroke="${col}" stroke-width="${x.on?2.4:1.3}"/>
+  <text x="19" y="12" text-anchor="middle" font-size="7.5" fill="var(--mu)">board ${i}</text>
+  <rect x="14" y="20" width="10" height="10" rx="2" fill="#ffd23f"/><rect x="14" y="34" width="10" height="10" rx="2" fill="#ff4d5e"/><rect x="14" y="48" width="10" height="10" rx="2" fill="#7a6552"/>
+  <circle cx="19" cy="78" r="12" fill="${col}"/><text x="19" y="82" text-anchor="middle" font-size="${i>8?10:11.5}" font-weight="800" fill="${x.on||x.cal?'#04201c':'var(--tx)'}">${i+1}</text>
+  <text x="19" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="var(--tx)">${esc(nm)}</text>
+  <text x="19" y="113" text-anchor="middle" font-size="7.5" fill="var(--mu)">${c.m==='dig'?'on/off':c.m}</text>
+  ${x.cal?'<circle cx="31" cy="9" r="5" fill="var(--ac)"/><path d="M28.5 9l2 2 3-4" stroke="#04201c" stroke-width="1.6" fill="none"/>':''}</g>`};
+ const row=(a,y,lab)=>`<text x="10" y="${y-6}" font-size="10" font-weight="700" fill="var(--mu)">${lab}</text>`+[...Array(8).keys()].map(k=>`<g transform="translate(${10+k*43.5} ${y})">${cell(a+k)}</g>`).join('');
+ return`<svg class="vsvg" viewBox="0 0 360 330" role="img" aria-label="The 16 servo headers on the driver board">
+  <rect x="2" y="2" width="356" height="326" rx="14" fill="none" stroke="var(--ln)" stroke-width="1.5"/>
+  ${row(0,34,'Channels 1–8  ·  board CH 0–7')}${row(8,178,'Channels 9–16  ·  board CH 8–15')}
+  <text x="180" y="318" text-anchor="middle" font-size="9.5" fill="var(--mu)">tap a header to jump to that channel</text></svg>`}
+function renderDrvVis(){
+ const el=$('#drvvis');if(!el||!S.ready||S.tab!=='drv')return;
+ const s=S.s,pin=n=>n<0?'not used':'GPIO '+n;
+ el.innerHTML=`<h2>Connections: ESP32 ↔ servo driver</h2><div class="panel-sec">${wiringSVG()}
+ <div class="kv" style="margin-top:12px"><span>Power (logic)</span><b>ESP 3V3 → driver VCC</b><span>Ground</span><b>ESP GND → driver GND</b><span>Data / clock</span><b>${pin(s.sda)} → SDA · ${pin(s.scl)} → SCL</b>
+ <span>Output enable</span><b>${s.oe>=0?pin(s.oe)+' → OE':'OE not wired (outputs always enabled)'}</b><span>Servo power</span><b>separate 5–6 V supply → V+ and GND terminals</b></div>
+ <small class="mu" style="display:block;margin-top:8px">This picture follows your settings: change the pins under “I2C wiring” below and it redraws.</small></div>
+ <h2>Servo driver channels (numbered as in this app)</h2><div class="panel-sec">${boardSVG()}
+ <div class="pbleg" style="justify-content:center"><span><i style="background:var(--ok)"></i>ON</span><span><i style="background:var(--ac)"></i>calibrated ✓</span><span><i style="background:var(--mu)"></i>named / set up</span><span><i></i>unused</span></div>
+ <small class="mu" style="display:block;margin-top:6px">Big number = channel number in this app (1–16). Small “board” number = the label printed on the PCA9685 (0–15). Each header has a signal pin (yellow), V+ (red) and GND (brown): plug the servo in so its wire colours match the pin names printed on your board.</small></div>`}
+const _rd=renderDrv;renderDrv=function(){_rd();const t=$('#t-drv');if(t&&S.ready){t.insertAdjacentHTML('afterbegin','<div id="drvvis"></div>');renderDrvVis()}};
+$('#t-drv').addEventListener('click',e=>{const g=e.target.closest('.vcell');if(g)gotoCh(+g.dataset.i)});
 </script>
 </body>
 </html>

@@ -1,0 +1,212 @@
+"""Guided calibration tests (calib.py): start at neutral (home), nudge +-1 / +-5 us, marks with a 5 us backoff,
+neutral never changed, save to flash, cancel, dead-man, E-STOP / joint OFF / phone leaving, refusals.
+Runs the real App with the fake PCA9685."""
+import os, sys, shutil, asyncio, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, '..', 'src')
+sys.path.insert(0, SRC)
+sys.path.insert(0, HERE)
+import app as appmod
+import calib
+from sim import SimHw
+
+DATA = os.path.join(HERE, 'testdata_cal')
+fails = []
+calib.MOVE_US_S = 800           # 10x faster trips to neutral, so the test is quick (same code path)
+
+
+def check(name, cond, extra=''):
+    print(('PASS ' if cond else 'FAIL ') + name + (' ' + str(extra) if not cond else ''))
+    if not cond:
+        fails.append(name)
+
+
+class Cl:
+    alive = True
+    live = None
+
+    def __init__(self):
+        self.got = []
+        self.ev = asyncio.Event()
+
+    def send(self, m):
+        self.got.append(m)
+
+    def push(self, m):
+        self.got.append(json.loads(m))
+
+
+def make_app():
+    return appmod.App(SimHw(), DATA, os.path.join(SRC, 'www'), port=8131, captive=False)
+
+
+def flash_ch(i):
+    with open(os.path.join(DATA, 'channels.json')) as f:
+        return json.load(f)[i]
+
+
+LIM = ('fmn', 'mn', 'c', 'mx', 'fmx')
+
+
+def lims(c):
+    return [c[k] for k in LIM]
+
+
+async def until(pred, t=6.0):
+    end = asyncio.get_event_loop().time() + t
+    while not pred():
+        if asyncio.get_event_loop().time() > end:
+            return False
+        await asyncio.sleep(0.02)
+    return True
+
+
+async def main():
+    shutil.rmtree(DATA, ignore_errors=True)
+    a = make_app()
+    a.hw_init()
+    for fn in (a.hub.run, a.engine_loop):
+        asyncio.create_task(a.keep(fn))
+    cl = Cl()
+    a.srv.clients.append(cl)
+    hb = {'on': True}
+
+    async def heartbeat():
+        while True:
+            if hb['on']:
+                a.m_cal_hold(cl, {})
+            await asyncio.sleep(0.3)
+    asyncio.create_task(heartbeat())
+
+    def nudge(d, n=1):
+        for _ in range(n):
+            a.m_cal_nudge(cl, {'d': d})
+
+    def at_rest():
+        return a.cal and not a.cal['mv']
+    # neutral (home) 1450 is NOT the middle of the factory window 1300..1700
+    ok, e = a.change_limits(1, {'fmn': 1300, 'mn': 1350, 'c': 1450, 'mx': 1650, 'fmx': 1700}, factory=True)
+    check('setup: factory 1300..1700, limits 1350..1650, neutral 1450', ok, e)
+    before = lims(a.ch[1])
+    a.eng.set_value(1, 1600, False)
+
+    # refusals
+    a.m_cal_start(cl, {'i': 1})
+    check('refused while the joint is OFF', a.cal is None and any(m.get('t') == 'toast' and m['k'] == 'err' for m in cl.got))
+    a.m_cal_start(cl, {'i': 99})
+    check('refused for a bad channel', a.cal is None)
+    a.eng.set_en([1], True)
+    a.eng.set_master(False)
+    a.m_cal_start(cl, {'i': 1})
+    check('refused while OUTPUT is off', a.cal is None)
+    a.eng.set_master(True)
+
+    # start: goes to NEUTRAL (home 1450), working window widened in memory only
+    a.m_cal_start(cl, {'i': 1})
+    check('started, MAX side first', a.cal is not None and a.cal['side'] == 'max' and a.cal['home'] == 1450)
+    check('working window = factory limits (memory)', a.ch[1]['mn'] == 1300 and a.ch[1]['mx'] == 1700)
+    check('goes to neutral, not the middle', await until(lambda: at_rest() and abs(a.eng.cur[1] - 1450) < 0.5), a.eng.cur[1])
+    a.store.mark('channels')
+    a.store.flush()
+    check('flash still has the old limits while calibrating', lims(flash_ch(1)) == before, flash_ch(1))
+
+    # nudges: exactly 1 and 5 us; bad values rejected
+    nudge(1)
+    check('+1 us', a.ch[1]['v'] == 1451, a.ch[1]['v'])
+    nudge(5)
+    check('+5 us', a.ch[1]['v'] == 1456, a.ch[1]['v'])
+    for bad in (0, 6, -6, 2.5, '3', None, True, 'abc', [1]):
+        a.m_cal_nudge(cl, {'d': bad})
+    a.m_cal_nudge(cl, {})
+    check('bad nudge values rejected (0, 6, -6, 2.5, "3", None, True, text, list, missing)', a.ch[1]['v'] == 1456, a.ch[1]['v'])
+    # a max at or below neutral is refused
+    nudge(-5)
+    nudge(-1, 3)                     # 1447: below neutral
+    a.m_cal_mark(cl, {})
+    check('MAX below neutral refused', a.cal['hi'] is None and a.cal['side'] == 'max')
+    # nudges never pass the factory max
+    nudge(5, 60)
+    check('nudges stop at factory max 1700', a.ch[1]['v'] == 1700, a.ch[1]['v'])
+    nudge(-5, 4)
+    nudge(-1, 2)                     # 1678
+    await asyncio.sleep(0.2)
+    a.m_cal_mark(cl, {})
+    check('MAX = mark - 5 = 1673, now MIN side', a.cal['hi'] == 1673 and a.cal['side'] == 'min', a.cal)
+    check('returns to neutral after marking', await until(lambda: at_rest() and abs(a.eng.cur[1] - 1450) < 0.5))
+    nudge(-1)                        # 1449
+    a.m_cal_mark(cl, {})
+    check('MIN at/above neutral refused (1449+5 >= 1450)', a.cal['lo'] is None and a.cal['side'] == 'min')
+    nudge(-5, 60)
+    check('nudges stop at factory min 1300', a.ch[1]['v'] == 1300, a.ch[1]['v'])
+    nudge(5, 2)                      # 1310
+    a.m_cal_mark(cl, {})
+    check('MIN = mark + 5 = 1315, ready to save', a.cal['lo'] == 1315 and a.cal['side'] == 'save', a.cal)
+    await until(at_rest)
+    a.m_cal_save(cl, {})
+    want = [1300, 1315, 1450, 1673, 1700]
+    check('saved min/max, neutral unchanged, factory unchanged', a.cal is None and lims(a.ch[1]) == want, lims(a.ch[1]))
+    check('saved on flash', lims(flash_ch(1)) == want, flash_ch(1))
+    check('back to neutral after saving', await until(lambda: abs(a.eng.cur[1] - 1450) < 0.5))
+    a2 = make_app()
+    check('survives a reboot', lims(a2.ch[1]) == want, lims(a2.ch[1]))
+    del a2
+    saved = lims(a.ch[1])
+
+    # cancel restores exactly
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 60)
+    a.m_cal_mark(cl, {})
+    a.m_cal_cancel(cl, {})
+    await asyncio.sleep(0.1)
+    check('cancel restores previous limits exactly', a.cal is None and lims(a.ch[1]) == saved, lims(a.ch[1]))
+    check('cancel: flash unchanged', lims(flash_ch(1)) == saved)
+    check('cancel: position back inside the limits', saved[1] <= a.ch[1]['v'] <= saved[3], a.ch[1]['v'])
+
+    # STOP during the trip to neutral holds; dead-man stops it without a heartbeat
+    a.eng.set_value(1, 1650, False)
+    await until(lambda: abs(a.eng.cur[1] - 1650) < 0.5)
+    calib.MOVE_US_S = 80
+    a.m_cal_start(cl, {'i': 1})
+    await asyncio.sleep(0.3)
+    a.m_cal_stop(cl, {})
+    p = a.eng.cur[1]
+    await asyncio.sleep(0.3)
+    check('STOP holds mid-way', not a.cal['mv'] and abs(a.eng.cur[1] - p) < 1 and p > 1460, (p, a.eng.cur[1]))
+    hb['on'] = False
+    a.m_cal_home(cl, {})
+    check('dead-man stops the trip to neutral', await until(lambda: not a.cal['mv'], 2.5))
+    p = a.eng.cur[1]
+    await asyncio.sleep(0.3)
+    check('dead-man: joint holds', abs(a.eng.cur[1] - p) < 1 and p > 1460, (p, a.eng.cur[1]))
+    hb['on'] = True
+    calib.MOVE_US_S = 800
+    a.m_cal_cancel(cl, {})
+
+    # E-STOP, joint OFF, phone leaving: calibration ends, limits restored
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 3)
+    a.do_estop('test')
+    check('E-STOP aborts calibration', await until(lambda: a.cal is None, 1.0))
+    check('E-STOP: previous limits restored, joint off', lims(a.ch[1]) == saved and not a.ch[1]['en'], lims(a.ch[1]))
+    a.eng.set_en([1], True)
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    a.eng.set_en([1], False)
+    check('joint OFF aborts calibration', await until(lambda: a.cal is None, 1.0) and lims(a.ch[1]) == saved)
+    a.eng.set_en([1], True)
+    a.m_cal_start(cl, {'i': 1})
+    a.m_cal_start(cl, {'i': 2})
+    check('only one calibration at a time', a.cal and a.cal['i'] == 1)
+    cl.alive = False
+    check('phone leaving cancels', await until(lambda: a.cal is None, 1.0) and lims(a.ch[1]) == saved)
+    cl.alive = True
+    check('status message is small', len(json.dumps(a.cal_msg())) < 300)
+
+    shutil.rmtree(DATA, ignore_errors=True)
+    print('\n%d failure(s)' % len(fails))
+    sys.exit(1 if fails else 0)
+
+
+asyncio.run(main())

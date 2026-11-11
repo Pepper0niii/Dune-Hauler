@@ -1,7 +1,7 @@
 # Developer notes
 
 For contributors, for us coming back months later, and for anyone picking the project up later.
-Read this first, then the code. Last updated for version 1.1.0.
+Read this first, then the code. Last updated for version 2.0.0 (the `VERSION` constant in `app.py`).
 
 ## One-paragraph summary
 
@@ -16,28 +16,44 @@ self-contained HTML file**. Settings live as JSON in the board's `/data`. The sa
 ```
 README.md                      landing page (keep it short; details live in docs/)
 CHANGELOG.md                   user-visible changes per version
-requirements.txt               esptool, mpremote (what a user needs)
+requirements.txt               esptool, mpremote, mpy-cross 1.29.0.post2 (what a user needs)
 requirements-dev.txt           + websockets, playwright (simulator, tests, screenshots)
-tools/                         Windows PowerShell scripts: install setup flash deploy repl ports sim test (+ _common.ps1)
+tools/                         Windows PowerShell scripts: start (the one command) install setup flash deploy repl ports sim test (+ _common.ps1)
 docs/                          guides; docs/img holds screenshots (generated) and wiring.svg (hand-drawn)
 16-channel-servo-tester/
   README.md                    project-level readme (short; links to ../docs)
-  src/                         EXACTLY what is copied to the board
-    main.py                    boot: Wi-Fi AP, OE pin, starts App (hardware glue for MicroPython)
-    app.py                     App class: state, WebSocket message handlers (m_*), add-ons, persistence glue
+  src/                         what is copied to the board (deploy.ps1 compiles every .py except main.py to .mpy)
+    main.py                    boot: starts the Wi-Fi AP FIRST, then loads App; watchdog, crash counter, BOOT-hold reset
+    app.py                     App class: state, hub wiring, add-ons, driver/settings/backup handlers, persistence glue
+    chmsg.py                   ChannelMixin: channel / scene / sequence / preset handlers and m_lim + change_limits
+    limits.py                  THE limits rule: set_limits (by name, whole numbers, all-or-nothing), repair, reset
+    calib.py                   CalibMixin: guided calibration (cal_* messages), factory window, restore on abort
+    sec.py                     SecMixin: first-setup password lock, screen() / allow() / page_for(), rate limit
+    guard.py                   GuardMixin: house loop (save debounce, failsafe, idle, recovery, memory guard), BOOT E-STOP
+    hub.py                     the event hub (emit / on / merged flush)
+    profiles.py                ProfileMixin: active profile (`act`), prof_status/pstat, load/unload/save/revert
+    led.py                     LedMixin: status-LED pattern for D2 (GPIO2) from Wi-Fi / page / driver / output state
     engine.py                  real-time model: channels, slew, sweeps, groups, counts calculation, presets
     pca9685.py                 driver for the chip (registers, prescale, all-off, sleep, reset)
     server.py                  HTTP routes, WebSocket framing, static files, /a/<id> add-on pages
     store.py                   atomic JSON persistence in /data, debounced writes
     util.py                    helpers that differ between MicroPython and CPython
     www/index.html             the whole web app (HTML + CSS + JS in one file)
-    www/addons/<id>/           add-ons: addon.json + page.html
+    www/cal.html               guided calibration page (/cal?i=N)
+    www/setup.html             first-setup password page (served for every page while the board is locked)
+    www/addons/<id>/           add-ons: addon.json + page.html (clamp = Project Clamp v19)
   dev/
     sim.py                     CPython host: fake I2C/PCA9685, serves the app on http://localhost:8080
     selftest.py                end-to-end test of the engine/protocol through the simulator
     test_addons.py             tests add-on seeding / serving / deleting on a copy of www
+    test_profiles.py           tests active profile, modified detection, unload modes, persistence
+    test_led.py                tests the status-LED states and that the pin is driven
+    test_hub.py                hub merging/order, event log, failsafe, idle, supervisor, low memory, backup, safe mode
+    test_limits.py             v2 limits: max alone, every field alone, invalid input, power loss mid-save, .bak restore
+    test_calib.py              guided calibration: neutral start, nudges, marks, save, cancel/abort restore, dead-man
+    test_security.py           setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT reset
     make_screenshots.py        builds a demo setup and writes docs/img/*.png (Playwright + Chrome)
-    board_check.py             runs ON the ESP via mpremote: compile check, add-on scan, free RAM/flash
+    board_check.py             runs ON the ESP via mpremote: import, add-on scan, limits on real flash, free RAM/flash
 ```
 
 ## Setup for development
@@ -60,36 +76,78 @@ On the real board (connected, `deploy.ps1` already run):
 .venv\Scripts\mpremote connect COM5 run 16-channel-servo-tester\dev\board_check.py
 ```
 
-It must end with `RESULT  : OK`. It prints MicroPython version, add-ons found, profiles, free RAM and flash.
+It must end with `RESULT  : OK`. It prints MicroPython version, add-ons found, profiles, free RAM and flash, and runs
+the limits checks on the real flash (one channel is changed, checked and put back exactly as it was).
+`tools\start.ps1 -Port COM5` runs deploy + board_check in one go (it never flashes/erases unless given `-Flash`).
+
+**Deploying:** `deploy.ps1` compiles every `src/*.py` except `main.py` with `mpy-cross -march=xtensawin` into
+`%TEMP%\16-channel-servo-tester-mpy`, copies the `.mpy` files, and deletes the matching `.py` from the board (MicroPython
+imports a `.py` before a `.mpy` of the same name, so a stale `.py` would win). Then `www/` and `main.py`, then it clears
+`data/crash.json` and resets. Every mpremote call is retried 3 times ("could not enter raw repl" is common while the app runs).
 
 ## Runtime model
 
 - **Engine loop** (`App.loop`, 20 ms): `engine.step()` moves each channel's current value toward its target at the
   channel's speed (`tt` = seconds for the full range), applies sweeps and group offsets, and calls `write()` only when
   a channel's counts signature changed.
-- **Channels** are dicts (see `new_channel` in `engine.py`): `m` mode, `mn/mx/c` min, max, home, `v` value, `tt`
+- **Channels** are dicts (see `new_channel` in `engine.py`): `m` mode, `mn/mx/c` min, max, home, `fmn/fmx` factory
+  limits, `v` value, `tt`
   travel time, `rv` reverse, `tr` trim, `a0/a1/sa` angle calibration, `ph` phase delay, `g/gi` sync group / inverted,
   `sw*` sweep, `en` enabled. Modes: servo (us), pwm (%), raw (counts), dig.
 - **Safety rules (do not weaken):** everything is OFF after boot (`boot_state` forces `en=False`); output needs the
-  master switch **and** the channel switch; values are always clamped to `mn..mx`; failsafe acts like E-STOP when
-  no client is connected for `fs` seconds while any channel is on.
+  master switch **and** the channel switch; values are always clamped to `mn..mx` and `Engine.counts()` clips every
+  pulse (trim included) to `mn..mx` again; failsafe acts like E-STOP when no client is connected for `fs` seconds
+  while any channel is on; E-STOP is never locked or rate limited.
+- **Limits rule (v2):** `mn`, `c`, `mx`, `fmn`, `fmx` change ONLY through `limits.set_limits()`, reached from the
+  phone via `ChannelMixin.change_limits()` (message `lim`) and from calibration via the same function. Fields by name,
+  whole numbers only (`limits.to_int`), `fmn <= mn <= c <= mx <= fmx` and `mn < mx`, whole set validated first, never
+  adjusts another field. `change_limits` saves `channels` at once and rolls back if the save fails. They are not in
+  `CH_SCHEMA`, so `cfg` / `cfgm` cannot touch them; a mode change calls `limits.reset()` (mode defaults); channels from
+  flash, profiles or imports go through `limits.repair()` (decimals narrowed inward; a broken set -> mode defaults + log).
+- **Security (v2, `sec.py`):** `Server` calls `app.screen(cl, m)` on every frame (object with a short string `t`,
+  finite numbers for `set`/`setp`, password rules for `drv.pw`); `App.on_msg` calls `allow(cl, t)` (rate limit 30/s,
+  burst 60, `estop` / `cal_stop` / `cal_cancel` exempt; while `pwok` is False only hello/ping/sys/estop/master-off/setpw);
+  `server.route` asks `page_for(path)` first (`setup.html` while locked, `/cal`). The simulator and tests skip the
+  lock via `SimHw.locked = False` (run `dev/sim.py --lock` to see it); on the board `Hw` has no `locked`, so it applies.
 - **Persistence:** `store.py` writes JSON files under `/data` (`settings.json`, `channels.json`, `scenes.json`, `seqs.json`,
-  `profiles.json`, `presets.json` and the add-on `seeded.json` list) atomically (write temp, rename) and debounced, because flash writes are slow. Use
+  `profiles.json`, `presets.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
   `mark(name)` then let it flush, or `save_now(name)` for things that must survive an immediate power cut.
-- **Memory:** about 83 KB RAM free after boot with one add-on. Keep new code small and avoid big temporary lists;
-  check free RAM with `board_check.py` after adding features.
+- **Memory (measured on our board, v2.0.0, .mpy deploy):** boot line "ready ... free RAM 44 KB" on 5 of 5
+  cold boots; `board_check.py`: 64 KB before / 52 KB after creating the App; flash 1744 KB free. With plain .py files
+  the same code failed to boot ("WiFi Out of Memory", "no memory for i2c master bus", OSError -202/-203). Keep new code
+  small and avoid big temporary lists; check free RAM with `board_check.py` and the boot line after adding features.
+
+## Verified / not verified (handoff, 2026-11-11, v2.0.0)
+
+Verified:
+- `tools\test.ps1`: all 8 test files pass (limits a-d, selftest, add-ons, profiles, LED, hub, calibration, security).
+- Real board (COM5, CH340, MicroPython 1.29.0): `tools\start.ps1 -Port COM5` deploys and `board_check.py` ends
+  `RESULT : OK` incl. the limits checks on real flash (max alone, invalid rejected, file restored). 5/5 cold boots OK.
+- Browser (Chrome via Playwright against the simulator): limit fields (the max-1500 bug case is rejected with a
+  message, decimals not sent, values beyond factory rejected), the calibration walk-through (neutral kept, max/min
+  saved 5 us back), the Clamp v19 page buttons and E-STOP.
+
+Not verified:
+- Nothing on a real phone over the real hotspot (the laptop's Wi-Fi adapter cannot hold the hotspot reliably).
+- Real servo motion and the real turning direction of the v19 lift / grip servos (calibrate first).
+- The PCA9685 answered on only 1 of 5 boots in the last check (`hw_init: OSError(19)` = no I2C device at 0x40):
+  check the SDA/SCL wiring and the driver board's power. The app stays up and shows "driver missing" when it is absent.
+- The first-setup password page and BOOT-hold recovery on the real board (tested in the simulator only).
 
 ## WebSocket protocol
 
 One socket at `/ws` (the server accepts any path that starts with `/ws`). Messages are JSON objects. **Client to board:** `{"t": "<name>", ...}`. The board dispatches to
 `App.m_<name>(client, msg)` (`getattr(self, 'm_' + t)`), so adding a message means adding a method.
 
-Current messages (see `def m_` in `app.py` for the fields of each):
+Current messages (see `def m_` in `app.py`, `chmsg.py`, `profiles.py`, `calib.py`, `sec.py` for the fields of each):
 
 | Area | Messages |
 |---|---|
 | session | `hello`, `ping`, `sys` |
-| channels | `set`, `setp`, `en`, `center`, `cfg`, `cfgm`, `reset_ch`, `sweep`, `esccal` |
+| channels | `set`, `setp`, `en`, `center`, `cfg`, `cfgm` (no limits), `reset_ch`, `sweep`, `esccal` |
+| limits | `lim` `{i, d: {mn / c / mx: int}, q}` -> reply `limr` `{q, i, ok, e, v: {fmn, mn, c, mx, fmx}}` |
+| calibration | `cal_start {i}`, `cal_nudge {d: -5..5, not 0}`, `cal_mark`, `cal_save`, `cal_cancel`, `cal_stop`, `cal_home`, `cal_side {s}`, `cal_hold`, `cal_q`; status broadcast `cal` `{i, phase, lo, hi, v, ...}` |
+| security | `setpw {pw, pw2}` -> `setpw {ok, e}` then reboot |
 | safety | `master`, `estop` |
 | driver | `drv`, `sleep`, `swrst`, `reinit`, `scan`, `reboot`, `factory` |
 | scenes | `scene_save`, `scene_load`, `scene_del`, `seq_save`, `seq_del`, `seq_play`, `seq_stop` |
@@ -99,7 +157,9 @@ Current messages (see `def m_` in `app.py` for the fields of each):
 **Board to clients** (broadcast with `bc`, or a reply to one client), by `t`: `full` (everything, sent in answer to
 `hello`), `ch` / `chs` (channel config, one or all), `s` (settings), `live` (current positions, streamed while
 something changes), `ens` (enable flags), `master` (output switch), `lists` (scenes, sequences, profiles, presets,
-add-ons), `sys` (memory, uptime, clients), `scan` (I2C scan result), `toast` (a message to show). Driver status rides
+add-ons), `pstat` (loaded profile `act`, modified channels `mod`, driver diff `dm`, `undo` available), `sys` (memory,
+uptime, clients, `led` pattern name, `wl` Wi-Fi devices joined), `scan` (I2C scan result), `toast` (a message to show),
+`cpart` (4 channels at offset `o`: the 16 channels always travel as four small messages), `limr`, `cal`, `logs`. Driver status rides
 inside `full`. Values are rounded to keep frames small.
 
 Because the protocol is a thin RPC over method names, the **add-on pages use the same socket**: they open `/ws`, send
@@ -128,6 +188,17 @@ board), test with the simulator (`dev/test_addons.py` shows how). Keep the page'
 
 ## MicroPython pitfalls (all of these have bitten this project)
 
+- **Keep each `.py` module small (under about 25 KB)** and split big classes into mixins (`profiles.py`, `led.py`,
+  `chmsg.py`, `calib.py`, `sec.py`).
+- **Never let the board compile the app (v2 lesson).** With ~100 KB of Python, compiling at boot grew the Python heap
+  into the memory the ESP-IDF drivers need: `WiFi Out of Memory`, `no memory for i2c master bus`,
+  `lwip ... out of memory`, `OSError: -202 / -203`, Guru-meditation aborts. Importing module by module with
+  `gc.collect()` did not help. Fix: ship `.mpy` (mpy-cross version must match the board's MicroPython: 1.29 ->
+  `mpy-cross==1.29.0.post2`), which `deploy.ps1` does. Do not copy `.py` files to the board by hand.
+- **Start Wi-Fi before importing the app.** `main.py` (`early_wifi`) reads `settings.json` itself and brings the AP up
+  first, so the driver gets its memory while it is free; `Hw.wifi()` is a no-op when called again with the same setup.
+- `mpremote exec/fs` interrupts the running app (the web server stops, the hotspot stays up). Reset the board
+  afterwards (press EN, or toggle RTS over serial).
 - **The simulator runs CPython, so it will not catch MicroPython-only errors.** Always run `board_check.py` on the real
   board after changing Python in `src/`.
 - No `**` dict unpacking in calls or literals on MicroPython: use `dict.update()`.
@@ -147,8 +218,15 @@ board), test with the simulator (`dev/test_addons.py` shows how). Keep the page'
 | Script | Covers |
 |---|---|
 | `dev/selftest.py` | protocol and engine: limits, slew, sweeps, groups, scenes, sequences, profiles, driver, persistence, failsafe |
-| `dev/test_addons.py` | add-on scan, one-time seeding, `/a/<id>` serving, 404, delete + redeploy (on a copy of `www`) |
-| `dev/board_check.py` | on hardware: compile, scan, seeding, memory |
+| `dev/test_addons.py` | add-on scan, one-time seeding (Project Clamp v19 numbers), `/a/<id>` serving, 404, delete + redeploy (on a copy of `www`) |
+| `dev/test_profiles.py` | loaded profile, modified detection, unload modes, persistence |
+| `dev/test_led.py`, `dev/test_hub.py` | LED states; hub, event log, failsafe, idle, supervisor, low memory, backup, safe mode |
+| `dev/test_limits.py` | v2 limits: the reported bug, each field alone on every channel, 22 invalid inputs, power loss mid-save, read-back mismatch, `.bak` restore |
+| `dev/test_calib.py` | calibration: neutral start, +-1/+-5 nudges, marks (5 us back), save keeps home, cancel / E-STOP / joint off / phone leaving restore, dead-man |
+| `dev/test_security.py` | setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT-hold reset |
+| `dev/board_check.py` | on hardware: import, add-on scan, seeding, limits on real flash, memory |
+
+`tools\test.ps1` runs all of them except `board_check.py`. Each test uses its own port and `dev/testdata*` folder.
 
 `selftest.py` has one timing-sensitive check ("travel time slews (mid-way)") that can fail under heavy machine load;
 rerun before suspecting the code.
@@ -172,3 +250,18 @@ Not covered by any automated test: real servo motion, a real phone over the real
 - Inline PowerShell via `-Command` loses `$` variables in some tool wrappers: put the script in a `.ps1` file and run
   it with `-File`.
 - Board hardware notes and our own board are in [ESP-NOTES.md](ESP-NOTES.md).
+
+## How the firmware is wired (event hub)
+
+Nothing calls anything in a chain. A message handler (`App.m_*`) changes state, then announces it:
+`self.hub.emit('ch', [3])`. Subscribers are registered once in `App.wire()`; each one reacts to a topic (`val ch ens
+master set lists full clients drv prof`). `hub.py` merges bursts (id lists are unioned, `None` = everything), flushes
+topics in a fixed order, and isolates failing subscribers. To add a feature that reacts to a change, add one
+subscriber; to make a new kind of change visible everywhere, emit the right topic.
+
+Background tasks (`engine_loop`, `led_loop`, per-phone senders, the BOOT button) sleep on an `asyncio.Event` and are
+woken by the hub; only `house_loop` ticks, once a second (`guard.py`: save debounce, failsafe, idle, driver recovery,
+Wi-Fi self-heal, memory guard, watchdog feed). Every task runs under `App.keep()`, which logs and restarts a crash.
+
+`main.py` owns the watchdog timer and the crash counter (`/data/crash.json`); three crashes in a row start the app in
+safe mode. `store.py` keeps a `.bak` of every file and falls back to it on a damaged read.

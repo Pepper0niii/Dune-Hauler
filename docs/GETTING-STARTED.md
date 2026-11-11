@@ -1,5 +1,36 @@
 # Getting started
 
+## Quick start (one screen)
+
+1. Plug the ESP32 into the PC with a **data** USB cable.
+2. Open PowerShell in this folder and run **one command**:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\start.ps1
+   ```
+
+   It installs the tools, finds the board, copies the app, checks it, and prints the next step. If two USB devices
+   are plugged in, add `-Port COM5` (the board's port). For a **brand-new board** (no MicroPython on it yet) add
+   `-Flash`: that installs MicroPython first and **erases the board**, so it never happens unless you ask.
+3. On your phone:
+
+   | | |
+   |---|---|
+   | **Wi-Fi name** | `16 Channel Servo Tester` |
+   | **Password** | `servotester` the first time (afterwards: the one you choose) |
+   | **Address** | **http://192.168.4.1/** |
+
+4. The first page asks you to **choose your own Wi-Fi password** (10+ characters, not `servotester`). Save it, rejoin
+   the Wi-Fi with the new password, open the address again. Nothing can be switched on before this step.
+5. Everything starts **OFF**. The red **E-STOP** is on every page.
+
+Forgot the password? Switch the board on and **hold BOOT for 5 seconds** within the first 10 seconds: the password goes
+back to `servotester` and the setup page comes back.
+
+The rest of this page explains each step in detail.
+
+---
+
 From a bare ESP32 to a working servo tester, step by step. Written for someone who has never flashed a microcontroller.
 Allow about 20 minutes the first time. The Windows route is tested on real hardware; macOS and Linux commands are given
 at the end and are **untested**.
@@ -45,18 +76,25 @@ Follow [WIRING.md](WIRING.md). In short: ESP32 `3V3` and `GND` to the PCA9685 `V
 
 ## 4. Install on Windows
 
-First time only, allow scripts for this one command by using `-ExecutionPolicy Bypass` (nothing system-wide is changed):
+Allow scripts for this one command by using `-ExecutionPolicy Bypass` (nothing system-wide is changed):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\install.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\start.ps1
 ```
 
-What it does, in order:
+What it does, in order (it stops with a plain-English message if something is wrong: wrong cable, board not found,
+driver missing, port busy):
 
-1. `setup.ps1` creates a private Python environment in `.venv` and installs `esptool` (the flasher) and `mpremote` (copies files)
-2. `flash.ps1` finds your board's COM port, downloads MicroPython (about 1.7 MB) and writes it to the board. **This erases the board.**
-3. It stops and asks you to tap the **EN** button on the board, then press Enter
-4. `deploy.ps1` copies the app onto the board and restarts it
+1. `setup.ps1` creates a private Python environment in `.venv` and installs `esptool` (the flasher) and `mpremote` (copies files) - first run only
+2. finds your board's COM port and checks no other program is using it
+3. asks the board whether MicroPython is on it (up to 4 tries, a running app does not always answer the first time).
+   If it is not there, it stops and tells you to run again with `-Flash`; only then does `flash.ps1` download
+   MicroPython (about 1.7 MB) and write it. **Flashing erases the board**, so a board that just did not answer is never wiped.
+4. `deploy.ps1` precompiles the program to `.mpy` files (much less memory on the board), copies the app onto the
+   board and restarts it (your saved settings and profiles are kept)
+5. runs `dev/board_check.py` on the board and prints the Wi-Fi name, password, address and the next step
+
+`install.ps1` still works (it always flashes, then deploys) if you want to start a board from scratch.
 
 ### If it sits on `Connecting......`
 
@@ -99,13 +137,17 @@ You only ever flash MicroPython once per board. After that, `deploy.ps1` is all 
 2. On your phone, open Wi-Fi settings and join **`16 Channel Servo Tester`**, password **`servotester`**.
 3. The phone may say "no internet". Stay connected. Some phones pop up the page by themselves.
 4. Open a browser and go to **http://192.168.4.1/**
-5. Everything starts **OFF**. Open the **Driver** tab and check that the status shows the PCA9685 on address `0x40`
+5. **First setup:** the page asks for a new Wi-Fi password (10 to 63 plain characters, typed twice, not
+   `servotester`). Until you save one, only E-STOP works. After saving, the board restarts its Wi-Fi: join
+   `16 Channel Servo Tester` again with the new password and open http://192.168.4.1/ again.
+6. Everything starts **OFF**. Open the **Driver** tab and check that the status shows the PCA9685 on address `0x40`
    (use **I2C scan** if it does not).
-6. Back on **Channels**, tap the ON toggle of channel 0, switch **OUTPUT** on in the header, and move the slider.
+7. Back on **Channels**, tap the ON toggle of channel 0, switch **OUTPUT** on in the header, and move the slider.
 
 Do the first move with a servo that is not attached to anything. Then read the [User guide](USER-GUIDE.md).
 
-Change the Wi-Fi password in **Driver > Wi-Fi** before you share the device.
+You can change the Wi-Fi password later in **Driver > Wi-Fi** (same rules: 10+ characters, not the default). The
+hotspot is always WPA2 protected, takes at most 3 phones at a time, and never joins your home network.
 
 ## 6. Updating later
 
@@ -135,9 +177,11 @@ esptool --port $PORT --baud 115200 write-flash 0x1000 ESP32_GENERIC-20260824-v1.
 cd 16-channel-servo-tester/src
 mpremote connect $PORT fs mkdir :www; mpremote connect $PORT fs mkdir :data
 mpremote connect $PORT fs mkdir :www/addons; mpremote connect $PORT fs mkdir :www/addons/clamp
-for f in $(find . -type f ! -name main.py ! -name '*.pyc' ! -path '*__pycache__*'); do
-  mpremote connect $PORT fs cp "$f" ":${f#./}"
+# the Python modules go as precompiled .mpy (pip install mpy-cross==1.29.0.post2), the rest as they are
+for f in *.py; do [ "$f" = main.py ] && continue
+  python -m mpy_cross -march=xtensawin -o "/tmp/${f%.py}.mpy" "$f" && mpremote connect $PORT fs cp "/tmp/${f%.py}.mpy" ":${f%.py}.mpy"
 done
+for f in $(find www -type f); do mpremote connect $PORT fs cp "$f" ":$f"; done
 mpremote connect $PORT fs cp main.py :main.py
 mpremote connect $PORT reset
 ```

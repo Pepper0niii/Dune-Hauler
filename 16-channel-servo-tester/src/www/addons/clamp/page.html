@@ -1,503 +1,198 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e13">
-<title>Project Clamp v18</title>
+<link rel="icon" href="data:,">
+<title>Project Clamp v19</title>
 <style>
-:root{--h:175;--bg:#0a0e13;--s1:#111821;--s2:#17212c;--s3:#1f2c3b;--ln:#27384c;--tx:#e9eff6;--mu:#8ba0b8;
---ac:hsl(var(--h) 85% 55%);--ac2:hsl(calc(var(--h) + 45) 85% 62%);--acs:hsl(var(--h) 85% 55% / .16);
---ok:#2ee59d;--wn:#ffb020;--er:#ff4d5e;--r:16px;color-scheme:dark}
-[data-theme=light]{--bg:#edf1f6;--s1:#fff;--s2:#f3f6fa;--s3:#e4ebf3;--ln:#d0dae6;--tx:#0e1722;--mu:#566a82;color-scheme:light}
+:root{--bg:#0a0e13;--s1:#111821;--s2:#17212c;--s3:#1f2c3b;--ln:#27384c;--tx:#e9eff6;--mu:#8ba0b8;--ac:#1fd8c1;--ok:#2ee59d;--wn:#ffb020;--er:#ff4d5e;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit;color:inherit}
-h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 10px;font-weight:700}
-small,.mu{color:var(--mu)}
-.hide{display:none!important}
-header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);
-border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
-.hrow{display:flex;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
-.back{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);display:grid;place-items:center;text-decoration:none;color:var(--tx);flex:none}
-.back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ttl{flex:1;min-width:0}
-.ttl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttl small{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--er);flex:none}
-.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.wn{background:var(--wn)}
-.mode{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:var(--s3);color:var(--mu);flex:none}
-.mode.live{background:var(--er);color:#fff}
-.master{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mu);font-weight:700;letter-spacing:.08em}
-.sw{position:relative;display:inline-block;width:46px;height:27px;flex:none}
-.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2;width:100%;height:100%}
-.sw .knob{position:absolute;inset:0;background:var(--s3);border:1px solid var(--ln);border-radius:99px;transition:.18s}
-.sw .knob:after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#9db0c6;transition:.18s}
-.sw input:checked+.knob{background:var(--ac);border-color:transparent}
-.sw input:checked+.knob:after{left:22px;background:#04201c}
-.estop{background:var(--er);color:#fff;border:0;border-radius:12px;font-weight:800;padding:10px 12px;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 3px #ff4d5e33}
-.estop:active{transform:scale(.95)}
-main{max-width:1180px;margin:0 auto;padding:10px 14px}
-.layout{display:grid;gap:12px;align-items:start}
-@media(min-width:900px){.layout{grid-template-columns:1.15fr 1fr}.emucol{position:sticky;top:64px}}
-.card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.layout .card:last-child{margin-bottom:0}
-.btn{border:1px solid var(--ln);background:var(--s2);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04201c;border-color:transparent}
-.btn.dng{background:var(--er);color:#fff;border-color:transparent}
-.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
-.btn[disabled]{opacity:.45;pointer-events:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{border:1px solid var(--ln);background:var(--s2);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--mu)}
-.chip.on{background:var(--acs);color:var(--ac);border-color:var(--ac)}
-.banner{margin:0 0 12px;padding:12px;border-radius:12px;background:#ffb02022;border:1px solid #ffb02066;color:var(--wn);font-size:14px}
-.banner.er{background:#ff4d5e22;border-color:#ff4d5e77;color:var(--er)}
-.banner.in{background:var(--acs);border-color:var(--ac);color:var(--tx)}
-.banner .btn{margin-top:8px}
-.seg{display:inline-flex;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:none;padding:5px 11px;border-radius:9px;font-weight:700;font-size:12px;color:var(--mu);cursor:pointer}
-.seg button.on{background:var(--ac);color:#04201c}
-/* emulator */
-.emu .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.emu svg{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,var(--s2),var(--s1))}
-.emu .views{display:grid;gap:8px}
-@media(min-width:560px) and (max-width:899px){.emu .views.both{grid-template-columns:1fr 1fr}}
-.emu .read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
-.emu .read div{background:var(--s2);border-radius:10px;padding:6px 2px}
-.emu .read b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-.emu .read small{font-size:11px}
-@media(max-width:899px){.emucol{position:sticky;top:58px;z-index:20}.emucol .card{box-shadow:0 8px 22px #0007}}
-.sk{stroke:var(--tx)}
-/* controls */
-.joints{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.jt{border:1px solid var(--ln);background:var(--s2);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;font-weight:700}
-.jt small{display:block;font-size:11px;font-weight:600}
-.jt.on{background:var(--er);border-color:transparent;color:#fff}.jt.on small{color:#ffe0e3}
-.jt.arm{outline:2px dashed var(--wn)}
-.ctl .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
-.ctl .val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-.ctl .val small{font-size:14px;font-weight:600;margin-left:3px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--ac) var(--p,0%),var(--s3) var(--p,0%))}
-input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:var(--s3)}
-input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:var(--ac)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--ac);margin-top:-11px;box-shadow:0 2px 8px #0006}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
-.lims{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:-6px}
-.moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.moves .btn{padding:14px 8px}
-.moves .wide{grid-column:1/-1}
-.step{display:flex;align-items:center;gap:10px;margin:0 0 6px;color:var(--mu);font-size:13px}
-.step i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
-details.card summary{cursor:pointer;font-weight:700;list-style:none}
-details.card summary::-webkit-details-marker{display:none}
-details.card[open] summary{margin-bottom:10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.row label{flex:1;min-width:150px}
-select,.in{background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;width:100%}
-.trim{display:flex;align-items:center;gap:6px}
-.trim b{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--s3);
-border:1px solid var(--ln);padding:10px 16px;border-radius:14px;box-shadow:0 10px 40px #0009;max-width:92vw;font-weight:600;font-size:14px}
-@media(max-width:440px){.long{display:none}.ttl small{font-size:11px}.hrow{gap:7px}.estop{padding:9px 8px;font-size:13px}}
-.toast.err{background:var(--er);color:#fff}.toast.warn{background:var(--wn);color:#2a1a00}.toast.ok{border-color:var(--ok)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);display:grid;place-items:center;text-decoration:none;color:var(--tx);font-size:20px;flex:none}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font-size:17px}
+.ttl small{color:var(--mu);font-size:12px;display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--er)}.dot.ok{background:var(--ok)}
+.mst{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;color:var(--mu);gap:2px}
+.sw{position:relative;display:inline-block;width:50px;height:30px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;z-index:2;width:100%;height:100%}
+.sw i{position:absolute;inset:0;background:var(--s3);border:1px solid var(--ln);border-radius:99px}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#9db0c6;transition:.15s}
+.sw input:checked+i{background:var(--ac)}.sw input:checked+i:after{left:23px;background:#04201c}
+main{max-width:640px;margin:0 auto;padding:10px 14px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+.banner{padding:12px;border-radius:12px;margin-bottom:12px;background:#ff4d5e22;border:1px solid #ff4d5e77;color:#ffb3ba;font-weight:600}
+.banner.ok{background:#2ee59d18;border-color:#2ee59d55;color:var(--ok)}
+svg{width:100%;height:auto;display:block}
+.jh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.jh b{font-size:17px;flex:1}.jh small{color:var(--mu)}
+.val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.big{min-height:84px;border-radius:16px;border:1px solid var(--ln);background:var(--s2);font-size:20px;font-weight:800;letter-spacing:.04em;touch-action:none;user-select:none;-webkit-user-select:none}
+.big:active,.big.held{background:var(--ac);color:#04201c}
+.big[disabled]{opacity:.35}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--ln);background:var(--s2);border-radius:12px;padding:12px 14px;font-weight:700;text-decoration:none;color:var(--tx);display:inline-block}
+.btn[disabled]{opacity:.4}
+.lim{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
+.estop{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;height:74px;border:0;border-radius:18px;background:var(--er);color:#fff;font-size:26px;font-weight:900;letter-spacing:.08em;box-shadow:0 6px 24px #ff4d5e66}
+.estop:active{transform:scale(.98)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--ln);padding:10px 14px;border-radius:12px;display:none;z-index:10;max-width:90vw}
+#toast.err{border-color:var(--er);color:#ffb3ba}
 </style>
 </head>
 <body>
 <header>
- <div class="hrow">
-  <a class="back" href="/" title="Back to the servo tester"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <div class="ttl"><b><span class="long">Project </span>Clamp v18</b><small><i class="dot" id="wsdot"></i><span id="stat">connecting...</span></small></div>
-  <span class="mode" id="mode">PRACTICE</span>
-  <div class="master"><label class="sw"><input type="checkbox" id="master" checked><span class="knob"></span></label>OUTPUT</div>
-  <button class="estop" id="estop">E-STOP</button>
- </div>
+ <a class="back" href="/" title="Back to the servo tester">&#8249;</a>
+ <div class="ttl"><b>Project Clamp v19</b><small><span class="dot" id="dot"></span><span id="conn">Connecting...</span></small></div>
+ <label class="mst">OUTPUT<span class="sw"><input type="checkbox" id="master"><i></i></span></label>
 </header>
 <main>
- <div id="banner"></div>
- <div class="layout">
-  <div class="emucol">
-   <div class="card emu">
-    <div class="bar"><h2 style="margin:0">Arm emulator</h2>
-     <span class="seg" id="viewseg"><button data-v="side" class="on">Side</button><button data-v="top">Top</button><button data-v="both">Both</button></span></div>
-    <div class="views" id="views">
-     <svg id="svgSide" viewBox="-190 -112 490 252" role="img" aria-label="Side view of the arm"></svg>
-     <svg id="svgTop" viewBox="-190 -118 490 236" role="img" aria-label="Top view of the claws"></svg>
-    </div>
-    <div class="read">
-     <div><b id="rdArm">0.0°</b><small>arm angle</small></div>
-     <div><b id="rdGap">0 mm</b><small>claw opening</small></div>
-     <div><b id="rdHold">free</b><small>bottle</small></div>
-    </div>
-   </div>
-  </div>
-  <div class="ctlcol">
-   <div class="card">
-    <h2>1 · Joints (real servos)</h2>
-    <div class="joints" id="joints"></div>
-    <small class="mu" id="jhint">OFF = practice only: the emulator moves, the real servo does not.</small>
-   </div>
-   <div class="card ctl">
-    <h2>2 · Arm height</h2>
-    <div class="head"><span class="val" id="vArm">0.0<small>°</small></span><small id="vArmUs"></small></div>
-    <input type="range" id="slArm" min="-31" max="29" step="0.5" value="0">
-    <div class="lims"><span>-31° (down)</span><span>level 0°</span><span>+29° (up)</span></div>
-    <div class="chips" id="chArm"></div>
-   </div>
-   <div class="card ctl">
-    <h2>3 · Claws</h2>
-    <div class="head"><span class="val" id="vGap">0<small>mm</small></span><small id="vGapUs"></small></div>
-    <input type="range" id="slGap" min="0" max="110" step="1" value="80">
-    <div class="lims"><span>closed</span><span>fingertip opening</span><span id="gapMaxLbl">110 mm</span></div>
-    <div class="chips" id="chGap"></div>
-    <div class="head" style="margin-top:14px"><b>Bottle diameter</b><span class="val" style="font-size:20px" id="vDia">59<small>mm</small></span></div>
-    <input type="range" id="slDia" min="44" max="66" step="1" value="59">
-    <div class="chips" id="chDia"></div>
-    <div id="sqRow" class="hide">
-     <div class="head" style="margin-top:14px"><b>Squeeze per pad</b><span class="val" style="font-size:20px" id="vSq">2.0<small>mm</small></span></div>
-     <input type="range" id="slSq" min="0" max="4" step="0.5" value="2">
-    </div>
-    <div class="chips"><button class="btn pri" id="bGrab">Grab the bottle</button><button class="btn" id="bRelease">Release</button></div>
-   </div>
-   <div class="card ctl hide" id="cardYaw">
-    <h2>Swivel</h2>
-    <div class="head"><span class="val" id="vYaw">0.0<small>°</small></span><small id="vYawUs"></small></div>
-    <input type="range" id="slYaw" min="-90" max="90" step="1" value="0">
-    <div class="chips" id="chYaw"></div>
-   </div>
-   <div class="card">
-    <h2>4 · Moves</h2>
-    <div class="moves">
-     <button class="btn" id="mHome">Home<br><small>level, claws open</small></button>
-     <button class="btn" id="mReady">Ready to pick<br><small>arm down, claws open</small></button>
-     <button class="btn pri wide" id="mPick">Pick up bottle (full cycle)</button>
-     <button class="btn" id="mPut">Put down</button>
-     <button class="btn" id="mReset">Reset bottle</button>
-     <button class="btn dng wide" id="mStop" disabled>Stop move</button>
-    </div>
-    <div style="margin-top:10px" id="seqLbl" class="mu"></div>
-   </div>
-   <details class="card" id="setup">
-    <summary>Setup &amp; calibration</summary>
-    <div class="row"><label>Servo range<select id="selRange"><option value="270">270° (firmware default, safe)</option><option value="180">180°</option></select></label>
-     <label>Gripper<select id="selGrip"><option value="sil">Silicone pads</option><option value="crab">Crab claws (toothed V)</option></select></label></div>
-    <div class="row"><label><input type="checkbox" id="chkYaw"> Swivel servo fitted (design A)</label></div>
-    <div class="row"><button class="btn pri" id="bApply">Apply to the board</button><button class="btn" id="bSave">Save as profile</button></div>
-    <small class="mu" id="calNote"></small>
-    <h2 style="margin-top:16px">Trim (µs added to the output)</h2>
-    <div class="row"><span style="min-width:90px">Lift level</span><span class="trim"><button class="btn sm" data-tr="1" data-d="-5">−5</button><b id="trv1">0</b><button class="btn sm" data-tr="1" data-d="5">+5</button></span></div>
-    <div class="row"><span style="min-width:90px">Claws</span><span class="trim"><button class="btn sm" data-tr="2" data-d="-5">−5</button><b id="trv2">0</b><button class="btn sm" data-tr="2" data-d="5">+5</button></span></div>
-    <div class="row"><span style="min-width:90px">Swivel</span><span class="trim"><button class="btn sm" data-tr="0" data-d="-5">−5</button><b id="trv0">0</b><button class="btn sm" data-tr="0" data-d="5">+5</button></span></div>
-    <small class="mu">Use the lift trim until the arm is exactly level at 0°, then the claw trim until the claws meet at 0 mm. Save as profile afterwards.</small>
-    <div class="row"><a class="btn" href="/">Open the full 16-channel servo tester</a></div>
-   </details>
-  </div>
+ <div class="banner" id="why">Connecting to the board...</div>
+ <div class="card">
+  <svg viewBox="0 0 360 220" id="view" aria-label="Arm position (commanded)">
+   <rect x="0" y="196" width="360" height="24" fill="#17212c"/>
+   <rect x="40" y="120" width="56" height="76" rx="8" fill="#1f2c3b" stroke="#27384c"/>
+   <line id="arm" x1="68" y1="132" x2="228" y2="132" stroke="#1fd8c1" stroke-width="12" stroke-linecap="round"/>
+   <circle cx="68" cy="132" r="10" fill="#8ba0b8"/>
+   <g id="head"><rect x="-10" y="-14" width="22" height="28" rx="5" fill="#1f2c3b" stroke="#8ba0b8"/>
+    <line id="jawA" x1="10" y1="-6" x2="60" y2="-6" stroke="#e9eff6" stroke-width="6" stroke-linecap="round"/>
+    <line id="jawB" x1="10" y1="6" x2="60" y2="6" stroke="#e9eff6" stroke-width="6" stroke-linecap="round"/></g>
+   <text x="10" y="20" fill="#8ba0b8" font-size="13" id="vtxt">Commanded position</text>
+  </svg>
+ </div>
+ <div class="card" id="j1"></div>
+ <div class="card" id="j2"></div>
+ <div class="card">
+  <div class="row"><button class="btn" id="home">HOME (both joints)</button><button class="btn" id="load">Load Project Clamp v19 profile</button></div>
+  <p class="lim" id="pstat">Profile: -</p>
  </div>
 </main>
-<div id="toast" class="toast hide"></div>
+<button class="estop" id="estop">E-STOP</button>
+<div id="toast"></div>
 <script>
 'use strict';
-/* ===== Project Clamp v18 controller - add-on of the 16 Channel Servo Tester =====
-   Channels on the PCA9685:  0 = swivel (design A only)   1 = lift (arm)   2 = grip (claws)
-   Geometry and limits come from firmware/clamp_arm_v17/clamp_arm_v17.ino (the v18 firmware). */
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const rad=d=>d*Math.PI/180;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const PROFILE='Project Clamp v18';
-const GEO={PIV_Y:-15.15,VJ_AX:46,VJ_AY:-32,VJ_HALF:45,VJ_BIS:88,V_SQ:0.8,LIFT_MIN:-31,LIFT_MAX:29,PICK:-28.6,CARRY:10,
- sil:{id:'sil',TIP_X:129,TIP_Y:-31.5,PHI_MIN:-12,PHI_MAX:14.5},
- crab:{id:'crab',TIP_X:77.04,TIP_Y:-7.14,PHI_MIN:-30,PHI_MAX:5.34}};
-const GROUND=-122, ARM_U=[[0,0],[15,0],[30,20],[90,20],[105,0],[120,0]];
-const SPEED={lift:50,phi:44,yaw:60};          // deg/s the engine ramps at (travel times in the profile)
+// Project Clamp v19 (Design B): CH2 on the board = index 1 = lift, CH3 = index 2 = crab-claw grip. CH1 (index 0) unused.
+// Everything here acts on the real board. The drawing shows the position the board is COMMANDING (no sensors).
+const $=s=>document.querySelector(s);
+const K=2000/270;                       // us per degree, 270 deg RDS3225
+const PROF='Project Clamp v19';
+const J={1:{name:'Lift (arm)',a:['UP',1],b:['DOWN',-1]},2:{name:'Grip (crab claws)',a:['OPEN',-1],b:['CLOSE',1]}};
+const S={ws:null,on:false,c:Array(16).fill(null),cur:Array(16).fill(1500),master:false,drv:{ok:false},ps:{act:''}};
+let hold=null,timer=0;
 
-/* ---------- claw geometry (ported from the firmware) ---------- */
-function tipGap(g,phi){const a=rad(phi);return -2*(GEO.PIV_Y+g.TIP_X*Math.sin(a)+(g.TIP_Y-GEO.PIV_Y)*Math.cos(a))}
-function phiForGap(g,gap){let lo=g.PHI_MIN,hi=g.PHI_MAX;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(tipGap(g,m)>gap)lo=m;else hi=m}return(lo+hi)/2}
-function phiForDia(g,D){const d=.5*D/Math.sin(rad(GEO.VJ_HALF));let lo=g.PHI_MIN-6,hi=g.PHI_MAX+6;
- for(let i=0;i<40;i++){const m=(lo+hi)/2,a=rad(m);
-  const cy=GEO.PIV_Y+GEO.VJ_AX*Math.sin(a)+(GEO.VJ_AY-GEO.PIV_Y)*Math.cos(a)+d*Math.sin(rad(GEO.VJ_BIS)+a);
-  if(cy<0)lo=m;else hi=m}return(lo+hi)/2}
-function pose(deg){const th=rad(deg),c=Math.cos(th),s=Math.sin(th);
- const pts=ARM_U.map(([u,w])=>[u*c-w*s,u*s+w*c]),g1=pts[5];
- return{pts,fol:pts.map(p=>[p[0],p[1]-40]),g1,g2:[g1[0],g1[1]-40],axis:[g1[0]+46,g1[1]-20]}}
+function tx(m){if(S.ws&&S.ws.readyState===1){S.ws.send(JSON.stringify(m));return true}return false}
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className=k==='err'?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+function why(i){                         // '' when joint i may move, else the reason it may not
+ if(!S.on)return'Not connected to the board. Join its Wi-Fi and wait.';
+ if(!S.drv||!S.drv.ok)return'PCA9685 driver not found. Check the wiring (Driver tab in the main app).';
+ if(!S.master)return'OUTPUT is off. Switch OUTPUT on (top right).';
+ const c=S.c[i];if(!c)return'Waiting for the channel setup...';
+ if(!c.en)return J[i].name+' is OFF. Switch it on to move it.';
+ return'';
+}
+function card(i){
+ const j=J[i];
+ $('#j'+i).innerHTML=`<div class="jh"><b>${j.name}</b><small>CH${i+1}</small><label class="sw"><input type="checkbox" data-en="${i}"><i></i></label></div>
+ <div class="val" id="v${i}">-</div>
+ <div class="pad"><button class="big" data-i="${i}" data-d="${j.a[1]}">${j.a[0]}</button><button class="big" data-i="${i}" data-d="${j.b[1]}">${j.b[0]}</button></div>
+ <div class="row"><span class="lim" id="l${i}">min - / home - / max -</span><a class="btn" href="/cal?i=${i}" style="margin-left:auto">Calibrate</a></div>`;
+}
+card(1);card(2);
 
-/* ---------- state ---------- */
-const P={range:270,grip:'sil'};                 // pending selection in Setup
-let yawFitted=false;try{yawFitted=localStorage.getItem('clamp.yaw')==='1'}catch(e){}
-const S={ready:false,ws:false,c:[],cur:new Array(16).fill(1500),master:true,drv:{},s:{},L:{profs:[]}};
-const T={lift:0,phi:0,yaw:0};                  // last commanded targets (deg)
-const V={lift:0,phi:GEO.sil.PHI_MIN,yaw:0};    // what the emulator shows (follows the board's real position)
-const B={x:206.7,y:0,z:GROUND,dia:59,h:150,held:false};
-let ws=null,dragT=0;
+// ---- press and hold: small steps every 120 ms while the finger is down; nothing is sent once it lifts ----
+function step(){
+ if(!hold)return;
+ const i=hold.i,c=S.c[i];
+ if(why(i)){stop(false);return}
+ const st=Math.max(2,Math.round((c.mx-c.mn)/(c.tt>0?c.tt:2)*0.12));
+ hold.tg=Math.max(c.mn,Math.min(c.mx,hold.tg+hold.d*st));
+ tx({t:'set',i,v:hold.tg});
+}
+function start(b){
+ const i=+b.dataset.i,d=+b.dataset.d;
+ if(why(i)){toast(why(i),'err');return}
+ stop(true);
+ hold={i,d,b,tg:Math.round(S.cur[i])};b.classList.add('held');
+ step();timer=setInterval(step,120);
+}
+function stop(send){
+ clearInterval(timer);timer=0;
+ if(!hold)return;
+ const i=hold.i;hold.b.classList.remove('held');hold=null;
+ if(send&&!why(i))tx({t:'set',i,v:Math.round(S.cur[i])});   // stop where the arm is now
+}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.big');if(!b||b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}start(b)});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>stop(true)));
+window.addEventListener('blur',()=>stop(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.big'))e.preventDefault()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.en){stop(true);tx({t:'en',ids:[+t.dataset.en],on:t.checked})}});
+$('#master').addEventListener('change',e=>{stop(true);tx({t:'master',on:e.target.checked})});
+$('#estop').addEventListener('click',()=>{stop(false);if(!tx({t:'estop'}))toast('Not connected: switch the power off by hand','err')});
+$('#home').addEventListener('click',()=>{const w=why(1)||why(2);if(w)return toast(w,'err');tx({t:'center',ids:[1,2]})});
+$('#load').addEventListener('click',()=>{if(!S.on)return toast('Not connected','err');
+ if(confirm('Load "'+PROF+'"? All outputs switch OFF and the joints get the v19 limits.'))tx({t:'prof_load',name:PROF})});
 
-function chanCfg(p){
- const k=2000/p.range,g=GEO[p.grip],r1=x=>Math.round(x*10)/10,a1=r1(1500+90*k);
- const gr=g.PHI_MAX-g.PHI_MIN;
- return[{n:'Swivel (design A)',m:'servo',mn:r1(1500-90*k),mx:a1,c:1500,tt:3,rv:false,a0:1500,a1,sa:90},
-  {n:'Lift (arm)',m:'servo',mn:r1(1500+GEO.LIFT_MIN*k),mx:r1(1500+GEO.LIFT_MAX*k),c:1500,tt:+((GEO.LIFT_MAX-GEO.LIFT_MIN)/SPEED.lift).toFixed(2),rv:false,a0:1500,a1,sa:90},
-  {n:'Grip (claws)',m:'servo',mn:r1(1500+g.PHI_MIN*k),mx:r1(1500+g.PHI_MAX*k),c:r1(1500+g.PHI_MIN*k),tt:+(gr/SPEED.phi).toFixed(2),rv:false,a0:1500,a1,sa:90}]}
-function demoChannels(){const cf=chanCfg(P);return Array.from({length:16},(_,i)=>i<3?Object.assign({en:false,v:i===2?cf[2].mn:1500,tr:0},cf[i]):{n:'',en:false,m:'servo',mn:500,mx:2500,c:1500,v:1500,tr:0})}
-S.c=demoChannels();S.cur[2]=S.c[2].mn;
+// ---- drawing: side view from the commanded pulses (+ lift = up and mn = open are the v19 design assumptions) ----
+function draw(){
+ const la=(S.cur[1]-1500)/K, r=la*Math.PI/180, L=160;
+ const x=68+L*Math.cos(r), y=132-L*Math.sin(r);
+ $('#arm').setAttribute('x2',x.toFixed(1));$('#arm').setAttribute('y2',y.toFixed(1));
+ const g=S.c[2], f=g&&g.mx>g.mn?Math.max(0,Math.min(1,(g.mx-S.cur[2])/(g.mx-g.mn))):0.5;   // 1 = fully open
+ const h=4+f*30;
+ $('#head').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(-la).toFixed(1)})`);
+ $('#jawA').setAttribute('y2',(-h).toFixed(1));$('#jawB').setAttribute('y2',h.toFixed(1));
+ $('#vtxt').textContent=`Commanded: lift ${la>=0?'+':''}${la.toFixed(1)} deg, claws ${Math.round(f*100)}% open`;
+ $('#v1').textContent=Math.round(S.cur[1])+' us  ('+(la>=0?'+':'')+la.toFixed(1)+' deg)';
+ $('#v2').textContent=Math.round(S.cur[2])+' us  ('+Math.round(f*100)+'% open)';
+}
+function render(){
+ $('#dot').className='dot'+(S.on?' ok':'');
+ $('#conn').textContent=S.on?(S.drv&&S.drv.ok?'Connected':'Connected - driver missing'):'Not connected';
+ $('#master').checked=!!S.master;
+ const w1=why(1),w2=why(2),w=w1===w2?w1:[w1,w2].filter(Boolean).join(' ');
+ $('#why').textContent=w||'Ready. Hold a button to move; let go to stop.';
+ $('#why').className='banner'+(w?'':' ok');
+ for(const i of [1,2]){
+  const c=S.c[i],ok=!why(i);
+  document.querySelectorAll(`.big[data-i="${i}"]`).forEach(b=>b.disabled=!ok);
+  const e=document.querySelector(`[data-en="${i}"]`);e.checked=!!(c&&c.en);e.disabled=!S.on;
+  if(c)$('#l'+i).textContent=`min ${c.mn} / home ${c.c} / max ${c.mx}`;
+ }
+ $('#home').disabled=!!(why(1)||why(2));$('#load').disabled=!S.on;
+ $('#pstat').textContent='Profile loaded: '+(S.ps.act||'none')+(S.ps.act&&S.ps.act!==PROF?' (not the v19 profile)':'');
+ if(hold&&why(hold.i))stop(false);     // E-STOP, joint OFF, OUTPUT off or link lost: the move ends here
+ draw();
+}
 
-const isSetup=()=>S.c[1]&&S.c[2]&&S.c[1].n==='Lift (arm)'&&S.c[2].n==='Grip (claws)';
-function boardCal(){const kd=(1500-S.c[1].mn)/-GEO.LIFT_MIN,ratio=(S.c[2].mx-1500)/(1500-S.c[2].mn);
- return{range:kd>9.2?180:270,grip:ratio<.5?'crab':'sil'}}
-const cal=()=>isSetup()?boardCal():P;
-const kk=()=>2000/cal().range, gm=()=>GEO[cal().grip];
-const usLift=d=>1500+d*kk(), liftOf=u=>(u-1500)/kk();
-const usYaw=d=>1500-d*kk(), yawOf=u=>-(u-1500)/kk();
-const usPhi=p=>1500+p*kk(), phiOf=u=>(u-1500)/kk();
-const gapOf=phi=>Math.max(0,tipGap(gm(),phi));
-const gapMax=()=>cal().grip==='crab'?Math.floor(tipGap(GEO.crab,GEO.crab.PHI_MIN)):110;
-const phiHold=D=>cal().grip==='crab'?phiForDia(gm(),D):phiForGap(gm(),D);
-function grabGap(){const sq=+$('#slSq').value;return cal().grip==='crab'?Math.max(0,tipGap(gm(),phiForDia(gm(),B.dia-2*GEO.V_SQ))):Math.max(0,B.dia-2*sq)}
-
-/* ---------- connection ---------- */
-function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-const pend={};let ptimer=null;
-function sendSet(i,v){if(!S.ws){S.cur[i]=v;return}pend[i]=v;if(!ptimer)ptimer=setTimeout(()=>{ptimer=null;for(const k in pend){tx({t:'set',i:+k,v:pend[k]});delete pend[k]}},35)}
-function setNow(i,v){if(!S.ws)S.cur[i]=v;else tx({t:'set',i,v})}
-let toastT;function toast(m,k='ok'){const e=$('#toast');e.textContent=m;e.className='toast '+k;clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),k==='err'?4500:2600)}
+// ---- connection ----
+function onMsg(m){switch(m.t){
+ case'cpart':m.c.forEach((c,k)=>S.c[m.o+k]=c);break;
+ case'full':S.master=m.master;S.drv=m.drv||S.drv;if(m.cur)S.cur=m.cur;if(m.c)S.c=m.c;break;
+ case'live':S.cur=m.c;draw();return;
+ case'ch':S.c[m.i]=m.c;break;
+ case'ens':m.e.forEach((e,i)=>{if(S.c[i])S.c[i].en=!!e});break;
+ case'master':S.master=m.on;break;
+ case's':S.drv=m.drv||S.drv;break;
+ case'pstat':S.ps=m;break;
+ case'toast':toast(m.m,m.k);break;
+ default:return}
+ render();
+}
 function connect(){
- ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
- ws.onopen=()=>{S.ws=true;renderHeader();renderBanner()};
- ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(x){console.error(x)}};
- ws.onclose=()=>{S.ws=false;renderHeader();renderBanner();setTimeout(connect,1500)};
- ws.onerror=()=>{try{ws.close()}catch(x){}};
+ const ws=new WebSocket(`ws://${location.host}/ws`);S.ws=ws;
+ ws.onopen=()=>{S.on=true;ws.send(JSON.stringify({t:'hello'}));render()};
+ ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}};
+ ws.onclose=()=>{S.on=false;stop(false);render();setTimeout(connect,1500)};
+ ws.onerror=()=>{try{ws.close()}catch(_){}};
 }
 setInterval(()=>tx({t:'ping'}),8000);
-function onMsg(m){switch(m.t){
- case 'full':S.ready=true;S.c=m.c;S.cur=m.cur.slice();S.master=m.master;S.drv=m.drv;S.s=m.s;applyTheme();
-  T.lift=liftOf(S.c[1].v);T.phi=phiOf(S.c[2].v);T.yaw=yawOf(S.c[0].v);
-  if(isSetup()){const b=boardCal();P.range=b.range;P.grip=b.grip}
-  V.lift=liftOf(S.cur[1]);V.phi=phiOf(S.cur[2]);V.yaw=yawOf(S.cur[0]);renderAll();break;
- case 'live':S.cur=m.c.slice();break;
- case 'ch':S.c[m.i]=m.c;renderJoints();renderTrim();renderBanner();renderCal();renderRanges();break;
- case 'chs':S.c=m.c;renderAll();break;
- case 'ens':m.e.forEach((e,i)=>{if(S.c[i])S.c[i].en=!!e});renderJoints();renderMode();break;
- case 'master':S.master=m.on;$('#master').checked=m.on;renderBanner();renderMode();break;
- case 's':S.s=m.s;S.drv=m.drv;renderHeader();renderBanner();renderMode();break;
- case 'lists':S.L=m;renderBanner();break;
- case 'toast':toast(m.m,m.k);if(/EMERGENCY/i.test(m.m)){seq.abort=true;}break;
-}}
-function applyTheme(){const r=document.documentElement;r.dataset.theme=S.s.theme||'dark';r.style.setProperty('--h',S.s.acc??175)}
-
-/* ---------- commands ---------- */
-function setLift(d,now){d=clamp(d,GEO.LIFT_MIN,GEO.LIFT_MAX);T.lift=d;(now?setNow:sendSet)(1,usLift(d))}
-function setGap(g,now){g=clamp(g,0,gapMax());T.phi=phiForGap(gm(),g);(now?setNow:sendSet)(2,usPhi(T.phi))}
-function setYaw(d,now){if(!yawFitted)return;d=clamp(d,-90,90);T.yaw=d;(now?setNow:sendSet)(0,usYaw(d))}
-
-/* ---------- moves ---------- */
-const seq={run:false,abort:false,name:''};
-function chk(){if(seq.abort)throw'abort'}
-function reached(t){
- if(t.lift!==undefined&&Math.abs(V.lift-clamp(t.lift,GEO.LIFT_MIN,GEO.LIFT_MAX))>.5)return false;
- if(t.gap!==undefined&&Math.abs(V.phi-phiForGap(gm(),clamp(t.gap,0,gapMax())))>.4)return false;
- if(t.yaw!==undefined&&yawFitted&&Math.abs(V.yaw-clamp(t.yaw,-90,90))>.8)return false;
- return true}
-async function mv(t){
- chk();
- if(t.yaw!==undefined)setYaw(t.yaw,true);if(t.lift!==undefined)setLift(t.lift,true);if(t.gap!==undefined)setGap(t.gap,true);
- const t0=Date.now();
- while(Date.now()-t0<9000){await sleep(40);chk();if(reached(t))break}
- await sleep(60);chk()}
-async function runSeq(name,fn){
- if(seq.run)return toast('A move is already running - press Stop first','warn');
- seq.run=true;seq.abort=false;seq.name=name;renderSeq();
- try{await fn()}catch(e){if(e!=='abort')console.error(e);else toast('Move stopped','warn')}
- finally{seq.run=false;renderSeq()}}
-const doHome=()=>runSeq('Home',async()=>{await mv({yaw:0,lift:0,gap:gapMax()})});
-const doReady=()=>runSeq('Ready to pick',async()=>{await mv({yaw:0,lift:0,gap:gapMax()});await mv({lift:GEO.PICK})});
-const doPick=()=>runSeq('Pick up bottle',async()=>{
- await mv({yaw:0,lift:0,gap:gapMax()});await mv({lift:GEO.PICK,gap:gapMax()});
- await mv({gap:grabGap()});await sleep(300);await mv({lift:GEO.CARRY})});
-const doPut=()=>runSeq('Put down',async()=>{await mv({lift:GEO.PICK});await sleep(200);await mv({gap:gapMax()});await sleep(150);await mv({lift:0})});
-function resetBottle(){Object.assign(B,{x:206.7,y:0,z:GROUND,held:false})}
-
-/* ---------- emulator: physics ---------- */
-function physics(dt){
- const ax=pose(V.lift).axis,touch=phiHold(B.dia),holdR=ax[0]+55,holdZ=ax[1]+30-B.h/2;
- const cy=Math.cos(rad(V.yaw)),sy=Math.sin(rad(V.yaw));
- if(!B.held){
-  if(B.z>GROUND)B.z=Math.max(GROUND,B.z-520*dt);
-  const bx=B.x*cy+B.y*sy,by=-B.x*sy+B.y*cy;
-  if(V.phi>=touch-1&&Math.abs(bx-holdR)<24&&Math.abs(by)<16&&Math.abs(B.z-holdZ)<24)B.held=true}
- if(B.held){if(V.phi<touch-4)B.held=false;else{B.x=holdR*cy;B.y=holdR*sy;B.z=holdZ}}}
-function follow(cur,tgt,rate,dt){return cur+clamp(tgt-cur,-rate*dt,rate*dt)}
-
-/* ---------- emulator: drawing ---------- */
-const NS='http://www.w3.org/2000/svg';
-function buildSide(){$('#svgSide').innerHTML=`
- <line x1="-190" x2="300" y1="${-GROUND}" y2="${-GROUND}" stroke="var(--ln)" stroke-width="2"/>
- ${Array.from({length:25},(_,i)=>`<line x1="${-190+i*20}" x2="${-200+i*20}" y1="${-GROUND}" y2="${-GROUND+9}" stroke="var(--ln)"/>`).join('')}
- <rect x="-178" y="80" width="236" height="20" rx="8" fill="var(--s3)" stroke="var(--ln)"/>
- <circle cx="-120" cy="98" r="24" fill="var(--s2)" stroke="var(--ln)" stroke-width="3"/><circle cx="14" cy="98" r="24" fill="var(--s2)" stroke="var(--ln)" stroke-width="3"/>
- <rect x="-42" y="-24" width="66" height="104" rx="6" fill="var(--s3)" stroke="var(--ln)"/>
- <rect x="-30" y="-20" width="40" height="40" rx="4" fill="var(--s2)" stroke="var(--mu)"/>
- <text x="-26" y="3" font-size="9" fill="var(--mu)">lift servo</text>
- <path id="sFol" fill="none" stroke="var(--mu)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/>
- <path id="sArm" fill="none" stroke="var(--ac)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
- <polygon id="sHead" fill="var(--s3)" stroke="var(--ac2)" stroke-width="2" stroke-linejoin="round"/>
- <rect id="sClaw" fill="var(--wn)" rx="3"/>
- <g id="sBot"><rect id="sBotB" rx="9" fill="#4aa3ff" fill-opacity=".35" stroke="#4aa3ff" stroke-width="2"/><rect id="sBotN" rx="3" fill="#4aa3ff" fill-opacity=".5" stroke="#4aa3ff" stroke-width="2"/></g>
- <circle cx="0" cy="0" r="7" fill="var(--tx)"/><circle cx="0" cy="40" r="5" fill="var(--mu)"/>
- <circle id="sG1" r="5" fill="var(--tx)"/><circle id="sG2" r="4" fill="var(--mu)"/>
- <text x="-186" y="${-GROUND-6}" font-size="10" fill="var(--mu)">ground</text>`}
-function clawShape(){
- if(cal().grip==='crab')return`<polygon points="-6,-8 24,-30 52,-30 82,2 77,9 46,-16.85 21,10.3 10,6" fill="var(--wn)" fill-opacity=".8" stroke="var(--wn)" stroke-width="2" stroke-linejoin="round"/>
-  <polyline points="77,9 46,-16.85 21,10.3" fill="none" stroke="var(--ac2)" stroke-width="3" stroke-dasharray="4 3"/>`;
- return`<polygon points="-6,6 30,-8 55.5,-17.35 129,-16.35 129,-26.35 55.5,-27.35 28,-20 -6,-6" fill="var(--wn)" fill-opacity=".8" stroke="var(--wn)" stroke-width="2" stroke-linejoin="round"/>
-  <line x1="55.5" y1="-17.35" x2="129" y2="-16.35" stroke="var(--ac2)" stroke-width="3"/>`}
-function buildTop(){$('#svgTop').innerHTML=`
- <line x1="-190" x2="300" y1="0" y2="0" stroke="var(--ln)" stroke-dasharray="3 5"/>
- <rect x="-176" y="-46" width="232" height="92" rx="12" fill="var(--s3)" stroke="var(--ln)"/>
- <text x="-168" y="-32" font-size="10" fill="var(--mu)">car (top view)</text>
- <circle cx="0" cy="0" r="14" fill="var(--s2)" stroke="var(--mu)"/>
- <g id="tRot"><line id="tArm" x1="0" y1="0" x2="150" y2="0" stroke="var(--ac)" stroke-width="9" stroke-linecap="round" opacity=".55"/>
-  <g id="tGrip"><rect x="-20" y="-10" width="40" height="20" rx="4" fill="var(--s2)" stroke="var(--mu)"/>
-   <g id="tL">${clawShape()}</g><g id="tR">${clawShape()}</g><circle r="4" fill="var(--tx)"/></g></g>
- <circle id="tBot" fill="#4aa3ff" fill-opacity=".38" stroke="#4aa3ff" stroke-width="2.5"/>
- <text x="150" y="-104" font-size="10" fill="var(--mu)">bottle on the ground</text>`}
-let builtGrip='';
-function drawSide(){
- const p=pose(V.lift),P2=a=>a.map(q=>q[0].toFixed(1)+' '+(-q[1]).toFixed(1)).join('L');
- $('#sArm').setAttribute('d','M'+P2(p.pts));$('#sFol').setAttribute('d','M'+P2(p.fol));
- const[gx,gy]=p.g1,g2y=p.g2[1];
- $('#sHead').setAttribute('points',`${gx-8},${-(gy+12)} ${gx+66},${-(gy+12)} ${gx+66},${-(g2y-12)} ${gx-8},${-(g2y-12)}`);
- const g=gm(),a=rad(V.phi),tipx=g.TIP_X*Math.cos(a)-(g.TIP_Y-GEO.PIV_Y)*Math.sin(a),ax=p.axis,cl=$('#sClaw');
- cl.setAttribute('x',ax[0]);cl.setAttribute('y',-ax[1]-8);cl.setAttribute('width',Math.max(4,tipx));cl.setAttribute('height',16);
- $('#sG1').setAttribute('cx',gx);$('#sG1').setAttribute('cy',-gy);$('#sG2').setAttribute('cx',gx);$('#sG2').setAttribute('cy',-g2y);
- const cy=Math.cos(rad(V.yaw)),sy=Math.sin(rad(V.yaw)),bx=B.x*cy+B.y*sy,by=-B.x*sy+B.y*cy;
- const bb=$('#sBotB'),bn=$('#sBotN');
- bb.setAttribute('x',bx-B.dia/2);bb.setAttribute('y',-(B.z+B.h));bb.setAttribute('width',B.dia);bb.setAttribute('height',B.h);
- bn.setAttribute('x',bx-9);bn.setAttribute('y',-(B.z+B.h)-16);bn.setAttribute('width',18);bn.setAttribute('height',18);
- $('#sBot').style.opacity=Math.abs(by)>30?.35:1}
-function drawTop(){
- const g=gm();if(builtGrip!==g.id){builtGrip=g.id;$('#tL').innerHTML=clawShape();$('#tR').innerHTML=clawShape()}
- const ax=pose(V.lift).axis;
- $('#tRot').setAttribute('transform',`rotate(${V.yaw})`);
- $('#tGrip').setAttribute('transform',`translate(${ax[0]},0)`);$('#tArm').setAttribute('x2',ax[0]);
- $('#tL').setAttribute('transform',`translate(0,${GEO.PIV_Y}) rotate(${V.phi})`);
- $('#tR').setAttribute('transform',`scale(1,-1) translate(0,${GEO.PIV_Y}) rotate(${V.phi})`);
- const b=$('#tBot');b.setAttribute('cx',B.x);b.setAttribute('cy',B.y);b.setAttribute('r',B.dia/2)}
-
-/* ---------- UI render ---------- */
-function renderHeader(){
- const d=S.drv||{};
- $('#wsdot').className='dot '+(!S.ws?'':d.ok?'ok':'wn');
- $('#stat').textContent=!S.ws?'not connected - emulator demo':d.ok?`PCA9685 @0x${(d.addr||64).toString(16)} · ${d.fa} Hz`:'PCA9685 not found - emulator only';
- renderMode()}
-function liveNow(){return S.ws&&S.master&&S.drv&&S.drv.ok&&[0,1,2].some(i=>S.c[i]&&S.c[i].en)}
-function renderMode(){const e=$('#mode');const l=liveNow();e.textContent=!S.ws?'DEMO':l?'LIVE':'PRACTICE';e.className='mode'+(l?' live':'')}
-function renderBanner(){
- let h='';
- if(!S.ws)h+=`<div class="banner">Not connected to the board. The emulator below still works as a demo: nothing is sent anywhere.</div>`;
- else{
-  if(S.ready&&!isSetup())h+=`<div class="banner in"><b>First time on this board.</b> The channels are not set up for Project Clamp yet.
-   <br><button class="btn pri" id="bFirst">Set up channels 1-3 for Project Clamp</button><br><small>Joints stay OFF. It only sets names, limits and speeds.</small></div>`;
-  if(S.drv&&!S.drv.ok)h+=`<div class="banner">PCA9685 not detected - practice mode only (the emulator works, nothing is driven).</div>`;
-  if(!S.master)h+=`<div class="banner er"><b>OUTPUT switch is off.</b> Nothing is driven until you switch it on (top right).</div>`}
- $('#banner').innerHTML=h;const b=$('#bFirst');if(b)b.onclick=()=>applySetup()}
-function renderJoints(){
- const defs=[[1,'Lift','arm'],[2,'Claws','grip']];if(yawFitted)defs.push([0,'Swivel','yaw']);
- $('#joints').style.gridTemplateColumns=`repeat(${defs.length+1},1fr)`;
- const all=defs.every(d=>S.c[d[0]]&&S.c[d[0]].en);
- $('#joints').innerHTML=defs.map(([i,n])=>`<button class="jt ${S.c[i].en?'on':''}" data-i="${i}">${n}<small>${S.c[i].en?'LIVE':'off'}</small></button>`).join('')
-  +`<button class="jt ${all?'on':''}" data-i="all">All<small>${all?'LIVE':'off'}</small></button>`;
- renderMode()}
-function renderSeq(){
- $('#mStop').disabled=!seq.run;$$('.moves .btn:not(#mStop),#bGrab,#bRelease').forEach(b=>b.disabled=seq.run&&b.id!=='mStop');
- $('#seqLbl').textContent=seq.run?'Running: '+seq.name+'...':''}
-function renderTrim(){[0,1,2].forEach(i=>{const e=$('#trv'+i);if(e&&S.c[i])e.textContent=(S.c[i].tr>0?'+':'')+(S.c[i].tr||0)+' µs'})}
-function renderCal(){
- $('#selRange').value=P.range;$('#selGrip').value=P.grip;$('#chkYaw').checked=yawFitted;
- const b=isSetup()?boardCal():null;
- $('#calNote').textContent=!S.ws?'Connect to the board to apply.':!isSetup()?'Board channels are not set up yet: press Apply.':
-  `Board is set for a ${b.range}° servo and ${b.grip==='crab'?'crab claws':'silicone pads'}.`+((b.range!==P.range||b.grip!==P.grip)?' (selection differs - press Apply)':'');
- $('#bApply').disabled=!S.ws;$('#bSave').disabled=!S.ws||!isSetup();
- $('#cardYaw').classList.toggle('hide',!yawFitted)}
-function renderAll(){renderHeader();renderBanner();renderJoints();renderSeq();renderTrim();renderCal();renderRanges();$('#master').checked=S.master}
-function renderRanges(){const gmx=gapMax();$('#slGap').max=gmx;$('#gapMaxLbl').textContent=gmx+' mm';
- $('#sqRow').classList.toggle('hide',cal().grip==='crab');
- $('#chArm').innerHTML=[['Pick '+GEO.PICK+'°',GEO.PICK],['Level 0°',0],['Carry +10°',GEO.CARRY]].map(([l,v])=>`<button class="chip" data-v="${v}">${l}</button>`).join('');
- $('#chGap').innerHTML=[['Open',gmx],['Half',Math.round(gmx/2)],['Closed',0]].map(([l,v])=>`<button class="chip" data-v="${v}">${l}</button>`).join('');
- $('#chDia').innerHTML=[['200 ml · 48',48,130],['330 ml · 59',59,150],['Can · 65',65,115]].map(([l,v,h])=>`<button class="chip ${B.dia===v?'on':''}" data-v="${v}" data-h="${h}">${l}</button>`).join('');
- $('#chYaw').innerHTML=[['Left -45°',-45],['Straight 0°',0],['Right +45°',45]].map(([l,v])=>`<button class="chip" data-v="${v}">${l}</button>`).join('')}
-function setRange(el,v,min,max){el.value=v;el.style.setProperty('--p',((v-min)/(max-min)*100)+'%')}
-function updateControls(){
- const idle=Date.now()-dragT>700,gmx=gapMax(),gap=gapOf(V.phi);
- $('#vArm').innerHTML=V.lift.toFixed(1)+'<small>°</small>';$('#vArmUs').textContent=Math.round(usLift(V.lift))+' µs';
- $('#vGap').innerHTML=Math.round(gap)+'<small>mm</small>';$('#vGapUs').textContent=Math.round(usPhi(V.phi))+' µs · claw '+V.phi.toFixed(1)+'°';
- $('#vYaw').innerHTML=V.yaw.toFixed(1)+'<small>°</small>';$('#vYawUs').textContent=Math.round(usYaw(V.yaw))+' µs';
- if(idle){setRange($('#slArm'),V.lift,GEO.LIFT_MIN,GEO.LIFT_MAX);setRange($('#slGap'),Math.round(gap),0,gmx);setRange($('#slYaw'),V.yaw,-90,90)}
- $('#rdArm').textContent=V.lift.toFixed(1)+'°';$('#rdGap').textContent=Math.round(gap)+' mm';$('#rdHold').textContent=B.held?'held':'free'}
-
-/* ---------- main loop ---------- */
-let tPrev=performance.now();
-function frame(t){
- const dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;
- V.lift=follow(V.lift,liftOf(S.cur[1]),SPEED.lift*1.25,dt);
- V.phi=follow(V.phi,phiOf(S.cur[2]),SPEED.phi*1.25,dt);
- V.yaw=yawFitted?follow(V.yaw,yawOf(S.cur[0]),SPEED.yaw*1.25,dt):0;
- physics(dt);drawSide();drawTop();updateControls();requestAnimationFrame(frame)}
-
-/* ---------- setup / calibration ---------- */
-function applySetup(){
- if(!S.ws)return toast('Not connected','err');
- const cf=chanCfg(P);
- tx({t:'en',ids:[0,1,2],on:false});
- [0,1,2].forEach(i=>tx({t:'cfg',i,d:cf[i]}));
- tx({t:'set',i:0,v:1500});tx({t:'set',i:1,v:1500});tx({t:'set',i:2,v:cf[2].mn});
- T.lift=0;T.yaw=0;T.phi=GEO[P.grip].PHI_MIN;
- toast('Clamp setup applied - joints are OFF');renderRanges()}
-
-/* ---------- events ---------- */
-$('#master').onchange=e=>{tx({t:'master',on:e.target.checked});S.master=e.target.checked;renderBanner();renderMode()};
-$('#estop').onclick=()=>{seq.abort=true;tx({t:'estop'});if(!S.ws)S.c.forEach(c=>c.en=false);renderJoints()};
-$('#viewseg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;setView(b.dataset.v)};
-function setView(v){$$('#viewseg button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
- const vs=$('#views');vs.className='views'+(v==='both'?' both':'');$('#svgSide').classList.toggle('hide',v==='top');$('#svgTop').classList.toggle('hide',v==='side');
- try{localStorage.setItem('clamp.view',v)}catch(e){}}
-let ar={};
-$('#joints').onclick=e=>{const b=e.target.closest('.jt');if(!b)return;const i=b.dataset.i;
- const ids=i==='all'?[1,2].concat(yawFitted?[0]:[]):[+i];
- const on=ids.every(x=>S.c[x].en);
- if(on||!S.ws){if(!S.ws)ids.forEach(x=>S.c[x].en=!on);else tx({t:'en',ids,on:false});renderJoints();return}
- if(ar[i]){clearTimeout(ar[i]);delete ar[i];tx({t:'en',ids,on:true});toast('Joint LIVE: the servo moves to the position shown','warn');return}
- b.classList.add('arm');b.querySelector('small').textContent='tap again';
- ar[i]=setTimeout(()=>{delete ar[i];renderJoints()},3000)};
-function bind(id,fn){const el=$(id);el.addEventListener('input',()=>{dragT=Date.now();fn(+el.value)})}
-bind('#slArm',v=>{setLift(v);setRange($('#slArm'),v,GEO.LIFT_MIN,GEO.LIFT_MAX)});
-bind('#slGap',v=>{setGap(v);setRange($('#slGap'),v,0,gapMax())});
-bind('#slYaw',v=>{setYaw(v);setRange($('#slYaw'),v,-90,90)});
-bind('#slDia',v=>{B.dia=v;B.h=v<=52?130:v<=62?150:115;$('#vDia').innerHTML=v+'<small>mm</small>';setRange($('#slDia'),v,44,66);$$('#chDia .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===v))});
-bind('#slSq',v=>{$('#vSq').innerHTML=v.toFixed(1)+'<small>mm</small>';setRange($('#slSq'),v,0,4)});
-function chipHandler(id,fn){$(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(seq.run)return toast('Press Stop first','warn');dragT=0;fn(+b.dataset.v,b)}}
-chipHandler('#chArm',v=>setLift(v,true));chipHandler('#chGap',v=>setGap(v,true));chipHandler('#chYaw',v=>setYaw(v,true));
-chipHandler('#chDia',(v,b)=>{const s=$('#slDia');s.value=v;B.dia=v;B.h=+b.dataset.h;$('#vDia').innerHTML=v+'<small>mm</small>';setRange(s,v,44,66);$$('#chDia .chip').forEach(c=>c.classList.toggle('on',c===b))});
-$('#bGrab').onclick=()=>runSeq('Grab',async()=>{await mv({gap:grabGap()})});
-$('#bRelease').onclick=()=>runSeq('Release',async()=>{await mv({gap:gapMax()})});
-$('#mHome').onclick=doHome;$('#mReady').onclick=doReady;$('#mPick').onclick=doPick;$('#mPut').onclick=doPut;$('#mReset').onclick=resetBottle;
-$('#mStop').onclick=()=>{seq.abort=true};
-$('#selRange').onchange=e=>{P.range=+e.target.value;renderCal();renderRanges()};
-$('#selGrip').onchange=e=>{P.grip=e.target.value;renderCal();renderRanges()};
-$('#chkYaw').onchange=e=>{yawFitted=e.target.checked;try{localStorage.setItem('clamp.yaw',yawFitted?'1':'0')}catch(x){}renderJoints();renderCal()};
-$('#bApply').onclick=e=>{const b=e.target;if(b.dataset.arm){clearTimeout(+b.dataset.arm);delete b.dataset.arm;b.textContent='Apply to the board';applySetup();return}
- b.textContent='Tap again: joints turn OFF, limits change';b.dataset.arm=setTimeout(()=>{b.textContent='Apply to the board';delete b.dataset.arm},3500)};
-$('#bSave').onclick=()=>{tx({t:'prof_save',name:PROFILE})};
-$('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const i=+b.dataset.tr;if(!S.ws)return;
- tx({t:'cfg',i,d:{tr:clamp((S.c[i].tr||0)+ +b.dataset.d,-300,300)}})});
-
-/* ---------- start ---------- */
-buildSide();buildTop();renderAll();
-try{setView(localStorage.getItem('clamp.view')||(innerWidth>=900?'both':'side'))}catch(e){setView('side')}
-setRange($('#slDia'),59,44,66);$$('#chDia .chip')[1].classList.add('on');
-window.__clamp={S,T,V,B,GEO,P,tipGap,phiForGap,phiForDia,phiHold,grabGap,gapMax,cal,chanCfg,pose,usLift,usPhi,usYaw,mv,doPick,doPut,doHome,doReady,seq,get yawFitted(){return yawFitted},
- setYawFitted(v){yawFitted=v;renderJoints();renderCal()}};
-requestAnimationFrame(frame);connect();
+render();connect();
 </script>
 </body>
 </html>
