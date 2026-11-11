@@ -62,6 +62,7 @@ pip install -r cad/requirements.txt        # build123d==0.13.0, shapely
 python cad/clamp_arm_v19.py                  # writes out_v19/ and print_kit/with_swivel, print_kit/no_swivel (about 22 minutes on 4 cores)
 python cad/make_print_kit_docs_v19.py v19    # then writes PRINT_LIST.md + manifest.json for both kits
 python cad/check_assembly_v19.py              # can every part be put in, can a screwdriver reach every screw (about 25 minutes)
+python cad/make_viewer_data.py v19            # data for viewer/v19.html and viewer/assembly_v19.html (out_v19/viewer/*.json)
 # then zip out_v19/assembly_*.step into out_v19/step_files.zip, as the earlier versions do (350 MB raw)
 ```
 
