@@ -63,6 +63,7 @@ python cad/clamp_arm_v19.py                  # writes out_v19/ and print_kit/wit
 python cad/make_print_kit_docs_v19.py v19    # then writes PRINT_LIST.md + manifest.json for both kits
 python cad/check_assembly_v19.py              # can every part be put in, can a screwdriver reach every screw (about 25 minutes)
 python cad/make_viewer_data.py v19            # data for viewer/v19.html and viewer/assembly_v19.html (out_v19/viewer/*.json)
+python cad/check_interface.py clamp_arm_v19   # the fixed link interface (arm, follower and their joints): must print LINK INTERFACE OK
 # then zip out_v19/assembly_*.step into out_v19/step_files.zip, as the earlier versions do (350 MB raw)
 ```
 
