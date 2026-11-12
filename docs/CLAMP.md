@@ -24,7 +24,15 @@ the Profiles tab). Loading a profile always switches every output OFF first.
 | Lift (CH2) | 1300 us | 1500 us (arm level) | 1700 us | about +/-27 deg |
 | Grip (CH3) | 1402 us | 1500 us (middle of the claw travel) | 1625 us | about -13 / +17 deg |
 
-The **factory limits are the same numbers**. Nothing (typing, presets, calibration) can set a limit outside them.
+The **factory limits are the same numbers**. Nothing (typing, presets, calibration) can set a limit outside them -
+except a calibration with **Unlock factory limits** (see the user guide), which moves them to where you mark the ends.
+
+**Speed: full speed in normal use, slow in calibration.** Both joints have travel time **0** (the servo's own top
+speed); the UP / DOWN / OPEN / CLOSE hold buttons then cover the whole range in about half a second and stop the
+moment you let go. Calibration ignores the travel time and always moves slowly: 80 us per second to neutral, then
+1 or 5 us per tap. To slow normal use down again, set *Travel time full range* in the joint's Settings (e.g. 1.0 s)
+and *Save changes* on the Profiles tab. (The app never changes a servo's torque: that comes from the servo and its
+supply voltage, 6.0-6.8 V for the RDS3225.)
 
 How the numbers were chosen (from `cad/clamp_arm_v19.py` and `firmware/clamp_arm_v19/clamp_arm_v19.ino` on the CAD
 branch; 2000 us / 270 deg = 7.41 us per degree):

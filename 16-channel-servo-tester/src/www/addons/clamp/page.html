@@ -109,7 +109,7 @@ function step(){
  if(!hold)return;
  const i=hold.i,c=S.c[i];
  if(why(i)){stop(false);return}
- const st=Math.max(2,Math.round((c.mx-c.mn)/(c.tt>0?c.tt:2)*0.12));
+ const st=Math.max(2,Math.round(c.tt>0?(c.mx-c.mn)/c.tt*0.12:(c.mx-c.mn)*0.25));   // travel time 0 = full speed: whole range in ~0.5 s, still stops on release
  hold.tg=Math.max(c.mn,Math.min(c.mx,hold.tg+hold.d*st));
  tx({t:'set',i,v:hold.tg});
 }

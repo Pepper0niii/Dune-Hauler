@@ -10,6 +10,10 @@ the Clamp add-on inside this app is the only arm controller.
 
 ### What changed from v1.x
 
+**Project Clamp v19: full speed in normal use.** Lift and grip travel time is 0 (the servo's own top speed); the hold
+buttons then cover the whole range in about half a second and stop on release. Calibration still moves slowly
+(80 us/s, 1 / 5 us nudges). Limits unchanged. New screenshots for every v2 screen (`dev/make_screenshots.py`).
+
 **Calibration can change the factory limits (Unlock).** In a calibration, *Unlock factory limits* (confirmed with a
 second tap) opens the window to the servo's whole range; an end marked while unlocked becomes the new factory limit
 (min / max 5 us inside it). Cancel restores everything. Fixed on the way: every nudge sent a ~300-byte status message,

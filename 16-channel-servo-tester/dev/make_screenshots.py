@@ -13,22 +13,27 @@ OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'docs', 'img'))
 sys.path.insert(0, SRC)
 sys.path.insert(0, HERE)
 import app as appmod  # noqa: E402
+import limits  # noqa: E402
 from sim import SimHw  # noqa: E402
 from playwright.async_api import async_playwright  # noqa: E402
 
-PORT_MAIN, PORT_CLAMP = 8101, 8102
+PORT_MAIN, PORT_CLAMP, PORT_LOCK = 8101, 8102, 8103
 
 
-def make(port, tag):
+def make(port, tag, locked=False):
     data = os.path.join(HERE, 'shotdata_' + tag)
     shutil.rmtree(data, ignore_errors=True)
-    return appmod.App(SimHw(), data, os.path.join(SRC, 'www'), port=port, captive=False), data
+    hw = SimHw()
+    hw.locked = locked
+    return appmod.App(hw, data, os.path.join(SRC, 'www'), port=port, captive=False), data
 
 
 def seed_demo(a):
     e = a.eng
-    e.cfg(0, {'n': 'Pan', 'mn': 600, 'mx': 2400, 'c': 1500})
-    e.cfg(1, {'n': 'Tilt', 'mn': 800, 'mx': 2200, 'c': 1500})
+    e.cfg(0, {'n': 'Pan'})
+    e.cfg(1, {'n': 'Tilt'})
+    limits.set_limits(a.ch[0], {'mn': 600, 'mx': 2400})        # v2: limits change only through limits.set_limits
+    limits.set_limits(a.ch[1], {'mn': 800, 'mx': 2200})
     e.cfg(2, {'n': 'Claw left', 'g': 1})
     e.cfg(3, {'n': 'Claw right', 'g': 1, 'gi': True})
     e.cfg(4, {'n': 'LED strip', 'm': 'pwm'})
@@ -61,8 +66,10 @@ async def main():
     a1, d1 = make(PORT_MAIN, 'main')
     seed_demo(a1)
     a2, d2 = make(PORT_CLAMP, 'clamp')
+    a3, d3 = make(PORT_LOCK, 'lock', locked=True)
     t1 = asyncio.create_task(a1.main())
     t2 = asyncio.create_task(a2.main())
+    t3 = asyncio.create_task(a3.main())
     await asyncio.sleep(0.6)
     async with async_playwright() as p:
         br = await p.chromium.launch(channel='chrome')
@@ -83,35 +90,55 @@ async def main():
             await pg.click('nav [data-tab="%s"]' % tab)
             await pg.wait_for_timeout(500)
             await shot(pg, name)
-        # Clamp add-on on a fresh board
+        # Clamp v19 add-on: before the profile is loaded, then loaded with both joints on
         pc = await phone.new_page()
+        pc.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pc.goto('http://127.0.0.1:%d/a/clamp' % PORT_CLAMP)
-        await pc.wait_for_selector('#bFirst')
-        await pc.wait_for_timeout(500)
+        await pc.wait_for_selector('#load')
+        await pc.wait_for_timeout(800)
         await shot(pc, 'clamp-first-run.png')
-        await pc.click('#bFirst')
-        await pc.wait_for_timeout(600)
-        await pc.evaluate("document.querySelector('#viewseg [data-v=both]').click()")
-        await pc.evaluate("__clamp.doPick()")
-        await pc.wait_for_function("window.__clamp.B.held", timeout=60000)
-        await pc.wait_for_function("!window.__clamp.seq.run", timeout=60000)
-        await pc.wait_for_timeout(400)
+        a2.m_prof_load(None, {'name': 'Project Clamp v19'})
+        a2.eng.set_master(True)
+        a2.eng.set_en([1, 2], True)
+        a2.eng.set_value(1, 1620, False)
+        a2.eng.set_value(2, 1460, False)
+        a2.hub.emit('full')
+        await pc.wait_for_timeout(4500)          # let the "profile loaded" pop-up fade first
         await shot(pc, 'clamp-phone.png')
-        await pc.evaluate("document.querySelector('#mPick').scrollIntoView({block:'center'})")
+        await pc.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         await pc.wait_for_timeout(300)
         await shot(pc, 'clamp-phone-controls.png')
         desk = await br.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=1.5)
         pd = await desk.new_page()
         await pd.goto('http://127.0.0.1:%d/a/clamp' % PORT_CLAMP)
-        await pd.wait_for_selector('#slArm')
-        await pd.evaluate("__clamp.doReady()")
-        await pd.wait_for_function("!window.__clamp.seq.run", timeout=60000)
-        await pd.wait_for_timeout(400)
+        await pd.wait_for_timeout(1500)
         await shot(pd, 'clamp-desktop.png')
+        # guided calibration: started at neutral, nudged up; then with the factory limits unlocked
+        a2.eng.set_value(1, 1500, False)
+        await asyncio.sleep(0.3)
+        pk = await phone.new_page()
+        await pk.goto('http://127.0.0.1:%d/cal?i=1' % PORT_CLAMP)
+        await pk.wait_for_timeout(1000)
+        await pk.click('#bStart')
+        await pk.wait_for_timeout(1500)
+        await pk.evaluate("for(let k=0;k<20;k++)tx({t:'cal_nudge',d:5})")
+        await pk.wait_for_timeout(800)
+        await shot(pk, 'calibrate.png')
+        await pk.click('#bUnl')
+        await pk.wait_for_timeout(200)
+        await pk.click('#bUnl')
+        await pk.wait_for_timeout(800)
+        await shot(pk, 'calibrate-unlock.png')
+        await pk.click('#bCancel')
+        # first setup: the password screen of a new board
+        pl = await phone.new_page()
+        await pl.goto('http://127.0.0.1:%d/' % PORT_LOCK)
+        await pl.wait_for_timeout(800)
+        await shot(pl, 'setup.png')
         await br.close()
-    for t in (t1, t2):
+    for t in (t1, t2, t3):
         t.cancel()
-    for d in (d1, d2):
+    for d in (d1, d2, d3):
         shutil.rmtree(d, ignore_errors=True)
 
 
