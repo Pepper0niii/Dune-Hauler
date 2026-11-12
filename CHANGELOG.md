@@ -10,6 +10,12 @@ the Clamp add-on inside this app is the only arm controller.
 
 ### What changed from v1.x
 
+**Calibration can change the factory limits (Unlock).** In a calibration, *Unlock factory limits* (confirmed with a
+second tap) opens the window to the servo's whole range; an end marked while unlocked becomes the new factory limit
+(min / max 5 us inside it). Cancel restores everything. Fixed on the way: every nudge sent a ~300-byte status message,
+so holding a nudge button could fill the phone's send queue and the board dropped the phone (cancelling the
+calibration); nudges now rely on the live position stream.
+
 **Memory: tested under load on the real board and fixed (after the first 2.0.0 commit).** A 3-phone load test
 (`dev/board_soak.py`) on the plain-MicroPython build ran the board out of memory (Python heap down to 8 KB, Wi-Fi /
 socket memory down to 376 bytes, page loads failing). Measured: the app's code took ~70 KB of the ~115 KB Python heap.

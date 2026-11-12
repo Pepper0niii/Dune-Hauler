@@ -202,6 +202,55 @@ async def main():
     cl.alive = False
     check('phone leaving cancels', await until(lambda: a.cal is None, 1.0) and lims(a.ch[1]) == saved)
     cl.alive = True
+
+    # UNLOCK: the window opens to the whole servo range; marked ends become the new factory limits
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    a.m_cal_unlock(cl, {})
+    check('unlock refused without the page confirmation', not a.cal['unl'])
+    nudge(5, 60)
+    check('locked: still stops at factory max 1700', a.ch[1]['v'] == 1700, a.ch[1]['v'])
+    a.m_cal_unlock(cl, {'ok': True})
+    check('unlocked: window = servo range 500..2500 (memory)', a.cal['unl'] and a.ch[1]['mn'] == 500 and a.ch[1]['mx'] == 2500)
+    a.store.mark('channels')
+    a.store.flush()
+    check('unlocked: flash still has the old limits', lims(flash_ch(1)) == saved, flash_ch(1))
+    nudge(5, 4)
+    nudge(1, 2)                      # 1722: past the old factory max
+    check('unlocked: nudges go past the old factory max', a.ch[1]['v'] == 1722, a.ch[1]['v'])
+    a.m_cal_mark(cl, {})
+    check('unlocked MAX: max 1717, new factory max 1722', a.cal['hi'] == 1717 and a.cal['fhi'] == 1722, a.cal)
+    await until(at_rest)
+    nudge(-5, 40)                    # 1250: below the old factory min
+    a.m_cal_mark(cl, {})
+    check('unlocked MIN: min 1255, new factory min 1250', a.cal['lo'] == 1255 and a.cal['flo'] == 1250, a.cal)
+    await until(at_rest)
+    a.m_cal_save(cl, {})
+    want = [1250, 1255, 1450, 1717, 1722]
+    check('saved with the NEW factory limits, neutral unchanged', a.cal is None and lims(a.ch[1]) == want, lims(a.ch[1]))
+    check('new factory limits on flash', lims(flash_ch(1)) == want, flash_ch(1))
+    # a later calibration without unlocking stays inside the new factory limits
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 80)
+    check('locked again next time: stops at the new factory max 1722', a.ch[1]['v'] == 1722, a.ch[1]['v'])
+    a.m_cal_unlock(cl, {'ok': True})
+    nudge(5, 3)
+    a.m_cal_cancel(cl, {})
+    await asyncio.sleep(0.1)
+    check('cancel after unlocking restores everything', a.cal is None and lims(a.ch[1]) == want, lims(a.ch[1]))
+    # unlock + mark only one side: the other factory limit stays as it was
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 40)                     # 1650
+    a.m_cal_mark(cl, {})             # locked: max 1645, factory max unchanged
+    await until(at_rest)
+    a.m_cal_unlock(cl, {'ok': True})
+    nudge(-5, 50)                    # 1200
+    a.m_cal_mark(cl, {})
+    await until(at_rest)
+    a.m_cal_save(cl, {})
+    check('only the side marked while unlocked changes its factory limit', lims(a.ch[1]) == [1200, 1205, 1450, 1645, 1722], lims(a.ch[1]))
     check('status message is small', len(json.dumps(a.cal_msg())) < 300)
 
     shutil.rmtree(DATA, ignore_errors=True)

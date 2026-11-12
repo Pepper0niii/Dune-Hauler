@@ -25,6 +25,7 @@ button:disabled{opacity:.35}.row{display:grid;grid-template-columns:1fr 1fr;gap:
 #stop{background:var(--er);font-size:30px;padding:24px 8px;letter-spacing:.06em;box-shadow:0 4px 18px #ef444466}
 #estop{background:#7a1010;font-size:13px}
 #toast{position:fixed;left:16px;right:16px;top:12px;max-width:528px;margin:0 auto;display:none;z-index:5}
+.unl{background:#6b3d0a;font-size:15px}.unl.arm{background:#b45309}
 .hide{display:none!important}
 </style></head><body>
 <main>
@@ -40,6 +41,9 @@ button:disabled{opacity:.35}.row{display:grid;grid-template-columns:1fr 1fr;gap:
 </div>
 <div class="card"><div class="big"><span id="vPos">-</span> <small style="font-size:18px">&micro;s</small></div><div class="step" id="step"></div></div>
 <div id="note" class="msg ok hide"></div>
+<div id="unlWarn" class="msg wa hide">Factory limits UNLOCKED for this calibration: the joint can now go anywhere in the
+servo range (<span id="wR"></span> &micro;s). Go slowly - the printed stops are inside this range. Where you tap
+"This is the MAX / MIN" becomes the new factory limit; min / max are saved 5 &micro;s inside it.</div>
 <button id="bStart" class="mark">Start calibration</button>
 <div id="pMax" class="hide"><div class="row row3"><button class="nud sm" data-d="-1">-1 back</button><button class="nud" data-d="1">+1 &micro;s</button><button class="nud" data-d="5">+5 &micro;s</button></div>
 <button class="mark" data-mark>This is the MAX</button></div>
@@ -48,6 +52,7 @@ button:disabled{opacity:.35}.row{display:grid;grid-template-columns:1fr 1fr;gap:
 <div id="pSave" class="hide"><button id="bSave" class="mark save">Save min and max</button>
 <div class="row"><button id="rMax">Redo MAX</button><button id="rMin">Redo MIN</button></div></div>
 <div class="row"><button id="bHome">Go to neutral</button><button id="bCancel" class="cancel">Cancel (keep old)</button></div>
+<button id="bUnl" class="unl hide">Unlock factory limits&hellip;</button>
 </main>
 <div id="toast" class="msg"></div>
 <div class="stopbar"><div><button id="stop">STOP</button><button id="estop">E-STOP<br>all off</button></div></div>
@@ -73,7 +78,7 @@ function onMsg(m){switch(m.t){
  case's':S.drv=m.drv||S.drv;break;
  case'toast':toast(m.m,m.k);break;
  case'cal':if(m.i===undefined||m.i===I||m.phase==='idle'){S.cal=m;
-   if(m.phase==='done'){stopRep();note(m.ok?'Saved: min '+m.saved.mn+', max '+m.saved.mx+' (neutral '+m.home+' unchanged)':'NOT saved: '+m.e,!m.ok)}
+   if(m.phase==='done'){stopRep();note(m.ok?'Saved: min '+m.saved.mn+', max '+m.saved.mx+(m.saved.fmn!=null||m.saved.fmx!=null?', factory '+(m.saved.fmn??'same')+' - '+(m.saved.fmx??'same'):'')+' (neutral '+m.home+' unchanged)':'NOT saved: '+m.e,!m.ok)}
    else if(m.e)note(m.e,/must|lost|cannot|wait|nudge/i.test(m.e)&&!/saved as/i.test(m.e))}
   else S.cal={phase:'busy',other:m.i};break}
  render()}
@@ -95,15 +100,16 @@ function render(){
  $('#ttl').textContent='Calibrate CH'+(I+1)+(c&&c.n?' - '+c.n:'');
  show('#why',!!w);$('#why').textContent=w;
  show('#enOn',!!(S.ws&&c&&!c.en&&S.drv.ok&&S.master&&!on));
- if(c){const o=on?k.old:{mn:c.mn,c:c.c,mx:c.mx,fmn:c.fmn,fmx:c.fmx},L=v=>pct(v,o.fmn,o.fmx)+'%';
-  $('#vMn').textContent=o.mn;$('#vC').textContent=o.c;$('#vMx').textContent=o.mx;$('#fMn').textContent=o.fmn;$('#fMx').textContent=o.fmx;
+ if(c){const o=on?k.old:{mn:c.mn,c:c.c,mx:c.mx,fmn:c.fmn,fmx:c.fmx},A=on&&k.unl?k.wmn:o.fmn,B=on&&k.unl?k.wmx:o.fmx,L=v=>pct(v,A,B)+'%';
+  $('#vMn').textContent=o.mn;$('#vC').textContent=o.c;$('#vMx').textContent=o.mx;$('#fMn').textContent=on&&k.flo!=null?k.flo+' (new)':on&&k.unl?A+' (unlocked)':o.fmn;$('#fMx').textContent=on&&k.fhi!=null?k.fhi+' (new)':on&&k.unl?B+' (unlocked)':o.fmx;
   const p=S.cur[I]!==undefined?S.cur[I]:c.v;$('#vPos').textContent=Math.round(p);
-  $('#bOld').style.left=L(o.mn);$('#bOld').style.width=(pct(o.mx,o.fmn,o.fmx)-pct(o.mn,o.fmn,o.fmx))+'%';
+  $('#bOld').style.left=L(o.mn);$('#bOld').style.width=(pct(o.mx,A,B)-pct(o.mn,A,B))+'%';
   $('#bHome').style.left=L(o.c);$('#bPos').style.left=L(p);
   show('#bLo',on&&k.lo!=null);if(on&&k.lo!=null)$('#bLo').style.left=L(k.lo);
   show('#bHi',on&&k.hi!=null);if(on&&k.hi!=null)$('#bHi').style.left=L(k.hi)}
  $('#nLo').textContent=on&&k.lo!=null?k.lo:'-';$('#nHi').textContent=on&&k.hi!=null?k.hi:'-';
  show('#bStart',!on);$('#bStart').disabled=!!w;
+ show('#bUnl',on&&!k.unl);show('#unlWarn',on&&!!k.unl);if(on&&k.unl)$('#wR').textContent=k.wmn+'-'+k.wmx;
  show('#pMax',ph==='max');show('#pMin',ph==='min');show('#pSave',ph==='save');
  $('#bHome').disabled=!on||ph==='move';$('#bCancel').disabled=!on;
  if(ph!=='max'&&ph!=='min')stopRep();
@@ -126,6 +132,10 @@ $('#bHome').onclick=()=>tx({t:'cal_home'});
 $('#rMax').onclick=()=>tx({t:'cal_side',s:'max'});
 $('#rMin').onclick=()=>tx({t:'cal_side',s:'min'});
 $('#bSave').onclick=()=>tx({t:'cal_save'});
+let unlT=0;$('#bUnl').onclick=()=>{const b=$('#bUnl');
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to UNLOCK (the joint can then reach its printed stops)';clearTimeout(unlT);
+  unlT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Unlock factory limits\u2026'},5000);return}
+ clearTimeout(unlT);b.classList.remove('arm');b.textContent='Unlock factory limits\u2026';tx({t:'cal_unlock',ok:true})};
 $('#bCancel').onclick=()=>{stopRep();tx({t:'cal_cancel'})};
 $('#stop').onclick=()=>{stopRep();tx({t:'cal_stop'})};
 $('#estop').onclick=()=>{stopRep();tx({t:'estop'})};

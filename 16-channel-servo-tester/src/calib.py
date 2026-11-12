@@ -5,6 +5,9 @@
 # Cancel, E-STOP, joint OFF, OUTPUT off or the phone leaving restore the old limits. While calibrating, ONLY in memory,
 # the channel's mn..mx is widened to fmn..fmx (pulses stay clipped to it); flash keeps the old limits (the 'channels'
 # save source is swapped). The confirmed set is saved via change_limits() -> limits.set_limits (all-or-nothing).
+# UNLOCK (cal_unlock, confirmed twice on the page): the working window becomes the whole servo range of the mode
+# (500..2500 us) instead of the factory limits. An end marked while unlocked becomes the new FACTORY limit at the
+# exact spot you stopped, and the working min / max 5 us inside it. Cancel restores everything, as always.
 from util import asyncio, sleep_ms, ticks_ms, ticks_diff
 import limits
 
@@ -25,7 +28,8 @@ class CalibMixin:
             return {'t': 'cal', 'phase': 'idle', 'e': e}
         return {'t': 'cal', 'i': k['i'], 'phase': 'move' if k['mv'] else k['side'], 'side': k['side'],
                 'lo': k['lo'], 'hi': k['hi'], 'v': round(self.eng.cur[k['i']]), 'fmn': k['old']['fmn'],
-                'fmx': k['old']['fmx'], 'old': k['old'], 'home': k['home'], 'bk': BACKOFF_US, 'e': e}
+                'fmx': k['old']['fmx'], 'old': k['old'], 'home': k['home'], 'bk': BACKOFF_US, 'e': e,
+                'unl': k['unl'], 'wmn': k['wmn'], 'wmx': k['wmx'], 'flo': k['flo'], 'fhi': k['fhi']}
 
     def cal_bc(self, e=''):
         self.bc(self.cal_msg(e))
@@ -62,6 +66,7 @@ class CalibMixin:
         sp = MOVE_US_S if c['m'] == 'servo' else max(1.0, (old['fmx'] - old['fmn']) / 25.0)
         now = ticks_ms()
         self.cal = {'i': i, 'old': old, 'home': old['c'], 'side': 'max', 'mv': True, 'lo': None, 'hi': None,
+                    'unl': False, 'flo': None, 'fhi': None,
                     'cl': cl, 'sp': sp, 'th': now, 'ta': now, 'wmn': old['fmn'], 'wmx': old['fmx']}
         self.cal_gsrc = self.store.src.get('channels')
         self.store.register('channels', self.cal_src)
@@ -97,10 +102,29 @@ class CalibMixin:
             return self.cal_refuse(cl, 'Wait until the joint is at neutral (or tap STOP first)')
         i = k['i']
         v = int(round(self.ch[i]['v'])) + d
-        v = min(max(v, k['old']['fmn']), k['old']['fmx'])      # never past the factory limits
+        v = min(max(v, k['wmn']), k['wmx'])      # never past the factory limits (or the servo range when unlocked)
         self.eng.set_value(i, v, False)
         self.hub.emit('val')
-        self.cal_bc('Factory limit reached' if v in (k['old']['fmn'], k['old']['fmx']) else '')
+        # the phone sees the position in the 'live' stream; a status message only when there is something to say
+        # (one ~300-byte status per nudge filled a phone's send queue when the button was held - it was dropped)
+        if v in (k['wmn'], k['wmx']):
+            self.cal_bc('End of the servo range' if k['unl'] else 'Factory limit reached - unlock it to go further')
+
+    def m_cal_unlock(self, cl, m):
+        k = self.cal_touch(cl)
+        if not k or k['unl']:
+            return
+        if m.get('ok') is not True:
+            return self.cal_refuse(cl, 'Unlocking needs the confirmation on the page')
+        i = k['i']
+        c = self.ch[i]
+        lo, hi = limits.MODE_RANGE[c['m']]
+        k['unl'], k['wmn'], k['wmx'] = True, lo, hi
+        c['mn'], c['mx'] = lo, hi                        # memory only, like the factory window (see top)
+        self.eng.last[i] = None
+        self.log('CH%d calibration: factory limits UNLOCKED (window %d..%d)' % (i + 1, lo, hi))
+        self.hub.emit('ch', [i])
+        self.cal_bc('Factory limits unlocked: %d..%d. The ends you mark become the new factory limits.' % (lo, hi))
 
     def m_cal_stop(self, cl, m):
         k = self.cal_touch(cl)
@@ -122,6 +146,7 @@ class CalibMixin:
         if k and s in ('max', 'min'):
             k['side'] = s
             k['hi' if s == 'max' else 'lo'] = None
+            k['fhi' if s == 'max' else 'flo'] = None
             k['mv'] = True
             self.cal_bc()
 
@@ -138,13 +163,19 @@ class CalibMixin:
             if hi <= h:
                 return self.cal_refuse(cl, 'A MAX must be above neutral (%d): nudge further with +1 / +5' % h)
             k['hi'], k['side'] = hi, 'min' if k['lo'] is None else 'save'
+            k['fhi'] = pos if k['unl'] else None
             what = 'Max saved as %d (%d us back from where you stopped)' % (hi, BACKOFF_US)
+            if k['unl']:
+                what += '; new factory max %d' % pos
         else:
             lo = pos + BACKOFF_US
             if lo >= h:
                 return self.cal_refuse(cl, 'A MIN must be below neutral (%d): nudge further with -1 / -5' % h)
             k['lo'], k['side'] = lo, 'max' if k['hi'] is None else 'save'
+            k['flo'] = pos if k['unl'] else None
             what = 'Min saved as %d (%d us back from where you stopped)' % (lo, BACKOFF_US)
+            if k['unl']:
+                what += '; new factory min %d' % pos
         self.log('CH%d calibration: %s' % (k['i'] + 1, what))
         k['mv'] = True                                    # back to neutral, slowly
         self.cal_bc(what)
@@ -157,10 +188,15 @@ class CalibMixin:
             return self.cal_refuse(cl, 'Set both the MAX and the MIN before saving')
         i, home = k['i'], k['home']
         final = {'mn': k['lo'], 'mx': k['hi']}           # neutral (home) is never changed by calibration
+        if k['flo'] is not None:                         # ends marked while unlocked: new factory limits
+            final['fmn'] = k['flo']
+        if k['fhi'] is not None:
+            final['fmx'] = k['fhi']
         self.cal_end(None)                               # snapshot back in memory, normal saving restored
-        ok, e = self.change_limits(i, final)
+        ok, e = self.change_limits(i, final, 'fmn' in final or 'fmx' in final)
         if ok:
-            self.log('CH%d calibrated: min %d, max %d (neutral %d)' % (i + 1, final['mn'], final['mx'], home))
+            self.log('CH%d calibrated: min %d, max %d (neutral %d)%s' % (i + 1, final['mn'], final['mx'], home,
+                     ', factory %s..%s' % (final.get('fmn', '='), final.get('fmx', '=')) if 'fmn' in final or 'fmx' in final else ''))
             self.toast(None, 'CH%d calibrated and saved: min %d, max %d, neutral %d' % (i + 1, final['mn'],
                                                                                          final['mx'], home))
         else:

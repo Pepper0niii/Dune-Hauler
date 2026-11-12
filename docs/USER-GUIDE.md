@@ -105,7 +105,18 @@ PCA9685 found; the page says so if not and offers a button to switch the joint o
 - **Cancel** at any time keeps the old limits. Pressing E-STOP, switching the joint or OUTPUT off, closing the page or
   losing Wi-Fi also cancels and keeps the old limits.
 - A max below neutral (or a min above it) is refused with a message.
-- The joint can never be nudged past the channel's factory limits.
+- The joint can never be nudged past the channel's factory limits - unless you unlock them (below).
+
+**Changing the factory limits: Unlock.** The factory limits are the outer safety fence: Min / Max and calibration can
+never go past them. To move the fence, start a calibration and tap **Unlock factory limits...**, then tap again to
+confirm (it asks twice on purpose). An orange warning stays on screen while unlocked: the joint can now be nudged
+anywhere in the servo's whole range (500-2500 us), so go slowly - the printed stops are inside that range.
+- The end where you tap **This is the MAX / MIN** while unlocked becomes the **new factory limit** at exactly that
+  spot, and Min / Max are saved 5 us inside it.
+- Only a side you mark while unlocked changes its factory limit; the other side keeps its old one.
+- **Cancel** (or E-STOP, joint off, closing the page) puts everything back, factory limits included.
+- The next calibration is locked again and stays inside the new factory limits until you unlock again.
+- If a profile is loaded, it shows as *modified*; tap *Save changes* on the Profiles tab to keep the new limits in it.
 
 ## Sync tab
 
