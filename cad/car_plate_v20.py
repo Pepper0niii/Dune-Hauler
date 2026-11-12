@@ -5,7 +5,7 @@ The plate's top face is z=-51, so the base sits on it with no other change. All 
 and rerun from the branch root:  python cad/car_plate_v20.py, then python cad/check_car_plate_v20.py
 (needs build123d==0.13.0, trimesh, manifold3d, shapely, matplotlib). The base and arm are the v19 parts, unchanged.
 """
-from build123d import (Box, Cylinder, Cone, Location, Pos, Align, Mode, fillet, chamfer, Axis, export_stl,
+from build123d import (export_step, Box, Cylinder, Cone, Location, Pos, Align, Mode, fillet, chamfer, Axis, export_stl,
                        BuildPart, BuildSketch, Locations, extrude, Rectangle, Polygon, Plane)
 
 # ---- numbers you may want to change ----
@@ -16,11 +16,13 @@ X_FRONT = 6.0         # front edge in base coordinates (base front face is x=+10
                       # floor level from x=10.5 forward at the lowest angle, so the plate stops short of that)
 OVERHANG = 15.0       # how far the plate sticks out past the front edge of the flat deck
 ON_DECK = 58.0        # length of plate resting on the deck (measured flat length about 61.6 mm, kept 3.6 mm back)
-INSERT_D = 4.0        # heat-set insert hole for M3 (check your inserts' packet; 4.0-4.2 is common)
-INSERT_DEPTH = 7.0    # insert length 4-5.7 mm + room for melt
-SCREW_D = 3.2         # below the insert: room for the M3 x 12 tip
-SCREW_DEPTH = THICK + 1.0   # through: the M3 x 12 tip ends about 1 mm above the bottom
-BASE_HOLES = [(-37.5, -16.0), (-37.5, 16.0), (-14.0, -18.0), (-14.0, 18.0)]   # v16/v19 'base to car' screws
+# Heat-set insert holes, straight through at one size (no step, no chamfer). Our inserts are 5 mm wide; the first
+# print had 4.0 mm holes and the plastic pushed into the threads. Test print: two holes at 5.0 and two at 4.9, each pair on
+# a diagonal, so we can keep whichever size works.
+INSERT_D_A = 5.0
+INSERT_D_B = 4.9
+BASE_HOLES = [(-37.5, -16.0, INSERT_D_A), (-14.0, 18.0, INSERT_D_A),      # v16/v19 'base to car' screws: x, y, hole
+              (-37.5, 16.0, INSERT_D_B), (-14.0, -18.0, INSERT_D_B)]
 DECK_HOLES = [(-14.0, -37.0), (-14.0, 37.0), (-37.5, -37.0), (-37.5, 37.0)]
 M3_CLEAR = 3.4
 CSK_D = 6.8           # countersink for a flat-head M3 (head 5.5-6 mm)
@@ -42,10 +44,8 @@ def make_plate():
     p = fillet(p.edges().filter_by(Axis.Z), CORNER_R)
     front_top = p.edges().filter_by(Axis.Y).group_by(Axis.X)[-1].sort_by(Axis.Z)[-1]
     p = chamfer(front_top, FRONT_CHAMFER)
-    for x, y in BASE_HOLES:                          # heat-set inserts for the base's 4 x M3 x 12
-        p -= Pos(x, y, Z_TOP) * Cylinder(INSERT_D / 2, INSERT_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MAX))
-        p -= Pos(x, y, Z_TOP) * Cylinder(SCREW_D / 2, SCREW_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MAX))
-        p -= Pos(x, y, Z_TOP + 0.01) * Cone(INSERT_D / 2 + 0.6, INSERT_D / 2, 0.61, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    for x, y, d in BASE_HOLES:                       # heat-set inserts for the base's 4 x M3 x 12, straight through
+        p -= Pos(x, y, Z_TOP + 1) * Cylinder(d / 2, THICK + 2, align=(Align.CENTER, Align.CENTER, Align.MAX))
     for x, y in DECK_HOLES:                          # optional: screws down into the deck, also a drilling template
         p -= Pos(x, y, Z_TOP + 1) * Cylinder(M3_CLEAR / 2, THICK + 2, align=(Align.CENTER, Align.CENTER, Align.MAX))
         p -= Pos(x, y, Z_TOP + 0.01) * Cone(CSK_D / 2, M3_CLEAR / 2, (CSK_D - M3_CLEAR) / 2,
@@ -71,6 +71,8 @@ if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out_v20_car_plate")
     os.makedirs(out, exist_ok=True)
     export_stl(plate, os.path.join(out, "car_plate_v20_world.stl"))   # in base coordinates, for the checks
+    flat = Pos(-X_REAR, WIDTH / 2, -Z_BOT) * plate                     # lying on the bed at the origin, for CAD and printing
+    export_step(flat, os.path.join(out, "car_plate_v20.step"))         # opens in SolidWorks as a solid
     bb = plate.bounding_box()
     print("plate", round(bb.size.X, 2), round(bb.size.Y, 2), round(bb.size.Z, 2), "volume cm3", round(plate.volume / 1000, 1),
           "x", X_REAR, X_FRONT, "deck front edge at x", X_FRONT - OVERHANG)

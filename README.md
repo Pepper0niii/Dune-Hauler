@@ -24,7 +24,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 **Car, as measured by us with calipers (hand sketch):** about 39 × 25 cm overall; flat deck about 91 mm wide and about 61.6 mm long from the round cap forward. A rectangular part was not measured, so the plate is kept toward the front. These numbers are not checked against the car.
 
 **The plate** (`docs/v20_car_plate_top.png`): 73 × 88 × 10 mm, 59.5 cm³ solid. We first asked for about 15 mm, then left the thickness to judgment (more than 4 mm). 10 mm keeps the insert holes and the screw tips inside the plate, is still very stiff, and lifts the claws 5 mm less.
-- **Base to plate:** 4 heat-set M3 inserts at the base's car-screw positions (x -37.5, y ±16; x -14, y ±18), Ø4.0 × 7 deep, then Ø3.2 through the plate (the M3 × 12 tip ends about 1 mm above the bottom). The base's own countersunk M3 × 12 screws go in from the top as before.
+- **Base to plate:** 4 heat-set M3 inserts at the base's car-screw positions (x -37.5, y ±16; x -14, y ±18). Our inserts are 5 mm wide; the first print's Ø4.0 holes were too small (plastic pushed into the threads). The holes are now straight through at one size, as a test: Ø5.0 at (-37.5, -16) and (-14, +18), Ø4.9 at (-37.5, +16) and (-14, -18). Keep whichever size works. `out_v20_car_plate/car_plate_v20.step` is the plate as a solid for SolidWorks. The base's own countersunk M3 × 12 screws go in from the top as before.
 - **Plate to car**, choose one or combine: (1) two 6 mm zip-tie channels across the top behind the base, with notches down the side edges, so ties wrap the whole chassis tub; (2) 4 countersunk M3 through holes in the side wings (y ±37) to screw into the deck with nuts below (the plate is also the drilling template); (3) double-sided foam tape on the flat underside.
 - **Placement:** 58 mm rests on the deck, 15 mm sticks out past the deck's front edge. The front edge is at x = +6 in base coordinates with a 3 mm top chamfer, because the follower dips below the floor line from x = 10.5 forward at the lowest angle.
 
@@ -34,7 +34,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - **Keep-out zone in front of the car** (`docs/v20_car_plate_side.png`): from 67.5 mm to 260 mm ahead of the deck's front edge, the head and claws swing down to 51.8 mm below the deck top. Between the deck edge and 75 mm, car parts may rise only as high as the table in the report allows (for example 4.9 mm at 60 mm). Nothing in front of the car is modelled. We have already run the arm on this car without the plate; the plate only raises the arm, so it moves further from the car's front.
 - **Ground:** the lowest point of the head is 61.8 mm below the plate top (51.8 mm below the deck top). The claws sit 10 mm higher than in our test without the plate; if they no longer reach, lower the pick angle in the firmware (limit -31°).
 
-**Not done:** not printed; the car's front area and deck height are not measured (our earlier test on the car covers the front); insert hole size taken as Ø4.0 (common for M3 inserts) and not checked against our inserts. The arm itself is unchanged v19 (resin fits), so `check_interface.py` and the v19 checks still apply to it.
+**Not done:** not printed; the car's front area and deck height are not measured (our earlier test on the car covers the front); insert holes 5.0 / 4.9 mm on test. The arm itself is unchanged v19 (resin fits), so `check_interface.py` and the v19 checks still apply to it.
 
 ## v19: v18.1 made rugged (not printed or tested)
 

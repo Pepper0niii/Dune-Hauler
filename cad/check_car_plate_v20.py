@@ -62,7 +62,7 @@ rep = {"plate_mm": [round(float(x), 2) for x in P.extents], "plate_cm3": round(P
        "deck_front_edge_x": CP.X_FRONT - CP.OVERHANG}
 rep["plate_base_overlap_mm3"] = round(vol(P, M["base"]), 3)
 rep["screw_paths"] = []
-for x, y in CP.BASE_HOLES:
+for x, y, _ in CP.BASE_HOLES:
     sp = trimesh.creation.cylinder(radius=1.45, height=9.0)
     sp.apply_translation((x, y, CP.Z_TOP - 4.5))
     sb = trimesh.creation.cylinder(radius=1.45, height=3.0)
@@ -169,8 +169,8 @@ fig, ax = plt.subplots(figsize=(7, 6))
 sec = P.section(plane_origin=(0, 0, CP.Z_TOP - 0.3), plane_normal=(0, 0, 1))
 for e in sec.discrete:
     ax.plot(e[:, 0], e[:, 1], "k", lw=.8)
-for x, y in CP.BASE_HOLES:
-    ax.annotate("insert", (x, y), fontsize=6, ha="center", xytext=(0, 5), textcoords="offset points", color="b")
+for x, y, d in CP.BASE_HOLES:
+    ax.annotate(f"insert Ø{d}", (x, y), fontsize=6, ha="center", xytext=(0, 5), textcoords="offset points", color="b")
 for x, y in CP.DECK_HOLES:
     if y > 0:
         ax.annotate("M3 to deck (optional)", (x, y), fontsize=6, ha="center", xytext=(0, 7), textcoords="offset points", color="g")
