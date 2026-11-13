@@ -14,8 +14,14 @@ Project Clamp v19.1 - v19 made stiffer, after our four asks. Not printed or test
 3. Gears 16 mm thick (v19: 11): both knuckles are z -8..8; the head's bottom plate moves 5 mm down with them, and the
    right claw's axle becomes M3 x 35 (30 also fits). Same module (2), teeth (12) and axes, so the grip geometry, the
    claw stops and the firmware stay as in v19.
-4. Claws stiffer, no thin points: a closed 2.4 mm wall all round the finger, 2.6 mm top and bottom skins (v19: 1.8), a 3 mm toothed wall (v19: 2.0), five ribs tying the toothed wall to the back wall
-   (v19: four 3 mm posts), an 11 mm neck from the knuckle to the finger (v19: 6), and no windows in the gear hub.
+4. Claws stiffer, no thin points: a closed 2.4 mm wall all round the finger, 2.6 mm top and bottom skins (v19: 1.8), a 3 mm wall behind the grip ridges (v19: 2.0), five ribs tying it to the back wall
+   (v19: four 3 mm posts), an 11 mm neck from the knuckle to the finger (v19: 6), and no windows in the gear hub. Every hollow
+   cell of the finger opens through both skins (the first v19.1 claws had 3 sealed cells each, which trap liquid resin).
+5. Round cradle instead of the 90 deg V (we: "remove the square shape that holds the bottle, make it a curve"). Each claw
+   holds the bottle in a two-step round cradle: a big curve (radius 30.5) that hugs 330 ml bottles, and a smaller curve (radius 25)
+   2.3 mm deeper in its middle that hugs 200 ml bottles, the ridge between them rounded, low grip ridges (0.8 mm) along it. It starts
+   and ends at the V's rim points: same finger, fingertips, pivots, gears and stops. The grip angles come from the real outline
+   (cradle_grip) and the firmware's D command uses a table of them (firmware/clamp_arm_v19_1/).
 The link joints are the fixed interface (the project notes, cad/check_interface.py): unchanged.
 
     python clamp_arm_v19_1.py      # writes out_v19.1/ and print_kit/with_swivel, print_kit/no_swivel
@@ -32,8 +38,8 @@ import clamp_arm_v19 as V19  # noqa: E402
 from build123d import Plane, mirror  # noqa: E402
 from clamp_arm import box, cyl_y, cyl_z, involute_gear, prism  # noqa: E402
 from shapely import affinity  # noqa: E402
-from shapely.geometry import LineString, Point, Polygon  # noqa: E402
-from shapely.ops import nearest_points, unary_union  # noqa: E402
+from shapely.geometry import LineString, MultiPoint, Point, Polygon  # noqa: E402
+from shapely.ops import nearest_points, polylabel, unary_union  # noqa: E402
 
 V18, V17, V16, Y, Z, W, PT = V19.V18, V19.V17, V19.V16, V19.Y, V19.Z, V19.W, V19.PT
 Y.OUT = os.path.join(Y.ROOT, "out_v19.1")
@@ -95,10 +101,11 @@ V19.finish_claw = finish_claw
 
 
 def make_claw_teeth(side):
-    """Crab claw, v19.1: the finger is a closed box, z -12..3 (v19's height) - a 2.4 mm wall all round, the 3 mm toothed V
-    wall and the fingertip pad, five ribs between the V wall and the back wall, and 2.6 mm skins top and bottom (S-diamond
-    windows in the skins keep it light and let resin drain). An 11 mm neck joins the finger to the 16 mm knuckle; the gear
-    hub has no windows."""
+    """Crab claw, v19.1: the finger is a closed box, z -12..3 (v19's height) - a 2.4 mm wall all round, the round cradle's
+    3 mm wall (plus its grip ridges) and the fingertip pad, five ribs between the cradle wall and the back wall, and 2.6 mm skins
+    top and bottom (S-diamond windows in the skins keep it light; every hollow cell gets at least one, so resin drains). An 11 mm
+    neck joins the finger to the 16 mm knuckle; the gear hub has no windows. The cradle comes in through V16.vj_plans and
+    V16.crab_outline (patched in section 5)."""
     V19._STOP["cur"] = CRAB_STOP
     k = Y.knuckle()
     band, pad, _ribs, _arm = V16.vj_plans()
@@ -110,12 +117,23 @@ def make_claw_teeth(side):
     for f in (0.20, 0.36, 0.52, 0.68, 0.84):
         p = Point(arc[int(f * (len(arc) - 1))])
         q = nearest_points(p, band)[1]
+        dq = math.dist(p.coords[0], q.coords[0])
+        q = V16._add(q.coords[0], ((q.x - p.x) / dq, (q.y - p.y) / dq), 1.2)       # 1.2 mm into the curved wall: fused, no pinch
         ribs.append(LineString([p, q]).buffer(RIB_T / 2, cap_style=2).intersection(tall))
     walls = unary_union([band, pad, wall] + ribs)
     keep = unary_union([walls.buffer(0.6), palm_c.buffer(1.5)])
     skin = tall
-    for w in PT.s_diamond(tall, keep, pitch=9.0, web=2.6, rim=3.0, angle=60, amp=0.06, round_r=1.4, min_area=10):
+    wins = PT.s_diamond(tall, keep, pitch=9.0, web=2.6, rim=3.0, angle=60, amp=0.06, round_r=1.4, min_area=10)
+    for w in wins:
         skin = skin.difference(w)
+    # every hollow cell between the walls opens through both skins: a sealed cell would trap liquid resin in the print
+    for cell in getattr(tall.difference(walls), "geoms", [tall.difference(walls)]):
+        if cell.area < 2.0 or any(cell.intersection(w).area > 1.0 for w in wins):
+            continue
+        c = polylabel(cell, tolerance=0.05)
+        r = min(1.6, cell.exterior.distance(c) - 0.4)
+        if r >= 0.7:
+            skin = skin.difference(circ(c.x, c.y, r))
     z0, z1 = V16.FINGER_Z
     S = V16.SKIN
     k = k + V16.prisms(skin, z0, z0 + S) + V16.prisms(skin, z1 - S, z1)
@@ -127,6 +145,221 @@ def make_claw_teeth(side):
 
 Y.make_claw_teeth = make_claw_teeth
 V19.make_claw_teeth = make_claw_teeth
+
+# ============================== 5. ROUND CRADLE (replaces the 90 deg V) ==============================
+# Our ask: no square V holding the bottle, a curve. Each claw now holds the bottle in a round cradle with two steps:
+# a big curve that hugs 330 ml bottles (61 mm all round, 58-60 on two rounded ridges either side of the middle) and a smaller,
+# 2.3 mm deeper curve in its middle that hugs 200 ml bottles (50 mm all round, 46-48 in its bottom). The cradle starts and ends
+# at the V's two rim points, so the finger's back, the fingertip pad, the pivots, gears, stops and firmware limits are unchanged.
+# Grip angles come from the real outline: the claws close until the object (centred between them by the gears) cannot move
+# deeper; it settles where they close furthest (cradle_grip).
+CRADLE_R1 = 30.5                                # big curve radius (through both rim points of the old V)
+CRADLE_R2 = 25.0                                # small curve radius
+CRADLE_D2 = 33.9                                # small curve's centre: mm from the old V apex along its bisector
+CRADLE_RHO = 3.0                                # the ridges where the two curves meet are rounded to this radius
+CR_TH, CR_TP = 0.8, 2.4                         # grip ridges along the curve: height, pitch (the fingertip pad's)
+GRIP_DS = tuple(range(40, 71))                  # sizes in the grip table (1 mm steps; firmware and viewer interpolate)
+_VJ = V16.vj_geom()
+_crab_outline_v = V16.crab_outline
+
+
+def _bisector():
+    return V16._u(V16.VJ_THB), (math.sin(math.radians(V16.VJ_THB)), -math.cos(math.radians(V16.VJ_THB)))
+
+
+def cradle_geom():
+    """(c1, R1, c2, R2): the two circles, LEFT claw at phi 0 (head frame)."""
+    a, f0, r0, _, _ = _VJ
+    b, _ = _bisector()
+    half = math.dist(r0, f0) / 2
+    s_mid = (np.dot(np.subtract(r0, a), b) + np.dot(np.subtract(f0, a), b)) / 2
+    s1 = s_mid + math.sqrt(CRADLE_R1 ** 2 - half ** 2)
+    return V16._add(a, b, s1), CRADLE_R1, V16._add(a, b, CRADLE_D2), CRADLE_R2
+
+
+def _rim_frame():
+    _, f0, r0, _, _ = _VJ
+    d = np.subtract(f0, r0) / math.dist(r0, f0)
+    return r0, f0, d, np.array((d[1], -d[0]))            # n: from the rim line toward the cradle's bottom
+
+
+def _below_rims(depth=80.0, ext=40.0):
+    r0, f0, d, n = _rim_frame()
+    A, B = np.add(r0, -ext * d), np.add(f0, ext * d)
+    return Polygon([tuple(A), tuple(B), tuple(B + depth * n), tuple(A + depth * n)])
+
+
+_CACHE = {}
+
+
+def cradle_cavity():
+    """The cradle's inside (tooth tips): the two discs below the rim line, the ridges between them rounded."""
+    if "cav" not in _CACHE:
+        c1, R1, c2, R2 = cradle_geom()
+        cav = unary_union([Point(c1).buffer(R1, 256), Point(c2).buffer(R2, 256)]).intersection(_below_rims())
+        _CACHE["cav"] = cav.buffer(CRADLE_RHO, 64).buffer(-CRADLE_RHO, 64)
+    return _CACHE["cav"]
+
+
+def cradle_line():
+    """The cradle's tooth-tip line, from the rear rim r0 to the front rim f0."""
+    if "line" not in _CACHE:
+        r0, f0, d, n = _rim_frame()
+        ring = list(cradle_cavity().exterior.coords)[:-1]
+        i0 = min(range(len(ring)), key=lambda i: math.dist(ring[i], r0))
+        ring = ring[i0:] + ring[:i0]
+        pts = [q for q in ring if np.dot(np.subtract(q, r0), n) > 0.02]
+        if math.dist(pts[0], f0) < math.dist(pts[0], r0):
+            pts = pts[::-1]
+        _CACHE["line"] = LineString([tuple(r0)] + pts + [tuple(f0)])
+    return _CACHE["line"]
+
+
+def _out_normal(line, s):
+    q0, q1 = line.interpolate(max(s - 0.3, 0)).coords[0], line.interpolate(min(s + 0.3, line.length)).coords[0]
+    t = np.subtract(q1, q0) / math.dist(q0, q1)
+    return (t[1], -t[0])                               # right of r0 -> f0 = away from the bottle
+
+
+def cradle_cut():
+    """Everything the bottle side of the toothed line (the cradle with its tooth gaps, open past the rim line)."""
+    if "cut" not in _CACHE:
+        L = cradle_line()
+        r0, f0, d, n = _rim_frame()
+        m = max(4, int(round(L.length / (CR_TP / 2))))
+        m += m % 2
+        zig = []
+        for i in range(m + 1):
+            s = L.length * i / m
+            q = L.interpolate(s).coords[0]
+            zig.append(q if i % 2 == 0 else V16._add(q, _out_normal(L, s), CR_TH))
+        _CACHE["cut"] = Polygon(zig + [tuple(np.add(f0, -60 * n)), tuple(np.add(r0, -60 * n))]).buffer(0)
+    return _CACHE["cut"]
+
+
+def cradle_plans():
+    """Same pieces as v16's vj_plans (band, pad, ribs, arm), for the round cradle: the toothed cradle wall (ridges + VJ_BAND
+    behind them) and v16's fingertip pad, joined to the cradle's front rim."""
+    a, f0, r0, uf, ur = _VJ
+    L = cradle_line()
+    w = CR_TH + V16.VJ_BAND
+    outer = L.buffer(w, cap_style=2, join_style=1).union(cradle_cavity()).intersection(_below_rims())
+    band = outer.difference(cradle_cut())
+    band = max(getattr(band, "geoms", [band]), key=lambda g: g.area)
+    band = band.buffer(0.03, join_style=2).buffer(-0.03, join_style=2)
+    up = V16._u(-V16.PHC)
+    npad = (up[1], -up[0])
+    nf = _out_normal(L, L.length - 0.31)
+    pad = V16.toothed_strip(V16._add(f0, up, -1.0), V16._add(f0, up, V16.PAD_L), npad, V16.PAD_TH, V16.PAD_TP, V16.PAD_T - V16.PAD_TH)
+    pad = unary_union([pad, MultiPoint([f0, V16._add(f0, nf, w), V16._add(f0, npad, V16.PAD_T), V16._add(f0, up, 2.0)]).convex_hull])
+    tip = V16._add(V16._add(f0, up, V16.PAD_L), npad, V16.PAD_T / 2)
+    pad = unary_union([pad, circ(tip[0], tip[1], V16.PAD_T / 2 - 0.05).intersection(
+        MultiPoint([V16._add(f0, up, V16.PAD_L - 0.5), V16._add(f0, up, V16.PAD_L + 5), V16._add(V16._add(f0, up, V16.PAD_L + 5), npad, V16.PAD_T),
+                    V16._add(V16._add(f0, up, V16.PAD_L - 0.5), npad, V16.PAD_T)]).convex_hull)])
+    pad = pad.difference(cradle_cut()).buffer(0.03, join_style=2).buffer(-0.03, join_style=2)
+    return band, pad, [], None
+
+
+def cradle_outline():
+    """v16's finger outline (same curved back, palm and fingertip) with the cradle as its inner edge, half a ridge in."""
+    _, f0, r0, uf, ur = _VJ
+    L = cradle_line()
+    up = V16._u(-V16.PHC)
+    npad = (up[1], -up[0])
+    tend = V16._add(f0, up, V16.PAD_L)
+    inner = list(L.offset_curve(-CR_TH / 2, join_style=1).coords)
+    if math.dist(inner[0], f0) < math.dist(inner[0], r0):
+        inner = inner[::-1]
+    _, arc, cen = _crab_outline_v()
+    shell = Polygon(inner + [V16._add(tend, npad, 0.65)] + arc[::-1]).buffer(0)
+    pc = V16._add(r0, (-ur[1], ur[0]), 5.0)
+    palm = MultiPoint([(PA[0] + 10 * math.cos(t), PA[1] + 10 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)] +
+                      [(pc[0] + 5 * math.cos(t), pc[1] + 5 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48)]).convex_hull
+    body = unary_union([shell, palm]).buffer(2.5, join_style=1).buffer(-2.5, join_style=1)
+    body = body.buffer(-1.5, join_style=1).buffer(1.5, join_style=1).difference(cradle_cut())
+    return max(getattr(body, "geoms", [body]), key=lambda g: g.area), arc, cen
+
+
+V16.vj_plans = cradle_plans
+V16.crab_outline = cradle_outline                # v16's crab_body() goes through this too
+
+
+def left_claw_plan():
+    """LEFT claw at phi 0 as one plan (fingers, pad, hub), for the grip maths."""
+    if "left" not in _CACHE:
+        band, pad, _, _ = cradle_plans()
+        _CACHE["left"] = unary_union([band, pad, cradle_outline()[0], circ(PA[0], PA[1], V19.ROOT_R + 2.5)])
+    return _CACHE["left"]
+
+
+def cradle_grip(D):
+    """(phi, centre x) at which a round object of diameter D is held: the claws close until it cannot move deeper into the
+    cradles; it settles where they close furthest. Cached."""
+    key = ("grip", round(float(D), 3))
+    if key in _CACHE:
+        return _CACHE[key]
+    left, r = left_claw_plan(), D / 2.0
+    xs = np.arange(20.0, 80.0 + 1e-9, 0.25)
+
+    def best(ph):
+        Lr = affinity.rotate(left, ph, origin=PA)
+        ds = [Lr.distance(Point(x, 0.0)) for x in xs]
+        i = int(np.argmax(ds))
+        lo, hi = xs[max(i - 1, 0)], xs[min(i + 1, len(xs) - 1)]
+        for _ in range(30):
+            m1, m2 = lo + (hi - lo) * 0.382, lo + (hi - lo) * 0.618
+            lo, hi = (m1, hi) if Lr.distance(Point(m1, 0)) < Lr.distance(Point(m2, 0)) else (lo, m2)
+        x = (lo + hi) / 2
+        return Lr.distance(Point(x, 0.0)), x
+    lo, hi = -45.0, V16.PHC
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if best(m)[0] > r else (lo, m)
+    ph = (lo + hi) / 2
+    _CACHE[key] = (round(ph, 2), round(float(best(ph)[1]), 2))
+    return _CACHE[key]
+
+
+V16.vj_grip = cradle_grip
+
+
+def hug_mm(D, ph, cx, tol=0.3):
+    """Length of one claw's cradle line within tol of the object's surface (how much of the curve hugs it)."""
+    L = affinity.rotate(cradle_line(), ph, origin=PA)
+    c = Point(cx, 0.0)
+    n = 600
+    near = sum(abs(L.interpolate(i / n, normalized=True).distance(c) - D / 2) < tol for i in range(n + 1))
+    return round(near / n * L.length, 1)
+
+
+def grip_table(Ds=GRIP_DS):
+    """For each diameter: claw angle, object centre, and a plan check at that angle - the object touches both cradles,
+    nothing else of either claw, and it slid in through the open jaws. hug_mm: curve length touching it, per claw."""
+    left = left_claw_plan()
+    band = cradle_plans()[0]
+    rows = []
+    for D in Ds:
+        ph, cx = cradle_grip(D)
+        Lc = affinity.rotate(left, ph, origin=PA)
+        both = unary_union([Lc, affinity.scale(Lc, 1, -1, origin=(0, 0))])
+        c = Point(cx, 0.0)
+        overlap = both.intersection(c.buffer(D / 2 - 0.3, 128)).area
+        gap = round(affinity.rotate(band, ph, origin=PA).distance(c) - D / 2, 2)          # cradle ridges to the object
+        Lo = affinity.rotate(left, V16.PHI_OPEN, origin=PA)
+        lane = unary_union([c.buffer(D / 2 + 1.0, 64), Polygon([(cx, -D / 2 - 1), (400, -D / 2 - 1), (400, D / 2 + 1), (cx, D / 2 + 1)])])
+        mouth = unary_union([Lo, affinity.scale(Lo, 1, -1, origin=(0, 0))]).intersection(lane).area
+        rows.append({"D": D, "phi": ph, "centre_x": cx, "overlap_mm2": round(overlap, 2), "face_gap_mm": [gap, gap],
+                     "clear_of_head_mm": round(cx - D / 2 - 10.0, 1), "blocked_entry_mm2": round(mouth, 2),
+                     "pad_gap_mm": round(-2 * V16._rot_pa(Y.TIP_T, ph)[1], 1), "hug_mm": hug_mm(D, ph, cx)})
+    return rows
+
+
+V16.grip_table = grip_table
+V16.VJ_RANGE = (44, 66)
+Y.XB = cradle_grip(65.0)[1]
+Y.OPTIONS["teeth"] = ((V19.CRAB_STOP["open"], V16.PHC),
+                      (V19.CRAB_STOP["open"], V19.PHI_FW_OPEN, cradle_grip(66)[0], cradle_grip(59)[0], cradle_grip(48)[0],
+                       cradle_grip(44)[0], 0.0, V19.PHI_FW_CLOSE, V19.CRAB_STOP["close"]))
 
 # ============================== 1. ARM AND FOLLOWER: ROUNDED, DEEPER IN THE MIDDLE ==============================
 FILLET_R = 24.0                                 # radius of every rounded corner of the bend
@@ -277,7 +510,22 @@ def main():
                      "gear": {"z": list(V19.GEAR_ZR), "face_mm": V19.GEAR_ZR[1] - V19.GEAR_ZR[0]}, "head_bottom_plate": list(LA),
                      "jaw_right_axle": f"M3 x {JR_SCREW}",
                      "stops_2d": {"links_meet": -33.25, "follower_bumper": 29.75, "follower_lift_servo": 33.25}}
+    c1, R1, c2, R2 = cradle_geom()
+    meta["VJAW"].update({"shape": "cradle", "cradle": {"c1": [round(c1[0], 3), round(c1[1], 3)], "R1": R1, "c2": [round(c2[0], 3), round(c2[1], 3)],
+                                                          "R2": R2, "ridge_r": CRADLE_RHO, "grip_ridge": [CR_TH, CR_TP],
+                                                          "line": [[round(x, 2), round(y, 2)] for x, y in cradle_line().simplify(0.02).coords]}})
+    meta["V19_1"]["cradle"] = meta["VJAW"]["cradle"]
     json.dump(meta, open(rp, "w"), indent=1)
+    fw = os.path.join(Y.ROOT, "firmware", "clamp_arm_v19_1", "clamp_arm_v19_1.ino")
+    txt = open(fw).read()
+    import re
+    d0 = int(re.search(r"D_FIRST = (\d+)", txt).group(1))
+    vals = [float(v) for v in re.search(r"PHI_FOR_D\[D_COUNT\] = \{([^}]*)\}", txt).group(1).replace("\n", " ").split(",")]
+    off = max(abs(vals[i] - cradle_grip(d0 + i)[0]) for i in range(len(vals)))
+    print(f"firmware grip table ({len(vals)} sizes from {d0} mm): largest difference from the CAD {off:.3f} deg", "OK" if off < 0.011 else "-> UPDATE THE FIRMWARE TABLE")
+    for r in meta["VJAW"]["table"]:
+        if r["D"] in (44, 46, 48, 50, 55, 58, 59, 61, 64, 66):
+            print(f"  D {r['D']}: phi {r['phi']:+.2f}  centre x {r['centre_x']}  touching {r['hug_mm']} mm of curve per claw  gap {r['face_gap_mm'][0]}")
     print("v19.1:", json.dumps(meta["V19_1"]))
 
 

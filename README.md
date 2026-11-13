@@ -4,7 +4,7 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v19.1 (current):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19/`.
+- **v19.1 (current):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws that hold the bottle in a round cradle instead of the square V, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
 - **v19:** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
@@ -21,18 +21,21 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 
 ![v19.1 vs v19](docs/v19.1_vs_v19.png)
 
-- Source: `cad/clamp_arm_v19_1.py`, built on v19. Firmware: `firmware/clamp_arm_v19/` (unchanged: same claw geometry, same stops). Data: `out_v19.1/`. Print lists: `cad/make_print_kit_docs_v19_1.py`. Checks: `cad/check_assembly_v19_1.py`, `cad/check_interface.py clamp_arm_v19_1`.
+![Square V vs round cradle](docs/v19.1_round_cradle.png)
+
+- Source: `cad/clamp_arm_v19_1.py`, built on v19. Firmware: `firmware/clamp_arm_v19_1/` (v19's sketch, same limits; the `D` command reads the round cradle's grip angles from a table). Data: `out_v19.1/`. Print lists: `cad/make_print_kit_docs_v19_1.py`. Checks: `cad/check_assembly_v19_1.py`, `cad/check_interface.py clamp_arm_v19_1`.
 - Pages: 3D viewer · assembly guide.
 - **Nothing has been printed or tested at v19.1, and strength was not analysed.** The checks below are geometry checks.
 
-Our four asks:
+Our asks:
 
 | # | Ask | What v19.1 does |
 |---|---|---|
 | 1 | Arms more resistant to bending, round not square | The arm and the follower keep v19's bend (arm rises 24 mm, follower 20) but every corner is a **24 mm-radius curve**: no sharp knees. They are **deepest in the middle**, where a pin-jointed link bends most: arm **23 mm** (v19: 16), follower **18.5 mm** (v19: 11). Flanges **8 / 7 mm** wide (v19: 5 / 4), 3 mm deep, webs 3.2 / 3.0 mm (v19: 2.4 / 2.0), fewer and smaller windows. In-plane bending stiffness goes up roughly 2-3 times from the depth alone. The ends keep v19's size, and the joints are v19's (fixed interface). |
 | 2 | Claws reach lower | **Kept at v19's height** (finger z -12..3). A first v19.1 draft made the claws 20 mm taller; we then found the v19 claws had been fitted upside down (on top of the servo instead of below it), so the original height is right. |
 | 3 | Thicker gears, tougher against overload | The claw gears are **16 mm thick** (v19: 11): both knuckles run z -8..8, and the head's bottom plate moved 5 mm down with them. Same module 2, 12 teeth, 25°, same axes, so the grip, the claw stops and the firmware are unchanged. The claws still stop on the M3 stop pins, not on the teeth. |
-| 4 | Claws stiffer, no thin points | Each finger is a **closed box**: 2.4 mm wall all round, 3 mm toothed wall (v19: 2.0), **five ribs** between them, 2.6 mm top and bottom skins (v19: 1.8), an 11 mm neck to the knuckle (v19: 6), **no windows in the gear hub**. About 18 cm³ a claw (v19: 10). |
+| 4 | Claws stiffer, no thin points | Each finger is a **closed box**: 2.4 mm wall all round, a 3 mm wall behind the grip ridges (v19: 2.0), **five ribs** between them, 2.6 mm top and bottom skins (v19: 1.8), an 11 mm neck to the knuckle (v19: 6), **no windows in the gear hub**. About 18 cm³ a claw (v19: 10). Every hollow cell of the finger has a window through both skins, so resin drains (the first v19.1 claws had 3 sealed cells each). |
+| 5 | Remove the square shape that holds the bottle, make it a curve | The 90° V is gone. Each claw holds the bottle in a **round two-step cradle**: a **big curve (radius 30.5 mm)** that hugs 330 ml bottles and a **smaller curve (radius 25 mm), 2.3 mm deeper, in its middle** that hugs 200 ml bottles; the ridge between the two curves is rounded (3 mm), with low grip ridges (0.8 mm, like the fingertip's) along the whole curve. The cradle starts and ends where the V did, so the finger's back, the fingertips, pivots, gears, stops and firmware limits are unchanged. Grip angles come from the claws' real outline (`cradle_grip`); the firmware's `D` command uses a table of them. |
 
 - **Printed stops kept.** The deeper links were tuned in 2D against the real base so that the links still meet each other at **-33.25°** (bottom stop, as v19) and the follower meets the **bumper block at +29.75°** (v19: +29.25), now **3.5°** before it could reach the lift servo (v19: 1.25°). Firmware limits stay -31..+27.
 - **Hardware:** the right claw's axle is now **M3 × 35** (30 also fits; on 2026-11-13 Voltaat showed 30 mm sold out and 35 mm in stock). **M3 × 12** was also sold out that day: **14 mm** works for the claw stop pins and the car screws.

@@ -9,7 +9,7 @@ A map of this folder. The full design history, with measurements, is in [`README
 | **Print it** | [`print_kit/`](print_kit/): `with_swivel/` (Design A, 3 servos) or `no_swivel/` (Design B, 2 servos). Each has `PRINT_LIST.md`. `fit_test` is optional (a calibration coupon; skip it if your printing is already accurate). |
 | **Look at it in 3D** | `viewer/v19.1.html` (online); assembly guide: `viewer/assembly_v19.1.html` (online) |
 | **Change the design** | `cad/clamp_arm_v19_1.py` (builds on v19 → v18.1 → v18 → v17 → v16 → ... → `clamp_arm.py`) |
-| **Wire and run the servos** | `firmware/clamp_arm_v19/clamp_arm_v19.ino` (new in v19: hard-coded lift and grip limits; v18 and v18.1 use `clamp_arm_v17/`) |
+| **Wire and run the servos** | `firmware/clamp_arm_v19_1/clamp_arm_v19_1.ino` (v19's hard-coded lift and grip limits; its `D` command uses the round cradle's grip table. v19 uses `clamp_arm_v19/`, v18 and v18.1 use `clamp_arm_v17/`) |
 | **Test the servos from a phone** | the `ESP-Web-Apps` branch has a clamp add-on with an emulator |
 
 Current version: **v19.1** (nothing printed or tested at v19 or v19.1). Last version reported as printed and tested: **v18** (its arm fork was too wide for the real servo: fixed in v18.1; v19 is the answer to what broke on that print). Servos: RDS3225 (25 kg·cm). Resin printer: Phrozen TR300.
@@ -50,7 +50,7 @@ Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 | v18 | Every servo joint uses the servos' own 2 × 7 mm self-tapping screws | `out_v18/` | `viewer/v18.html`, `assembly_v18.html` | uses `clamp_arm_v17/` |
 | v18.1 | Fitted to the measured servo (52.0 mm with both discs): flat fork plates like v16, the 2 × 7 screws reach 3 mm into every disc | `out_v18.1/` | `viewer/v18.1.html`, `assembly_v18.1.html` | uses `clamp_arm_v17/` |
 | v19 | Rugged: a printed housing round every servo, claws on one rigid C frame (axes 24.3 mm, 12 teeth 11 mm wide, mesh complete from -60° to +20°), 3.3 mm under the disc screws, arm bend 24 mm, M3 stop pins for the claws, hard firmware limits; assembly-checked | `out_v19/` | `viewer/v19.html`, `assembly_v19.html` | `clamp_arm_v19/` |
-| **v19.1** | **v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws, 16 mm claw gears** | `out_v19.1/` | `viewer/v19.1.html`, `assembly_v19.1.html` | uses `clamp_arm_v19/` |
+| **v19.1** | **v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a round cradle instead of the V, 16 mm claw gears** | `out_v19.1/` | `viewer/v19.1.html`, `assembly_v19.1.html` | `clamp_arm_v19_1/` (v19's sketch + the cradle's grip table) |
 
 "none" under Firmware means that version did not change the control code; use the nearest earlier sketch.
 
