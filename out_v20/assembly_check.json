@@ -1,0 +1,465 @@
+{
+ "fits": [
+  {
+   "step": "grip servo (no discs) into the head's housing",
+   "overlap_at_final_place_mm3": {
+    "head": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 0 mm by head",
+    "+y": "blocked after 0 mm by head",
+    "-y": "blocked after 0 mm by head",
+    "+z": "blocked after 0 mm by head",
+    "-z": "blocked after 0 mm by head"
+   },
+   "goes_in_from": [
+    "+x"
+   ],
+   "ok": true
+  },
+  {
+   "step": "lift servo (no discs) into the swivel base's housing",
+   "overlap_at_final_place_mm3": {
+    "base": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 0 mm by base",
+    "+y": "blocked after 0 mm by base",
+    "-y": "blocked after 0 mm by base",
+    "+z": "blocked after 0 mm by base",
+    "-z": "blocked after 0 mm by base"
+   },
+   "goes_in_from": [
+    "+x"
+   ],
+   "ok": true
+  },
+  {
+   "step": "lift servo (no discs) into the fixed base's housing",
+   "overlap_at_final_place_mm3": {
+    "base_fixed": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 0 mm by base_fixed",
+    "+y": "blocked after 0 mm by base_fixed",
+    "-y": "blocked after 0 mm by base_fixed",
+    "+z": "blocked after 0 mm by base_fixed",
+    "-z": "blocked after 0 mm by base_fixed"
+   },
+   "goes_in_from": [
+    "+x"
+   ],
+   "ok": true
+  },
+  {
+   "step": "swivel servo + discs + base (screwed together on the bench) into the pedestal",
+   "overlap_at_final_place_mm3": {
+    "pedestal": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 0 mm by pedestal",
+    "+y": "blocked after 0 mm by pedestal",
+    "-y": "blocked after 0 mm by pedestal",
+    "+z": "blocked after 0 mm by pedestal",
+    "-z": "blocked after 0 mm by pedestal"
+   },
+   "goes_in_from": [
+    "+x"
+   ],
+   "ok": true
+  },
+  {
+   "step": "arm onto the lift servo's discs",
+   "overlap_at_final_place_mm3": {
+    "base": 0,
+    "lift servo + discs": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 14 mm by base",
+    "+y": "blocked after 0 mm by lift servo + discs",
+    "-y": "blocked after 0 mm by lift servo + discs",
+    "+z": "clear",
+    "-z": "clear"
+   },
+   "goes_in_from": [
+    "+x",
+    "+z",
+    "-z"
+   ],
+   "ok": true
+  },
+  {
+   "step": "[crab] jaw_right into the head (grip servo + disc in)",
+   "overlap_at_final_place_mm3": {
+    "head": 0,
+    "grip servo + discs": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 0 mm by head",
+    "+y": "clear",
+    "-y": "blocked after 0 mm by head",
+    "+z": "blocked after 0 mm by head",
+    "-z": "blocked after 0 mm by head"
+   },
+   "goes_in_from": [
+    "+x",
+    "+y"
+   ],
+   "ok": true
+  },
+  {
+   "step": "[crab] jaw_left into the head (jaw_right in)",
+   "overlap_at_final_place_mm3": {
+    "head": 0,
+    "grip servo + discs": 0,
+    "jaw_right": 0
+   },
+   "slide_out": {
+    "+x": "blocked after 0 mm by jaw_right",
+    "-x": "blocked after 0 mm by head",
+    "+y": "blocked after 0 mm by head",
+    "-y": "clear",
+    "+z": "blocked after 0 mm by grip servo + discs",
+    "-z": "blocked after 0 mm by head"
+   },
+   "goes_in_from": [
+    "-y"
+   ],
+   "ok": true
+  },
+  {
+   "step": "[silicone] jaw_right into the head (grip servo + disc in)",
+   "overlap_at_final_place_mm3": {
+    "head": 0,
+    "grip servo + discs": 0
+   },
+   "slide_out": {
+    "+x": "clear",
+    "-x": "blocked after 16 mm by head",
+    "+y": "clear",
+    "-y": "clear",
+    "+z": "blocked after 0 mm by head",
+    "-z": "blocked after 0 mm by head"
+   },
+   "goes_in_from": [
+    "+x",
+    "+y",
+    "-y"
+   ],
+   "ok": true
+  },
+  {
+   "step": "[silicone] jaw_left into the head (jaw_right in)",
+   "overlap_at_final_place_mm3": {
+    "head": 0,
+    "grip servo + discs": 0,
+    "jaw_right": 0
+   },
+   "slide_out": {
+    "+x": "blocked after 0 mm by jaw_right",
+    "-x": "blocked after 0 mm by jaw_right",
+    "+y": "blocked after 0 mm by jaw_right",
+    "-y": "clear",
+    "+z": "blocked after 0 mm by grip servo + discs",
+    "-z": "blocked after 0 mm by head"
+   },
+   "goes_in_from": [
+    "-y"
+   ],
+   "ok": true
+  }
+ ],
+ "reach": [
+  {
+   "screw": "jaw_left disc screw 0",
+   "driver_overlap_mm3": {
+    "head": 0,
+    "jaw_left": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "jaw_left disc screw 1",
+   "driver_overlap_mm3": {
+    "head": 0,
+    "jaw_left": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "jaw_left disc screw 2",
+   "driver_overlap_mm3": {
+    "head": 0,
+    "jaw_left": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "jaw_left disc screw 3",
+   "driver_overlap_mm3": {
+    "head": 0,
+    "jaw_left": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "grip disc centre screw (up through the plate and jaw_left)",
+   "driver_overlap_mm3": {
+    "head": 0,
+    "jaw_left": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "stop pin left",
+   "driver_overlap_mm3": {
+    "head": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "stop pin right",
+   "driver_overlap_mm3": {
+    "head": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw +y 0",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw +y 1",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw +y 2",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw +y 3",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw -y 0",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw -y 1",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw -y 2",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "arm disc screw -y 3",
+   "driver_overlap_mm3": {
+    "base": 0,
+    "base_fixed": 0,
+    "arm": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "swivel disc screw 0 (bench)",
+   "driver_overlap_mm3": {
+    "base": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "swivel disc screw 1 (bench)",
+   "driver_overlap_mm3": {
+    "base": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "swivel disc screw 2 (bench)",
+   "driver_overlap_mm3": {
+    "base": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "swivel disc screw 3 (bench)",
+   "driver_overlap_mm3": {
+    "base": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, pedestal to car at (-64, -22)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, pedestal to car at (-64, 22)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, pedestal to car at (-10, -22)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, pedestal to car at (-10, 22)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, base to car at (-38, -16)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, base to car at (-38, 16)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, base to car at (-14, -18)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  },
+  {
+   "screw": "M3 x 12 countersunk, base to car at (-14, 18)",
+   "driver_overlap_mm3": {
+    "part": 0
+   },
+   "ok": true
+  }
+ ],
+ "stops": [
+  {
+   "gripper": "crab",
+   "stop": "open",
+   "angle_deg": -38.0,
+   "0.3 before": {
+    "left_mm3": 0,
+    "right_mm3": 0
+   },
+   "0.4 past": {
+    "left_mm3": 0.61,
+    "right_mm3": 0
+   },
+   "1.5 past": {
+    "left_mm3": 3.26,
+    "right_mm3": 0.83
+   },
+   "ok": true
+  },
+  {
+   "gripper": "crab",
+   "stop": "close",
+   "angle_deg": 4.63,
+   "0.3 before": {
+    "left_mm3": 0,
+    "right_mm3": 0
+   },
+   "0.4 past": {
+    "left_mm3": 0.61,
+    "right_mm3": 0
+   },
+   "1.5 past": {
+    "left_mm3": 3.26,
+    "right_mm3": 0.83
+   },
+   "ok": true
+  },
+  {
+   "gripper": "silicone",
+   "stop": "open",
+   "angle_deg": -17.02,
+   "0.3 before": {
+    "left_mm3": 0,
+    "right_mm3": 0
+   },
+   "0.4 past": {
+    "left_mm3": 0.61,
+    "right_mm3": 0
+   },
+   "1.5 past": {
+    "left_mm3": 3.26,
+    "right_mm3": 0.83
+   },
+   "ok": true
+  },
+  {
+   "gripper": "silicone",
+   "stop": "close",
+   "angle_deg": 16.95,
+   "0.3 before": {
+    "left_mm3": 0,
+    "right_mm3": 0
+   },
+   "0.4 past": {
+    "left_mm3": 0.61,
+    "right_mm3": 0
+   },
+   "1.5 past": {
+    "left_mm3": 3.26,
+    "right_mm3": 0.83
+   },
+   "ok": true
+  }
+ ],
+ "problems": []
+}

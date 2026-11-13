@@ -4,8 +4,9 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v20 FDM car plate (new, not printed or tested):** a 10 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are the v19 parts, unchanged. Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
-- **v19 (current, not printed or tested):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
+- **v20 FDM (current, not printed or tested):** v19 refitted for our Bambu Lab P1S (FDM, PLA) from our print of the v19 fit test: the arm's fork 52.5 mm inside (v19: 52.0, which broke the gauge), nut pockets 5.6 (v19: 5.7); bearings 8.15 and M3 holes 3.4 confirmed. New fit test that prints lying like the parts. Kits in `print_kit/` (FDM: parts laid flat), source `cad/clamp_arm_v20.py`, firmware `firmware/clamp_arm_v19/` (unchanged).
+- **v20 FDM car plate (not printed or tested):** a 10 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are the v19 parts, unchanged. Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
+- **v19 (resin; not printed or tested as a whole):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
@@ -16,6 +17,32 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v20 FDM: v19 refitted for our P1S (not printed or tested)
+
+**Why.** We now prints on a Bambu Lab P1S (FDM, 0.4 mm nozzle, PLA, used at about 20 °C). They printed the v19 fit test on it and reported (2026-11-13):
+- **Fork gauge (52.0 mm inside):** too tight; the gauge broke when pushed on, so the length could not be measured. We asked for at least 52.5.
+- **Bearing pockets:** the middle size (8.15) is the best fit.
+- **Nut pockets:** the smallest (5.6) is best.
+- **M3 holes:** the middle size (3.4) is good.
+- **Servo screws:** went all the way in on the depth gauge, so v19's 3.3 mm under the head stays.
+
+**What v20 changes** (`cad/clamp_arm_v20.py`, imports v19; nothing else is edited):
+- **Arm fork 52.5 mm inside** (each plate 0.25 mm further out). The screw seats in the hub rings stay where they were, so the servo's 2 × 7 screws reach 3.7 mm into the discs as in v19 (3.05 mm of plastic under each head, plus the 0.25 mm the plate pulls in when tightened). The hub's hole fillers now start at the plate's inside face (v18's started at the disc face and would have left 0.25 mm posts in the gap). The swivel base's plates (Design A) follow.
+- **Nut pockets 5.6** across flats everywhere (hinges, set-screw slots, the column, the claw stop pins).
+- **Bearings 8.15, M3 holes 3.4:** unchanged, now measured on FDM.
+- **Print kit for FDM:** `print_kit/` now holds v20, each STL laid flat (biggest flat face down, least steep overhang; the base on its floor, the fit test on its flat bottom). Folder names (`tough_resin/` etc.) are kept so the scripts still work. The v19 resin kit is in git history and `out_v19/`.
+- **New fit test.** The v19 coupon stood up, so its holes printed vertical (rounder than the parts' horizontal bores). Its fork gauge hung on a 5 × 7 mm crossbar printed across the layers, and that crossbar sat 2 mm inside the servo case's front face (280 mm³ overlap with the servo model), so it could not slide fully on. The v20 coupon lies like the parts (bores horizontal). Its fork gauge is a short copy of the arm's fork: 4.5 mm pads, 52.5 mm inside, joined by a 16 × 8 mm crossbar 15 mm in front of the servo. Each row has the parts' size in the middle: bearings 8.10 / 8.15 / 8.20, nuts 5.5 / 5.6 / 5.7, M3 holes 3.3 / 3.4 / 3.5 (1-3 notches or dimples). Length check: crossbar back face to block end 67.00 mm, pad outsides 61.50 mm. 104 × 61.5 × 24 mm on the bed.
+- **CAD for SolidWorks:** `out_v20/step_parts_v20.zip` has every part as its own STEP (one solid each, assembly coordinates), from `cad/export_parts_step_v20.py`; `out_v20/step_files.zip` has the four full assemblies.
+
+**Checks** (numbers in `out_v20/report.json`, `out_v20/assembly_check.json`):
+- `python cad/check_interface.py clamp_arm_v20`: LINK INTERFACE OK, 24 passed, 0 failed. Nothing is inside 52.0 at the fork, and the plates' faces are within its 0.6 mm probe; S1/S2/G1/G2, 120 / 40 mm, 10.0 / 10.4 mm and the M3 paths are unchanged.
+- Collision sweep: 1030 pairs, 13 overlaps > 1 mm³ = 0 real + 12 at the printed stops + 1 silicone pad squeeze (same classes as v19). Grip table: 15 sizes, 0 failing.
+- Bolt paths: 0 of 62 blocked. Screw engagement (7 mm under the head): 3.7 mm on all 16 disc screws.
+- `python cad/check_assembly_v20.py`: 9 fitting steps, 27 screwdriver paths, 4 stops; problems: none.
+- Every kit STL watertight; the fit test, arm, follower, head, base and claws all fit the 256 mm bed.
+
+**Not done:** nothing printed. The servo housings' clearances (0.2 mm per side) are still the resin values; the fit test doesn't check them. No viewer page for v20.
 
 ## v20 FDM car plate (not printed or tested)
 

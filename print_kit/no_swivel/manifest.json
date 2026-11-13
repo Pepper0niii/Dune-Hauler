@@ -1,197 +1,184 @@
 {
- "project": "Project Clamp v19 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v20 FDM - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
- "printer": "MSLA resin",
- "resins": {
-  "tough": "Phrozen TR300 (rigid)",
-  "flex": "Siraya Tech Tenacious Flex Black 70A"
- },
+ "printer": "Bambu Lab P1S, 0.4 mm nozzle (FDM)",
+ "material": "PLA (used at about 20 C)",
  "parts": [
   {
    "file": "tough_resin/fit_test.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "OPTIONAL (not needed if your printing is already accurate) - a fork gauge whose flat pads (inside faces 52.0 mm apart, your measured servo + discs) must slide over BOTH discs of a servo with the holes lining up (\u00d82.6 holes for the servo's 2 x 7 screws), three 3x8x3 bearing pockets (1-3 notches = 8.05/8.15/8.25 mm; v18.1 uses 2 notches), and a block with a nut pocket + countersink The half ring at the far end is a SCREW DEPTH GAUGE: five holes on the disc's 14 mm circle with 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head; sit it flat on a real disc and drive the servo's own 2 x 7 screws to find the right depth.",
-   "orientation": "pre-oriented (x 90\u00b0, x 15\u00b0), 63.2 mm tall: import as is; supports under the crossbar and the block; none inside the bearing rings",
+   "material": "PLA",
+   "purpose": "FIT TEST, print first: fork gauge (inside 52.5), bearing pockets 8.10 / 8.15 / 8.20, nut pockets 5.5 / 5.6 / 5.7, M3 holes 3.3 / 3.4 / 3.5 (1-3 notches or dimples; 2 = the size the parts use)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "none needed (bores bridge); brim off",
    "watertight": true,
-   "volume_cm3": 7.38,
+   "volume_cm3": 17.47,
    "size_mm": [
-    106.0,
-    38.5,
-    63.2
-   ]
-  },
-  {
-   "file": "tough_resin/base.stl",
-   "quantity": 1,
-   "resin": "tough",
-   "purpose": "shoulder: housing for the lift servo (wraps its whole case; the wire leaves through the slot on the +y plate and the open front; 1 x M3 set screw) + clevis for the follower (S2) + a bumper block under the front-bottom corner (the printed stop at +29 deg). Swivel kit: bolted to the swivel servo's output disc (bottom) with 4 of the servo's own 2 x 7 screws (3.3 mm of plastic under each head). Fixed kit: 4 x countersunk M3 x 12 to the car, the front two through \u00d87 holes in the lift housing's walls",
-   "orientation": "pre-oriented (y -90\u00b0, x 15\u00b0), 60.8 mm tall: import as is; keep supports out of the cup and the S2 clevis",
-   "watertight": true,
-   "volume_cm3": 22.73,
-   "size_mm": [
-    66.8,
-    56.4,
-    60.8
-   ]
+    104.0,
+    61.5,
+    24.0
+   ],
+   "bed_contact_mm2": 972
   },
   {
    "file": "tough_resin/arm.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "main link, 120 mm between pivots, bent up 24 mm (58\u00b0 knees; the follower stays at 20): fork on BOTH lift-servo discs (plates sit flat on the discs, inside faces 52.0 mm apart; 4 of the servo's 2 x 7 screws through each hub ring, 3.3 mm of plastic under each head), G1 pivot boss with 2 bearings",
-   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 98.3 mm tall: import as is; supports off the hub faces and the G1 pockets",
+   "material": "PLA",
+   "purpose": "main link: fork on both lift-servo discs (inside 52.5), G1 boss with 2 bearings",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "tree supports, build plate only; brim 5 mm",
    "watertight": true,
-   "volume_cm3": 15.61,
+   "volume_cm3": 15.43,
    "size_mm": [
-    138.1,
-    55.8,
-    98.3
-   ]
+    139.0,
+    61.8,
+    44.5
+   ],
+   "bed_contact_mm2": 327
   },
   {
    "file": "tough_resin/follower.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "parallel link S2 -> G2, 120 mm, bent up 20 mm (the arm is 24; the two stay parallel so the gripper stays level), I-section with diamond windows, 2 x 3x8x3 bearings in each end",
-   "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 73.4 mm tall: import as is; supports off the bearing pockets",
+   "material": "PLA",
+   "purpose": "parallel link S2 -> G2, 2 bearings in each end",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "few; brim 5 mm (thin standing strip)",
    "watertight": true,
    "volume_cm3": 5.45,
    "size_mm": [
-    120.2,
-    44.5,
-    73.4
-   ]
+    133.0,
+    10.0,
+    32.0
+   ],
+   "bed_contact_mm2": 257
   },
   {
    "file": "tough_resin/head.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "gripper body, one rigid C frame: housing for the grip servo (wraps its whole case, 1 x M3 set screw), clevis for G1/G2, a tall back plate tying the housing to a top bridge and an 8 mm bottom plate, and the column (nut slot, with a rib to the back plate) + bottom plate that hold jaw_right's axle at both ends (M3 x 25 from below); two M3 x 12 stop pins (screws up from below into nuts in the bottom plate) and five holes in the plate under jaw_left so a screwdriver reaches its disc screws",
-   "orientation": "pre-oriented (y -90\u00b0, x 20\u00b0), 72.5 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup",
+   "material": "PLA",
+   "purpose": "gripper body: grip-servo housing, G1/G2 clevis, column and bottom plate for jaw_right's axle",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "tree supports; block them in the servo housing and the bearing pockets",
    "watertight": true,
-   "volume_cm3": 45.83,
+   "volume_cm3": 45.85,
    "size_mm": [
-    75.9,
-    62.4,
-    72.5
-   ]
+    67.0,
+    55.4,
+    75.9
+   ],
+   "bed_contact_mm2": 670
   },
   {
-   "file": "gripper_silicone/jaw_left.stl",
+   "file": "tough_resin/base.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (x 30\u00b0), 69.6 mm tall: import as is; supports on the outer face; keep the teeth and the blade groove clean",
+   "material": "PLA",
+   "purpose": "shoulder: lift-servo housing, S2 clevis, bumper stop; fixed kit: 4 x M3 x 12 to the car (or the v20 car plate)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "tree supports; block them in the servo housing and the S2 clevis",
    "watertight": true,
-   "volume_cm3": 19.22,
+   "volume_cm3": 22.73,
    "size_mm": [
-    95.2,
-    52.2,
-    69.6
-   ]
-  },
-  {
-   "file": "gripper_silicone/jaw_right.stl",
-   "quantity": 1,
-   "resin": "tough",
-   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (x -30\u00b0), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
-   "watertight": true,
-   "volume_cm3": 20.08,
-   "size_mm": [
-    95.2,
-    51.8,
-    69.4
-   ]
-  },
-  {
-   "file": "gripper_silicone/FLEX_left.stl",
-   "quantity": 1,
-   "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, left (Tenacious Flex)",
-   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
-   "watertight": true,
-   "volume_cm3": 22.05,
-   "size_mm": [
-    98.0,
-    18.4,
-    34.9
-   ]
-  },
-  {
-   "file": "gripper_silicone/FLEX_right.stl",
-   "quantity": 1,
-   "resin": "Siraya Tech Tenacious Flex Black 70A",
-   "purpose": "SILICONE GRIPPER - one-piece silicone pad + 55 mm finger, right (Tenacious Flex)",
-   "orientation": "UPRIGHT on its flat bottom, NO supports, rafts off",
-   "watertight": true,
-   "volume_cm3": 22.05,
-   "size_mm": [
-    98.0,
-    18.4,
-    34.9
-   ]
+    52.0,
+    46.0,
+    66.8
+   ],
+   "bed_contact_mm2": 1273
   },
   {
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 81.2 mm tall: import as is; supports on the outer face; keep the teeth clean",
+   "material": "PLA",
+   "purpose": "CRAB CLAW left (bolts to the grip servo's disc)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
    "watertight": true,
    "volume_cm3": 9.79,
    "size_mm": [
-    72.2,
-    41.7,
-    81.2
-   ]
+    94.7,
+    37.1,
+    20.0
+   ],
+   "bed_contact_mm2": 938
   },
   {
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
-   "resin": "tough",
-   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 82.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
+   "material": "PLA",
+   "purpose": "CRAB CLAW right (2 bearings)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
    "watertight": true,
    "volume_cm3": 10.59,
    "size_mm": [
-    72.3,
-    41.3,
-    82.2
-   ]
-  }
- ],
- "hardware": {
-  "shop": "Voltaat, Doha (voltaat.com) - online, delivers in Qatar",
-  "bearing 3x8x3 (VT-1666)": 8,
-  "M3 stainless flat-head (countersunk) Phillips screws": 12,
-  "M3 nuts": 12,
-  "washers": 0,
-  "screws_by_length": {
-   "M3x8": 2,
-   "M3x12": 6,
-   "M3x20": 3,
-   "M3x25": 1
+    95.6,
+    37.1,
+    20.0
+   ],
+   "bed_contact_mm2": 938
   },
-  "voltaat_5pc_packs": {
-   "M3x8": 1,
-   "M3x12": 2,
-   "M3x20": 1,
-   "M3x25": 1,
-   "M3 nuts": 3
+  {
+   "file": "gripper_silicone/jaw_left.stl",
+   "quantity": 1,
+   "material": "PLA",
+   "purpose": "silicone gripper, left rigid jaw (not recommended on FDM)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
+   "watertight": true,
+   "volume_cm3": 19.22,
+   "size_mm": [
+    102.8,
+    35.1,
+    51.5
+   ],
+   "bed_contact_mm2": 252
   },
-  "approx_cost_QAR": 32,
-  "from_the_servo_bags": {
-   "2x7 self-tapping round head": 12,
-   "per servo": {
-    "grip": 4,
-    "lift": 8
-   }
+  {
+   "file": "gripper_silicone/jaw_right.stl",
+   "quantity": 1,
+   "material": "PLA",
+   "purpose": "silicone gripper, right rigid jaw (not recommended on FDM)",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
+   "watertight": true,
+   "volume_cm3": 20.08,
+   "size_mm": [
+    102.5,
+    34.9,
+    51.5
+   ],
+   "bed_contact_mm2": 271
+  },
+  {
+   "file": "gripper_silicone/FLEX_left.stl",
+   "quantity": 1,
+   "material": "TPU (not FDM-tested)",
+   "purpose": "silicone pad for flexible resin: does not print on FDM without TPU; skip",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
+   "watertight": true,
+   "volume_cm3": 22.05,
+   "size_mm": [
+    98.2,
+    18.2,
+    34.9
+   ],
+   "bed_contact_mm2": 1189
+  },
+  {
+   "file": "gripper_silicone/FLEX_right.stl",
+   "quantity": 1,
+   "material": "TPU (not FDM-tested)",
+   "purpose": "silicone pad for flexible resin: does not print on FDM without TPU; skip",
+   "orientation": "laid flat for FDM: import as is, do not rotate",
+   "supports": "little or none; keep teeth clean",
+   "watertight": true,
+   "volume_cm3": 22.05,
+   "size_mm": [
+    98.2,
+    18.2,
+    34.9
+   ],
+   "bed_contact_mm2": 1189
   }
- },
- "resin_needed_ml_estimate": {
-  "tough": 170,
-  "tenacious_flex": 55
- }
+ ]
 }

@@ -1,176 +1,182 @@
 {
- "tough_resin/fit_test.stl": {
-  "rotations": [
-   [
-    "x",
-    90
-   ],
-   [
-    "x",
-    15
-   ]
-  ],
-  "height_mm": 63.2,
-  "footprint_mm": [
-   106.0,
-   38.5
-  ],
-  "max_layer_area_mm2": 612.0,
-  "watertight": true
- },
- "tough_resin/arm.stl": {
-  "rotations": [
-   [
-    "y",
-    30
-   ],
-   [
-    "x",
-    15
-   ]
-  ],
-  "height_mm": 98.3,
-  "footprint_mm": [
-   138.1,
-   55.8
-  ],
-  "max_layer_area_mm2": 329.0,
-  "watertight": true
- },
- "tough_resin/follower.stl": {
-  "rotations": [
-   [
-    "y",
-    30
-   ],
-   [
-    "x",
-    15
-   ]
-  ],
-  "height_mm": 73.4,
-  "footprint_mm": [
-   120.2,
-   44.5
-  ],
-  "max_layer_area_mm2": 176.0,
-  "watertight": true
- },
- "tough_resin/head.stl": {
-  "rotations": [
-   [
-    "y",
-    -90
-   ],
-   [
-    "x",
-    20
-   ]
-  ],
-  "height_mm": 72.5,
-  "footprint_mm": [
-   75.9,
-   62.4
-  ],
-  "max_layer_area_mm2": 1280.0,
-  "watertight": true
- },
- "tough_resin/base.stl": {
-  "rotations": [
-   [
-    "y",
-    -90
-   ],
-   [
-    "x",
-    15
-   ]
-  ],
-  "height_mm": 60.8,
-  "footprint_mm": [
-   123.7,
-   56.4
-  ],
-  "max_layer_area_mm2": 1114.0,
-  "watertight": true
- },
- "tough_resin/pedestal.stl": {
-  "rotations": [
-   [
-    "y",
-    -90
-   ],
-   [
-    "x",
-    15
-   ]
-  ],
-  "height_mm": 74.6,
-  "footprint_mm": [
-   57.8,
-   67.6
-  ],
-  "max_layer_area_mm2": 746.0,
-  "watertight": true
- },
- "gripper_silicone/jaw_left.stl": {
-  "rotations": [
-   [
-    "x",
-    30
-   ]
-  ],
-  "height_mm": 69.6,
-  "footprint_mm": [
-   95.2,
-   52.2
-  ],
-  "max_layer_area_mm2": 537.0,
-  "watertight": true
- },
- "gripper_silicone/jaw_right.stl": {
-  "rotations": [
-   [
-    "x",
-    -30
-   ]
-  ],
-  "height_mm": 69.4,
-  "footprint_mm": [
-   95.2,
-   51.8
-  ],
-  "max_layer_area_mm2": 537.0,
-  "watertight": true
- },
  "gripper_teeth/jaw_left.stl": {
-  "rotations": [
-   [
-    "y",
-    45
-   ]
+  "down_normal": [
+   -0.0,
+   0.0,
+   -1.0
   ],
-  "height_mm": 81.2,
-  "footprint_mm": [
-   72.2,
-   41.7
+  "size_mm": [
+   94.7,
+   37.1,
+   20.0
   ],
-  "max_layer_area_mm2": 241.0,
+  "bed_contact_mm2": 938,
+  "steep_overhang_mm2": 1130,
   "watertight": true
  },
  "gripper_teeth/jaw_right.stl": {
-  "rotations": [
-   [
-    "y",
-    45
-   ]
+  "down_normal": [
+   -0.0,
+   0.0,
+   -1.0
   ],
-  "height_mm": 82.2,
-  "footprint_mm": [
-   72.3,
-   41.3
+  "size_mm": [
+   95.6,
+   37.1,
+   20.0
   ],
-  "max_layer_area_mm2": 288.0,
+  "bed_contact_mm2": 938,
+  "steep_overhang_mm2": 1138,
+  "watertight": true
+ },
+ "tough_resin/arm.stl": {
+  "down_normal": [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  "size_mm": [
+   139.0,
+   61.8,
+   44.5
+  ],
+  "bed_contact_mm2": 327,
+  "steep_overhang_mm2": 1926,
+  "watertight": true
+ },
+ "tough_resin/base.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size_mm": [
+   52.0,
+   46.0,
+   123.7
+  ],
+  "bed_contact_mm2": 317,
+  "steep_overhang_mm2": 4970,
+  "watertight": true
+ },
+ "tough_resin/fit_test.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size_mm": [
+   104.0,
+   61.5,
+   24.0
+  ],
+  "bed_contact_mm2": 972,
+  "steep_overhang_mm2": 326,
+  "watertight": true
+ },
+ "tough_resin/follower.stl": {
+  "down_normal": [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  "size_mm": [
+   133.0,
+   10.0,
+   32.0
+  ],
+  "bed_contact_mm2": 257,
+  "steep_overhang_mm2": 612,
+  "watertight": true
+ },
+ "tough_resin/head.stl": {
+  "down_normal": [
+   -0.0,
+   -0.0,
+   1.0
+  ],
+  "size_mm": [
+   67.0,
+   55.4,
+   75.9
+  ],
+  "bed_contact_mm2": 670,
+  "steep_overhang_mm2": 3677,
+  "watertight": true
+ },
+ "tough_resin/pedestal.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size_mm": [
+   66.0,
+   56.0,
+   57.8
+  ],
+  "bed_contact_mm2": 2333,
+  "steep_overhang_mm2": 1444,
+  "watertight": true
+ },
+ "gripper_silicone/FLEX_left.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "size_mm": [
+   98.2,
+   18.2,
+   34.9
+  ],
+  "bed_contact_mm2": 1189,
+  "steep_overhang_mm2": 21,
+  "watertight": true
+ },
+ "gripper_silicone/FLEX_right.stl": {
+  "down_normal": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "size_mm": [
+   98.2,
+   18.2,
+   34.9
+  ],
+  "bed_contact_mm2": 1189,
+  "steep_overhang_mm2": 21,
+  "watertight": true
+ },
+ "gripper_silicone/jaw_left.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "size_mm": [
+   102.8,
+   35.1,
+   51.5
+  ],
+  "bed_contact_mm2": 252,
+  "steep_overhang_mm2": 1549,
+  "watertight": true
+ },
+ "gripper_silicone/jaw_right.stl": {
+  "down_normal": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "size_mm": [
+   102.5,
+   34.9,
+   51.5
+  ],
+  "bed_contact_mm2": 271,
+  "steep_overhang_mm2": 1544,
   "watertight": true
  }
 }
