@@ -4,7 +4,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v19 (current, not printed or tested):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
+- **v19.1 (current):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19/`.
+- **v19:** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
@@ -15,6 +16,40 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v19.1: v19 made stiffer (not printed or tested)
+
+![v19.1 vs v19](docs/v19.1_vs_v19.png)
+
+- Source: `cad/clamp_arm_v19_1.py`, built on v19. Firmware: `firmware/clamp_arm_v19/` (unchanged: same claw geometry, same stops). Data: `out_v19.1/`. Print lists: `cad/make_print_kit_docs_v19_1.py`. Checks: `cad/check_assembly_v19_1.py`, `cad/check_interface.py clamp_arm_v19_1`.
+- Pages: 3D viewer · assembly guide.
+- **Nothing has been printed or tested at v19.1, and strength was not analysed.** The checks below are geometry checks.
+
+Our four asks:
+
+| # | Ask | What v19.1 does |
+|---|---|---|
+| 1 | Arms more resistant to bending, round not square | The arm and the follower keep v19's bend (arm rises 24 mm, follower 20) but every corner is a **24 mm-radius curve**: no sharp knees. They are **deepest in the middle**, where a pin-jointed link bends most: arm **23 mm** (v19: 16), follower **18.5 mm** (v19: 11). Flanges **8 / 7 mm** wide (v19: 5 / 4), 3 mm deep, webs 3.2 / 3.0 mm (v19: 2.4 / 2.0), fewer and smaller windows. In-plane bending stiffness goes up roughly 2-3 times from the depth alone. The ends keep v19's size, and the joints are v19's (fixed interface). |
+| 2 | Claws reach lower | **Kept at v19's height** (finger z -12..3). A first v19.1 draft made the claws 20 mm taller; we then found the v19 claws had been fitted upside down (on top of the servo instead of below it), so the original height is right. |
+| 3 | Thicker gears, tougher against overload | The claw gears are **16 mm thick** (v19: 11): both knuckles run z -8..8, and the head's bottom plate moved 5 mm down with them. Same module 2, 12 teeth, 25°, same axes, so the grip, the claw stops and the firmware are unchanged. The claws still stop on the M3 stop pins, not on the teeth. |
+| 4 | Claws stiffer, no thin points | Each finger is a **closed box**: 2.4 mm wall all round, 3 mm toothed wall (v19: 2.0), **five ribs** between them, 2.6 mm top and bottom skins (v19: 1.8), an 11 mm neck to the knuckle (v19: 6), **no windows in the gear hub**. About 18 cm³ a claw (v19: 10). |
+
+- **Printed stops kept.** The deeper links were tuned in 2D against the real base so that the links still meet each other at **-33.25°** (bottom stop, as v19) and the follower meets the **bumper block at +29.75°** (v19: +29.25), now **3.5°** before it could reach the lift servo (v19: 1.25°). Firmware limits stay -31..+27.
+- **Hardware:** the right claw's axle is now **M3 × 35** (30 also fits; on 2026-11-13 Voltaat showed 30 mm sold out and 35 mm in stock). **M3 × 12** was also sold out that day: **14 mm** works for the claw stop pins and the car screws.
+- **Heavier:** arm 18.89 cm³ (v19: 15.61), follower 9.01 (5.45), crab claws 17.62 + 18.9 (9.79 + 10.59). TR300 per build: swivel 165 cm³ with silicone claws / 159 with crab claws (v19: 155 / 136), fixed 139 / 134 (129 / 110). Lift torque, arm level: 11.0 kg·cm with crab claws and a 330 ml bottle, 17.0 with silicone claws and a 500 ml bottle (servo rated 25).
+- **Print sizes** (Design B, as oriented): arm 138.1 × 56.1 × 98.3, follower 120.2 × 43.2 × 73.4, head 75.9 × 62.4 × 72.5, crab claws 75.7 × 41.7 × 81.2 mm.
+
+### Checks
+
+- **1,030 part pairs** across the arm's travel (lift -34..+30° in 7 poses, swivel -90/0/90, claws from the open stop to the close stop, stop pins included), both grippers, both builds: **0 unexpected collisions**. 13 overlaps, all deliberate: 12 one step past a printed stop (the stops engaging: links at -34°, follower on the bumper at +30°, claw slots on the pins), 1 the silicone pads squeezing.
+- **62 screw paths: 0 blocked.** All 16 disc screws 3.7 mm into the disc (7 mm under the head).
+- **Assembly** (`cad/check_assembly_v19_1.py`): 9 of 9 fitting steps possible, 27 of 27 screwdriver paths clear, 4 of 4 claw stops engaging.
+- **Link joints** (`cad/check_interface.py clamp_arm_v19_1`): LINK INTERFACE OK, 24 of 24 measurements.
+- 15 of 15 bottle sizes pass the crab-claw grip check. Gear mesh complete from -60.0° to +20.0°.
+- Every STL in both kits is watertight.
+- **Could not check:** strength of anything, and real fits on a print.
+
+---
 
 ## v19: v18.1 made rugged (not printed or tested)
 
