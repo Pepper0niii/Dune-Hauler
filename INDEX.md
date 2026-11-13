@@ -11,6 +11,7 @@ A map of this folder. The full design history, with measurements, is in [`README
 | **Change the design** | `cad/clamp_arm_v19_1.py` (builds on v19 → v18.1 → v18 → v17 → v16 → ... → `clamp_arm.py`) |
 | **Wire and run the servos** | `firmware/clamp_arm_v19_1/clamp_arm_v19_1.ino` (v19's hard-coded lift and grip limits; its `D` command uses the claws' grip table. v19 uses `clamp_arm_v19/`, v18 and v18.1 use `clamp_arm_v17/`) |
 | **Test the servos from a phone** | the `ESP-Web-Apps` branch has a clamp add-on with an emulator |
+| **Hand over to FDM printing** | [`docs/fdm_handover_prompt.md`](docs/fdm_handover_prompt.md): paste into a new the team session to set up the CAD tools, ask about the printer and filament, and make an FDM version from v19.1 (link joints locked). [`docs/fdm_print_prompt.md`](docs/fdm_print_prompt.md): slice and print a part with Bambu Studio on that computer, asking before it prints |
 
 Current version: **v19.1** (nothing printed or tested at v19 or v19.1). Last version reported as printed and tested: **v18** (its arm fork was too wide for the real servo: fixed in v18.1; v19 is the answer to what broke on that print). Servos: RDS3225 (25 kg·cm). Resin printer: Phrozen TR300.
 Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
@@ -24,7 +25,7 @@ Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 | `out/`, `out_v2/` ... `out_v19.1/` | Output of each version's script: STL/STEP, viewer data, `report.json`. `out` is v1. | No: generated |
 | `viewer/` | Self-contained 3D viewers, one per version (`vN.html`), assembly guides (`assembly_v16/17/18/18.1/19/19.1.html`), `index.html` | No: generated |
 | `firmware/` | Arduino sketches (`clamp_arm_vN/`) for the versions that changed the control code | Yes |
-| `docs/` | Render images used by the README (`vN_*.png`), `session_prompts.md` (six parallel design briefs), `v16_a4_pack/` (A4 schematic sheets for the v16 no-swivel Design B) | Images: generated |
+| `docs/` | Render images used by the README (`vN_*.png`), `session_prompts.md` (six parallel design briefs), `fdm_handover_prompt.md` and `fdm_print_prompt.md` (FDM handover and print prompts), `v16_a4_pack/` (A4 schematic sheets for the v16 no-swivel Design B) | Images: generated |
 
 ## Versions
 
