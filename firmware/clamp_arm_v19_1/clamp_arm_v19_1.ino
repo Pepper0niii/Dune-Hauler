@@ -1,6 +1,6 @@
-// Project Clamp v19.1 - v19's sketch for the v19.1 crab claws: a ROUND CRADLE holds the bottle instead of the 90 deg V, so the D command
-// reads the claw angle from a table (worked out from the claws' real outline in cad/clamp_arm_v19_1.py) instead of the V formula.
-// Everything else (pins, limits, calibration, commands) is v19's. v19.1's lift and claw limits are the same as v19's.
+// Project Clamp v19.1 - v19's sketch for the v19.1 crab claws. Their inside is a flatter pocket (no 90 deg V) and their flat fingertips
+// are 10 mm longer, so the D command reads the claw angle from a table (worked out from the claws' real outline in cad/clamp_arm_v19_1.py,
+// cradle_grip) instead of the V formula, and the fingertip point moved. Pins, limits, calibration and commands are v19's.
 // Not compiled or run on hardware when it was written (no Arduino toolchain, no servo). Check the numbers below against your arm.
 // Design A: swivel + lift + grip (3 servos)    Design B: lift + grip (2 servos)
 // Set HAS_SWIVEL below to match the build you printed.
@@ -9,8 +9,8 @@
 // Serial commands (115200 baud), one per line (unchanged from v17/v18):
 //   Y <deg>    swivel, -90..90        (direct drive: arm angle = servo angle)
 //   L <deg>    arm angle, LIFT_MIN_DEG..LIFT_MAX_DEG = -31..27 (clamped here; the printed stops are at -33.25 and +29.0)
-//   G <mm>     FINGERTIP opening (crab claws: 0..93, clamped to the claw limits below)
-//   D <mm>     close on a round object of this diameter. Crab claws (round cradle): 44..66 mm (table 40..70). Silicone: same as G.
+//   G <mm>     FINGERTIP opening (crab claws: 0..98, clamped to the claw limits below)
+//   D <mm>     close on a round object of this diameter. Crab claws: 44..66 mm (table 40..70). Silicone: same as G.
 //   C          mark contact: the camera saw the skins touch the object at the current opening
 //   S <mm>     squeeze each pad this much past the marked contact (camera confirms it)
 //   P          demo pick cycle
@@ -26,7 +26,7 @@
 #include <Servo.h>
 
 const bool HAS_SWIVEL = true;           // false for design B (no swivel servo)
-const bool TEETH = false;               // true if you fitted the crab claws (round cradle) instead of the silicone ones
+const bool TEETH = false;               // true if you fitted the crab claws instead of the silicone ones
 const int PIN_YAW = 8, PIN_LIFT = 9, PIN_GRIP = 10;
 
 // ---- calibrate with the arm assembled ----
@@ -39,20 +39,19 @@ const int GRIP_ZERO_US = 1500, GRIP_DIR = 1;     // claws at phi = 0 (the pose b
 // ---- claw geometry from cad/clamp_arm_v19_1.py (head frame, mm) ----
 // The left claw turns about (0, -12.15) (v18: -15.15: the claw axes are now 24.3 mm apart). The right claw mirrors it through the gears.
 // silicone: fingertip skin (129, -31.5), phi -12.02 .. 14.45 (same tip-to-tip range as v18: 115.9 .. -2.6 mm).
-// teeth (crab claws): a round two-step cradle inside each curved finger (big curve r 30.5 for 330 ml bottles, a smaller curve r 25
-// 2.3 mm deeper in its middle for 200 ml bottles), between the same rim points as v19's V;
-// fingertip face (77.04, -7.14) at phi = 0; open limit phi -30 (92.7 mm mouth); fingertips would meet at phi 5.33, the printed stop is 4.63.
+// teeth (crab claws): a flatter pocket inside each curved finger (straight back, round seat r 28, 14 mm deep) and an 18 mm flat fingertip;
+// fingertip face (middle) (82.02, -7.60) at phi = 0; open limit phi -30 (98.4 mm mouth); fingertips would meet at phi 5.33, the printed stop is 4.63.
 const float PIV_Y = -12.15;
-const float TIP_X = TEETH ? 77.04 : 129.0, TIP_Y = TEETH ? -7.14 : -31.5;
+const float TIP_X = TEETH ? 82.02 : 129.0, TIP_Y = TEETH ? -7.60 : -31.5;
 // HARD LIMITS on the claw angle (deg): inside the printed arc-slot stops.
 const float PHI_MIN = TEETH ? -30.0 : -12.0, PHI_MAX = TEETH ? 3.83 : 14.45;
-// Claw angle (deg) that holds a round object of diameter D = D_FIRST + i mm in both cradles (cad/clamp_arm_v19_1.py, cradle_grip).
+// Claw angle (deg) that holds a round object of diameter D = D_FIRST + i mm in both pockets (cad/clamp_arm_v19_1.py, cradle_grip).
 const int D_FIRST = 40, D_COUNT = 31;
 const float PHI_FOR_D[D_COUNT] = {
-  3.84, 3.22, 2.60, 1.98, 1.37, 0.76, 0.15, -0.46,
-  -1.06, -1.67, -2.27, -3.16, -4.02, -4.92, -5.82, -6.68,
-  -7.52, -8.33, -9.13, -9.90, -10.66, -11.40, -12.44, -13.42,
-  -14.35, -15.25, -16.11, -16.93, -17.73, -18.50, -19.25};
+  -0.12, -0.71, -1.29, -1.86, -2.44, -3.02, -3.59, -4.17,
+  -4.74, -5.31, -5.88, -6.44, -7.00, -7.57, -8.13, -8.69,
+  -9.25, -10.05, -10.85, -11.63, -12.40, -13.15, -13.91, -14.65,
+  -15.37, -16.08, -16.77, -17.47, -18.14, -18.84, -19.51};
 const float V_SQUEEZE = 0.8;                                 // mm the grip ridges press into the object, per side
 float gapMax = 110;
 const float PICK_DEG = -28.6;            // 120 mm links; claws at the same height as v16's -35
@@ -74,7 +73,7 @@ float phiForTipGap(float g) {                      // bisection: tipGap falls as
   }
   return 0.5 * (lo + hi);
 }
-float phiForDiameter(float D) {                    // claw angle at which a round object sits in both cradles (table, linear between mm)
+float phiForDiameter(float D) {                    // claw angle at which a round object sits in both pockets (table, linear between mm)
   float f = constrain(D - D_FIRST, 0.0, D_COUNT - 1.001);
   int i = (int)f;
   float phi = PHI_FOR_D[i] + (PHI_FOR_D[i + 1] - PHI_FOR_D[i]) * (f - i);
@@ -109,7 +108,7 @@ void moveTo(float y, float l, float g, float degPerSec = 60) {
 
 float contactMm = 63;   // last fingertip opening where the skins touched (set by your vision loop)
 
-void closeOn(float D) {                  // toothed jaws: centre and squeeze a round object; silicone: go to that opening
+void closeOn(float D) {                  // crab claws: centre and squeeze a round object; silicone: go to that opening
   if (!TEETH) { moveTo(yawDeg, liftDeg, D); return; }
   contactMm = tipGap(phiForDiameter(D));
   moveTo(yawDeg, liftDeg, tipGap(phiForDiameter(D - 2 * V_SQUEEZE)), 30);

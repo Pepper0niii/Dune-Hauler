@@ -128,7 +128,7 @@ code{font:13px var(--f-mono)}
         <li><b>Pivots:</b> three clevis joints (S2, G1, G2) and the right claw. Each is a countersunk M3 × 20 through two 3×8×3 bearings pressed into the moving part. The screw is clamped between two cheeks: its head sits in a cone on one cheek, and a nut sits in a hex pocket on the other. Printed 4.4 mm rings on the cheeks touch only the inner rings.</li>
         <li><b>Level gripper:</b> arm and follower are both 120 mm between pivots and 40 mm apart at both ends, so the head never tilts. Both have the same rounded bend (every corner a 24 mm-radius curve; the arm rises 24 mm, the follower 20), deepest in the middle. They meet each other only at −33.25°, the printed bottom stop; the follower meets the bumper block on the base at +29.75°, the top stop.</li>
         <li><b>Slim:</b> fork plates 3.5 mm, cups 2 mm, cheeks 2.5 mm, the links are I-sections (a solid rim around a windowed web). Sized for a 0.56 kg bottle, so stresses stay under 7 MPa even with the servo stalled.</li>
-        <li><b>Crab claws:</b> two curved crab-pincer fingers, built stiff: each finger is a closed box, v19's size, with a 2.4 mm wall all round, the 3 mm cradle wall, five ribs between them, and 2.6 mm top and bottom skins with S-diamond windows. Inside each finger a round cradle holds the bottle (no square V any more): a big curve hugs a 330 ml bottle (58–61 mm) and a smaller, deeper curve in its middle hugs a 200 ml bottle (46–50 mm), with low grip ridges along it. The gears close both claws together, so the bottle is centred. It fits any bottle from 44 to 66 mm. The pointed tips meet to pinch small things. Try both sizes with the buttons.</li>
+        <li><b>Crab claws:</b> two curved crab-pincer fingers, built stiff: each finger is a closed box, v19's height and 10 mm longer, with a 2.4 mm wall all round, the 3 mm pocket wall, five ribs between them, and 2.6 mm top and bottom skins with S-diamond windows. Inside each finger a flatter pocket holds the bottle (no square V any more): a straight ramp into a round seat, 14 mm deep, with low grip ridges; its front wall keeps the bottle in as the claws close. Each claw ends in an 18 mm flat fingertip for boxes and small things. The gears close both claws together, so the bottle is centred. It fits any bottle from 44 to 66 mm: a 200 ml bottle (46–50 mm) or a 330 ml bottle (58–61 mm). The flat fingertips meet to pinch small things. Try both sizes with the buttons.</li>
         <li><b>Gripper:</b> two claws on one rigid C frame. The left one is screwed to the grip servo's output disc with 4 of the servo's own 2 × 7 screws, driven up through holes in the head's bottom plate. The right one turns on two 3×8×3 bearings on an M3 × 25 axle held at both ends (column above, 8 mm plate below). Each claw has an arc slot that rides on an M3 × 12 stop pin: the claws stop on the screws, not on the gear teeth.</li>
         <li><b>Gears:</b> module 2, 12 teeth, 25° pressure angle, 16 mm wide (v19: 11, v18: 8). The teeth stay fully in mesh from −60° to +20°, far past fully open (−30°), so they can't jump when the claws open wide.</li>
         <li><b>Hardware, all from Voltaat (online):</b> 8 × 3×8×3 bearings (QAR 3 each), M3 flat-head screws in 5-piece packs (8, 12, 20 and 35 mm, QAR 1 a pack), and M3 nuts in 5-piece packs, with no washers. The disc screws are the small 2 × 7 self-tapping ones that come with the servos.</li>
@@ -218,7 +218,7 @@ function tipGap(phi){ const a = phi*D2R, P = M.PA, T = TIP(); return -2*(P[1] + 
 function phiFor(g){ let lo = RNG()[0], hi = RNG()[1]; for (let i=0;i<40;i++){ const m=(lo+hi)/2; if (tipGap(m) > g) lo = m; else hi = m; } return (lo+hi)/2; }
 let dia = 59;
 function cradleAt(D, key){ const t = M.VJAW.table, i = Math.max(0, Math.min(t.length - 2, Math.floor(D - t[0].D))), f = Math.max(0, Math.min(1, D - t[i].D));
-  return t[i][key] + (t[i+1][key] - t[i][key]) * f; }   // round cradle: grip table from the CAD, 1 mm steps
+  return t[i][key] + (t[i+1][key] - t[i][key]) * f; }   // crab claws: grip table from the CAD, 1 mm steps
 function phiForD(D){ if (M.VJAW.shape === 'cradle') return cradleAt(D, 'phi');
   const v = M.VJAW, P = M.PA, al = v.al*D2R, d = D/2/Math.sin(al), ax = v.apex[0]-P[0], ay = v.apex[1]-P[1];
   let lo = v.phi_open - 6, hi = v.phi_close + 6;
@@ -256,7 +256,7 @@ function pose(){
   $('yawOut').textContent = yaw.toFixed(1)+'°'; $('thetaOut').textContent = theta.toFixed(1)+'°'; $('gapOut').textContent = gap.toFixed(1)+' mm';
   $('yaw').value = yaw; $('theta').value = theta; $('gap').value = gap;
   $('rGap').textContent = (held ? o.contact : gap).toFixed(1) + ' mm';
-  $('rWhere').textContent = held ? (opt === 'teeth' ? (cur === 'bottle' ? `cradles on Ø${dia} bottle` : 'pads on cube') : (cur === 'bottle' ? 'pads on bottle' : 'fingertips on cube')) : 'no contact';
+  $('rWhere').textContent = held ? (opt === 'teeth' ? (cur === 'bottle' ? `pockets on Ø${dia} bottle` : 'pads on cube') : (cur === 'bottle' ? 'pads on bottle' : 'fingertips on cube')) : 'no contact';
   $('rSq').textContent = sq.toFixed(1) + ' mm'; $('rF').textContent = opt === 'teeth' ? 'rigid teeth' : '≈' + Math.round(sq*o.k) + ' N/side';
 }
 
@@ -306,7 +306,7 @@ function fill(r){
   const A = $('swivel').checked, v = r.volumes_cm3;
   $('fTorque').textContent = r.lift_torque_kgcm_500ml + ' kg·cm';
   $('fGap').textContent = opt === 'teeth' && M.VJAW ? `Ø${M.VJAW.range[0]}–${M.VJAW.range[1]} mm` : '0–' + Math.round(r.tip_gap_range_mm[1]) + ' mm';
-  $('fGapL').textContent = opt === 'teeth' && M.VJAW ? `bottles centred by the round cradles; tips open 0–${Math.round(tipGap(M.PHI_T[0]))} mm (firmware limit)` : 'fingertip opening';
+  $('fGapL').textContent = opt === 'teeth' && M.VJAW ? `bottles centred in the pockets; tips open 0–${Math.round(tipGap(M.PHI_T[0]))} mm (firmware limit)` : 'fingertip opening';
   $('fMass').textContent = Math.round(r.tough_parts_cm3[(A ? 'with_swivel_' : 'no_swivel_') + opt]) + ' cm³';
   $('fClash').textContent = (r.collisions_real || r.collisions).length + ' of ' + (r.grip.length + r.lift.length + r.yaw.length);
   $('kPad').textContent = r.pad_k_N_per_mm_est;
