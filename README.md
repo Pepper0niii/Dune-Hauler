@@ -41,8 +41,8 @@ Our asks:
 
 - **Printed stops kept.** The deeper links were tuned in 2D against the real base so that the links still meet each other at **-33.25°** (bottom stop, as v19) and the follower meets the **bumper block at +29.75°** (v19: +29.25), now **3.5°** before it could reach the lift servo (v19: 1.25°). Firmware limits stay -31..+27.
 - **Hardware:** the right claw's axle is now **M3 × 35** (30 also fits; on 2026-11-13 Voltaat showed 30 mm sold out and 35 mm in stock). **M3 × 12** was also sold out that day: **14 mm** works for the claw stop pins and the car screws.
-- **Heavier:** arm 18.89 cm³ (v19: 15.61), follower 9.01 (5.45), crab claws 17.62 + 18.9 (9.79 + 10.59). TR300 per build: swivel 165 cm³ with silicone claws / 159 with crab claws (v19: 155 / 136), fixed 139 / 134 (129 / 110). Lift torque, arm level: 11.0 kg·cm with crab claws and a 330 ml bottle, 17.0 with silicone claws and a 500 ml bottle (servo rated 25).
-- **Print sizes** (Design B, as oriented): arm 138.1 × 56.1 × 98.3, follower 120.2 × 43.2 × 73.4, head 75.9 × 62.4 × 72.5, crab claws 75.7 × 41.7 × 81.2 mm.
+- **Heavier:** arm 18.89 cm³ (v19: 15.61), follower 9.01 (5.45), crab claws 19.36 + 20.65 (9.79 + 10.59). TR300 per build: swivel 165 cm³ with silicone claws / 163 with crab claws (v19: 155 / 136), fixed 139 / 137 (129 / 110). Lift torque, arm level: 11.1 kg·cm with crab claws and a 330 ml bottle, 17.0 with silicone claws and a 500 ml bottle (servo rated 25).
+- **Print sizes** (Design B, as oriented): arm 138.1 × 56.1 × 98.3, follower 120.2 × 43.2 × 73.4, head 75.9 × 62.4 × 72.5, crab claws 82.8 × 41.4 × 88.3 and 82.8 × 40.9 × 89.2 mm.
 
 ### Checks
 
@@ -50,7 +50,8 @@ Our asks:
 - **62 screw paths: 0 blocked.** All 16 disc screws 3.7 mm into the disc (7 mm under the head).
 - **Assembly** (`cad/check_assembly_v19_1.py`): 9 of 9 fitting steps possible, 27 of 27 screwdriver paths clear, 4 of 4 claw stops engaging.
 - **Link joints** (`cad/check_interface.py clamp_arm_v19_1`): LINK INTERFACE OK, 24 of 24 measurements.
-- 15 of 15 bottle sizes pass the crab-claw grip check. Gear mesh complete from -60.0° to +20.0°.
+- **Crab-claw grip:** 31 of 31 sizes (40-70 mm, 1 mm steps) pass the grip check (the bottle touches both pockets, nothing else, and slides in through the open claws). Every bottle from 44 to 66 mm is held with at least 3° to spare before it could slip out forward (44 mm 9.5°, 48 mm 8.8°, 59 mm 6.3°, 66 mm 4.0°). The firmware's grip table and fingertip point match the CAD.
+- Gear mesh complete from -60.0° to +20.0°.
 - Every STL in both kits is watertight.
 - **Could not check:** strength of anything, and real fits on a print.
 
