@@ -30,7 +30,7 @@ Not deleted (branch deletion is our call). Each is fully contained in `Clamp-Arm
 
 | Branch | Last commit | Content |
 |---|---|---|
-| an earlier work branch | `3a261e4` | The v18.1 work (52.0 mm refit), the v19 check and completion, and v19.1. The same commit as `Clamp-Arm`. |
+| an earlier work branch | `922465c` | The v18.1 work (52.0 mm refit), the v19 check and completion, and v19.1. The same commit as `Clamp-Arm`. |
 | an earlier work branch | `83f4184` | The first v19 work. `Clamp-Arm` is past it. |
 
 To read an old commit, use its hash: `git show 6aed307`. It is reachable from `Clamp-Arm`.
