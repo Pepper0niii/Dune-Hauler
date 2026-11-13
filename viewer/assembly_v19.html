@@ -254,7 +254,7 @@ const STEPS = [
    body:['Move every joint by hand before powering up: the arm, the head (it stays level) and the claws.',
          'Power the servos from a 6.0–6.8 V BEC (8 A for build A, 6 A for build B). Tie its ground to the board.',
          'Flash firmware/clamp_arm_v19 with HAS_SWIVEL and TEETH set for your build (pick angle −28.6°). Its lift and claw limits are fixed in the code, inside the printed stops. The swivel runs reversed (YAW_DIR = −1) because its servo is upside down.'],
-   check:'No collisions in 754 checked part pairs; none of the 42 screw paths is blocked by plastic.'}
+   check:'No unexpected collisions in 1,030 checked part pairs (the only contacts are the printed stops engaging and the silicone pads squeezing); none of the 62 screw paths is blocked; every part can be fitted and a screwdriver reaches every screw (assembly check).'}
 ];
 /* part: when it first shows, when it moves to its place, its parked offset (local) and fly-in offset */
 const PARTS = [

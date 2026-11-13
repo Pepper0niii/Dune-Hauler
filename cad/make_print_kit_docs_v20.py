@@ -20,8 +20,8 @@ WHAT = {
     "tough_resin/head.stl": "gripper body: grip-servo housing, G1/G2 clevis, column and bottom plate for jaw_right's axle",
     "tough_resin/base.stl": "shoulder: lift-servo housing, S2 clevis, bumper stop; fixed kit: 4 x M3 x 12 to the car (or the v20 car plate)",
     "tough_resin/pedestal.stl": "Design A only: swivel-servo housing, 4 x M3 x 12 to the car",
-    "gripper_teeth/jaw_left.stl": "CRAB CLAW left (bolts to the grip servo's disc)",
-    "gripper_teeth/jaw_right.stl": "CRAB CLAW right (2 bearings)",
+    "gripper_teeth/jaw_left.stl": "CRAB CLAW left (bolts to the grip servo's disc); lies flat, gear axis vertical",
+    "gripper_teeth/jaw_right.stl": "CRAB CLAW right (2 bearings, M3 x 35 axle); lies flat, gear axis vertical",
     "gripper_silicone/jaw_left.stl": "silicone gripper, left rigid jaw (not recommended on FDM)",
     "gripper_silicone/jaw_right.stl": "silicone gripper, right rigid jaw (not recommended on FDM)",
     "gripper_silicone/FLEX_left.stl": "silicone pad for flexible resin: does not print on FDM without TPU; skip",
@@ -29,7 +29,7 @@ WHAT = {
 }
 SUPPORT = {
     "tough_resin/fit_test.stl": "none needed (bores bridge); brim off",
-    "tough_resin/arm.stl": "tree supports, build plate only; brim 5 mm",
+    "tough_resin/arm.stl": "lies on its side (layers along the arm); tree supports; brim 5 mm",
     "tough_resin/follower.stl": "few; brim 5 mm (thin standing strip)",
     "tough_resin/head.stl": "tree supports; block them in the servo housing and the bearing pockets",
     "tough_resin/base.stl": "tree supports; block them in the servo housing and the S2 clevis",
@@ -74,7 +74,8 @@ for kit, title in (("with_swivel", "Design A: with swivel (3 servos)"), ("no_swi
           "- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5): the parts use 3.4.",
           "- **Length:** crossbar back face to the end of the nut block is drawn 67.00 mm; the pads' outsides 61.50 mm.", "",
           "## Measurements and fits", "", "| Interface | Printed | Takes | Note |", "|---|---|---|---|", *FITROWS, "",
-          "Assembly steps and hardware are the same as v19 (see the v19 PRINT_LIST in git history and `README.md`), except: the arm's plates sit "
-          "0.25 mm off each disc until the 2 x 7 screws pull them on.", ""]
+          "Assembly steps and hardware are v19.1's (`README.md`, v19.1 and v19 sections): the right claw's axle is an M3 × 35 (30 also fits), "
+          "the claw stop pins and the car screws M3 × 12 (14 also works), stop pins go in last. One difference: the arm's plates sit "
+          "0.25 mm off each disc until the 2 × 7 screws pull them on.", ""]
     open(os.path.join(d, "PRINT_LIST.md"), "w").write("\n".join(L))
     print(kit, len(rows), "files, non-watertight:", bad)

@@ -1,47 +1,47 @@
 {
  "gripper_teeth/jaw_left.stl": {
   "down_normal": [
-   -0.0,
+   0.0,
    0.0,
    -1.0
   ],
   "size_mm": [
-   94.7,
-   37.1,
+   104.7,
+   36.4,
    20.0
   ],
-  "bed_contact_mm2": 938,
-  "steep_overhang_mm2": 1130,
+  "bed_contact_mm2": 1343,
+  "steep_overhang_mm2": 1066,
   "watertight": true
  },
  "gripper_teeth/jaw_right.stl": {
   "down_normal": [
-   -0.0,
+   0.0,
    0.0,
    -1.0
   ],
   "size_mm": [
-   95.6,
-   37.1,
+   105.6,
+   36.4,
    20.0
   ],
-  "bed_contact_mm2": 938,
-  "steep_overhang_mm2": 1138,
+  "bed_contact_mm2": 1343,
+  "steep_overhang_mm2": 1075,
   "watertight": true
  },
  "tough_resin/arm.stl": {
   "down_normal": [
-   0.0,
-   -1.0,
-   0.0
+   0.583,
+   -0.0,
+   -0.813
   ],
   "size_mm": [
    139.0,
    61.8,
-   44.5
+   47.5
   ],
-  "bed_contact_mm2": 327,
-  "steep_overhang_mm2": 1926,
+  "bed_contact_mm2": 267,
+  "steep_overhang_mm2": 2464,
   "watertight": true
  },
  "tough_resin/base.stl": {
@@ -56,7 +56,7 @@
    123.7
   ],
   "bed_contact_mm2": 317,
-  "steep_overhang_mm2": 4970,
+  "steep_overhang_mm2": 4969,
   "watertight": true
  },
  "tough_resin/fit_test.stl": {
@@ -77,23 +77,23 @@
  "tough_resin/follower.stl": {
   "down_normal": [
    0.0,
-   -1.0,
-   0.0
+   0.0,
+   1.0
   ],
   "size_mm": [
    133.0,
-   10.0,
-   32.0
+   35.1,
+   10.0
   ],
-  "bed_contact_mm2": 257,
-  "steep_overhang_mm2": 612,
+  "bed_contact_mm2": 140,
+  "steep_overhang_mm2": 1473,
   "watertight": true
  },
  "tough_resin/head.stl": {
   "down_normal": [
+   0.0,
    -0.0,
-   -0.0,
-   1.0
+   -1.0
   ],
   "size_mm": [
    67.0,
@@ -101,12 +101,12 @@
    75.9
   ],
   "bed_contact_mm2": 670,
-  "steep_overhang_mm2": 3677,
+  "steep_overhang_mm2": 3674,
   "watertight": true
  },
  "tough_resin/pedestal.stl": {
   "down_normal": [
-   0.0,
+   -0.0,
    0.0,
    -1.0
   ],
@@ -152,8 +152,8 @@
  "gripper_silicone/jaw_left.stl": {
   "down_normal": [
    0.0,
-   0.0,
-   1.0
+   -0.0,
+   -1.0
   ],
   "size_mm": [
    102.8,
@@ -166,9 +166,9 @@
  },
  "gripper_silicone/jaw_right.stl": {
   "down_normal": [
+   -0.0,
    0.0,
-   0.0,
-   1.0
+   -1.0
   ],
   "size_mm": [
    102.5,

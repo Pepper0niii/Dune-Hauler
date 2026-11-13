@@ -167,7 +167,7 @@
 "p": [
 170.0,
 12.15,
--29.5
+-34.5
 ],
 "d": [
 0,
@@ -969,18 +969,18 @@
 "p": [
 170.0,
 12.15,
--39.2
+-44.2
 ],
 "d": [
 0,
 0,
 1
 ],
-"label": "M3 x 25 countersunk, jaw_right pivot (thick braced support)",
+"label": "M3 x 35 countersunk, jaw_right pivot (axle held top and bottom; M3 x 30 also fits)",
 "build": "AB",
 "grip": "both",
 "frame": "head",
-"L": 25
+"L": 35
 },
 {
 "kind": "screw",
@@ -1156,7 +1156,7 @@
 "p": [
 161.253,
 -22.036,
--32.4
+-37.4
 ],
 "d": [
 0,
@@ -1179,7 +1179,7 @@
 "p": [
 161.253,
 -22.036,
--39.2
+-44.2
 ],
 "d": [
 0,
@@ -1198,7 +1198,7 @@
 "p": [
 161.253,
 22.036,
--32.4
+-37.4
 ],
 "d": [
 0,
@@ -1221,7 +1221,7 @@
 "p": [
 161.253,
 22.036,
--39.2
+-44.2
 ],
 "d": [
 0,
@@ -1317,6 +1317,12 @@
 "inside 20.4 wide x 41.0 along the shaft, walls 2.4",
 "RDS3225 case 40 x 20 x 40.5",
 "wire leaves through the slot on the idler-boss side and the open front"
+],
+[
+"Claw gears",
+"module 2, 12 teeth, 16 mm thick",
+"",
+"v19: 11 mm; the knuckles and the head's bottom plate moved 5 mm down"
 ]
 ]
 }

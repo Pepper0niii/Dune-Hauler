@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-Project Clamp v20 FDM - v19 refitted for our Bambu Lab P1S (FDM, PLA, 0.4 mm nozzle), from our print of
+Project Clamp v20 FDM - v19.1 refitted for our Bambu Lab P1S (FDM, PLA, 0.4 mm nozzle), from our print of
 the v19 fit test on that printer (2026-11-13).
 
-Base: clamp_arm_v19 (built on v18.1). The design is unchanged; only the fits that the FDM print showed are changed, and the
-fit test is rebuilt so it survives FDM.
+Base: clamp_arm_v19_1 (v19 made stiffer: rounded deep links, closed-box claws with a flatter pocket and 18 mm fingertips,
+16 mm gears). The first v20 draft was built on v19; we then pointed at v19.1 as the design to print, so v20 now
+imports v19.1. The design is v19.1's; only the fits the FDM print showed are changed, the kit is laid flat for FDM, and the
+fit test is rebuilt so it survives FDM. The fits are the same whether the base is v19 or v19.1 (v19.1 keeps v19's joints,
+hubs, nut pockets and bearing pockets).
 
 What we measured on the FDM-printed v19 fit test, and what v20 does with it:
   * Fork gauge, 52.0 mm inside: too tight; the gauge broke when pushed on, so the length could not be measured either.
@@ -27,7 +30,8 @@ New fit test (make_fit_test below):
     nuts 5.5 / 5.6 / 5.7, M3 holes 3.3 / 3.4 / 3.5 (1, 2, 3 notches or dimples; 2 = the parts).
   * Length check: crossbar back face to nut block end = 67.00 mm; pad outsides 61.50 mm apart.
 
-    python cad/clamp_arm_v20.py     # writes out_v20/ and print_kit/ (FDM: parts laid flat), about an hour
+    python cad/clamp_arm_v20.py     # writes out_v20/ and print_kit/ (FDM: parts laid flat), about 30 min
+Firmware: firmware/clamp_arm_v19_1/ (unchanged; the build prints whether its grip table still matches the CAD).
 """
 import json
 import math
@@ -35,14 +39,16 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import clamp_arm_v19 as V19  # noqa: E402
+import clamp_arm_v19_1 as V191  # noqa: E402  (imports v19, then patches the shared modules)
 from clamp_arm import box, cyl_y  # noqa: E402
 from shapely.geometry import Point, box as sbox_  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
-from clamp_arm_v19 import CRAB_STOP, GEAR_T, LA, PA, PB, SIL_STOP, stop_pins, stop_post  # noqa: E402,F401  (for check_assembly_v20)
-
+V19 = V191.V19
 V18, V17, V16, Y, Z = V19.V18, V19.V17, V19.V16, V19.Y, V19.Z
+for _n in ("CRAB_STOP", "GEAR_T", "LA", "PA", "PB", "SIL_STOP", "stop_pins", "stop_post"):    # for check_assembly_v20
+    globals()[_n] = getattr(V191, _n, None) or getattr(V19, _n)
+cradle_grip, grip_table = V191.cradle_grip, V191.grip_table
 Y.OUT = os.path.join(Y.ROOT, "out_v20")
 Y.CHECK_DIR = os.path.join(Y.OUT, "_check_parts")
 
@@ -122,7 +128,7 @@ def make_fit_test():
 Y.make_fit_test = make_fit_test
 
 # ============================== HARDWARE / FITS TABLE ==============================
-_hw_v19 = V16.hardware_list
+_hw_v19 = V16.hardware_list                      # v19.1's (adds the M3 x 35 claw axle and the 16 mm gears)
 
 
 def hardware_list():
@@ -144,16 +150,20 @@ def hardware_list():
     return hw
 
 
-for _m in (V16, V17, V18, V19.V181):
+for _m in (V16, V17, V18, V19, V191):
     _m.hardware_list = hardware_list
-V19.hardware_list = hardware_list
 
 # ============================== FDM ORIENTATION OF THE KIT ==============================
 # v13-v19 tilted every STL for a resin printer. FDM wants the biggest flat face down and few overhangs. Fixed choices where
 # the part has an obvious face; otherwise the face (out of the 30 largest flat faces and the 6 axis directions) with the least
 # steep overhang, needing at least 60 mm2 on the bed.
-FIXED_DOWN = {"tough_resin/fit_test.stl": (0, 0, -1),     # its flat bottom (bores horizontal, like the parts)
-              "tough_resin/base.stl": (0, 0, -1)}         # its floor: about 1,270 mm2 on the bed
+FIXED_DOWN = {"tough_resin/fit_test.stl": [(0, 0, -1)],     # its flat bottom (bores horizontal, like the parts)
+              "tough_resin/base.stl": [(0, 0, -1)],         # its floor: about 1,270 mm2 on the bed
+              # crab claws flat, so the gear axis is vertical and the walls form the teeth (layers never across a tooth)
+              "gripper_teeth/jaw_left.stl": [(0, 0, -1), (0, 0, 1)], "gripper_teeth/jaw_right.stl": [(0, 0, -1), (0, 0, 1)]}
+# v19.1's deep curved arm: the least-overhang face stands it 89 mm tall with its layers across the link. Lie it on its side
+# instead (lowest height with at least 200 mm2 on the bed): 139 x 62 x 47.5, layers along the link.
+LOWEST = {"tough_resin/arm.stl"}
 V16.ORIENT = {}                                           # v16's resin tilts off; orient_fdm() does the kit
 
 
@@ -191,7 +201,7 @@ def orient_fdm():
                 m0 = trimesh.load(fp)
                 vol0 = m0.volume
                 if rel in FIXED_DOWN:
-                    cands = [np.array(FIXED_DOWN[rel], float)]
+                    cands = [np.array(v, float) for v in FIXED_DOWN[rel]]
                 else:
                     fac = sorted(zip(m0.facets_area, m0.facets_normal), key=lambda a: -a[0])[:30]
                     cands = [n for _, n in fac] + [np.array(v, float) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
@@ -200,9 +210,9 @@ def orient_fdm():
                     m = m0.copy()
                     m.apply_transform(to_down(n))
                     c, o = score(m)
-                    if (c < 60 and rel not in FIXED_DOWN) or max(m.extents[:2]) > 250:
+                    if (c < (200 if rel in LOWEST else 60) and rel not in FIXED_DOWN) or max(m.extents[:2]) > 250:
                         continue
-                    sc = o - 0.3 * c
+                    sc = m.extents[2] if rel in LOWEST else o - 0.3 * c
                     if best is None or sc < best[0]:
                         best = (sc, m, c, o, [round(float(x), 3) for x in n])
                 _, m, c, o, n = best
@@ -222,7 +232,8 @@ def orient_fdm():
 
 
 def main():
-    V19.main()                                    # builds, checks, writes out_v20/ and print_kit/ (unoriented: ORIENT is empty)
+    V191.main()                                   # builds, checks (incl. the claws' grip table and the firmware table), writes
+                                                  # out_v20/ and print_kit/ (unoriented: ORIENT is empty)
     info = orient_fdm()
     for k, v in info["no_swivel"].items():
         print(f"FDM {k:36s} {v['size_mm']} bed {v['bed_contact_mm2']} mm2, steep overhang {v['steep_overhang_mm2']} mm2")

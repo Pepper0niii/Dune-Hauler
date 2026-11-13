@@ -26,15 +26,15 @@
    "material": "PLA",
    "purpose": "main link: fork on both lift-servo discs (inside 52.5), G1 boss with 2 bearings",
    "orientation": "laid flat for FDM: import as is, do not rotate",
-   "supports": "tree supports, build plate only; brim 5 mm",
+   "supports": "lies on its side (layers along the arm); tree supports; brim 5 mm",
    "watertight": true,
-   "volume_cm3": 15.43,
+   "volume_cm3": 18.71,
    "size_mm": [
     139.0,
     61.8,
-    44.5
+    47.5
    ],
-   "bed_contact_mm2": 327
+   "bed_contact_mm2": 267
   },
   {
    "file": "tough_resin/follower.stl",
@@ -44,13 +44,13 @@
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "few; brim 5 mm (thin standing strip)",
    "watertight": true,
-   "volume_cm3": 5.45,
+   "volume_cm3": 9.01,
    "size_mm": [
     133.0,
-    10.0,
-    32.0
+    35.1,
+    10.0
    ],
-   "bed_contact_mm2": 257
+   "bed_contact_mm2": 140
   },
   {
    "file": "tough_resin/head.stl",
@@ -60,7 +60,7 @@
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "tree supports; block them in the servo housing and the bearing pockets",
    "watertight": true,
-   "volume_cm3": 45.85,
+   "volume_cm3": 46.44,
    "size_mm": [
     67.0,
     55.4,
@@ -104,33 +104,33 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "material": "PLA",
-   "purpose": "CRAB CLAW left (bolts to the grip servo's disc)",
+   "purpose": "CRAB CLAW left (bolts to the grip servo's disc); lies flat, gear axis vertical",
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "little or none; keep teeth clean",
    "watertight": true,
-   "volume_cm3": 9.79,
+   "volume_cm3": 19.36,
    "size_mm": [
-    94.7,
-    37.1,
+    104.7,
+    36.4,
     20.0
    ],
-   "bed_contact_mm2": 938
+   "bed_contact_mm2": 1343
   },
   {
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
    "material": "PLA",
-   "purpose": "CRAB CLAW right (2 bearings)",
+   "purpose": "CRAB CLAW right (2 bearings, M3 x 35 axle); lies flat, gear axis vertical",
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "little or none; keep teeth clean",
    "watertight": true,
-   "volume_cm3": 10.59,
+   "volume_cm3": 20.65,
    "size_mm": [
-    95.6,
-    37.1,
+    105.6,
+    36.4,
     20.0
    ],
-   "bed_contact_mm2": 938
+   "bed_contact_mm2": 1343
   },
   {
    "file": "gripper_silicone/jaw_left.stl",
@@ -140,7 +140,7 @@
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "little or none; keep teeth clean",
    "watertight": true,
-   "volume_cm3": 19.22,
+   "volume_cm3": 20.19,
    "size_mm": [
     102.8,
     35.1,
@@ -156,7 +156,7 @@
    "orientation": "laid flat for FDM: import as is, do not rotate",
    "supports": "little or none; keep teeth clean",
    "watertight": true,
-   "volume_cm3": 20.08,
+   "volume_cm3": 21.58,
    "size_mm": [
     102.5,
     34.9,

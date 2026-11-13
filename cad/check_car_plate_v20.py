@@ -23,7 +23,8 @@ from shapely.ops import unary_union  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "cad"))
 import car_plate_v20 as CP  # noqa: E402
-import clamp_arm_v19 as V  # noqa: E402
+import clamp_arm_v20 as V20  # noqa: E402  (v19.1 with FDM fits: the parts that will be printed)
+V = V20.V19                       # make_head / make_claw_teeth live in v19 (patched in place by v19.1)
 from build123d import export_stl  # noqa: E402
 
 OUT = os.path.join(ROOT, "out_v20_car_plate")

@@ -9,12 +9,12 @@ Gripper: print `gripper_teeth/` (crab claws). The silicone gripper needs flexibl
 | # | File | Size on bed (mm) | What it is | Supports |
 |---|---|---|---|---|
 | 1 | `tough_resin/fit_test.stl` | 104.0 × 61.5 × 24.0 | FIT TEST, print first: fork gauge (inside 52.5), bearing pockets 8.10 / 8.15 / 8.20, nut pockets 5.5 / 5.6 / 5.7, M3 holes 3.3 / 3.4 / 3.5 (1-3 notches or dimples; 2 = the size the parts use) | none needed (bores bridge); brim off |
-| 2 | `tough_resin/arm.stl` | 139.0 × 61.8 × 44.5 | main link: fork on both lift-servo discs (inside 52.5), G1 boss with 2 bearings | tree supports, build plate only; brim 5 mm |
-| 3 | `tough_resin/follower.stl` | 133.0 × 10.0 × 32.0 | parallel link S2 -> G2, 2 bearings in each end | few; brim 5 mm (thin standing strip) |
+| 2 | `tough_resin/arm.stl` | 139.0 × 61.8 × 47.5 | main link: fork on both lift-servo discs (inside 52.5), G1 boss with 2 bearings | lies on its side (layers along the arm); tree supports; brim 5 mm |
+| 3 | `tough_resin/follower.stl` | 133.0 × 35.1 × 10.0 | parallel link S2 -> G2, 2 bearings in each end | few; brim 5 mm (thin standing strip) |
 | 4 | `tough_resin/head.stl` | 67.0 × 55.4 × 75.9 | gripper body: grip-servo housing, G1/G2 clevis, column and bottom plate for jaw_right's axle | tree supports; block them in the servo housing and the bearing pockets |
 | 5 | `tough_resin/base.stl` | 52.0 × 46.0 × 66.8 | shoulder: lift-servo housing, S2 clevis, bumper stop; fixed kit: 4 x M3 x 12 to the car (or the v20 car plate) | tree supports; block them in the servo housing and the S2 clevis |
-| 6 | `gripper_teeth/jaw_left.stl` | 94.7 × 37.1 × 20.0 | CRAB CLAW left (bolts to the grip servo's disc) | little or none; keep teeth clean |
-| 7 | `gripper_teeth/jaw_right.stl` | 95.6 × 37.1 × 20.0 | CRAB CLAW right (2 bearings) | little or none; keep teeth clean |
+| 6 | `gripper_teeth/jaw_left.stl` | 104.7 × 36.4 × 20.0 | CRAB CLAW left (bolts to the grip servo's disc); lies flat, gear axis vertical | little or none; keep teeth clean |
+| 7 | `gripper_teeth/jaw_right.stl` | 105.6 × 36.4 × 20.0 | CRAB CLAW right (2 bearings, M3 x 35 axle); lies flat, gear axis vertical | little or none; keep teeth clean |
 | 8 | `gripper_silicone/jaw_left.stl` | 102.8 × 35.1 × 51.5 | silicone gripper, left rigid jaw (not recommended on FDM) | little or none; keep teeth clean |
 | 9 | `gripper_silicone/jaw_right.stl` | 102.5 × 34.9 × 51.5 | silicone gripper, right rigid jaw (not recommended on FDM) | little or none; keep teeth clean |
 | 10 | `gripper_silicone/FLEX_left.stl` | 98.2 × 18.2 × 34.9 | silicone pad for flexible resin: does not print on FDM without TPU; skip | little or none; keep teeth clean |
@@ -51,5 +51,6 @@ Prints lying down, the way the parts lie, so its bores and nut pockets come out 
 | Disc screw holes (every disc joint) | Ø2.6 through, Ø5.4 counterbore, flat seat | the servo's 2 x 7 self-tapping screws | 3.3 mm of plastic under the head, 3.7 mm into the 4 mm disc (if the 7 mm is under the head) |
 | Claw stop pins | M3 x 12 shank in a 3.4 mm arc slot | M3 screw Ø3.0 | 0.2 mm play: the claw stops on the screw, not on the gear teeth |
 | Servo housing | inside 20.4 wide x 41.0 along the shaft, walls 2.4 | RDS3225 case 40 x 20 x 40.5 | wire leaves through the slot on the idler-boss side and the open front |
+| Claw gears | module 2, 12 teeth, 16 mm thick |  | v19: 11 mm; the knuckles and the head's bottom plate moved 5 mm down |
 
-Assembly steps and hardware are the same as v19 (see the v19 PRINT_LIST in git history and `README.md`), except: the arm's plates sit 0.25 mm off each disc until the 2 x 7 screws pull them on.
+Assembly steps and hardware are v19.1's (`README.md`, v19.1 and v19 sections): the right claw's axle is an M3 × 35 (30 also fits), the claw stop pins and the car screws M3 × 12 (14 also works), stop pins go in last. One difference: the arm's plates sit 0.25 mm off each disc until the 2 × 7 screws pull them on.

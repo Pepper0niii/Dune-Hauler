@@ -4,9 +4,10 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v20 FDM (current, not printed or tested):** v19 refitted for our Bambu Lab P1S (FDM, PLA) from our print of the v19 fit test: the arm's fork 52.5 mm inside (v19: 52.0, which broke the gauge), nut pockets 5.6 (v19: 5.7); bearings 8.15 and M3 holes 3.4 confirmed. New fit test that prints lying like the parts. Kits in `print_kit/` (FDM: parts laid flat), source `cad/clamp_arm_v20.py`, firmware `firmware/clamp_arm_v19/` (unchanged).
-- **v20 FDM car plate (not printed or tested):** a 10 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are the v19 parts, unchanged. Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
-- **v19 (resin; not printed or tested as a whole):** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
+- **v20 FDM (current, not printed or tested):** v19.1 refitted for our Bambu Lab P1S (FDM, PLA) from our print of the v19 fit test: the arm's fork 52.5 mm inside (52.0 broke the gauge), nut pockets 5.6 (v19.1: 5.7); bearings 8.15 and M3 holes 3.4 confirmed. New fit test that prints lying like the parts. Kits in `print_kit/` (FDM: parts laid flat), source `cad/clamp_arm_v20.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
+- **v20 FDM car plate (not printed or tested):** a 10 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are unchanged (v19 and v19.1 use the same base). Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
+- **v19.1 (last resin version):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the square V and 18 mm flat fingertips, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
+- **v19:** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
 - **v17:** v16 after printing and testing: 120 mm links bent up 20 mm for car clearance, servo discs as measured with disc recesses, a thick braced support under the right claw, and room for the lift servo's wire. Kits in `print_kit/`, source `cad/clamp_arm_v17.py`, firmware `firmware/clamp_arm_v17/`.
@@ -18,7 +19,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
 
-## v20 FDM: v19 refitted for our P1S (not printed or tested)
+## v20 FDM: v19.1 refitted for our P1S (not printed or tested)
 
 **Why.** We now prints on a Bambu Lab P1S (FDM, 0.4 mm nozzle, PLA, used at about 20 °C). They printed the v19 fit test on it and reported (2026-11-13):
 - **Fork gauge (52.0 mm inside):** too tight; the gauge broke when pushed on, so the length could not be measured. We asked for at least 52.5.
@@ -27,22 +28,26 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - **M3 holes:** the middle size (3.4) is good.
 - **Servo screws:** went all the way in on the depth gauge, so v19's 3.3 mm under the head stays.
 
-**What v20 changes** (`cad/clamp_arm_v20.py`, imports v19; nothing else is edited):
-- **Arm fork 52.5 mm inside** (each plate 0.25 mm further out). The screw seats in the hub rings stay where they were, so the servo's 2 × 7 screws reach 3.7 mm into the discs as in v19 (3.05 mm of plastic under each head, plus the 0.25 mm the plate pulls in when tightened). The hub's hole fillers now start at the plate's inside face (v18's started at the disc face and would have left 0.25 mm posts in the gap). The swivel base's plates (Design A) follow.
+A first v20 was built on v19; we then pointed at v19.1 as the design to print, so v20 imports v19.1. The fits are the same either way, because v19.1 keeps v19's joints, hubs, nut and bearing pockets.
+
+**What v20 changes** (`cad/clamp_arm_v20.py`, imports v19.1; nothing else is edited):
+- **Arm fork 52.5 mm inside** (each plate 0.25 mm further out). The screw seats in the hub rings stay where they were, so the servo's 2 × 7 screws reach 3.7 mm into the discs as in v19.1 (3.05 mm of plastic under each head, plus the 0.25 mm the plate pulls in when tightened). The hub's hole fillers now start at the plate's inside face (v18's started at the disc face and would have left 0.25 mm posts in the gap). The swivel base's plates (Design A) follow.
 - **Nut pockets 5.6** across flats everywhere (hinges, set-screw slots, the column, the claw stop pins).
 - **Bearings 8.15, M3 holes 3.4:** unchanged, now measured on FDM.
-- **Print kit for FDM:** `print_kit/` now holds v20, each STL laid flat (biggest flat face down, least steep overhang; the base on its floor, the fit test on its flat bottom). Folder names (`tough_resin/` etc.) are kept so the scripts still work. The v19 resin kit is in git history and `out_v19/`.
+- **Print kit for FDM:** `print_kit/` now holds v20, each STL laid flat: the base on its floor, the fit test on its flat bottom, the crab claws flat with the gear axis vertical (the walls form the teeth), the arm on its side (139 × 61.8 × 47.5, layers along the arm; v19.1's deep curved arm would otherwise stand 89 mm tall with layers across it), the rest by least steep overhang. Folder names (`tough_resin/` etc.) are kept so the scripts still work. The v19.1 resin kit is in git history and `out_v19.1/`.
 - **New fit test.** The v19 coupon stood up, so its holes printed vertical (rounder than the parts' horizontal bores). Its fork gauge hung on a 5 × 7 mm crossbar printed across the layers, and that crossbar sat 2 mm inside the servo case's front face (280 mm³ overlap with the servo model), so it could not slide fully on. The v20 coupon lies like the parts (bores horizontal). Its fork gauge is a short copy of the arm's fork: 4.5 mm pads, 52.5 mm inside, joined by a 16 × 8 mm crossbar 15 mm in front of the servo. Each row has the parts' size in the middle: bearings 8.10 / 8.15 / 8.20, nuts 5.5 / 5.6 / 5.7, M3 holes 3.3 / 3.4 / 3.5 (1-3 notches or dimples). Length check: crossbar back face to block end 67.00 mm, pad outsides 61.50 mm. 104 × 61.5 × 24 mm on the bed.
 - **CAD for SolidWorks:** `out_v20/step_parts_v20.zip` has every part as its own STEP (one solid each, assembly coordinates), from `cad/export_parts_step_v20.py`; `out_v20/step_files.zip` has the four full assemblies.
 
 **Checks** (numbers in `out_v20/report.json`, `out_v20/assembly_check.json`):
 - `python cad/check_interface.py clamp_arm_v20`: LINK INTERFACE OK, 24 passed, 0 failed. Nothing is inside 52.0 at the fork, and the plates' faces are within its 0.6 mm probe; S1/S2/G1/G2, 120 / 40 mm, 10.0 / 10.4 mm and the M3 paths are unchanged.
-- Collision sweep: 1030 pairs, 13 overlaps > 1 mm³ = 0 real + 12 at the printed stops + 1 silicone pad squeeze (same classes as v19). Grip table: 15 sizes, 0 failing.
+- Collision sweep: 1030 pairs, 13 overlaps > 1 mm³ = 0 real + 12 at the printed stops + 1 silicone pad squeeze (as v19.1).
 - Bolt paths: 0 of 62 blocked. Screw engagement (7 mm under the head): 3.7 mm on all 16 disc screws.
+- Crab-claw grip: 31 of 31 sizes pass; bottles 44-66 mm held with at least 3° to spare; the firmware's grip table (largest difference 0.000°) and fingertip point match the CAD.
 - `python cad/check_assembly_v20.py`: 9 fitting steps, 27 screwdriver paths, 4 stops; problems: none.
-- Every kit STL watertight; the fit test, arm, follower, head, base and claws all fit the 256 mm bed.
+- Every kit STL watertight; every part fits the 256 mm bed as oriented. Steep overhang (mm², as oriented): arm 2464, follower 1473, head 3674, base 3339, claws 1066 / 1075, fit test 326.
+- **Car plate** rechecked against the v19.1 links (`cad/check_car_plate_v20.py` now imports v20): 0 collisions over 61 angles; the deeper follower comes to 1.6 mm above the plate at the printed bottom stop (-33.25°) and 2.2 mm at the firmware limit (-31°) (v19: 4.2). Keep-out zone in front of the car: from 64.9 mm ahead of the deck edge, down to 51.8 mm below the deck top.
 
-**Not done:** nothing printed. The servo housings' clearances (0.2 mm per side) are still the resin values; the fit test doesn't check them. No viewer page for v20.
+**Not done:** nothing printed. The servo housings' clearances (0.2 mm per side) are still the resin values; the fit test doesn't check them. No minimum-wall check, no slicing here, no viewer page for v20.
 
 ## v20 FDM car plate (not printed or tested)
 
@@ -62,6 +67,46 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - **Ground:** the lowest point of the head is 61.8 mm below the plate top (51.8 mm below the deck top). The claws sit 10 mm higher than in our test without the plate; if they no longer reach, lower the pick angle in the firmware (limit -31°).
 
 **Not done:** not printed; the car's front area and deck height are not measured (our earlier test on the car covers the front); insert holes 5.0 / 4.9 mm on test. The arm itself is unchanged v19 (resin fits), so `check_interface.py` and the v19 checks still apply to it.
+
+## v19.1: v19 made stiffer (not printed or tested)
+
+![v19.1 vs v19](docs/v19.1_vs_v19.png)
+
+![Crab claws: v19's V vs v19.1](docs/v19.1_claws.png)
+
+- Source: `cad/clamp_arm_v19_1.py`, built on v19. Firmware: `firmware/clamp_arm_v19_1/` (v19's sketch, same limits; the `D` command reads the claws' grip angles from a table, and the fingertip point moved with the longer tips). Data: `out_v19.1/`. Print lists: `cad/make_print_kit_docs_v19_1.py`. Checks: `cad/check_assembly_v19_1.py`, `cad/check_interface.py clamp_arm_v19_1`.
+- Pages: 3D viewer · assembly guide.
+- **Nothing has been printed or tested at v19.1, and strength was not analysed.** The checks below are geometry checks.
+
+Our asks:
+
+| # | Ask | What v19.1 does |
+|---|---|---|
+| 1 | Arms more resistant to bending, round not square | The arm and the follower keep v19's bend (arm rises 24 mm, follower 20) but every corner is a **24 mm-radius curve**: no sharp knees. They are **deepest in the middle**, where a pin-jointed link bends most: arm **23 mm** (v19: 16), follower **18.5 mm** (v19: 11). Flanges **8 / 7 mm** wide (v19: 5 / 4), 3 mm deep, webs 3.2 / 3.0 mm (v19: 2.4 / 2.0), fewer and smaller windows. In-plane bending stiffness goes up roughly 2-3 times from the depth alone. The ends keep v19's size, and the joints are v19's (fixed interface). |
+| 2 | Claws reach lower | **Kept at v19's height** (finger z -12..3). A first v19.1 draft made the claws 20 mm taller; we then found the v19 claws had been fitted upside down (on top of the servo instead of below it), so the original height is right. |
+| 3 | Thicker gears, tougher against overload | The claw gears are **16 mm thick** (v19: 11): both knuckles run z -8..8, and the head's bottom plate moved 5 mm down with them. Same module 2, 12 teeth, 25°, same axes, so the grip, the claw stops and the firmware are unchanged. The claws still stop on the M3 stop pins, not on the teeth. |
+| 4 | Claws stiffer, no thin points | Each finger is a **closed box**: 2.4 mm wall all round, a 3 mm wall behind the grip ridges (v19: 2.0), **five ribs** between them, 2.6 mm top and bottom skins (v19: 1.8), an 11 mm neck to the knuckle (v19: 6), **no windows in the gear hub**. About 18 cm³ a claw (v19: 10). Every hollow cell of the finger has a window through both skins, so resin drains (the first v19.1 claws had 3 sealed cells each). |
+| 5 | Remove the square shape that holds the bottle; make it a curve, then flatter, so the edge can hold things | The 90° V is gone. Each claw's inside is a **flatter pocket**: a **straight ramp** from the back into a **round seat** (radius 28 mm, **14 mm deep**; the V was 26 deep), with low grip ridges (0.8 mm) along it. The fingertips are **10 mm longer: an 18 mm flat edge** on each claw for boxes and small things, so the claws are 10 mm longer (claw 106 mm long). Pivots, gears, stops and firmware limits are unchanged. Grip angles come from the claws' real outline (`cradle_grip`); the firmware's `D` command uses a table of them. A first round, two-step cradle was drawn but not built. |
+
+**Why not completely flat:** the claws turn about pivots behind the bottle, so they close like scissors. With a flat inside, the closing claws push a round bottle out forward; only the pocket's front wall keeps it in. The three options drawn for us are in `docs/v19.1_flat_options.png`; we chose the one above. How far the claws would have to open before a held bottle slips out: 59 mm bottle **6.3°** (v19's V: 6.5°), 66 mm **4.0°** (V: 3.7°), 48 mm **8.8°** (V: 11.0°).
+
+- **Printed stops kept.** The deeper links were tuned in 2D against the real base so that the links still meet each other at **-33.25°** (bottom stop, as v19) and the follower meets the **bumper block at +29.75°** (v19: +29.25), now **3.5°** before it could reach the lift servo (v19: 1.25°). Firmware limits stay -31..+27.
+- **Hardware:** the right claw's axle is now **M3 × 35** (30 also fits; on 2026-11-13 Voltaat showed 30 mm sold out and 35 mm in stock). **M3 × 12** was also sold out that day: **14 mm** works for the claw stop pins and the car screws.
+- **Heavier:** arm 18.89 cm³ (v19: 15.61), follower 9.01 (5.45), crab claws 19.36 + 20.65 (9.79 + 10.59). TR300 per build: swivel 165 cm³ with silicone claws / 163 with crab claws (v19: 155 / 136), fixed 139 / 137 (129 / 110). Lift torque, arm level: 11.1 kg·cm with crab claws and a 330 ml bottle, 17.0 with silicone claws and a 500 ml bottle (servo rated 25).
+- **Print sizes** (Design B, as oriented): arm 138.1 × 56.1 × 98.3, follower 120.2 × 43.2 × 73.4, head 75.9 × 62.4 × 72.5, crab claws 82.8 × 41.4 × 88.3 and 82.8 × 40.9 × 89.2 mm.
+
+### Checks
+
+- **1,030 part pairs** across the arm's travel (lift -34..+30° in 7 poses, swivel -90/0/90, claws from the open stop to the close stop, stop pins included), both grippers, both builds: **0 unexpected collisions**. 13 overlaps, all deliberate: 12 one step past a printed stop (the stops engaging: links at -34°, follower on the bumper at +30°, claw slots on the pins), 1 the silicone pads squeezing.
+- **62 screw paths: 0 blocked.** All 16 disc screws 3.7 mm into the disc (7 mm under the head).
+- **Assembly** (`cad/check_assembly_v19_1.py`): 9 of 9 fitting steps possible, 27 of 27 screwdriver paths clear, 4 of 4 claw stops engaging.
+- **Link joints** (`cad/check_interface.py clamp_arm_v19_1`): LINK INTERFACE OK, 24 of 24 measurements.
+- **Crab-claw grip:** 31 of 31 sizes (40-70 mm, 1 mm steps) pass the grip check (the bottle touches both pockets, nothing else, and slides in through the open claws). Every bottle from 44 to 66 mm is held with at least 3° to spare before it could slip out forward (44 mm 9.5°, 48 mm 8.8°, 59 mm 6.3°, 66 mm 4.0°). The firmware's grip table and fingertip point match the CAD.
+- Gear mesh complete from -60.0° to +20.0°.
+- Every STL in both kits is watertight.
+- **Could not check:** strength of anything, and real fits on a print.
+
+---
 
 ## v19: v18.1 made rugged (not printed or tested)
 
