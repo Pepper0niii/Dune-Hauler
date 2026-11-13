@@ -8,13 +8,13 @@ Project Clamp v19.1 - v19 made stiffer, after our four asks. Not printed or test
    The ends keep v19's size, so nothing near the joints changes. The follower stays slim over the 40 % nearest the base:
    there it meets the bumper block (the top printed stop), now at +29.75 (v19: +29.25), with 3.5 deg to the lift servo
    (v19: 1.25). The links still meet each other at -33.25 (the bottom printed stop), as in v19. Firmware unchanged.
-2. Crab claws 20 mm taller, reaching down: the finger is z -32..3 (v19: -12..3). It grips a 35 mm tall strip of the
-   bottle and its bottom is 20 mm lower at the same arm angle.
+2. Crab claws keep v19's height (finger z -12..3). A first v19.1 draft made them 20 mm taller to reach lower; we
+   then found the claws had simply been fitted upside down (on top of the servo instead of below it), so the original
+   height is kept.
 3. Gears 16 mm thick (v19: 11): both knuckles are z -8..8; the head's bottom plate moves 5 mm down with them, and the
    right claw's axle becomes M3 x 35 (30 also fits). Same module (2), teeth (12) and axes, so the grip geometry, the
    claw stops and the firmware stay as in v19.
-4. Claws stiffer, no thin points: a closed 2.4 mm wall all round the finger, 2.6 mm top, middle and bottom skins
-   (v19: 1.8, top and bottom only), a 3 mm toothed wall (v19: 2.0), five ribs tying the toothed wall to the back wall
+4. Claws stiffer, no thin points: a closed 2.4 mm wall all round the finger, 2.6 mm top and bottom skins (v19: 1.8), a 3 mm toothed wall (v19: 2.0), five ribs tying the toothed wall to the back wall
    (v19: four 3 mm posts), an 11 mm neck from the knuckle to the finger (v19: 6), and no windows in the gear hub.
 The link joints are the fixed interface (the project notes, cad/check_interface.py): unchanged.
 
@@ -55,14 +55,11 @@ V17.JR_SCREW = JR_SCREW
 LOBE_Z = (V16.CLAW_Z0, V16.CLAW_Z0 + 6.0)                          # the claws' stop lobe, at the bottom of the knuckle
 CLAW_Z0 = V16.CLAW_Z0
 
-# ============================== 2 + 4. CRAB CLAWS: TALLER AND STIFFER ==============================
-V16.FINGER_Z = (-32.0, 3.0)                     # v19: -12 .. 3
+# ============================== 2 + 4. CRAB CLAWS: STIFFER, v19's HEIGHT ==============================
 V16.SKIN = 2.6                                  # v19: 1.8
 V16.VJ_BAND = 3.0                               # wall behind the V teeth (v19: 2.0); the toothed faces do not move
-Y.RING_Z = ((-3.0, 3.0), (V16.FINGER_Z[0], V16.FINGER_Z[0] + 6.0))
 FINGER_WALL = 2.4                               # closed wall all round the finger
 RIB_T = 2.6                                     # ribs from the toothed wall to the back wall
-MID_SKIN_Z = -14.5                              # a third skin half way down the finger
 NECK_Z = (CLAW_Z0, 3.0)                         # knuckle -> finger neck (v19: -3 .. 3)
 
 
@@ -98,8 +95,8 @@ V19.finish_claw = finish_claw
 
 
 def make_claw_teeth(side):
-    """Crab claw, v19.1: the finger is a closed box, z -32..3 - a 2.4 mm wall all round, the 3 mm toothed V wall and the
-    fingertip pad, five ribs between the V wall and the back wall, and 2.6 mm skins at the top, middle and bottom (S-diamond
+    """Crab claw, v19.1: the finger is a closed box, z -12..3 (v19's height) - a 2.4 mm wall all round, the 3 mm toothed V
+    wall and the fingertip pad, five ribs between the V wall and the back wall, and 2.6 mm skins top and bottom (S-diamond
     windows in the skins keep it light and let resin drain). An 11 mm neck joins the finger to the 16 mm knuckle; the gear
     hub has no windows."""
     V19._STOP["cur"] = CRAB_STOP
@@ -121,7 +118,7 @@ def make_claw_teeth(side):
         skin = skin.difference(w)
     z0, z1 = V16.FINGER_Z
     S = V16.SKIN
-    k = k + V16.prisms(skin, z0, z0 + S) + V16.prisms(skin, z1 - S, z1) + V16.prisms(skin, MID_SKIN_Z, MID_SKIN_Z + S)
+    k = k + V16.prisms(skin, z0, z0 + S) + V16.prisms(skin, z1 - S, z1)
     k = k + V16.prisms(walls, z0, z1)
     neck = unary_union([body.intersection(palm_c.buffer(0.5)), circ(PA[0], PA[1], 9.0)])
     k = k + V16.prisms(neck, *NECK_Z)

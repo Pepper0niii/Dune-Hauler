@@ -151,14 +151,14 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - left: a stiff curved finger, 35 mm tall (z -32..3; v19: 15), a closed box (2.4 mm wall all round, 3 mm toothed wall, five ribs, three 2.6 mm skins with S-diamond windows); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 95.4 mm tall: import as is; supports on the outer face; keep the teeth clean",
+   "purpose": "CRAB CLAW - left: a stiff curved finger, v19's height (z -12..3), now a closed box (2.4 mm wall all round, 3 mm toothed wall, five ribs, 2.6 mm top and bottom skins with S-diamond windows); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
+   "orientation": "pre-oriented (y 45\u00b0), 81.2 mm tall: import as is; supports on the outer face; keep the teeth clean",
    "watertight": true,
-   "volume_cm3": 32.59,
+   "volume_cm3": 17.62,
    "size_mm": [
-    78.1,
+    75.7,
     41.7,
-    95.4
+    81.2
    ]
   },
   {
@@ -166,13 +166,13 @@
    "quantity": 1,
    "resin": "tough",
    "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 35 up through the head's bottom plate into the column's nut) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 96.3 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
+   "orientation": "pre-oriented (y 45\u00b0), 82.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 33.87,
+   "volume_cm3": 18.9,
    "size_mm": [
-    78.1,
+    75.8,
     41.3,
-    96.3
+    82.2
    ]
   }
  ],
