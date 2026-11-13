@@ -1,5 +1,5 @@
 {
- "project": "Project Clamp v19 - Design B: no swivel (2 servos, fixed base)",
+ "project": "Project Clamp v19.1 - Design B: no swivel (2 servos, fixed base)",
  "units": "mm",
  "printer": "MSLA resin",
  "resins": {
@@ -39,13 +39,13 @@
    "file": "tough_resin/arm.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "main link, 120 mm between pivots, bent up 24 mm (58\u00b0 knees; the follower stays at 20): fork on BOTH lift-servo discs (plates sit flat on the discs, inside faces 52.0 mm apart; 4 of the servo's 2 x 7 screws through each hub ring, 3.3 mm of plastic under each head), G1 pivot boss with 2 bearings",
+   "purpose": "main link, 120 mm between pivots, bent up 24 mm with every corner rounded (24 mm radius, no sharp knees), 23 mm deep in the middle (v19: 16), 8 mm flanges: fork on BOTH lift-servo discs (plates sit flat on the discs, inside faces 52.0 mm apart; 4 of the servo's 2 x 7 screws through each hub ring, 3.3 mm of plastic under each head), G1 pivot boss with 2 bearings",
    "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 98.3 mm tall: import as is; supports off the hub faces and the G1 pockets",
    "watertight": true,
-   "volume_cm3": 15.61,
+   "volume_cm3": 18.89,
    "size_mm": [
     138.1,
-    55.8,
+    56.1,
     98.3
    ]
   },
@@ -53,13 +53,13 @@
    "file": "tough_resin/follower.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "parallel link S2 -> G2, 120 mm, bent up 20 mm (the arm is 24; the two stay parallel so the gripper stays level), I-section with diamond windows, 2 x 3x8x3 bearings in each end",
+   "purpose": "parallel link S2 -> G2, 120 mm, bent up 20 mm with rounded corners (the arm is 24; the two stay parallel so the gripper stays level), 18.5 mm deep in the middle (v19: 11), slim near the base where it meets the bumper stop, I-section with 7 mm flanges, 2 x 3x8x3 bearings in each end",
    "orientation": "pre-oriented (y 30\u00b0, x 15\u00b0), 73.4 mm tall: import as is; supports off the bearing pockets",
    "watertight": true,
-   "volume_cm3": 5.45,
+   "volume_cm3": 9.01,
    "size_mm": [
     120.2,
-    44.5,
+    43.2,
     73.4
    ]
   },
@@ -67,10 +67,10 @@
    "file": "tough_resin/head.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "gripper body, one rigid C frame: housing for the grip servo (wraps its whole case, 1 x M3 set screw), clevis for G1/G2, a tall back plate tying the housing to a top bridge and an 8 mm bottom plate, and the column (nut slot, with a rib to the back plate) + bottom plate that hold jaw_right's axle at both ends (M3 x 25 from below); two M3 x 12 stop pins (screws up from below into nuts in the bottom plate) and five holes in the plate under jaw_left so a screwdriver reaches its disc screws",
+   "purpose": "gripper body, one rigid C frame: housing for the grip servo (wraps its whole case, 1 x M3 set screw), clevis for G1/G2, a tall back plate tying the housing to a top bridge and an 8 mm bottom plate (5 mm lower than v19, under the 16 mm gears), and the column (nut slot, with a rib to the back plate) + bottom plate that hold jaw_right's axle at both ends (M3 x 35 from below; 30 also fits); two M3 x 12 stop pins (screws up from below into nuts in the bottom plate) and five holes in the plate under jaw_left so a screwdriver reaches its disc screws",
    "orientation": "pre-oriented (y -90\u00b0, x 20\u00b0), 72.5 mm tall: import as is; supports off the two small rings at jaw_right's pivot and out of the cup",
    "watertight": true,
-   "volume_cm3": 45.83,
+   "volume_cm3": 46.42,
    "size_mm": [
     75.9,
     62.4,
@@ -81,13 +81,13 @@
    "file": "gripper_silicone/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
+   "purpose": "SILICONE GRIPPER - left claw: knuckle bolted to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below), blade for the silicone Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (x 30\u00b0), 69.6 mm tall: import as is; supports on the outer face; keep the teeth and the blade groove clean",
    "watertight": true,
-   "volume_cm3": 19.22,
+   "volume_cm3": 20.19,
    "size_mm": [
     95.2,
-    52.2,
+    54.7,
     69.6
    ]
   },
@@ -95,13 +95,13 @@
    "file": "gripper_silicone/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
+   "purpose": "SILICONE GRIPPER - right claw: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 35 up through the head's bottom plate into the column's nut) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
    "orientation": "pre-oriented (x -30\u00b0), 69.4 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 20.08,
+   "volume_cm3": 21.58,
    "size_mm": [
     95.2,
-    51.8,
+    54.3,
     69.4
    ]
   },
@@ -137,28 +137,28 @@
    "file": "gripper_teeth/jaw_left.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - left: a light hollow curved finger (toothed wall + windowed skins); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 81.2 mm tall: import as is; supports on the outer face; keep the teeth clean",
+   "purpose": "CRAB CLAW - left: a stiff curved finger, 35 mm tall (z -32..3; v19: 15), a closed box (2.4 mm wall all round, 3 mm toothed wall, five ribs, three 2.6 mm skins with S-diamond windows); the teeth inside form a 90\u00b0 V that centres any bottle from 44 to 66 mm (200 ml and 330 ml), and the pointed tips meet to pinch small things; knuckle bolts to the grip servo's output disc with 4 of the servo's own 2 x 7 self-tapping screws (from below) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
+   "orientation": "pre-oriented (y 45\u00b0), 95.4 mm tall: import as is; supports on the outer face; keep the teeth clean",
    "watertight": true,
-   "volume_cm3": 9.79,
+   "volume_cm3": 32.59,
    "size_mm": [
-    72.2,
+    78.1,
     41.7,
-    81.2
+    95.4
    ]
   },
   {
    "file": "gripper_teeth/jaw_right.stl",
    "quantity": 1,
    "resin": "tough",
-   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 25 up through the head's support into the column's nut) Gear teeth 11 mm wide (12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
-   "orientation": "pre-oriented (y 45\u00b0), 82.2 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
+   "purpose": "CRAB CLAW - right, mirror of the left: one 3x8x3 bearing in the bottom, one in the top of the knuckle (countersunk M3 x 35 up through the head's bottom plate into the column's nut) Gear teeth 16 mm wide (v19: 11; 12 teeth, module 2, 25\u00b0, axes 24.3 mm apart); an arc slot rides on an M3 stop pin in the head's bottom plate: the open/close stop.",
+   "orientation": "pre-oriented (y 45\u00b0), 96.3 mm tall: import as is; supports on the outer face, none in the bearing pockets or on the teeth",
    "watertight": true,
-   "volume_cm3": 10.59,
+   "volume_cm3": 33.87,
    "size_mm": [
-    72.3,
+    78.1,
     41.3,
-    82.2
+    96.3
    ]
   }
  ],
@@ -172,13 +172,13 @@
    "M3x8": 2,
    "M3x12": 6,
    "M3x20": 3,
-   "M3x25": 1
+   "M3x35": 1
   },
   "voltaat_5pc_packs": {
    "M3x8": 1,
    "M3x12": 2,
    "M3x20": 1,
-   "M3x25": 1,
+   "M3x35": 1,
    "M3 nuts": 3
   },
   "approx_cost_QAR": 32,
@@ -191,7 +191,7 @@
   }
  },
  "resin_needed_ml_estimate": {
-  "tough": 170,
+  "tough": 183,
   "tenacious_flex": 55
  }
 }
