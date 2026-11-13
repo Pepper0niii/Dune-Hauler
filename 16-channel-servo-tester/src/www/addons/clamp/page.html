@@ -41,6 +41,9 @@ svg{width:100%;height:auto;display:block}
 .lim{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
 .estop{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;height:74px;border:0;border-radius:18px;background:var(--er);color:#fff;font-size:26px;font-weight:900;letter-spacing:.08em;box-shadow:0 6px 24px #ff4d5e66}
 .estop:active{transform:scale(.98)}
+.steps{display:flex;align-items:center;gap:6px;margin:8px 0 2px}.steps span{color:var(--mu);font-size:13px;margin-right:2px}
+.chip{flex:1;border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:10px 0;font:inherit;font-size:14px;font-weight:700;min-width:0}
+.chip.on{background:#1fd8c1;border-color:#1fd8c1;color:#06201c}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--ln);padding:10px 14px;border-radius:12px;display:none;z-index:10;max-width:90vw}
 #toast.err{border-color:var(--er);color:#ffb3ba}
 </style>
@@ -84,6 +87,11 @@ const PROF='Project Clamp v19';
 const J={1:{name:'Lift (arm)',a:['UP',1],b:['DOWN',-1]},2:{name:'Grip (crab claws)',a:['OPEN',-1],b:['CLOSE',1]}};
 const S={ws:null,on:false,c:Array(16).fill(null),cur:Array(16).fill(1500),master:false,drv:{ok:false},ps:{act:''}};
 let hold=null,timer=0;
+// step per tap (us), per joint, chosen on the page and remembered on this phone; holding repeats it every 120 ms
+const STEPS=[1,2,5,10,20,50],ST={1:5,2:5};
+try{const o=JSON.parse(localStorage.getItem('clampStep')||'{}');[1,2].forEach(i=>{if(STEPS.includes(o[i]))ST[i]=o[i]})}catch(_){}
+function setStep(i,v){ST[i]=v;try{localStorage.setItem('clampStep',JSON.stringify(ST))}catch(_){}
+ document.querySelectorAll('[data-st="'+i+'"]').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))}
 
 function tx(m){if(S.ws&&S.ws.readyState===1){S.ws.send(JSON.stringify(m));return true}return false}
 function toast(m,k){const t=$('#toast');t.textContent=m;t.className=k==='err'?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
@@ -100,16 +108,17 @@ function card(i){
  $('#j'+i).innerHTML=`<div class="jh"><b>${j.name}</b><small>CH${i+1}</small><label class="sw"><input type="checkbox" data-en="${i}"><i></i></label></div>
  <div class="val" id="v${i}">-</div>
  <div class="pad"><button class="big" data-i="${i}" data-d="${j.a[1]}">${j.a[0]}</button><button class="big" data-i="${i}" data-d="${j.b[1]}">${j.b[0]}</button></div>
+ <div class="steps"><span>Step<br>&micro;s</span>${STEPS.map(v=>`<button class="chip${v===ST[i]?' on':''}" data-st="${i}" data-v="${v}">${v}</button>`).join('')}</div>
  <div class="row"><span class="lim" id="l${i}">min - / home - / max -</span><a class="btn" href="/cal?i=${i}" style="margin-left:auto">Calibrate</a></div>`;
 }
 card(1);card(2);
 
-// ---- press and hold: small steps every 120 ms while the finger is down; nothing is sent once it lifts ----
+// ---- press and hold: one step per tap, the same step every 120 ms while the finger is down; nothing is sent once it lifts ----
 function step(){
  if(!hold)return;
  const i=hold.i,c=S.c[i];
  if(why(i)){stop(false);return}
- const st=Math.max(2,Math.round(c.tt>0?(c.mx-c.mn)/c.tt*0.12:(c.mx-c.mn)*0.25));   // travel time 0 = full speed: whole range in ~0.5 s, still stops on release
+ const st=ST[i]||5;
  hold.tg=Math.max(c.mn,Math.min(c.mx,hold.tg+hold.d*st));
  tx({t:'set',i,v:hold.tg});
 }
@@ -130,6 +139,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.big');if(
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>stop(true)));
 window.addEventListener('blur',()=>stop(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)setStep(+b.dataset.st,+b.dataset.v)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.big'))e.preventDefault()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.en){stop(true);tx({t:'en',ids:[+t.dataset.en],on:t.checked})}});
 $('#master').addEventListener('change',e=>{stop(true);tx({t:'master',on:e.target.checked})});

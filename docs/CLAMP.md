@@ -30,7 +30,8 @@ except a calibration with **Unlock factory limits** (see the user guide), which 
 **Speed: full speed in normal use, slow in calibration.** Both joints have travel time **0** (the servo's own top
 speed); the UP / DOWN / OPEN / CLOSE hold buttons then cover the whole range in about half a second and stop the
 moment you let go. Calibration ignores the travel time and always moves slowly: 80 us per second to neutral, then
-1 or 5 us per tap. To slow normal use down again, set *Travel time full range* in the joint's Settings (e.g. 1.0 s)
+1 or 5 us per tap. Each joint on the page has **Step** buttons (1 / 2 / 5 / 10 / 20 / 50 us, default 5) for how far
+one tap goes; holding repeats that step every 120 ms. To slow normal use down again, set *Travel time full range* in the joint's Settings (e.g. 1.0 s)
 and *Save changes* on the Profiles tab. (The app never changes a servo's torque: that comes from the servo and its
 supply voltage, 6.0-6.8 V for the RDS3225.)
 
@@ -52,13 +53,15 @@ slowly to its neutral (home, 1500 us), you nudge it with **+1 / +5 us** buttons 
 its end and tap **This is the MAX**, then the same with **-1 / -5 us** for the MIN. Each limit is saved 5 us back toward
 neutral, neutral itself never changes, and it can never go outside the factory limits above. A big STOP bar is always
 visible and Cancel puts the old limits back. You see the direction and find the real ends without touching the arm.
+If a joint goes the wrong way (DOWN on UP, CLOSE on OPEN), tap **Reverse direction** on the calibration page first:
+the joint does not move, the buttons just swap direction. It is saved with the limits and in the profile.
 
 ## The page
 
 - **Live view:** a side drawing of the arm at the position the board is **commanding** (there are no sensors, so it
   is not a measurement).
 - **Lift UP / DOWN, Grip OPEN / CLOSE:** big press-and-hold buttons. While your finger is down the page sends a small
-  step every 120 ms (about 27 deg per second with the profile's speeds); when you let go it tells the board to stop
+  step (the joint's **Step** setting, 1-50 us) every 120 ms; when you let go it tells the board to stop
   where the arm is. If the phone or the Wi-Fi drops, the steps stop arriving and the arm stops within one step.
 - **HOME:** both joints go back to their home position (1500 us).
 - **ON/OFF switch per joint** and the **OUTPUT** switch in the header.

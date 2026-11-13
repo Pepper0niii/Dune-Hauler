@@ -116,7 +116,13 @@ anywhere in the servo's whole range (500-2500 us), so go slowly - the printed st
 - Only a side you mark while unlocked changes its factory limit; the other side keeps its old one.
 - **Cancel** (or E-STOP, joint off, closing the page) puts everything back, factory limits included.
 - The next calibration is locked again and stays inside the new factory limits until you unlock again.
-- If a profile is loaded, it shows as *modified*; tap *Save changes* on the Profiles tab to keep the new limits in it.
+- If a profile is loaded, saving a calibration updates that profile too, so the board's start-up profile and
+  *Load profile* keep the new limits (other edits still show the profile as *modified*).
+
+**Joint goes the wrong way? Reverse.** Tap **Reverse direction** during calibration (any time): the joint does not move,
+but from then on +1 / MAX move it the other way, so MAX is the end you want as MAX (e.g. arm UP). The numbers shown are
+the real pulses (with Reverse ON the MAX end has the lower pulse). It is saved with min and max; Cancel puts it back.
+Reverse mirrors around neutral, so neutral never moves.
 
 ## Sync tab
 

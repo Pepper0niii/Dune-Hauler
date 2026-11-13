@@ -2,6 +2,22 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 2.0.1 (2026-11-13) - calibration really saves, Reverse in calibration, finer Clamp buttons
+
+- **Fix: calibration looked like it did not save.** It did save the joint's limits, but the board was set to load the
+  "Project Clamp v19" profile at every power-on, and that profile still had the old limits - so each restart (and
+  every *Load profile*) put the old numbers back. Saving a calibration now also updates the profile that is loaded.
+  Simulated: calibrate, restart with the boot profile, load the profile again - the new limits stay (`test_calib.py`).
+- **Reverse direction in calibration.** If a joint moves the wrong way (lift goes down on UP), tap *Reverse direction*
+  on the calibration page. The joint does not move when you tap it; from then on +1 / MAX go the other way. It is saved
+  with min and max (and in the loaded profile); Cancel puts it back.
+- **Reverse now mirrors around neutral.** Before, Reverse mirrored around the middle of min..max, so with uneven limits
+  (grip 1402 / 1500 / 1625) neutral moved to 1527. Now neutral stays neutral and the min end becomes the max end
+  exactly. Limits are still stored as the real pulse numbers, so they stay physically safe either way.
+- **Clamp page: step per tap is adjustable.** Each joint has *Step* buttons 1 / 2 / 5 / 10 / 20 / 50 us (default 5).
+  One tap moves one step, holding repeats it every 120 ms. Remembered on each phone. Before, with travel time 0, one
+  step was 25% of the range.
+
 ## 2.0.0 (2026-11-11) - one app, values that never change by accident
 
 Version 2 of the **16 Channel Servo Tester** only (nothing else in the repository is re-versioned). It includes the

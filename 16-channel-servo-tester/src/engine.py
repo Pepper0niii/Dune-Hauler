@@ -67,6 +67,15 @@ OFF = 0         # signature: output full-off
 FULLON = 1      # signature: full-on
 
 
+def flip(c, v):
+    # Reverse: mirror v around neutral 'c', each side scaled so min..neutral..max maps exactly onto max..neutral..min
+    # (applying it twice gives v back). With neutral not strictly inside min..max: plain mirror of the range.
+    lo, h, hi = c['mn'], c['c'], c['mx']
+    if lo < h < hi:
+        return h - (v - h) * (h - lo) / (hi - h) if v >= h else h + (h - v) * (hi - h) / (h - lo)
+    return lo + hi - v
+
+
 def new_channel(mode='servo'):
     mn, mx, c = DEF[mode]
     return {'n': '', 'en': False, 'm': mode, 'v': c, 'mn': mn, 'mx': mx, 'c': c, 'fmn': mn, 'fmx': mx, 'tt': 0, 'rv': False,
@@ -125,14 +134,32 @@ class Engine:
         self.tick_us = (self.prescale + 1) * 1e6 / osc
         self.last = [None] * NCH
 
+    def phys(self, i, v=None):
+        """The real output value for value v (default: where the channel is now), clipped to min..max.
+        Reverse mirrors it around NEUTRAL (home): neutral stays neutral, the min end becomes the max end."""
+        c = self.ch[i]
+        v = clamp(self.cur[i] if v is None else v, c['mn'], c['mx'])
+        return flip(c, v) if c['rv'] else v
+
+    def keep_still(self, i, change):
+        """Run change() (it may change limits or reverse) without the joint moving: the real output stays where it
+        is (clipped to the new limits). Used by calibration so a window change or a Reverse tap never jumps."""
+        c = self.ch[i]
+        p, q = self.phys(i), self.phys(i, c['v'])
+        change()
+        c = self.ch[i]
+        back = (lambda x: flip(c, clamp(x, c['mn'], c['mx']))) if c['rv'] else (lambda x: x)
+        self.cur[i] = self.clampv(i, back(p))
+        c['v'] = self.clampv(i, back(q))
+        self.vel[i] = 0.0
+        self.last[i] = None
+        self.changed = self.dirty = True
+
     def counts(self, i):
         c = self.ch[i]
         m = c['m']
-        v = self.cur[i]
         lo, hi = c['mn'], c['mx']
-        v = clamp(v, lo, hi)                          # every pulse is clipped to the saved limits, always
-        if c['rv']:
-            v = lo + hi - v
+        v = self.phys(i)                              # every pulse is clipped to the saved limits, always
         if m == 'servo':
             t = clamp(v + c['tr'], lo, hi) / self.tick_us    # trim can never push a pulse past min / max
         elif m == 'pwm':

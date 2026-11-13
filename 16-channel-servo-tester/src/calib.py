@@ -8,6 +8,9 @@
 # UNLOCK (cal_unlock, confirmed twice on the page): the working window becomes the whole servo range of the mode
 # (500..2500 us) instead of the factory limits. An end marked while unlocked becomes the new FACTORY limit at the
 # exact spot you stopped, and the working min / max 5 us inside it. Cancel restores everything, as always.
+# REVERSE (cal_rev): flips the joint's direction (the channel's 'rv', mirrored around neutral) without moving it, so
+# +1 / MAX go the way the mechanism should. Marks are kept as REAL pulse numbers (k['lo'] / k['hi'] = the min / max
+# that will be saved), so a Reverse tap never mixes them up. Saved together with the limits; Cancel restores it.
 from util import asyncio, sleep_ms, ticks_ms, ticks_diff
 import limits
 
@@ -29,7 +32,21 @@ class CalibMixin:
         return {'t': 'cal', 'i': k['i'], 'phase': 'move' if k['mv'] else k['side'], 'side': k['side'],
                 'lo': k['lo'], 'hi': k['hi'], 'v': round(self.eng.cur[k['i']]), 'fmn': k['old']['fmn'],
                 'fmx': k['old']['fmx'], 'old': k['old'], 'home': k['home'], 'bk': BACKOFF_US, 'e': e,
-                'unl': k['unl'], 'wmn': k['wmn'], 'wmx': k['wmx'], 'flo': k['flo'], 'fhi': k['fhi']}
+                'unl': k['unl'], 'wmn': k['wmn'], 'wmx': k['wmx'], 'flo': k['flo'], 'fhi': k['fhi'],
+                'rv': bool(self.ch[k['i']]['rv']), 'rv0': k['rv0']}
+
+    def cal_slot(self, side):
+        # which saved limit a side fills: MAX is the real max unless the joint is reversed
+        return 'hi' if (side == 'max') != bool(self.ch[self.cal['i']]['rv']) else 'lo'
+
+    def cal_next(self):
+        k = self.cal
+        if k['hi'] is not None and k['lo'] is not None:
+            return 'save'
+        s = k['side'] if k['side'] in ('max', 'min') else 'max'
+        if k[self.cal_slot(s)] is not None:
+            s = 'min' if s == 'max' else 'max'
+        return s
 
     def cal_bc(self, e=''):
         self.bc(self.cal_msg(e))
@@ -42,6 +59,7 @@ class CalibMixin:
         out = list(self.ch)
         c = dict(self.ch[k['i']])
         c.update(k['old'])
+        c['rv'] = k['rv0']
         c['v'] = min(max(c['v'], c['mn']), c['mx'])
         out[k['i']] = c
         return out
@@ -66,12 +84,11 @@ class CalibMixin:
         sp = MOVE_US_S if c['m'] == 'servo' else max(1.0, (old['fmx'] - old['fmn']) / 25.0)
         now = ticks_ms()
         self.cal = {'i': i, 'old': old, 'home': old['c'], 'side': 'max', 'mv': True, 'lo': None, 'hi': None,
-                    'unl': False, 'flo': None, 'fhi': None,
+                    'unl': False, 'flo': None, 'fhi': None, 'rv0': bool(c['rv']),
                     'cl': cl, 'sp': sp, 'th': now, 'ta': now, 'wmn': old['fmn'], 'wmx': old['fmx']}
         self.cal_gsrc = self.store.src.get('channels')
         self.store.register('channels', self.cal_src)
-        c['mn'], c['mx'] = old['fmn'], old['fmx']       # working window = factory limits, memory only (see top)
-        self.eng.last[i] = None
+        self.eng.keep_still(i, lambda: c.update(mn=old['fmn'], mx=old['fmx']))   # window = factory limits, memory only
         self.log('CH%d calibration started (neutral %d, factory %d..%d)' % (i + 1, old['c'], old['fmn'], old['fmx']))
         self.hub.emit('ch', [i])
         self.cal_bc()
@@ -120,11 +137,25 @@ class CalibMixin:
         c = self.ch[i]
         lo, hi = limits.MODE_RANGE[c['m']]
         k['unl'], k['wmn'], k['wmx'] = True, lo, hi
-        c['mn'], c['mx'] = lo, hi                        # memory only, like the factory window (see top)
-        self.eng.last[i] = None
+        self.eng.keep_still(i, lambda: c.update(mn=lo, mx=hi))      # memory only, like the factory window (see top)
         self.log('CH%d calibration: factory limits UNLOCKED (window %d..%d)' % (i + 1, lo, hi))
         self.hub.emit('ch', [i])
         self.cal_bc('Factory limits unlocked: %d..%d. The ends you mark become the new factory limits.' % (lo, hi))
+
+    def m_cal_rev(self, cl, m):          # Reverse ON / OFF: the joint does not move, only the direction flips
+        k = self.cal_touch(cl)
+        if not k:
+            return
+        i = k['i']
+        c = self.ch[i]
+        self.eng.keep_still(i, lambda: c.update(rv=not c['rv']))
+        if k['side'] in ('max', 'min'):
+            k['side'] = self.cal_next()
+        self.log('CH%d calibration: direction %s' % (i + 1, 'REVERSED' if c['rv'] else 'normal'))
+        self.hub.emit('ch', [i])
+        self.hub.emit('val')
+        self.cal_bc('Direction %s: +1 / MAX now go the other way. Saved with the limits.' %
+                    ('reversed' if c['rv'] else 'normal'))
 
     def m_cal_stop(self, cl, m):
         k = self.cal_touch(cl)
@@ -145,8 +176,9 @@ class CalibMixin:
         s = m.get('s')
         if k and s in ('max', 'min'):
             k['side'] = s
-            k['hi' if s == 'max' else 'lo'] = None
-            k['fhi' if s == 'max' else 'flo'] = None
+            sl = self.cal_slot(s)
+            k[sl] = None
+            k['f' + sl] = None
             k['mv'] = True
             self.cal_bc()
 
@@ -156,26 +188,21 @@ class CalibMixin:
             return
         if k['mv'] or k['side'] not in ('max', 'min'):
             return self.cal_refuse(cl, 'Nudge the joint to the end first, then tap the button')
-        pos = int(round(self.ch[k['i']]['v']))
-        h = k['home']
-        if k['side'] == 'max':
-            hi = pos - BACKOFF_US
-            if hi <= h:
-                return self.cal_refuse(cl, 'A MAX must be above neutral (%d): nudge further with +1 / +5' % h)
-            k['hi'], k['side'] = hi, 'min' if k['lo'] is None else 'save'
-            k['fhi'] = pos if k['unl'] else None
-            what = 'Max saved as %d (%d us back from where you stopped)' % (hi, BACKOFF_US)
-            if k['unl']:
-                what += '; new factory max %d' % pos
-        else:
-            lo = pos + BACKOFF_US
-            if lo >= h:
-                return self.cal_refuse(cl, 'A MIN must be below neutral (%d): nudge further with -1 / -5' % h)
-            k['lo'], k['side'] = lo, 'max' if k['hi'] is None else 'save'
-            k['flo'] = pos if k['unl'] else None
-            what = 'Min saved as %d (%d us back from where you stopped)' % (lo, BACKOFF_US)
-            if k['unl']:
-                what += '; new factory min %d' % pos
+        i, h, side = k['i'], k['home'], k['side']
+        pos = int(round(self.ch[i]['v']))
+        if (pos <= h) if side == 'max' else (pos >= h):
+            return self.cal_refuse(cl, 'A %s must be past neutral (%d): nudge further with %s' %
+                                   (side.upper(), h, '+1 / +5' if side == 'max' else '-1 / -5'))
+        real = int(round(self.eng.phys(i, pos)))         # the real pulse there (differs from pos when reversed)
+        sl = self.cal_slot(side)
+        lim = real - BACKOFF_US if sl == 'hi' else real + BACKOFF_US
+        if (lim <= h) if sl == 'hi' else (lim >= h):
+            return self.cal_refuse(cl, 'Too close to neutral (%d): nudge further' % h)
+        k[sl], k['f' + sl] = lim, (real if k['unl'] else None)
+        k['side'] = self.cal_next()
+        what = '%s end saved as %d us (%d us back from where you stopped)' % (side.upper(), lim, BACKOFF_US)
+        if k['unl']:
+            what += '; new factory %s %d' % ('max' if sl == 'hi' else 'min', real)
         self.log('CH%d calibration: %s' % (k['i'] + 1, what))
         k['mv'] = True                                    # back to neutral, slowly
         self.cal_bc(what)
@@ -195,17 +222,43 @@ class CalibMixin:
         self.cal_end(None)                               # snapshot back in memory, normal saving restored
         ok, e = self.change_limits(i, final, 'fmn' in final or 'fmx' in final)
         if ok:
-            self.log('CH%d calibrated: min %d, max %d (neutral %d)%s' % (i + 1, final['mn'], final['mx'], home,
+            pn = self.cal_to_profile(i)
+            self.log('CH%d calibrated: min %d, max %d (neutral %d)%s%s' % (i + 1, final['mn'], final['mx'], home,
+                     ', reversed' if self.ch[i]['rv'] else '',
                      ', factory %s..%s' % (final.get('fmn', '='), final.get('fmx', '=')) if 'fmn' in final or 'fmx' in final else ''))
-            self.toast(None, 'CH%d calibrated and saved: min %d, max %d, neutral %d' % (i + 1, final['mn'],
-                                                                                         final['mx'], home))
+            self.toast(None, 'CH%d calibrated and saved: min %d, max %d, neutral %d%s' % (
+                i + 1, final['mn'], final['mx'], home, ' (profile "%s" updated too)' % pn if pn else ''))
         else:
+            c = self.ch[i]
+            self.eng.keep_still(i, lambda: c.update(rv=k['rv0']))
             self.toast(None, 'Calibration NOT saved (%s) - previous limits kept' % e, 'err')
         self.eng.set_value(i, home, False)              # back to neutral
         self.hub.emit('val')
         r = self.cal_msg(e)
         r.update(i=i, phase='done', ok=ok, saved=final if ok else None, home=home)
         self.bc(r)
+
+    def cal_to_profile(self, i):
+        # The LOADED profile is what the board puts back at power-on (boot profile) and on "Load profile". Without
+        # this, a restart brought the old limits back and calibration looked like it never saved (found 2026-11-13).
+        n = self.s['act']
+        p = self.profiles.get(n) if n else None
+        ch = p.get('ch') if isinstance(p, dict) else None
+        if not isinstance(ch, list) or i >= len(ch):
+            return ''
+        c = self.ch[i]
+        e = dict(ch[i]) if isinstance(ch[i], dict) else {}
+        for k in limits.ALL:
+            e[k] = c[k]
+        e['rv'] = c['rv']
+        ch = list(ch)
+        ch[i] = e
+        p = dict(p)                                      # profiles are replaced whole, never edited in place
+        p['ch'] = ch
+        self.profiles[n] = p
+        self.save_now('profiles')
+        self.hub.emit('prof')
+        return n
 
     def m_cal_cancel(self, cl, m):
         if self.cal:
@@ -221,9 +274,12 @@ class CalibMixin:
         i = k['i']
         c = self.ch[i]
         if c['mn'] == k['wmn'] and c['mx'] == k['wmx']:
-            for n in limits.ALL:
-                c[n] = k['old'][n]
-            self.eng.set_value(i, min(max(self.eng.cur[i], c['mn']), c['mx']), False)
+            def back():
+                for n in limits.ALL:
+                    c[n] = k['old'][n]
+                if why:                                  # cancelled: the old direction too
+                    c['rv'] = k['rv0']
+            self.eng.keep_still(i, back)
         if self.cal_gsrc:
             self.store.register('channels', self.cal_gsrc)
         self.eng.last[i] = None

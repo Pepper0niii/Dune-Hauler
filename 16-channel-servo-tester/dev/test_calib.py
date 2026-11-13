@@ -251,7 +251,73 @@ async def main():
     await until(at_rest)
     a.m_cal_save(cl, {})
     check('only the side marked while unlocked changes its factory limit', lims(a.ch[1]) == [1200, 1205, 1450, 1645, 1722], lims(a.ch[1]))
-    check('status message is small', len(json.dumps(a.cal_msg())) < 300)
+    check('status message is small', len(json.dumps(a.cal_msg())) < 400, len(json.dumps(a.cal_msg())))
+
+    # REVERSE: flips the direction without moving the joint; marks are real pulses; saved with the limits
+    def ph():
+        return a.eng.phys(1)
+
+    async def settle():                                  # the engine loop follows the target within one tick
+        await until(lambda: abs(a.eng.cur[1] - a.ch[1]['v']) < 0.01, 1.0)
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 10)                                         # 1500 (window 1200..1722, neutral 1450)
+    await settle()
+    a.m_cal_rev(cl, {})
+    await settle()
+    check('reverse: joint does not move', a.ch[1]['rv'] and abs(ph() - 1500) < 0.6, ph())
+    nudge(5, 2)
+    await settle()
+    check('reverse: +5 now moves the real pulse DOWN', ph() < 1500, ph())
+    a.m_cal_home(cl, {})
+    await until(at_rest)
+    await settle()
+    check('reverse: neutral stays neutral', abs(ph() - 1450) < 0.6, ph())
+    nudge(5, 20)                                         # 100 us "up" = 1450 - 100*250/272 = 1358 real
+    a.m_cal_mark(cl, {})
+    check('reversed MAX lands on the real MIN (1358 + 5)', a.cal['lo'] == 1363 and a.cal['hi'] is None and a.cal['side'] == 'min', a.cal)
+    await until(at_rest)
+    nudge(-5, 20)                                        # 1450 + 100*272/250 = 1559 real
+    a.m_cal_mark(cl, {})
+    check('reversed MIN lands on the real MAX (1559 - 5)', a.cal['hi'] == 1554 and a.cal['side'] == 'save', a.cal)
+    await until(at_rest)
+    a.m_cal_save(cl, {})
+    want = [1200, 1363, 1450, 1554, 1722]
+    check('reverse saved with the limits', lims(a.ch[1]) == want and a.ch[1]['rv'], (lims(a.ch[1]), a.ch[1]['rv']))
+    check('reverse on flash', lims(flash_ch(1)) == want and flash_ch(1)['rv'] is True, flash_ch(1))
+    a.eng.set_value(1, a.ch[1]['mx'], False)
+    a.eng.cur[1] = a.ch[1]['v']
+    check('normal use: MAX end gives the real min pulse', abs(ph() - 1363) < 0.6, ph())
+    a.eng.set_value(1, 1450, False)
+    a.eng.cur[1] = 1450.0
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    a.m_cal_rev(cl, {})
+    a.m_cal_cancel(cl, {})
+    await asyncio.sleep(0.1)
+    check('cancel puts the direction back', a.cal is None and a.ch[1]['rv'] and lims(a.ch[1]) == want)
+
+    # THE SAVING BUG: a boot profile put the old limits back at every restart. Calibration now updates the loaded profile.
+    a.m_prof_save(cl, {'name': 'Arm'})
+    a.m_prof_boot(cl, {'name': 'Arm'})
+    a.save_now('settings')
+    a.m_cal_start(cl, {'i': 1})
+    await until(at_rest)
+    nudge(5, 10)
+    a.m_cal_mark(cl, {})
+    await until(at_rest)
+    nudge(-5, 10)
+    a.m_cal_mark(cl, {})
+    await until(at_rest)
+    a.m_cal_save(cl, {})
+    want = lims(a.ch[1])
+    check('calibrated something new', want != [1200, 1363, 1450, 1554, 1722], want)
+    check('loaded profile updated too', lims(a.profiles['Arm']['ch'][1]) == want and a.profiles['Arm']['ch'][1]['rv'], a.profiles['Arm']['ch'][1])
+    a.store.flush()
+    a2 = make_app()                                      # power off / on: the boot profile is applied again
+    check('after a restart (boot profile) the calibration is still there', lims(a2.ch[1]) == want and a2.ch[1]['rv'], lims(a2.ch[1]))
+    a2.m_prof_load(cl, {'name': 'Arm'})
+    check('"Load profile" keeps the calibration too', lims(a2.ch[1]) == want, lims(a2.ch[1]))
 
     shutil.rmtree(DATA, ignore_errors=True)
     print('\n%d failure(s)' % len(fails))
