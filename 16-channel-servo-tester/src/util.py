@@ -11,6 +11,7 @@ except ImportError:
 if MP:
     ticks_ms = time.ticks_ms
     ticks_diff = time.ticks_diff
+    ticks_add = time.ticks_add
     sleep_us = time.sleep_us
 else:
     def ticks_ms():
@@ -18,6 +19,9 @@ else:
 
     def ticks_diff(a, b):
         return a - b
+
+    def ticks_add(a, b):
+        return a + b
 
     def sleep_us(u):
         time.sleep(u / 1e6)

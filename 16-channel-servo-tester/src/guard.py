@@ -4,10 +4,11 @@
 #     low-memory protection, watchdog feed
 #   - hardware E-STOP button (the BOOT button by default)
 import gc
-from util import asyncio, sleep_ms, ticks_ms, ticks_diff
+from util import asyncio, sleep_ms, ticks_ms, ticks_diff, ticks_add
 
 LOG_MAX = 30
 LOW_MEM = 14000         # bytes of free RAM below which the oldest phone connection is dropped
+MEM_EVERY = 10          # seconds between [mem] lines on the serial console
 LOW_IDF = 8000          # v2: bytes of free Wi-Fi / network (ESP-IDF) memory below which the same happens
 
 
@@ -131,6 +132,10 @@ class GuardMixin:
             if k < LOW_IDF:
                 gc.collect()
                 k = idf()
+                if k < LOW_IDF:
+                    # v3.1: also with one phone - pause the live position stream (15 messages/s) for 3 s so Wi-Fi
+                    # can empty its buffers instead of running out completely
+                    self.srv.calm = ticks_add(now, 3000)
                 if k < LOW_IDF and len(self.srv.clients) > 1:
                     self.srv.clients[0].alive = False
                     self.log('low network memory (%d KB): dropped the oldest phone' % (k // 1024))
@@ -142,11 +147,16 @@ class GuardMixin:
             if any(c.alive for c in self.srv.clients):
                 self.bc(self.sysinfo())
             gc.collect()
-        if n % 60 == 5:                                 # one line a minute on the USB serial console (diagnostics)
+        if n % MEM_EVERY == 5:                          # a line on the USB serial console (diagnostics)
             k = idf() if idf else -1
-            print('[mem] python free %d KB, network free %d KB, lowest seen %d / %d KB, phones %d' %
-                  (hw.mem() // 1024, k // 1024, self.min_mem // 1024 if self.min_mem < (1 << 29) else -1,
-                   self.min_idf // 1024 if self.min_idf < (1 << 29) else -1, len(self.srv.clients)))
+            gc.collect()
+            used = gc.mem_alloc() if hasattr(gc, 'mem_alloc') else 0       # (the PC simulator has no gc.mem_alloc)
+            free = hw.mem()
+            lg = hw.idf_largest() if hasattr(hw, 'idf_largest') else -1
+            print('[mem] python live %d / heap %d KB, network free %d KB (largest block %d), lowest seen %d / %d KB, '
+                  'phones %d' % (used // 1024, (used + free) // 1024, k // 1024, lg // 1024,
+                                 self.min_mem // 1024 if self.min_mem < (1 << 29) else -1,
+                                 self.min_idf // 1024 if self.min_idf < (1 << 29) else -1, len(self.srv.clients)))
         if n == 30:
             h = getattr(hw, 'healthy', None)            # 30 s without crashing: forget earlier crashes
             if h:

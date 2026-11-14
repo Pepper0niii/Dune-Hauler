@@ -34,3 +34,11 @@ CONFIG_BTSTACK_AUDIO=n
 CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=5
 # The PS4 controller is Bluetooth Classic: no BLE scan duplicate cache needed.
 CONFIG_BTDM_BLE_SCAN_DUPL=n
+
+# --- v3.1: network memory peaks (board test: one phone + Bluetooth took the network down to 2-7 KB free) ---
+# TCP send / receive window per connection 2 x MSS instead of 4 x (pages are sent gzip-compressed since v3.1)
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=2880
+CONFIG_LWIP_TCP_WND_DEFAULT=2880
+# Wi-Fi buffers taken on demand: cap the worst case
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=16

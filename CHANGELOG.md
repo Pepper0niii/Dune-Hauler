@@ -2,6 +2,34 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.1.0 (2026-11-15) - Wi-Fi that stays up with Bluetooth on
+
+We reported: the Wi-Fi does not connect, and when it does it barely works, drops and comes back. Found on the
+real board with a second (USB) Wi-Fi card on the laptop and a phone-like load test (`backup`-style tools: page loads,
+a WebSocket sending 10 slider moves a second, pings) - three causes:
+
+1. **The Bluetooth search for new controllers ran all the time** (3.0 opened pairing by default). It shares the radio
+   with Wi-Fi: with it on, **2 of 47 pings and 1 of 5 page loads** got through; with it off, 86 of 87 and 8 of 8.
+   - Now: the search only runs in a **pairing window** - tap *Pair a new controller* on the controller page; it closes
+     after 60 s (15-300, setting) or as soon as a controller connects. A controller paired before still reconnects
+     any time with PS (that needs no search). The old always-on "pair" setting is ignored.
+2. **Memory: the Python heap grew into the Wi-Fi memory.** MicroPython grows its heap by taking the largest free
+   block - with Bluetooth on that was everything the network had left (measured down to 2-4 KB free; the hotspot then
+   stops passing packets until the heap shrinks again).
+   - Firmware: the heap may only grow while **24 KB stay free for Wi-Fi / Bluetooth** (patch in
+     `firmware/micropython-servo-tester.patch`), and it starts at 100 KB (what it grew to anyway) so it rarely needs to.
+   - Firmware: TCP windows 2 x MSS per connection (was 4 x), Wi-Fi dynamic buffers capped at 16.
+   - App: pages are sent **gzip-compressed** (89 KB -> 28 KB; `deploy.ps1` makes the `.gz`): a page load holds the
+     radio and memory a third of the time, and loads faster. One reused send buffer instead of 1 KB of garbage per chunk.
+   - App: when network memory is low the **live position stream pauses 3 s** (also with a single phone - before, the
+     guard only acted with 2 phones). Normal messages (E-STOP, toasts) still go out.
+3. **"Does not connect": a stale saved password.** A device that saved the hotspot with the old password keeps failing
+   ("PSK mismatch" in Windows). Fix on the device: forget the network, join again with the current password.
+
+Diagnostics: the serial `[mem]` line now comes every 10 s with Python live / heap size, network free and its largest
+block. Tests: `dev/test_web31.py` (compressed pages, buffer, stream pause) and the pairing-window checks in
+`dev/test_pad.py`; all 10 suites pass.
+
 ## 3.0.0 (2026-11-15) - PS4 controller
 
 Major version: the **PS4 DualShock 4** drives the joints over Bluetooth, next to the phone app. Guide: `docs/CONTROLLER.md`.

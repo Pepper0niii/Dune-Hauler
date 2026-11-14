@@ -115,6 +115,14 @@ class Hw:
         except Exception:
             return 1 << 20
 
+    def idf_largest(self):
+        # largest single free block of the ESP-IDF heap (Wi-Fi needs contiguous buffers; diagnostics only)
+        try:
+            import esp32
+            return max(x[2] for x in esp32.idf_heap_info(esp32.HEAP_DATA))
+        except Exception:
+            return -1
+
     def reboot(self):
         machine.reset()
 

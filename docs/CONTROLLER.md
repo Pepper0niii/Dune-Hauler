@@ -8,12 +8,16 @@ calibration are respected, and E-STOP works from the controller, the app and the
 
 ## Pairing
 
-1. Open the app, tap the controller icon at the top (or go to `http://192.168.4.1/pad`). "New controllers may pair"
-   must be **Yes** (it is, out of the box).
+1. Open the app, tap the controller icon at the top (or go to `http://192.168.4.1/pad`) and tap **Pair a new
+   controller**. A 60-second pairing window opens.
 2. On the controller hold **SHARE + PS** until the light bar flashes fast. After a few seconds it turns orange: paired.
-3. Next time just press **PS**.
-4. Set "New controllers may pair" to **No**: then only your controller can connect.
-   *Forget paired controllers* clears the list (pair again with SHARE + PS).
+   The window closes by itself as soon as it connects.
+3. Next time just press **PS** - no pairing window needed.
+4. *Forget paired controllers* clears the list (pair again with the button + SHARE + PS).
+
+Why a window (v3.1): searching for new controllers uses the same radio as the Wi-Fi. Measured on the board, with the
+search always on only 2 of 47 pings got through. Outside the window the board only listens for controllers it knows,
+which costs the Wi-Fi almost nothing.
 
 ## Buttons
 

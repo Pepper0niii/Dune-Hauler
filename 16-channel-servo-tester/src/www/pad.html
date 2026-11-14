@@ -33,8 +33,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 
 <div class="card"><h2>Pairing</h2>
 <div class="row"><label>Controller on</label><div class="seg"><button data-on="1">On</button><button data-on="0">Off</button></div></div>
-<div class="row"><label>New controllers may pair</label><div class="seg"><button data-pair="1">Yes</button><button data-pair="0">No</button></div></div>
-<p class="mu" style="margin:6px 0">First time: hold <b>SHARE + PS</b> until the light bar flashes fast. Next times: press <b>PS</b>. Set "may pair" to No once yours is paired, so no other controller can join.</p>
+<button id="pair" class="on" style="width:100%;margin:6px 0">Pair a new controller</button>
+<p class="mu" style="margin:6px 0">Tap it, then hold <b>SHARE + PS</b> on the controller until the light bar flashes fast. A controller paired before just needs <b>PS</b> - no button here. While the pairing window is open (up to <span id="pwin">60</span> s) the Wi-Fi is slow: Bluetooth is searching on the same radio. It closes by itself as soon as a controller connects.</p>
 <button id="forget" class="warn" style="width:100%">Forget paired controllers&hellip;</button>
 </div>
 
@@ -76,7 +76,7 @@ function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://'
  ws.onopen=()=>{tx({t:'hello'});tx({t:'pad_q'});render()};ws.onclose=()=>{S.ws=null;render();setTimeout(connect,1500)};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
   if(m.t==='cpart'){m.c.forEach((c,k)=>S.c[m.o+k]=c);opts()}else if(m.t==='ch'){S.c[m.i]=m.c;opts()}
-  else if(m.t==='pad'){S.pad=Object.assign(S.pad||{},m);if(m.p)S.pad.p=m.p}else if(m.t==='toast')toast(m.m,m.k);render()}}
+  else if(m.t==='pad'){S.pad=Object.assign(S.pad||{},m);if(m.p)S.pad.p=m.p;if('pair' in m)PEND=m.pair?Date.now()+m.pair*1000:0}else if(m.t==='toast')toast(m.m,m.k);render()}}
 function opts(){['ls','tr','rs'].forEach(k=>{const s=$('#'+k),v=s.value;
  s.innerHTML='<option value="-1">- none -</option>'+S.c.map((c,i)=>c?`<option value="${i}">CH${i+1}${c.n?' - '+c.n.replace(/[<&]/g,''):''}</option>`:'').join('');
  if(S.pad&&S.pad.p)s.value=S.pad.p[k];else s.value=v})}
@@ -87,13 +87,14 @@ function render(){const p=S.pad,q=p&&p.p;
  $('#sts').textContent=!p?'':p.con?(p.name||'DualShock 4')+(p.bat?' - battery '+Math.round(p.bat/2.55)+'%':''):'Press PS on a paired controller, or pair a new one (below).';
  if(!q)return;
  $$('[data-on]').forEach(b=>b.classList.toggle('on',(b.dataset.on==='1')===q.on));
- $$('[data-pair]').forEach(b=>b.classList.toggle('on',(b.dataset.pair==='1')===q.pair));
+ $('#pwin').textContent=q.pwin;const left=PEND?Math.max(0,Math.ceil((PEND-Date.now())/1000)):0;
+ $('#pair').textContent=left?'Pairing... hold SHARE + PS now ('+left+' s) - tap to stop':'Pair a new controller';$('#pair').classList.toggle('warn',!!left);$('#pair').classList.toggle('on',!left);
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===q.mode));
  $$('[data-lvl]').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===q.lvl));
  ['dz','st'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k]});
  ['ls','tr','rs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k];$('#'+k+'i').checked=q[k+'i']})}
 $$('[data-on]').forEach(b=>b.onclick=()=>cfg({on:b.dataset.on==='1'}));
-$$('[data-pair]').forEach(b=>b.onclick=()=>cfg({pair:b.dataset.pair==='1'}));
+let PEND=0;$('#pair').onclick=()=>tx({t:'pad_pair',on:!PEND});setInterval(()=>{if(PEND){if(Date.now()>PEND)PEND=0;render()}},1000);
 $$('[data-mode]').forEach(b=>b.onclick=()=>cfg({mode:b.dataset.mode}));
 $$('[data-lvl]').forEach(b=>b.onclick=()=>cfg({lvl:+b.dataset.lvl}));
 ['dz','st'].forEach(k=>$('#'+k).onchange=e=>{const v=e.target.value.trim();if(/^\d+$/.test(v))cfg({[k]:+v});else{toast('Whole numbers only','err');render()}});

@@ -90,6 +90,7 @@ async def main():
             await pg.click('nav [data-tab="%s"]' % tab)
             await pg.wait_for_timeout(500)
             await shot(pg, name)
+        await pg.close()                          # v3: with Bluetooth the board takes 2 phones at a time
         # Clamp v19 add-on: before the profile is loaded, then loaded with both joints on
         pc = await phone.new_page()
         pc.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
@@ -113,6 +114,7 @@ async def main():
         await pd.goto('http://127.0.0.1:%d/a/clamp' % PORT_CLAMP)
         await pd.wait_for_timeout(1500)
         await shot(pd, 'clamp-desktop.png')
+        await pd.close()
         # guided calibration: started at neutral, nudged up; then with the factory limits unlocked
         a2.eng.set_value(1, 1500, False)
         await asyncio.sleep(0.3)
@@ -132,7 +134,7 @@ async def main():
         await pk.click('#bCancel')
         # v3: the PS4 controller page with a (simulated) controller connected
         import ds4
-        for old in (pc, pd, pk):                  # the board allows 3 phones at a time
+        for old in (pc, pk):                      # the board allows 2 phones at a time with Bluetooth
             await old.close()
         await asyncio.sleep(0.5)
         ds4.connect()

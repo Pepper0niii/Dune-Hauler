@@ -1,0 +1,1 @@
+{"freq": 50.0, "osc": 1.0, "addr": 64, "sda": 21, "scl": 22, "i2cf": 400000, "oe": -1, "outdrv": false, "invrt": true, "outne": 0, "allcall": true, "och": false, "boot": "off", "bootp": "", "fs": 0, "master": true, "pw": "servotester", "pwok": false, "wch": 6, "hide": false, "theme": "dark", "acc": 175, "units": "us", "act": "", "led": true, "ledp": 2, "btn": 0, "idle": 0}

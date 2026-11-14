@@ -1,0 +1,25 @@
+diff --git a/ports/esp32/gccollect.c b/ports/esp32/gccollect.c
+index e6c17fd..6490e1f 100644
+--- a/ports/esp32/gccollect.c
++++ b/ports/esp32/gccollect.c
+@@ -82,7 +82,20 @@ void gc_collect(void) {
+ // The largest new region that is available to become Python heap is the largest
+ // free block in the ESP-IDF system heap.
+ size_t gc_get_max_new_split(void) {
++    #ifdef MICROPY_GC_NET_RESERVE
++    // Servo Tester v3.1: the Python heap may only grow while MICROPY_GC_NET_RESERVE bytes stay free for Wi-Fi,
++    // lwIP and Bluetooth. Without this a single heap growth took the largest free block - often everything the
++    // network had left - and the hotspot stopped passing packets until the heap shrank again.
++    size_t total = heap_caps_get_free_size(MALLOC_CAP_DEFAULT);
++    size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT);
++    if (total <= MICROPY_GC_NET_RESERVE) {
++        return 0;
++    }
++    size_t room = total - MICROPY_GC_NET_RESERVE;
++    return largest < room ? largest : room;
++    #else
+     return heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT);
++    #endif
+ }
+ 
+ #endif

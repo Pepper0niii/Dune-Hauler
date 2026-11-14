@@ -23,7 +23,11 @@ Build (Linux, ESP-IDF v5.5.2, MicroPython v1.29.0 checkout):
          --flash_mode dio --flash_size 4MB 0x1000 build-PAD/bootloader/bootloader.bin \
          0x8000 build-PAD/partition_table/partition-table.bin 0x10000 build-PAD/micropython.bin
 
-The patch also guards one `idf_build_set_property` call in BTstack's `BTstack_project.cmake` (MicroPython's build
+v3.1 also patches MicroPython itself (`micropython-servo-tester.patch`, `git apply` in the MicroPython checkout):
+`ports/esp32/gccollect.c` lets the Python heap grow only while `MICROPY_GC_NET_RESERVE` (24 KB, set in the board's
+`mpconfigboard.h`) stays free for Wi-Fi and Bluetooth. Without it one heap growth could take all the network memory.
+
+The BTstack patch also guards one `idf_build_set_property` call in BTstack's `BTstack_project.cmake` (MicroPython's build
 reads component files before that command exists).
 
 # Project firmware: ESP32_SERVO_TESTER (MicroPython 1.29.0 + ROMFS)

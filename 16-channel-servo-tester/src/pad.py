@@ -11,7 +11,11 @@
 #   Share held 1 s   joints ON (+ OUTPUT on) / joints OFF     PS        E-STOP (all outputs off)
 # Speed mode: stick = speed, let go = stays.  Position mode: stick = position around neutral, let go = back to neutral.
 # Safety: controller lost (Bluetooth gone, or no new report for 1 s) = E-STOP, as for a phone E-STOP.
-from util import sleep_ms, ticks_ms, ticks_diff
+# v3.1 PAIRING WINDOW: searching for new controllers (Bluetooth inquiry) takes the radio away from Wi-Fi - measured on
+# the board: with the search always on, 2 of 47 pings and 1 of 5 page loads got through. So the search only runs in a
+# window opened from the app (default 60 s), and stops early as soon as a controller connects. A controller paired
+# before reconnects at any time without it (press PS): that only needs the cheap "connectable" mode.
+from util import sleep_ms, ticks_ms, ticks_diff, ticks_add
 import limits
 try:
     import ds4
@@ -29,9 +33,9 @@ M_PS, M_SHARE, M_OPTIONS = 1, 2, 4
 
 PHONES_WITH_BT = 2             # Bluetooth takes ~30 KB of the network memory: 2 phones + the controller, not 3
 
-PAD_DEFAULT = {'on': True, 'pair': True, 'mode': 'spd', 'lvl': 1, 'dz': 10, 'st': 5,
+PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 1, 'dz': 10, 'st': 5,
                'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False}
-PAD_SCHEMA = {'on': ('b',), 'pair': ('b',), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 2), 'dz': ('i', 0, 50),
+PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 2), 'dz': ('i', 0, 50),
               'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
               'rs': ('i', -1, 15), 'rsi': ('b',)}
 COLORS = {'off': (255, 60, 0), 'spd': (0, 140, 0), 'pos': (0, 40, 200), 'cal': (130, 0, 130), 'stop': (200, 0, 0)}
@@ -67,14 +71,14 @@ class PadMixin:
         self.pad.update(pad_clean(self.store.load('pad', {})))
         self.store.register('pad', lambda: self.pad)
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
-        self.pk = {'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
+        self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
                    'stopped': False, 'held': {}, 'lim': {}}
 
     # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
     async def pad_loop(self):
         if ds4 is None:
             return
-        ds4.pairing(self.pad['pair'])
+        ds4.pairing(False)                                 # no search for new controllers unless the app asks
         ds4.start()
         self.srv.max_cl = min(self.srv.max_cl, PHONES_WITH_BT)
         t = ticks_ms()
@@ -90,6 +94,9 @@ class PadMixin:
 
     def pad_step(self, r, now, dt):
         k, st = self.pk, self.pst
+        k['now'] = now
+        if k['pend'] is not None and ticks_diff(now, k['pend']) >= 0:
+            self.pad_pair(False, 'pairing window closed (time up)')
         if r is None or not self.pad['on']:               # no controller (or switched off in the app)
             if st['con']:
                 self.pad_lost('controller disconnected' if r is None else 'controller switched off in the app')
@@ -102,6 +109,8 @@ class PadMixin:
             k['b'], k['d'], k['m'] = r[1], r[2], r[3]      # buttons already down when connecting do nothing
             k['col'], k['held'] = None, {}
             st['name'] = ds4.info()[3] if ds4 else ''
+            if k['pend'] is not None:
+                self.pad_pair(False, 'pairing window closed: a controller connected')
             self.log('PS4 controller connected%s' % (' (%s)' % st['name'] if st['name'] else ''))
             self.toast(None, 'PS4 controller connected')
             self.pad_rumble(150, 90)
@@ -262,13 +271,26 @@ class PadMixin:
         if ds4 and self.pst['con']:
             ds4.rumble(ms, strength)
 
+    def pad_pair(self, on, why=''):
+        # open / close the window in which a NEW controller may pair (see the top of this file)
+        k = self.pk
+        if on:
+            k['pend'] = ticks_add(k.get('now') or ticks_ms(), self.pad['pwin'] * 1000)
+            self.log('PS4 pairing window open for %d s' % self.pad['pwin'])
+        else:
+            if k['pend'] is None:
+                return
+            k['pend'] = None
+            self.log('PS4 ' + (why or 'pairing window closed'))
+        if ds4:
+            ds4.pairing(on)
+        self.bc(self.pad_msg())
+
     def pad_set(self, d):
         d = pad_clean(d)
         if not d:
             return
         self.pad.update(d)
-        if 'pair' in d and ds4:
-            ds4.pairing(self.pad['pair'])
         self.pk['held'] = {}
         self.save_now('pad')
         self.bc(self.pad_msg())
@@ -276,6 +298,8 @@ class PadMixin:
     def pad_msg(self):
         m = dict(self.pst)
         m['p'] = self.pad
+        k = self.pk                                        # seconds left in the pairing window (0 = closed)
+        m['pair'] = 0 if k['pend'] is None else max(1, ticks_diff(k['pend'], k.get('now') or ticks_ms()) // 1000)
         return m
 
     # ---------- phone messages ----------
@@ -286,6 +310,9 @@ class PadMixin:
         d = m.get('d')
         if isinstance(d, dict):
             self.pad_set(d)
+
+    def m_pad_pair(self, cl, m):
+        self.pad_pair(m.get('on') is True)
 
     def m_pad_forget(self, cl, m):
         if ds4:

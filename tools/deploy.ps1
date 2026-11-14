@@ -1,4 +1,4 @@
-# Copies a project's src\ folder onto the ESP32 (code, web page and add-ons), then restarts it.
+﻿# Copies a project's src\ folder onto the ESP32 (code, web page and add-ons), then restarts it.
 # Run it again any time you change something. Your saved settings/profiles on the board are kept.
 #   tools\deploy.ps1                 auto-detects the port
 #   tools\deploy.ps1 -Port COM5
@@ -75,6 +75,8 @@ foreach ($m in $mods) {
     if (-not (Invoke-Mp fs cp (Join-Path $build ($m.BaseName + '.mpy')) (':' + $m.BaseName + '.mpy'))) { $failed++ }
   }
 }
+# v3.1: every page also as .gz (the board sends it compressed: a quarter of the radio time and network memory)
+& $py -c "import gzip,glob,os,sys;[open(f+'.gz','wb').write(gzip.compress(open(f,'rb').read(),9,mtime=0)) for f in glob.glob(os.path.join(sys.argv[1],'www','**','*.html'),recursive=True)]" $src
 Get-ChildItem $src -Recurse -File | Where-Object { $_.Extension -ne '.py' -and $_.Extension -ne '.pyc' -and $_.FullName -notmatch '__pycache__' } | ForEach-Object {
   $rel = $_.FullName.Substring($src.Length + 1).Replace('\', '/')
   Write-Host "  $rel"

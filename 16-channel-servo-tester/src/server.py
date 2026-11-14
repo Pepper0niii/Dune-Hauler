@@ -127,12 +127,18 @@ class Server:
         self.port = port
         self.clients = []
         self.max_cl = MAX_CLIENTS       # v3: 2 while Bluetooth (PS4 controller) is running - it needs the RAM
+        self.fbuf = bytearray(1024)
+        self.calm = None                # v3.1: until this time no live stream (network memory low, guard.py)
         self.srv = None
 
     async def start(self):
         self.srv = await asyncio.start_server(self.handle, '0.0.0.0', self.port)
 
     def broadcast(self, obj, live=False, skip=None):
+        if live and self.calm is not None:
+            if ticks_diff(self.calm, ticks_ms()) > 0:
+                return
+            self.calm = None
         m = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
         for c in self.clients:
             if c is skip or not c.alive:
@@ -200,10 +206,11 @@ class Server:
         if '?' in path:
             path, q = path.split('?', 1)
         pg = self.app.page_for(path) if method == 'GET' else None     # v2 pages: /cal, first-setup lock (sec.py)
+        gz = 'gzip' in hdr.get('accept-encoding', '')
         if pg:
-            await self.file(w, self.app.www + '/' + pg, 'text/html; charset=utf-8')
+            await self.file(w, self.app.www + '/' + pg, 'text/html; charset=utf-8', gz)
         elif path in ('/', '/index.html') and method == 'GET':
-            await self.file(w, self.app.www + '/index.html', 'text/html; charset=utf-8')
+            await self.file(w, self.app.www + '/index.html', 'text/html; charset=utf-8', gz)
         elif path.startswith('/api/') and path != '/api/ping' and self.app.locked():
             await self.reply(w, '403 Forbidden', 'text/plain', 'Set a new Wi-Fi password first (open http://192.168.4.1/)')
         elif path == '/api/export' and method == 'GET':
@@ -220,7 +227,7 @@ class Server:
             aid = self.app.safe_id(path[3:].strip('/'))
             a = self.app.addons.get(aid)
             if a and a['page']:
-                await self.file(w, self.app.addon_dir(aid) + '/page.html', 'text/html; charset=utf-8')
+                await self.file(w, self.app.addon_dir(aid) + '/page.html', 'text/html; charset=utf-8', gz)
             else:
                 await self.reply(w, '404 Not Found', 'text/plain', 'add-on not installed (deleted?)')
         elif path in CAPTIVE or hdr.get('host', '').split(':')[0] not in ('192.168.4.1', 'localhost', '127.0.0.1', ''):
@@ -228,21 +235,31 @@ class Server:
         else:
             await self.reply(w, '404 Not Found', 'text/plain', 'not found')
 
-    async def file(self, w, path, ctype):
+    async def file(self, w, path, ctype, gz=False):
+        # v3.1: pages are stored gzip-compressed too (deploy.ps1 makes <page>.gz): the 89 KB app goes over the air as
+        # ~20 KB, so a page load holds the radio and the network memory for a quarter of the time.
+        enc = ''
         try:
+            if gz:
+                try:
+                    os.stat(path + '.gz')
+                    path, enc = path + '.gz', 'Content-Encoding: gzip\r\n'
+                except OSError:
+                    pass
             size = os.stat(path)[6]
             f = open(path, 'rb')
         except OSError:
             await self.reply(w, '404 Not Found', 'text/plain', 'missing ' + path)
             return
-        w.write(('HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-cache\r\n'
-                 'Connection: close\r\n\r\n' % (ctype, size)).encode())
+        w.write(('HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-cache\r\n%s'
+                 'Connection: close\r\n\r\n' % (ctype, size, enc)).encode())
+        buf = self.fbuf                                    # one buffer for every page load (no 1 KB garbage per chunk)
         try:
             while True:
-                b = f.read(1024)
-                if not b:
+                n = f.readinto(buf)
+                if not n:
                     break
-                w.write(b)
+                w.write(buf if n == len(buf) else buf[:n])
                 await w.drain()
             if MP:
                 print('[http] sent', path)
