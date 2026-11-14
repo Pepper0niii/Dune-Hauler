@@ -25,7 +25,12 @@ Major version: the **PS4 DualShock 4** drives the joints over Bluetooth, next to
   are rejected, never clamped. Saved in `pad.json`.
 - **Project Clamp v19 profile = the real calibration** downloaded from the board on 2026-11-15: lift factory
   1300..1920, min 1305, neutral 1500, max 1915; grip factory 997..1877, min 1002, neutral 1500, max 1872; both reversed.
-- Tests: `dev/test_pad.py` (68 checks with a fake controller, `dev/ds4.py`) - all 9 suites pass.
+- Tests: `dev/test_pad.py` (69 checks with a fake controller, `dev/ds4.py`) - all 9 suites pass.
+- **On the real board (2026-11-15):** v3.0.0 boots, Bluepad32 v5.0.0 + BTstack start, `board_check` RESULT OK, the
+  calibrated profile is kept and loads at power-on. Memory with Bluetooth running, hotspot up, idle: first image
+  17 KB network memory free -> after Wi-Fi static RX buffers 10 -> 5: **30 KB network / 49 KB Python free**.
+  Hence 2 phones max while Bluetooth runs. Not yet tested: a real DualShock 4 (pairing, latency), phone + controller
+  together on the hardware.
 
 ## 2.0.1 (2026-11-13) - calibration really saves, Reverse in calibration, finer Clamp buttons
 
