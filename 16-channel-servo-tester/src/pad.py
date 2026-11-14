@@ -1,0 +1,294 @@
+# v3: PS4 controller (PadMixin). The whole path from the controller to a servo:
+#   ds4.read()  ->  pad_step(): sticks / buttons -> eng.set_value()  ->  engine -> PCA9685
+# ds4 is the C module in the v3 firmware (Bluepad32, Bluetooth Classic). It keeps only the LATEST report, so a slow
+# loop never acts on old stick positions. Every limit, Reverse and calibration rule still applies: set_value() clips
+# to min..max like a phone tap, and while a calibration runs the controller can only do E-STOP.
+#
+# Buttons (PS4 names; Bluepad32 reports them with Xbox names: Cross = A, Circle = B, Square = X, Triangle = Y):
+#   Left stick up/down   joint 'ls' (default CH2 lift)        L2 / R2   joint 'tr' (default CH3 grip): L2 -, R2 +
+#   Right stick up/down  joint 'rs' (default none)            D-pad     one step: up/down = 'ls', right/left = 'tr'
+#   Cross   HOME (mapped joints)      Options  Speed <-> Position mode      L1 / R1  slower / faster
+#   Share held 1 s   joints ON (+ OUTPUT on) / joints OFF     PS        E-STOP (all outputs off)
+# Speed mode: stick = speed, let go = stays.  Position mode: stick = position around neutral, let go = back to neutral.
+# Safety: controller lost (Bluetooth gone, or no new report for 1 s) = E-STOP, as for a phone E-STOP.
+from util import sleep_ms, ticks_ms, ticks_diff
+import limits
+try:
+    import ds4
+except ImportError:            # v2 firmware or the PC simulator without the fake module: no controller feature
+    ds4 = None
+
+STALE_MS = 1000                # no new report for this long = link lost
+SHARE_HOLD_MS = 1000
+REPEAT_MS = 150                # D-pad auto-repeat while held
+SECS = (4.0, 2.0, 1.0)         # full range travel time per speed level: slow / normal / fast
+# button bits (Bluepad32 uni_gamepad.h)
+B_CROSS, B_L1, B_R1 = 0x01, 0x10, 0x20
+D_UP, D_DOWN, D_RIGHT, D_LEFT = 1, 2, 4, 8
+M_PS, M_SHARE, M_OPTIONS = 1, 2, 4
+
+PHONES_WITH_BT = 2             # Bluetooth takes ~30 KB of the network memory: 2 phones + the controller, not 3
+
+PAD_DEFAULT = {'on': True, 'pair': True, 'mode': 'spd', 'lvl': 1, 'dz': 10, 'st': 5,
+               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False}
+PAD_SCHEMA = {'on': ('b',), 'pair': ('b',), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 2), 'dz': ('i', 0, 50),
+              'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
+              'rs': ('i', -1, 15), 'rsi': ('b',)}
+COLORS = {'off': (255, 60, 0), 'spd': (0, 140, 0), 'pos': (0, 40, 200), 'cal': (130, 0, 130), 'stop': (200, 0, 0)}
+
+
+def pad_clean(d):
+    # strict, like the limits: a value that is not exactly right is REJECTED (never clamped - channel 40 must not
+    # quietly become CH16)
+    out = {}
+    for k, v in d.items():
+        sc = PAD_SCHEMA.get(k)
+        if not sc:
+            continue
+        if sc[0] == 'b':
+            if v is True or v is False:
+                out[k] = v
+        elif sc[0] == 'e':
+            if v in sc[1]:
+                out[k] = v
+        else:
+            n = limits.to_int(v)
+            if n is not None and sc[1] <= n <= sc[2]:
+                out[k] = n
+    return out
+
+
+class PadMixin:
+    pad = None                 # pad settings (pad.json)
+    pst = None                 # live controller state for the phones
+
+    def pad_init(self):
+        self.pad = dict(PAD_DEFAULT)
+        self.pad.update(pad_clean(self.store.load('pad', {})))
+        self.store.register('pad', lambda: self.pad)
+        self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
+        self.pk = {'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
+                   'stopped': False, 'held': {}, 'lim': {}}
+
+    # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
+    async def pad_loop(self):
+        if ds4 is None:
+            return
+        ds4.pairing(self.pad['pair'])
+        ds4.start()
+        self.srv.max_cl = min(self.srv.max_cl, PHONES_WITH_BT)
+        t = ticks_ms()
+        while True:
+            await sleep_ms(20 if self.pst['con'] else 200)
+            now = ticks_ms()
+            dt = min(ticks_diff(now, t), 100) / 1000.0
+            t = now
+            try:
+                self.pad_step(ds4.read(), now, dt)
+            except Exception as e:
+                print('pad:', repr(e))
+
+    def pad_step(self, r, now, dt):
+        k, st = self.pk, self.pst
+        if r is None or not self.pad['on']:               # no controller (or switched off in the app)
+            if st['con']:
+                self.pad_lost('controller disconnected' if r is None else 'controller switched off in the app')
+                st['con'] = False
+                self.bc(st)
+            return
+        seq = r[0]
+        if not st['con']:                                  # (re)connected: outputs are NOT switched on by this
+            st['con'], k['lost'], k['seq'], k['tseq'] = True, False, seq, now
+            k['b'], k['d'], k['m'] = r[1], r[2], r[3]      # buttons already down when connecting do nothing
+            k['col'], k['held'] = None, {}
+            st['name'] = ds4.info()[3] if ds4 else ''
+            self.log('PS4 controller connected%s' % (' (%s)' % st['name'] if st['name'] else ''))
+            self.toast(None, 'PS4 controller connected')
+            self.pad_rumble(150, 90)
+            self.bc(st)
+            return
+        if seq != k['seq']:
+            k['seq'], k['tseq'] = seq, now
+            self.last_client = now                         # a live controller counts as a phone for the failsafe
+            if k['lost']:                                  # signal back after a gap: outputs stay OFF (Share 1 s)
+                k['lost'] = False
+                k['b'], k['d'], k['m'] = r[1], r[2], r[3]
+                self.log('PS4 controller signal back')
+                self.bc(st)
+                return
+        elif ticks_diff(now, k['tseq']) > STALE_MS:
+            if not k['lost']:
+                self.pad_lost('no signal from the controller for 1 s')
+            return
+        if k['lost']:
+            return
+        b, d, m = r[1], r[2], r[3]
+        pb, pdd, pm = k['b'], k['d'], k['m']
+        k['b'], k['d'], k['m'] = b, d, m
+        if r[10] and r[10] != st['bat'] and abs(r[10] - st['bat']) > 8:
+            st['bat'] = r[10]
+            self.bc(st)
+        if m & M_PS and not pm & M_PS:                     # E-STOP works always, also during a calibration
+            k['stopped'] = True
+            self.do_estop('PS4 controller')
+            self.pad_rumble(400, 255)
+            self.pad_color()
+            return
+        if self.cal:                                       # calibration owns the joint: the controller only watches
+            self.pad_color()
+            return
+        p = self.pad
+        if m & M_SHARE:
+            if not pm & M_SHARE:
+                k['tsh'] = now
+            elif k['tsh'] and ticks_diff(now, k['tsh']) >= SHARE_HOLD_MS:
+                k['tsh'] = 0
+                self.pad_arm()
+        else:
+            k['tsh'] = 0
+        if m & M_OPTIONS and not pm & M_OPTIONS:
+            self.pad_set({'mode': 'pos' if p['mode'] == 'spd' else 'spd'})
+            self.pad_rumble(60, 90)
+        if b & B_L1 and not pb & B_L1 and p['lvl'] > 0:
+            self.pad_set({'lvl': p['lvl'] - 1})
+            self.pad_rumble(50, 70)
+        if b & B_R1 and not pb & B_R1 and p['lvl'] < 2:
+            self.pad_set({'lvl': p['lvl'] + 1})
+            self.pad_rumble(50, 70)
+        moved = False
+        if b & B_CROSS and not pb & B_CROSS:
+            ids = [i for i in (p['ls'], p['tr'], p['rs']) if self.pad_ok(i)]
+            if ids:
+                self.eng.center(ids)
+                k['held'] = {}
+                moved = True
+        if d and (d != pdd or ticks_diff(now, k['trep']) >= k['rep']):     # D-pad: one step, repeats while held
+            k['trep'], k['rep'] = now, (400 if d != pdd else REPEAT_MS)       # first repeat a bit later
+            for bit, key, sgn in ((D_UP, 'ls', 1), (D_DOWN, 'ls', -1), (D_RIGHT, 'tr', 1), (D_LEFT, 'tr', -1)):
+                i = p[key]
+                if d & bit and self.pad_ok(i):
+                    moved |= self.pad_move(i, self.ch[i]['v'] + sgn * p['st'])
+        dz = p['dz'] / 100.0
+        for key, raw in (('ls', -r[5] / 512.0), ('rs', -r[7] / 512.0), ('tr', (r[9] - r[8]) / 1023.0)):
+            i = p[key]
+            if i < 0:
+                continue
+            v = -raw if p[key + 'i'] else raw
+            v = 0.0 if abs(v) < dz else (v - dz if v > 0 else v + dz) / (1.0 - dz)    # dead zone, then 0..1 again
+            if self.pad_ok(i):
+                moved |= self.pad_axis(i, max(-1.0, min(1.0, v)), dt)
+        if moved:
+            self.last_act = now
+            self.hub.emit('val')
+        self.pad_color()
+
+    def pad_ok(self, i):
+        return 0 <= i < len(self.ch) and self.ch[i]['en'] and self.eng.master and self.ch[i]['m'] != 'dig'
+
+    def pad_axis(self, i, v, dt):
+        c, held = self.ch[i], self.pk['held']
+        rate = (c['mx'] - c['mn']) / SECS[self.pad['lvl']] * dt          # us this step at full deflection
+        if self.pad['mode'] == 'spd':
+            return v != 0.0 and self.pad_move(i, c['v'] + v * rate)
+        if v != 0.0:                                       # position: stick = place between neutral and an end
+            held[i] = True
+            tgt = c['c'] + v * ((c['mx'] - c['c']) if v > 0 else (c['c'] - c['mn']))
+        elif held.get(i):                                  # let go: glide back to neutral, then let the joint be
+            tgt = c['c']
+        else:
+            return False
+        cur = c['v']
+        nv = tgt if abs(tgt - cur) <= rate * 2 else cur + (rate * 2 if tgt > cur else -rate * 2)
+        if nv == c['c'] and v == 0.0:
+            held.pop(i, None)
+        return nv != cur and self.pad_move(i, nv)
+
+    def pad_move(self, i, v):
+        c, lim = self.ch[i], self.pk['lim']
+        at = 'mx' if v >= c['mx'] else 'mn' if v <= c['mn'] else ''
+        if at and lim.get(i) != at:                         # short buzz when a joint reaches a limit
+            self.pad_rumble(60, 140)
+        lim[i] = at
+        old = c['v']
+        self.eng.set_value(i, v)
+        return c['v'] != old
+
+    def pad_arm(self):
+        p, ids = self.pad, [i for i in (self.pad['ls'], self.pad['tr'], self.pad['rs']) if 0 <= i < len(self.ch)]
+        if not ids:
+            return
+        if self.eng.master and all(self.ch[i]['en'] for i in ids):
+            self.eng.set_en(ids, False)
+            self.log('PS4 controller: joints OFF')
+            self.pad_rumble(120, 100)
+        else:
+            if not self.eng.master:
+                self.eng.set_master(True)
+                self.hub.emit('master')
+            self.eng.set_en(ids, True)
+            self.pk['stopped'] = False
+            self.log('PS4 controller: joints ON')
+            self.pad_rumble(250, 160)
+        self.hub.emit('ens')
+
+    def pad_lost(self, why):
+        k, st = self.pk, self.pst
+        k['lost'], k['held'] = True, {}
+        if not ds4 or ds4.read() is None:
+            st['con'] = False
+        if any(c['en'] for c in self.ch):                  # our rule: lost controller = all outputs off
+            self.do_estop(why)
+        else:
+            self.log(why)
+        self.toast(None, 'PS4 controller lost: %s' % why, 'warn')
+        self.bc(st)
+
+    def pad_color(self):
+        k = self.pk
+        if k['stopped']:
+            want = 'stop'
+        elif self.cal:
+            want = 'cal'
+        elif not (self.eng.master and any(self.ch[i]['en'] for i in (self.pad['ls'], self.pad['tr'], self.pad['rs'])
+                                          if 0 <= i < len(self.ch))):
+            want = 'off'
+        else:
+            want = self.pad['mode']
+        if want != k['col'] and ds4:
+            k['col'] = want
+            ds4.color(*COLORS[want])
+
+    def pad_rumble(self, ms, strength):
+        if ds4 and self.pst['con']:
+            ds4.rumble(ms, strength)
+
+    def pad_set(self, d):
+        d = pad_clean(d)
+        if not d:
+            return
+        self.pad.update(d)
+        if 'pair' in d and ds4:
+            ds4.pairing(self.pad['pair'])
+        self.pk['held'] = {}
+        self.save_now('pad')
+        self.bc(self.pad_msg())
+
+    def pad_msg(self):
+        m = dict(self.pst)
+        m['p'] = self.pad
+        return m
+
+    # ---------- phone messages ----------
+    def m_pad_q(self, cl, m):
+        cl.send(self.pad_msg())
+
+    def m_pad_cfg(self, cl, m):
+        d = m.get('d')
+        if isinstance(d, dict):
+            self.pad_set(d)
+
+    def m_pad_forget(self, cl, m):
+        if ds4:
+            ds4.forget()
+            self.log('PS4 controller: all paired controllers forgotten')
+            self.toast(None, 'Paired controllers forgotten. Pair again: hold SHARE + PS until the light flashes.')

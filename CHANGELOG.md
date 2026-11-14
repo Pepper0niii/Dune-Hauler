@@ -2,6 +2,31 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.0.0 (2026-11-15) - PS4 controller
+
+Major version: the **PS4 DualShock 4** drives the joints over Bluetooth, next to the phone app. Guide: `docs/CONTROLLER.md`.
+
+- **New firmware** `firmware/ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin`: MicroPython only speaks Bluetooth Low
+  Energy and a DualShock 4 is Bluetooth Classic, so Bluepad32 is built in as a small C module `ds4`. Same flash layout
+  as v2 (settings and profiles survive the upgrade); `tools\flash.ps1` uses it by default (`-NoPad` = v2 firmware).
+  BTstack's incoming buffer cut from 20 KB to 2 KB (a gamepad needs no audio buffers). Build: `firmware/BUILD.md`.
+- **Short path from controller to servo**: Bluetooth task -> latest report -> `pad.py` (one step function, 50 times a
+  second) -> `eng.set_value()`. The same limits, Reverse and calibration rules as a phone tap.
+- **Buttons**: left stick = lift, L2 / R2 = grip, D-pad = one step, Cross = HOME, OPTIONS = speed / position mode,
+  L1 / R1 = slower / faster, SHARE held 1 s = joints on / off, PS = E-STOP. Light bar shows the state, a buzz marks a
+  limit.
+- **Both stick modes with a toggle** (our choice): speed (let go = stays) and position (let go = back to neutral;
+  it then lets go of the joint, so phone commands are not pulled back).
+- **Controller lost = all outputs off** (our choice): Bluetooth gone or no report for 1 s = E-STOP; nothing moves
+  again until SHARE is held. Connecting never switches anything on; buttons held while connecting are ignored.
+- **Calibration**: the controller is locked out (purple light) except E-STOP.
+- **Controller page** `/pad` (icon in the header, link on the Clamp page): status, battery, pairing on/off, forget,
+  mode, speed, dead zone, D-pad step, which joint each stick drives (+ invert). Strict validation: out-of-range values
+  are rejected, never clamped. Saved in `pad.json`.
+- **Project Clamp v19 profile = the real calibration** downloaded from the board on 2026-11-15: lift factory
+  1300..1920, min 1305, neutral 1500, max 1915; grip factory 997..1877, min 1002, neutral 1500, max 1872; both reversed.
+- Tests: `dev/test_pad.py` (68 checks with a fake controller, `dev/ds4.py`) - all 9 suites pass.
+
 ## 2.0.1 (2026-11-13) - calibration really saves, Reverse in calibration, finer Clamp buttons
 
 - **Fix: calibration looked like it did not save.** It did save the joint's limits, but the board was set to load the

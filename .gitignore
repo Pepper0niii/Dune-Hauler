@@ -16,3 +16,4 @@ dev/*.out
 **/dev/testdata*/
 **/dev/testwww*/
 **/dev/data/
+!firmware/ESP32_SERVO_TESTER_PAD-*.bin

@@ -11,13 +11,14 @@ from led import LedMixin
 from chmsg import ChannelMixin
 from calib import CalibMixin
 from sec import SecMixin
+from pad import PadMixin
 import limits
 from store import Store
 from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '2.0.1'
+VERSION = '3.0.0'
 IP = '192.168.4.1'
 GC_EVERY = 12 * 1024   # bytes allocated between garbage collections (see main())
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
@@ -29,7 +30,7 @@ def nm(x):
     return str(x).strip()[:24]
 
 
-class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin):
+class App(ChannelMixin, CalibMixin, SecMixin, PadMixin, ProfileMixin, GuardMixin, LedMixin):
     def __init__(self, hw, root, www, port=80, captive=True, safe=False, crash=''):
         self.hw = hw
         self.www = www
@@ -58,6 +59,7 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
                      ('scenes', lambda: self.scenes), ('seqs', lambda: self.seqs), ('presets', lambda: self.presets),
                      ('seeded', lambda: self.seeded)):
             self.store.register(n, f)
+        self.pad_init()                   # v3: PS4 controller settings (pad.json) and live state
         for n in self.store.restored:     # rewrite a damaged main file from the restored copy straight away
             self.store.mark(n)
         self.store.flush()
@@ -327,6 +329,7 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
         later(lambda: self.full(True))
         later(self.lists)
         later(self.prof_status)
+        later(self.pad_msg)
         return later
 
     async def hello(self, cl):
@@ -509,7 +512,7 @@ class App(ChannelMixin, CalibMixin, SecMixin, ProfileMixin, GuardMixin, LedMixin
                 self.eng.t_last = ticks_ms() - 20                # first step after a rest is one normal step long
 
     async def main(self):
-        for fn in (self.hub.run, self.led_loop, self.engine_loop, self.house_loop, self.button_task):
+        for fn in (self.hub.run, self.led_loop, self.engine_loop, self.house_loop, self.button_task, self.pad_loop):
             asyncio.create_task(self.keep(fn))
         self.hw.wifi(self.s, NAME)
         self.hw_init()

@@ -5,6 +5,8 @@ SRC = os.path.join(HERE, '..', 'src')
 sys.path.insert(0, SRC)
 sys.path.insert(0, HERE)
 import app as appmod
+import pad
+pad.ds4 = None      # the 3-phone limit without Bluetooth; test_pad.py checks the 2-phone limit with it
 from sim import SimHw
 import websockets
 

@@ -1,9 +1,9 @@
-# Runs the automated tests (needs  tools\setup.ps1 -Dev  once).
+﻿# Runs the automated tests (needs  tools\setup.ps1 -Dev  once).
 $root = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $root '.venv\Scripts\python.exe'
 $dev = Join-Path $root '16-channel-servo-tester\dev'
 $bad = 0
-foreach ($t in 'test_limits.py', 'selftest.py', 'test_addons.py', 'test_profiles.py', 'test_led.py', 'test_hub.py', 'test_calib.py', 'test_security.py') {
+foreach ($t in 'test_limits.py', 'selftest.py', 'test_addons.py', 'test_profiles.py', 'test_led.py', 'test_hub.py', 'test_calib.py', 'test_security.py', 'test_pad.py') {
   Write-Host "=== $t ==="
   & $py -u (Join-Path $dev $t)
   if ($LASTEXITCODE -ne 0) { $bad++ }

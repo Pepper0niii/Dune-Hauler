@@ -35,10 +35,12 @@ class SecMixin:
         return not self.s.get('pwok') and getattr(self.hw, 'locked', True)
 
     def page_for(self, path):
-        if self.locked() and (path in ('/', '/index.html', '/cal', '/cal.html') or path.startswith('/a/')):
+        if self.locked() and (path in ('/', '/index.html', '/cal', '/cal.html', '/pad', '/pad.html') or path.startswith('/a/')):
             return 'setup.html'
         if path in ('/cal', '/cal.html'):
             return 'cal.html'
+        if path in ('/pad', '/pad.html'):
+            return 'pad.html'
         if path in ('/setup', '/setup.html'):
             return 'setup.html'
         return None

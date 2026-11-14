@@ -67,8 +67,9 @@ async def main():
     check('lift/grip names (design B, CH0 unused)', [c.get('n') for c in prof['ch'][:3]] == [None, 'Lift (arm)', 'Grip (crab claws)'])
     # v19 numbers (see docs/CLAMP.md): direction-safe limits, home = neutral 1500
     lim = lambda c: [c[k] for k in ('fmn', 'mn', 'c', 'mx', 'fmx')]
-    check('lift limits 1300..1500..1700', lim(prof['ch'][1]) == [1300, 1300, 1500, 1700, 1700], prof['ch'][1])
-    check('grip limits 1402..1500..1625', lim(prof['ch'][2]) == [1402, 1402, 1500, 1625, 1625], prof['ch'][2])
+    # v3: the numbers calibrated on the real arm (downloaded from the board 2026-11-15), both joints reversed
+    check('lift limits as calibrated 1300/1305/1500/1915/1920, reversed', lim(prof['ch'][1]) == [1300, 1305, 1500, 1915, 1920] and prof['ch'][1]['rv'] is True, prof['ch'][1])
+    check('grip limits as calibrated 997/1002/1500/1872/1877, reversed', lim(prof['ch'][2]) == [997, 1002, 1500, 1872, 1877] and prof['ch'][2]['rv'] is True, prof['ch'][2])
     check('add-on listed', 'clamp' in a.addons and a.lists()['addons'][0]['id'] == 'clamp')
     task = asyncio.create_task(a.main())
     for _ in range(200):          # wait until the server accepts connections (start-up time varies)
@@ -90,7 +91,7 @@ async def main():
         # load the profile: channels take its limits
         await ws.send(json.dumps({'t': 'prof_load', 'name': PN}))
         full = await recv_until(ws, 'full')
-        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1300 and full['c'][2]['mx'] == 1625, full['c'][1])
+        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1305 and full['c'][2]['mx'] == 1872 and full['c'][1]['rv'], full['c'][1])
         check('other channels reset to defaults', full['c'][5]['n'] == '' and full['c'][5]['mn'] == 500)
         # delete the profile by hand: the add-on must NOT re-seed it on a later boot
         await ws.send(json.dumps({'t': 'prof_del', 'name': PN}))

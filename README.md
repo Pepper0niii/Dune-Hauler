@@ -4,7 +4,7 @@
 internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
 **Project Clamp** robot arm.
 
-![Version](https://img.shields.io/badge/version-2.0.0-2ea44f)
+![Version](https://img.shields.io/badge/version-3.0.0-2ea44f)
 ![MicroPython](https://img.shields.io/badge/MicroPython-1.29%20%2B%20ROMFS-2b2728)
 ![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685-0a7bbb)
 ![Tests](https://img.shields.io/badge/tests-8%20suites%20%2B%20on--board%20check-6f42c1)
@@ -47,19 +47,21 @@ internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos.
 | **Scenes** | Save poses and play them back as sequences with transition and hold times |
 | **Profiles** | Whole setups saved on the board; one can load at power-up; shows what you changed since loading |
 | **Driver** | PWM 24-1526 Hz, oscillator calibration, output stage, sleep, I2C scan, failsafe, idle auto-off, event log |
+| **PS4 controller** | v3: a DualShock 4 over Bluetooth drives the joints next to the phone app - sticks in speed or position mode, L2/R2 grip, D-pad steps, PS = E-STOP, light bar + buzz at limits ([docs/CONTROLLER.md](docs/CONTROLLER.md)) |
 | **Add-ons** | Separate, deletable pages. Built in: **Project Clamp v19** ([docs/CLAMP.md](docs/CLAMP.md)) - big hold-to-move Lift / Grip buttons, live drawing of the arm, its own safe profile |
 
 ## Project Clamp v19
 
-The add-on controls the v19 arm (Design B: lift + crab claws) with limits taken from its CAD and firmware and chosen
-to stay inside the printed stops **whichever way a servo turns**:
+The add-on controls the v19 arm (Design B: lift + crab claws). Since v3 its built-in profile holds the limits
+**calibrated on the real arm** (downloaded from the board on 2026-11-15); both servos turn the other way, so both have
+*Reverse* on:
 
-| Joint | Min | Home | Max | Speed in normal use |
-|---|---|---|---|---|
-| Lift (CH2) | 1300 &micro;s | 1500 &micro;s (arm level) | 1700 &micro;s | full speed (travel time 0) |
-| Grip (CH3) | 1402 &micro;s | 1500 &micro;s (claws in the middle) | 1625 &micro;s | full speed (travel time 0) |
+| Joint | Factory limits | Min | Home | Max | |
+|---|---|---|---|---|---|
+| Lift (CH2) | 1300-1920 &micro;s | 1305 | 1500 (arm level) | 1915 | reversed, full speed |
+| Grip (CH3) | 997-1877 &micro;s | 1002 | 1500 (claws in the middle) | 1872 | reversed, full speed |
 
-Run **Calibrate** on each joint before real use: it always moves slowly, whatever the normal speed is.
+Calibrate again whenever the arm changes: it always moves slowly, and saving also updates the loaded profile.
 
 ## What you need
 
@@ -92,6 +94,8 @@ simulated driver.
 
 ## Under the hood
 
+- **PS4 controller in one short path.** Bluepad32 (Bluetooth Classic) is built into the firmware as a small C module
+  that keeps only the latest report; `pad.py` reads it 50 times a second and calls the same `set_value()` as a phone.
 - **MicroPython 1.29 + ROMFS.** The project firmware ([firmware/BUILD.md](firmware/BUILD.md)) runs the app's compiled
   code straight from a flash partition, and starts with an 80 KB Python heap. On the real board with the hotspot up:
   **82 KB Python memory and 83 KB Wi-Fi memory free** (stock MicroPython: 44 KB / ~26 KB, which failed a 3-phone load test).
@@ -107,6 +111,7 @@ simulated driver.
 | [Getting started](docs/GETTING-STARTED.md) | flash, install, first connection (Windows, macOS, Linux) |
 | [Wiring](docs/WIRING.md) | diagram, power, safety |
 | [User guide](docs/USER-GUIDE.md) | every tab and setting, calibration, unlocking factory limits |
+| [PS4 controller](docs/CONTROLLER.md) | pairing, buttons, speed / position mode, safety |
 | [Project Clamp](docs/CLAMP.md) | the v19 arm page, its profile and how the numbers were chosen |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | flashing, Wi-Fi, PCA9685, power, memory |
 | [Developer notes](docs/DEVELOPER.md) | architecture, protocol, firmware, memory, tests, what is verified |
@@ -117,15 +122,17 @@ simulated driver.
 ```
 16-channel-servo-tester/
   src/          what runs on the ESP32: main.py (2 lines), start.py, app.py, limits.py, calib.py, sec.py, ...
-    www/        index.html (the app), cal.html (calibration), setup.html, addons/clamp/ (Project Clamp v19)
+    www/        index.html (the app), cal.html (calibration), pad.html (PS4 controller), setup.html, addons/clamp/
   dev/          simulator, tests, screenshots, board_check.py, board_soak.py (load test on the board)
-firmware/       project firmware (MicroPython 1.29 + ROMFS) and how to rebuild it
+firmware/       project firmware (MicroPython 1.29 + ROMFS, v3 + Bluepad32 / ds4 module) and how to rebuild it
 tools/          start / flash / deploy / test / sim ... (PowerShell)
 docs/           guides and images
 ```
 
 ## Status
 
-**Version 2.0.0.** All 8 test suites pass on the PC (`tools\test.ps1`); `dev/board_check.py` passes on the real
+**Version 3.0.0** adds the PS4 controller: all 9 test suites pass on the PC, including 68 controller checks with a
+simulated DualShock 4 (`dev/test_pad.py`). See the changelog for what has been checked on the real board.
+**Version 2.0.0:** all 8 test suites passed on the PC (`tools\test.ps1`); `dev/board_check.py` passes on the real
 ESP32, and the board ran a 3-phone load test without a memory error. Not yet verified: real servo motion and turning
 direction on the arm, and use from a real phone over the hotspot. Details in [docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-handoff-2026-11-11-v200-incl-the-memory-work).

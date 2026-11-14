@@ -126,6 +126,7 @@ class Server:
         self.app = app
         self.port = port
         self.clients = []
+        self.max_cl = MAX_CLIENTS       # v3: 2 while Bluetooth (PS4 controller) is running - it needs the RAM
         self.srv = None
 
     async def start(self):
@@ -251,16 +252,16 @@ class Server:
     # ---- WebSocket ----
     async def ws(self, r, w, hdr):
         self.clients = [c for c in self.clients if c.alive]
-        if len(self.clients) >= MAX_CLIENTS:        # room full: forget phones that went silent (walked away, slept)
+        if len(self.clients) >= self.max_cl:        # room full: forget phones that went silent (walked away, slept)
             now = ticks_ms()
             for c in self.clients:
                 if ticks_diff(now, c.seen) > IDLE_MS:
                     c.alive = False
                     c.ev.set()                      # its sender task wakes, sees alive=False and closes the socket
             self.clients = [c for c in self.clients if c.alive]
-        if len(self.clients) >= MAX_CLIENTS:
+        if len(self.clients) >= self.max_cl:
             await self.reply(w, '503 Service Unavailable', 'text/plain',
-                             'Too many phones connected (max %d). Close the app on another phone and try again.' % MAX_CLIENTS)
+                             'Too many phones connected (max %d). Close the app on another phone and try again.' % self.max_cl)
             return
         key = hdr.get('sec-websocket-key', '')
         acc = binascii.b2a_base64(hashlib.sha1((key + GUID).encode()).digest()).strip().decode()

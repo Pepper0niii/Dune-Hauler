@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PS4 controller - 16 Channel Servo Tester</title>
+<style>
+:root{--bg:#101318;--pn:#1a1f27;--ln:#2b323d;--tx:#e8edf3;--mu:#8d98a8;--ac:#4aa8ff;--ok:#38c172;--wa:#f0b429;--er:#ef4444}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+a{color:var(--ac)}.top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+h1{font-size:21px;margin:10px 0 2px}h2{font-size:16px;margin:0 0 8px}.sub{color:var(--mu);font-size:14px;margin:0 0 10px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.msg{border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:600}.msg.err{background:#3a1717;color:#ffb4b4}.msg.wa{background:#3a2e10;color:#ffe08a}.msg.ok{background:#12301f;color:#a6f0c3}
+.st{display:flex;align-items:center;gap:12px}.dot{width:18px;height:18px;border-radius:50%;background:#555;flex:none}
+.big{font-size:20px;font-weight:800}.mu{color:var(--mu);font-size:13px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.row label{flex:1;min-width:120px}
+select,input[type=number]{font:inherit;background:#141920;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px;min-width:0}
+select{flex:2}input[type=number]{width:90px}
+.seg{display:flex;gap:6px;flex:2}.seg button{flex:1}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 10px;color:#fff;background:#2d3644;touch-action:manipulation}
+button.on{background:#1d6b43}button.warn{background:#4a3a1a}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;border-top:1px solid var(--ln);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}
+.stopbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 25%)}
+#estop{display:block;max-width:560px;margin:0 auto;width:100%;background:var(--er);font-size:26px;padding:20px 8px;letter-spacing:.06em}
+#toast{position:fixed;left:16px;right:16px;top:12px;max-width:528px;margin:0 auto;display:none;z-index:5}
+.hide{display:none!important}
+</style></head><body>
+<main>
+<div class="top"><a href="/">&larr; Servo Tester</a><a href="/a/clamp">Clamp page</a></div>
+<h1>PS4 controller</h1>
+<p class="sub">A DualShock 4 over Bluetooth. Every limit, Reverse and calibration still applies - the controller moves the joints exactly like the buttons in the app.</p>
+<div id="nofw" class="msg wa hide">This board's firmware has no Bluetooth controller support. Flash the v3 firmware (see the getting-started guide).</div>
+<div class="card"><div class="st"><span class="dot" id="dot"></span><div><div class="big" id="stt">-</div><div class="mu" id="sts">-</div></div></div></div>
+
+<div class="card"><h2>Pairing</h2>
+<div class="row"><label>Controller on</label><div class="seg"><button data-on="1">On</button><button data-on="0">Off</button></div></div>
+<div class="row"><label>New controllers may pair</label><div class="seg"><button data-pair="1">Yes</button><button data-pair="0">No</button></div></div>
+<p class="mu" style="margin:6px 0">First time: hold <b>SHARE + PS</b> until the light bar flashes fast. Next times: press <b>PS</b>. Set "may pair" to No once yours is paired, so no other controller can join.</p>
+<button id="forget" class="warn" style="width:100%">Forget paired controllers&hellip;</button>
+</div>
+
+<div class="card"><h2>Driving</h2>
+<div class="row"><label>Sticks move the joint by</label><div class="seg"><button data-mode="spd">Speed</button><button data-mode="pos">Position</button></div></div>
+<p class="mu" style="margin:0 0 6px">Speed: push further = faster, let go = it stays. Position: stick = place between neutral and the end, let go = back to neutral. OPTIONS switches it on the controller.</p>
+<div class="row"><label>Speed (L1 / R1)</label><div class="seg"><button data-lvl="0">Slow</button><button data-lvl="1">Normal</button><button data-lvl="2">Fast</button></div></div>
+<div class="row"><label>Dead zone (%)</label><input type="number" id="dz" min="0" max="50" step="1"></div>
+<div class="row"><label>D-pad step (&micro;s)</label><input type="number" id="st" min="1" max="100" step="1"></div>
+</div>
+
+<div class="card"><h2>Which joint</h2>
+<div class="row"><label>Left stick &uarr;&darr; (+ D-pad &uarr;&darr;)</label><select id="ls"></select><span class="chk"><input type="checkbox" id="lsi">invert</span></div>
+<div class="row"><label>L2 &minus; / R2 + (+ D-pad &larr;&rarr;)</label><select id="tr"></select><span class="chk"><input type="checkbox" id="tri">invert</span></div>
+<div class="row"><label>Right stick &uarr;&darr;</label><select id="rs"></select><span class="chk"><input type="checkbox" id="rsi">invert</span></div>
+<p class="mu" style="margin:6px 0 0">If a joint goes the wrong way, use <b>Reverse direction</b> in its calibration instead - that fixes the app, the Clamp page and the controller together.</p>
+</div>
+
+<div class="card"><h2>Buttons</h2><table>
+<tr><td>PS</td><td>E-STOP - every output off (works always, also during calibration)</td></tr>
+<tr><td>SHARE 1 s</td><td>Joints ON (and OUTPUT on) / joints OFF. After an E-STOP or a lost controller this is how you start again.</td></tr>
+<tr><td>&#x2715; Cross</td><td>HOME - the mapped joints go to neutral</td></tr>
+<tr><td>OPTIONS</td><td>Speed &harr; Position mode</td></tr>
+<tr><td>L1 / R1</td><td>Slower / faster</td></tr>
+<tr><td>D-pad</td><td>One step per press; holding repeats</td></tr>
+<tr><td>Light bar</td><td>green = speed &middot; blue = position &middot; orange = joints off &middot; purple = calibrating &middot; red = E-STOP</td></tr>
+<tr><td>Safety</td><td>Controller lost (out of range, battery, no signal for 1 s) = E-STOP. While a joint is being calibrated the controller can only E-STOP.</td></tr>
+</table></div>
+</main>
+<div id="toast" class="msg"></div>
+<div class="stopbar"><button id="estop">E-STOP</button></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const S={ws:null,c:[],pad:null};let tt=0,busy=0;
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className='msg '+(k==='err'?'err':k==='warn'?'wa':'ok');t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+function tx(o){if(S.ws&&S.ws.readyState===1)S.ws.send(JSON.stringify(o))}
+function cfg(d){tx({t:'pad_cfg',d})}
+function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');S.ws=ws;
+ ws.onopen=()=>{tx({t:'hello'});tx({t:'pad_q'});render()};ws.onclose=()=>{S.ws=null;render();setTimeout(connect,1500)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.t==='cpart'){m.c.forEach((c,k)=>S.c[m.o+k]=c);opts()}else if(m.t==='ch'){S.c[m.i]=m.c;opts()}
+  else if(m.t==='pad'){S.pad=Object.assign(S.pad||{},m);if(m.p)S.pad.p=m.p}else if(m.t==='toast')toast(m.m,m.k);render()}}
+function opts(){['ls','tr','rs'].forEach(k=>{const s=$('#'+k),v=s.value;
+ s.innerHTML='<option value="-1">- none -</option>'+S.c.map((c,i)=>c?`<option value="${i}">CH${i+1}${c.n?' - '+c.n.replace(/[<&]/g,''):''}</option>`:'').join('');
+ if(S.pad&&S.pad.p)s.value=S.pad.p[k];else s.value=v})}
+function render(){const p=S.pad,q=p&&p.p;
+ $('#nofw').classList.toggle('hide',!p||p.fw!==false);
+ const on=S.ws&&p&&p.con;$('#dot').style.background=!S.ws?'#555':on?'var(--ok)':'var(--wa)';
+ $('#stt').textContent=!S.ws?'Not connected to the board':!p?'Loading...':p.con?'Controller connected':q&&!q.on?'Controller switched off':'No controller';
+ $('#sts').textContent=!p?'':p.con?(p.name||'DualShock 4')+(p.bat?' - battery '+Math.round(p.bat/2.55)+'%':''):'Press PS on a paired controller, or pair a new one (below).';
+ if(!q)return;
+ $$('[data-on]').forEach(b=>b.classList.toggle('on',(b.dataset.on==='1')===q.on));
+ $$('[data-pair]').forEach(b=>b.classList.toggle('on',(b.dataset.pair==='1')===q.pair));
+ $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===q.mode));
+ $$('[data-lvl]').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===q.lvl));
+ ['dz','st'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k]});
+ ['ls','tr','rs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k];$('#'+k+'i').checked=q[k+'i']})}
+$$('[data-on]').forEach(b=>b.onclick=()=>cfg({on:b.dataset.on==='1'}));
+$$('[data-pair]').forEach(b=>b.onclick=()=>cfg({pair:b.dataset.pair==='1'}));
+$$('[data-mode]').forEach(b=>b.onclick=()=>cfg({mode:b.dataset.mode}));
+$$('[data-lvl]').forEach(b=>b.onclick=()=>cfg({lvl:+b.dataset.lvl}));
+['dz','st'].forEach(k=>$('#'+k).onchange=e=>{const v=e.target.value.trim();if(/^\d+$/.test(v))cfg({[k]:+v});else{toast('Whole numbers only','err');render()}});
+['ls','tr','rs'].forEach(k=>{$('#'+k).onchange=e=>cfg({[k]:+e.target.value});$('#'+k+'i').onchange=e=>cfg({[k+'i']:e.target.checked})});
+$('#forget').onclick=()=>{if(confirm('Forget every paired controller? You will have to pair again with SHARE + PS.'))tx({t:'pad_forget'})};
+$('#estop').onclick=()=>tx({t:'estop'});
+setInterval(()=>tx({t:'ping'}),8000);
+connect();render();
+</script></body></html>

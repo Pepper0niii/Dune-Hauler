@@ -1,0 +1,371 @@
+"""v3 PS4 controller tests (pad.py) with the fake 'ds4' module (dev/ds4.py) and the real App + fake PCA9685.
+Every condition we asked for: connect / reconnect, buttons held while connecting, joints off, Share hold,
+speed and position mode, dead zone, limits (+ buzz), L2 / R2, D-pad repeat, HOME, L1 / R1 levels, E-STOP (also during
+calibration), calibration lock-out, disconnect, signal frozen + back, failsafe, Reverse, phone + controller together,
+settings validation + saved across a restart, controller switched off in the app, pairing / forget, mapping changes,
+digital channel, battery, loop hiccup, no Bluetooth firmware."""
+import os, sys, shutil, json, asyncio
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, '..', 'src')
+sys.path.insert(0, SRC)
+sys.path.insert(0, HERE)
+import ds4                                  # the fake (dev/ds4.py)
+import app as appmod
+import pad as padmod
+from sim import SimHw
+
+DATA = os.path.join(HERE, 'testdata_pad')
+fails = []
+T = [100000]
+
+
+def check(name, cond, extra=''):
+    print(('PASS ' if cond else 'FAIL ') + name + (' ' + str(extra) if not cond else ''))
+    if not cond:
+        fails.append(name)
+
+
+class Cl:
+    alive = True
+    live = None
+
+    def __init__(self):
+        self.got = []
+
+    def send(self, m):
+        self.got.append(m)
+
+    def push(self, m):
+        self.got.append(json.loads(m))
+
+
+def make_app():
+    a = appmod.App(SimHw(), DATA, os.path.join(SRC, 'www'), port=8133, captive=False)
+    a.hw_init()
+    return a
+
+
+def run(a, secs, dt=0.02):
+    for _ in range(max(1, int(round(secs / dt)))):
+        T[0] += int(dt * 1000)
+        a.pad_step(ds4.read(), T[0], dt)
+
+
+def toasts(cl):
+    return [m['m'] for m in cl.got if m.get('t') == 'toast']
+
+
+async def main():
+    shutil.rmtree(DATA, ignore_errors=True)
+    ds4.reset()
+    a = make_app()
+    cl = Cl()
+    a.srv.clients.append(cl)
+    # Project Clamp v19 as calibrated on the real arm (downloaded from the board 2026-11-15): both joints REVERSED
+    ok1, e1 = a.change_limits(1, {'fmn': 1300, 'mn': 1305, 'c': 1500, 'mx': 1915, 'fmx': 1920}, True)
+    ok2, e2 = a.change_limits(2, {'fmn': 997, 'mn': 1002, 'c': 1500, 'mx': 1872, 'fmx': 1877}, True)
+    a.eng.cfg(1, {'rv': True})
+    a.eng.cfg(2, {'rv': True})
+    check('setup: calibrated v19 limits accepted', ok1 and ok2, (e1, e2))
+    lift, grip = a.ch[1], a.ch[2]
+    a.eng.set_value(1, 1500)
+    a.eng.set_value(2, 1500)
+
+    # --- no controller yet ---
+    ds4.start()
+    run(a, 0.2)
+    check('no controller: nothing happens', not a.pst['con'] and lift['v'] == 1500)
+
+    # --- connect, with a button already held: nothing moves, joints stay OFF ---
+    ds4.set(m=ds4.PS, ly=-512)
+    ds4.connect()
+    run(a, 0.04)
+    check('connect: shown as connected, toast + buzz', a.pst['con'] and 'PS4 controller connected' in toasts(cl)
+          and ds4.last('rumble'))
+    check('PS held while connecting is NOT an E-STOP', not any('EMERGENCY' in t for t in toasts(cl)))
+    run(a, 0.5)
+    check('joints OFF: stick does nothing', lift['v'] == 1500 and not lift['en'])
+    check('light bar orange while the joints are off', ds4.last('color')[1] == padmod.COLORS['off'], ds4.last('color'))
+    ds4.set(m=0, ly=0)
+    run(a, 0.1)
+
+    # --- Share held: < 1 s nothing, >= 1 s joints ON (and OUTPUT on) ---
+    a.eng.set_master(False)
+    ds4.set(m=ds4.SHARE)
+    run(a, 0.6)
+    check('Share held 0.6 s: nothing yet', not lift['en'])
+    run(a, 0.5)
+    check('Share held 1 s: OUTPUT on + mapped joints ON', a.eng.master and lift['en'] and grip['en'])
+    run(a, 1.5)
+    check('keeping Share held does not toggle again', lift['en'])
+    ds4.set(m=0)
+    run(a, 0.1)
+    check('light bar green (speed mode, armed)', ds4.last('color')[1] == padmod.COLORS['spd'])
+
+    # --- speed mode (default), level 1 = full range in 2 s ---
+    rng = lift['mx'] - lift['mn']
+    ds4.set(ly=-512)                                    # stick fully UP
+    run(a, 0.5)
+    want = 1500 + rng / 2.0 * 0.5
+    check('speed: full stick 0.5 s = a quarter of the range', abs(lift['v'] - want) < 3, (lift['v'], want))
+    ds4.set(ly=0)
+    v = lift['v']
+    run(a, 1.0)
+    check('speed: let go = stays where it is', lift['v'] == v)
+    check('Reverse respected: logical UP = lower real pulse', a.eng.phys(1, lift['v']) < 1500, a.eng.phys(1, lift['v']))
+    ds4.set(ly=-30)                                      # 6 %: inside the 10 % dead zone
+    run(a, 1.0)
+    check('dead zone: a small touch does nothing', lift['v'] == v)
+    ds4.LOG[:] = []
+    ds4.set(ly=-512)
+    run(a, 3.0)
+    check('speed: stops exactly at max', lift['v'] == lift['mx'], lift['v'])
+    check('buzz once at the limit', len([e for e in ds4.LOG if e[0] == 'rumble']) == 1, ds4.LOG)
+    ds4.set(ly=511)
+    run(a, 5.0)
+    check('speed: stops exactly at min', lift['v'] == lift['mn'], lift['v'])
+    ds4.set(ly=0)
+
+    # --- L2 / R2 on the grip ---
+    a.eng.set_value(2, 1500)
+    ds4.set(r2=1023)
+    run(a, 0.3)
+    check('R2 = grip + (close)', grip['v'] > 1500)
+    g = grip['v']
+    ds4.set(r2=1023, l2=1023)
+    run(a, 0.3)
+    check('L2 + R2 together = no move', grip['v'] == g)
+    ds4.set(r2=0, l2=1023)
+    run(a, 0.6)
+    check('L2 = grip - (open)', grip['v'] < g)
+    ds4.set(l2=0)
+
+    # --- L1 / R1 speed levels ---
+    for _ in range(3):
+        ds4.set(b=ds4.L1)
+        run(a, 0.04)
+        ds4.set(b=0)
+        run(a, 0.04)
+    check('L1 lowers the level, stops at slow (0)', a.pad['lvl'] == 0)
+    a.eng.set_value(1, 1500)
+    ds4.set(ly=-512)
+    run(a, 1.0)
+    check('slow level: full range takes 4 s', abs(lift['v'] - (1500 + rng / 4.0)) < 3, lift['v'])
+    ds4.set(ly=0)
+    for _ in range(4):
+        ds4.set(b=ds4.R1)
+        run(a, 0.04)
+        ds4.set(b=0)
+        run(a, 0.04)
+    check('R1 raises the level, stops at fast (2)', a.pad['lvl'] == 2)
+
+    # --- D-pad steps ---
+    a.eng.set_value(1, 1500)
+    ds4.set(d=ds4.UP)
+    run(a, 0.02)
+    check('D-pad up: exactly one step (5 us)', lift['v'] == 1505, lift['v'])
+    run(a, 0.3)
+    check('no repeat before 0.4 s', lift['v'] == 1505, lift['v'])
+    run(a, 0.5)
+    check('held: repeats every 0.15 s after that', 1515 <= lift['v'] <= 1525, lift['v'])
+    ds4.set(d=0)
+    run(a, 0.1)
+    a.eng.set_value(2, 1500)
+    ds4.set(d=ds4.RIGHT)
+    run(a, 0.02)
+    ds4.set(d=0)
+    run(a, 0.04)
+    ds4.set(d=ds4.LEFT)
+    run(a, 0.02)
+    ds4.set(d=0)
+    run(a, 0.04)
+    ds4.set(d=ds4.LEFT)
+    run(a, 0.02)
+    ds4.set(d=0)
+    check('D-pad right/left = grip +5 / -5', grip['v'] == 1495, grip['v'])
+
+    # --- Cross = HOME ---
+    a.eng.set_value(1, 1700)
+    ds4.set(b=ds4.CROSS)
+    run(a, 0.04)
+    ds4.set(b=0)
+    check('Cross = HOME (neutral 1500)', lift['v'] == 1500 and grip['v'] == 1500)
+
+    # --- position mode ---
+    ds4.set(m=ds4.OPTIONS)
+    run(a, 0.04)
+    ds4.set(m=0)
+    run(a, 0.04)
+    check('Options: position mode, blue light', a.pad['mode'] == 'pos' and ds4.last('color')[1] == padmod.COLORS['pos'])
+    ds4.set(ly=-256)                                     # ~half up (after the dead zone: (0.5-0.1)/0.9)
+    run(a, 1.0)
+    half = 1500 + (0.5 - 0.1) / 0.9 * (lift['mx'] - 1500)
+    check('position: half stick = half way to max', abs(lift['v'] - half) < 3, (lift['v'], half))
+    ds4.set(ly=-512)
+    run(a, 1.0)
+    check('position: full stick = max', lift['v'] == lift['mx'], lift['v'])
+    ds4.set(ly=0)
+    run(a, 1.5)
+    check('position: let go = back to neutral', lift['v'] == 1500, lift['v'])
+    a.m_set(cl, {'t': 'set', 'i': 1, 'v': 1600})
+    run(a, 1.0)
+    check('position: after returning, a phone command is NOT pulled back', lift['v'] == 1600, lift['v'])
+    ds4.set(m=ds4.OPTIONS)
+    run(a, 0.04)
+    ds4.set(m=0)
+    run(a, 0.04)
+    check('Options again: speed mode', a.pad['mode'] == 'spd')
+    run(a, 1.0)
+    check('speed mode, stick centred: phone value kept', lift['v'] == 1600)
+
+    # --- loop hiccup: a 2 s pause counts as at most 0.1 s of movement ---
+    a.eng.set_value(1, 1500)
+    ds4.set(ly=-512)
+    T[0] += 2000
+    a.pad_step(ds4.read(), T[0], 0.1)
+    ds4.set(ly=0)
+    check('hiccup: no big jump', lift['v'] - 1500 <= rng / 1.0 * 0.1 + 1, lift['v'])
+
+    # --- calibration: controller locked out except E-STOP ---
+    a.eng.set_value(1, 1500)
+    a.m_cal_start(cl, {'i': 1})
+    check('calibration started', a.cal is not None)
+    ds4.set(ly=-512, d=ds4.UP, b=ds4.CROSS)
+    run(a, 0.5)
+    check('during calibration the sticks / D-pad / Cross do nothing', abs(lift['v'] - 1500) < 1 and a.cal is not None,
+          lift['v'])
+    check('light bar purple while calibrating', ds4.last('color')[1] == padmod.COLORS['cal'])
+    ds4.set(ly=0, d=0, b=0, m=ds4.PS)
+    run(a, 0.04)
+    ds4.set(m=0)
+    await asyncio.sleep(0.2)                             # the calibration task notices the joints went off
+    check('PS during calibration = E-STOP, calibration ends', a.cal is None and not lift['en'] and not grip['en'])
+    check('light bar red after E-STOP', ds4.last('color')[1] == padmod.COLORS['stop'])
+    ds4.set(ly=-512)
+    run(a, 0.5)
+    check('after E-STOP the sticks do nothing', not lift['en'] and lift['v'] == a.ch[1]['v'])
+    ds4.set(ly=0, m=ds4.SHARE)
+    run(a, 1.1)
+    ds4.set(m=0)
+    run(a, 0.04)
+    check('Share 1 s after E-STOP: joints back ON, green again', lift['en'] and ds4.last('color')[1] == padmod.COLORS['spd'])
+
+    # --- failsafe: no phone, controller connected = no failsafe stop ---
+    a.s['fs'] = 2
+    a.srv.clients.remove(cl)
+    from util import ticks_ms
+    for n in range(4):
+        T[0] = ticks_ms()                                # the housekeeping uses the real clock
+        run(a, 1.0)
+        a.guard_tick(100 + n)
+    check('failsafe does not fire while the controller is live', lift['en'])
+
+    # --- signal frozen (out of range): E-STOP after 1 s; signal back: stays OFF ---
+    a.srv.clients.append(cl)
+    ds4.set(frozen=True)
+    run(a, 0.8)
+    check('frozen 0.8 s: still on', lift['en'])
+    run(a, 0.4)
+    check('frozen > 1 s: E-STOP (all outputs off)', not lift['en'] and not grip['en'])
+    check('phones told: controller lost', any('controller lost' in t for t in toasts(cl)))
+    ds4.set(frozen=False, ly=-512)
+    run(a, 0.5)
+    check('signal back: still OFF, stick ignored until Share', not lift['en'])
+    ds4.set(ly=0)
+    run(a, 0.1)
+    a.s['fs'] = 0
+
+    # --- disconnect while ON: E-STOP ---
+    ds4.set(m=ds4.SHARE)
+    run(a, 1.1)
+    ds4.set(m=0)
+    run(a, 0.04)
+    check('joints ON again', lift['en'])
+    ds4.disconnect()
+    run(a, 0.3)
+    check('disconnect: E-STOP, shown as not connected', not lift['en'] and not a.pst['con'])
+    ds4.connect()
+    run(a, 0.1)
+    check('reconnect: connected, joints still OFF', a.pst['con'] and not lift['en'])
+
+    # --- settings from the phone: validated, saved, survive a restart ---
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'dz': 99, 'st': 'x', 'mode': 'fly', 'ls': 40, 'lvl': 7}})
+    check('bad settings rejected', a.pad['dz'] == 10 and a.pad['st'] == 5 and a.pad['mode'] == 'spd' and a.pad['ls'] == 1)
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'dz': 15, 'st': 10, 'lsi': True}})
+    check('good settings applied', a.pad['dz'] == 15 and a.pad['st'] == 10 and a.pad['lsi'])
+    a.store.flush()
+    with open(os.path.join(DATA, 'pad.json')) as f:
+        saved = json.load(f)
+    check('settings saved to flash (pad.json)', saved.get('st') == 10 and saved.get('lsi') is True, saved)
+    b = make_app()
+    check('settings survive a restart', b.pad['st'] == 10 and b.pad['dz'] == 15 and b.pad['lsi'])
+
+    # --- invert + mapping changes ---
+    ds4.set(m=ds4.SHARE)
+    run(a, 1.1)
+    ds4.set(m=0)
+    run(a, 0.04)
+    a.eng.set_value(1, 1500)
+    ds4.set(ly=-512)
+    run(a, 0.3)
+    check('invert on: stick UP moves the joint DOWN', lift['v'] < 1500, lift['v'])
+    ds4.set(ly=0)
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'lsi': False, 'ls': -1, 'rs': 1}})
+    a.eng.set_value(1, 1500)
+    ds4.set(ly=-512)
+    run(a, 0.3)
+    check('left stick unmapped: no move', lift['v'] == 1500)
+    ds4.set(ly=0, ry=-512)
+    run(a, 0.3)
+    check('right stick mapped to CH2: moves it', lift['v'] > 1500)
+    ds4.set(ry=0)
+    a.m_cfg(cl, {'t': 'cfg', 'i': 5, 'd': {'m': 'dig'}})
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'rs': 5}})
+    a.eng.set_en([5], True)
+    ds4.set(ry=-512)
+    run(a, 0.3)
+    check('digital channel is never driven by a stick', a.ch[5]['v'] == 0, a.ch[5]['v'])
+    ds4.set(ry=0)
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'ls': 1, 'rs': -1}})
+
+    # --- battery, pairing, forget, controller switched off in the app ---
+    cl.got[:] = []
+    ds4.set(bat=60)
+    run(a, 0.04)
+    check('battery change sent to the phones', any(m.get('t') == 'pad' and m.get('bat') == 60 for m in cl.got))
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'pair': False}})
+    check('pairing closed: passed to Bluetooth', ds4.last('pairing') == ('pairing', False))
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'on': False}})
+    run(a, 0.1)
+    check('controller switched off in the app: ignored (as disconnected)', not a.pst['con'])
+    a.m_pad_cfg(cl, {'t': 'pad_cfg', 'd': {'on': True, 'pair': True}})
+    run(a, 0.1)
+    check('switched on again: connected', a.pst['con'])
+    a.m_pad_forget(cl, {'t': 'pad_forget'})
+    run(a, 0.1)
+    check('forget: passed to Bluetooth, controller gone', ds4.last('forget') and not a.pst['con'])
+
+    # --- with Bluetooth running the board takes 2 phones, not 3 (RAM) ---
+    d = make_app()
+    t = asyncio.create_task(d.pad_loop())
+    await asyncio.sleep(0.05)
+    check('Bluetooth running: phone limit 2', d.srv.max_cl == 2, d.srv.max_cl)
+    t.cancel()
+
+    # --- status message for the page is small ---
+    check('status message is small', len(json.dumps(a.pad_msg())) < 400, len(json.dumps(a.pad_msg())))
+
+    # --- firmware without Bluetooth (v2 image / PC without the fake) ---
+    saved_mod = padmod.ds4
+    padmod.ds4 = None
+    c = make_app()
+    await c.pad_loop()                                   # returns at once
+    check('no Bluetooth firmware: the feature just stays off', c.pst is not None)
+    padmod.ds4 = saved_mod
+
+    shutil.rmtree(DATA, ignore_errors=True)
+    print('\n%d failure(s)' % len(fails))
+    sys.exit(1 if fails else 0)
+
+
+asyncio.run(main())

@@ -1,3 +1,31 @@
+# v3: ESP32_SERVO_TESTER_PAD (MicroPython 1.29.0 + ROMFS + Bluepad32 = PS4 controller)
+
+`ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin` (flashed by `tools\flash.ps1` by default from v3, at 0x1000) is the
+v2 firmware below plus the PS4 controller: Bluepad32 + BTstack (Bluetooth Classic) and the C module `ds4`
+(`firmware/usermod/ds4/ds4.c`, about 300 lines; its Python API is described at the top of that file).
+
+- **Same flash layout as v2** (table below): app 1.78 MB of the 1.81 MB slot, so `/data` (settings, calibration,
+  profiles) survives the upgrade. Room was made by leaving out features the app never uses: btree, ESP-NOW, Ethernet.
+- **MicroPython's own Bluetooth (BLE) is off**: the radio's Bluetooth belongs to Bluepad32. Controller mode is dual
+  (BTstack's ESP32 port only builds Bluetooth Classic in dual mode); Bluetooth runs on core 0, MicroPython on core 1.
+- **RAM**: BTstack's incoming buffer was 20 x 1 KB (sized for audio / network); a gamepad needs 8 x 256 B
+  (`btstack-servo-tester.patch`). Static RAM 67.4 KB vs 55.9 KB in v2.
+
+Build (Linux, ESP-IDF v5.5.2, MicroPython v1.29.0 checkout):
+
+    git clone --recursive https://github.com/ricardoquesada/bluepad32.git     # tested: 80d6314, BTstack 8a8b616
+    cd bluepad32/external/btstack && git apply ../patches/*.patch && git apply <repo>/firmware/btstack-servo-tester.patch
+    cd <micropython>/ports/esp32 && source <esp-idf>/export.sh
+    export BLUEPAD32_ROOT=<path to bluepad32>
+    make BOARD_DIR=<repo>/firmware/board/ESP32_SERVO_TESTER_PAD BUILD=build-PAD \
+         USER_C_MODULES=<repo>/firmware/usermod/micropython.cmake
+    python -m esptool --chip esp32 merge_bin --target-offset 0x1000 -o ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin \
+         --flash_mode dio --flash_size 4MB 0x1000 build-PAD/bootloader/bootloader.bin \
+         0x8000 build-PAD/partition_table/partition-table.bin 0x10000 build-PAD/micropython.bin
+
+The patch also guards one `idf_build_set_property` call in BTstack's `BTstack_project.cmake` (MicroPython's build
+reads component files before that command exists).
+
 # Project firmware: ESP32_SERVO_TESTER (MicroPython 1.29.0 + ROMFS)
 
 `ESP32_SERVO_TESTER-v1.29.0-romfs.bin` is stock MicroPython v1.29.0 for a generic ESP32 with one change: **ROMFS** is

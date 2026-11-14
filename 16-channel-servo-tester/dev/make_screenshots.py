@@ -130,6 +130,22 @@ async def main():
         await pk.wait_for_timeout(800)
         await shot(pk, 'calibrate-unlock.png')
         await pk.click('#bCancel')
+        # v3: the PS4 controller page with a (simulated) controller connected
+        import ds4
+        for old in (pc, pd, pk):                  # the board allows 3 phones at a time
+            await old.close()
+        await asyncio.sleep(0.5)
+        ds4.connect()
+        ds4.set(bat=190)
+        await asyncio.sleep(0.6)
+        pp = await phone.new_page()
+        await pp.goto('http://127.0.0.1:%d/pad' % PORT_CLAMP)
+        await pp.wait_for_timeout(4500)          # let the "controller connected" pop-up fade first
+        await shot(pp, 'controller.png')
+        await pp.evaluate("window.scrollTo(0, 560)")
+        await pp.wait_for_timeout(300)
+        await shot(pp, 'controller-settings.png')
+        ds4.disconnect()
         # first setup: the password screen of a new board
         pl = await phone.new_page()
         await pl.goto('http://127.0.0.1:%d/' % PORT_LOCK)

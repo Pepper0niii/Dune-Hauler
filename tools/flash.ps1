@@ -1,4 +1,7 @@
 # Flashes MicroPython onto the ESP32 (this erases everything on it first, unless -SkipErase).
+# v3: by default the PS4-controller firmware firmware\ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin (v2 firmware +
+# Bluepad32, module 'ds4'; built from firmware\board\ESP32_SERVO_TESTER_PAD + firmware\usermod, see BUILD.md).
+# Same flash layout as v2, so  -SkipErase  keeps your settings and profiles. -NoPad flashes the v2 firmware.
 # v2: by default it flashes the PROJECT firmware firmware\ESP32_SERVO_TESTER-v1.29.0-romfs.bin (MicroPython 1.29 +
 # ROMFS, built from firmware\board\ESP32_SERVO_TESTER, see firmware\BUILD.md). The app's code then runs from flash
 # and about 60 KB more RAM stays free. -Stock flashes the plain MicroPython download instead.
@@ -13,7 +16,8 @@ param(
   [int]$Baud = 115200,
   [switch]$SkipErase,
   [switch]$ManualBoot,
-  [switch]$Stock
+  [switch]$Stock,
+  [switch]$NoPad
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\_common.ps1"
@@ -23,7 +27,7 @@ $Port = Find-EspPort $Port
 Assert-PortFree $Port
 $fw = Join-Path $root "firmware\ESP32_GENERIC-$Version.bin"
 if (-not $Stock) {
-  $fw = Join-Path $root 'firmware\ESP32_SERVO_TESTER-v1.29.0-romfs.bin'
+  $fw = Join-Path $root $(if ($NoPad) { 'firmware\ESP32_SERVO_TESTER-v1.29.0-romfs.bin' } else { 'firmware\ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin' })
   if (-not (Test-Path $fw)) { throw "Project firmware missing: $fw (it is in the repository; pull again, or use -Stock)." }
 }
 if (-not (Test-Path $fw)) {
