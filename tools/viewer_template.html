@@ -1,9 +1,10 @@
+<meta charset="utf-8">
 <title>Clamp Duo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: a bench instrument. The 3D box fills the stage; a control rail (two module cards, then view settings)
-   sits to the right on wide screens and under the stage on phones. Colours are the printed box's own:
+/* Layout: a bench instrument. The 3D paddle fills the stage; a control rail (two module cards, then view settings)
+   sits to the right on wide screens and under the stage on phones. Colours are the printed paddle's own:
    slate body, knob yellow, pointer red. */
 :root {
   --stage: #e6eaef; --bg: #eef1f4; --panel: #f8f9fb; --ink: #17202b; --muted: #5b6878; --line: #d3dae2;
@@ -74,19 +75,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--knob); outl
 
 <div class="app">
   <div class="stage" id="stage">
-    <div class="loading" id="loading">Loading the box</div>
-    <div class="cams" role="group" aria-label="Camera">
-      <button id="cam-front" type="button">Front</button>
-      <button id="cam-top" type="button">Top</button>
-      <button id="cam-ends" type="button">Plug ends</button>
-      <button id="cam-mech" type="button">Gears</button>
-    </div>
+    <div class="loading" id="loading">Loading</div>
+    <div class="cams" role="group" aria-label="Camera" id="cams"></div>
     <div class="hint">Drag to orbit. Drag round a yellow knob to turn it; drag a yellow slider to move a limit.</div>
   </div>
   <aside class="rail">
     <header>
       <h1>Clamp Duo</h1>
-      <p>Two CCPM servo testers in one box. Each knob turns the tester's own knob through gears; two sliders stop it at the pulse widths you set.</p>
+      <p id="blurb"></p>
       <span class="status">Designed and checked in CAD. Not printed yet.</span>
     </header>
     <div id="modules"></div>
@@ -100,15 +96,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--knob); outl
           <button type="button" data-lid="off" aria-pressed="false">Off</button>
         </div>
       </div>
-      <div class="checks">
-        <label><input type="checkbox" id="show-separator" checked> Separator</label>
-        <label><input type="checkbox" id="show-deck" checked> Deck</label>
-        <label><input type="checkbox" id="show-tray" checked> Tray</label>
-        <label><input type="checkbox" id="show-board" checked> Testers</label>
-        <label><input type="checkbox" id="show-plug" checked> Servo plugs</label>
-      </div>
+      <div class="checks" id="toggles"></div>
       <div class="row"><label for="explode">Apart</label><input type="range" id="explode" min="0" max="1" step="0.01" value="0"><output id="explode-out">0%</output></div>
-      <p class="note">One click of a limit slider is 25 µs. The scale assumes the tester's knob spans 1000 to 2000 µs over 280°; the README says how to check yours. Neutral and Auto modes ignore the knob, so the stops only hold in Man mode.</p>
+      <p class="note" id="note"></p>
     </section>
   </aside>
 </div>
@@ -120,6 +110,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const D = /*DATA*/null;
+document.getElementById('blurb').textContent = D.blurb;
+document.getElementById('note').textContent = D.note;
 const xOfUs = us => (us - 1500) / D.usPerMm;           // fin shift from the 1500 us position
 const state = D.mods.map(() => ({ us: 1500, min: D.ref[0], max: D.ref[1] }));
 const stage = document.getElementById('stage');
@@ -164,7 +156,7 @@ function update() {
     let x = 0, y = 0, ang = 0;
     if (m.kind === 'rot') {
       const a = -xOfUs(s.us) / D.rPot;                      // pot and knob angle (rad, about +z)
-      ang = m.axis === 'idler' ? -a * D.idlerRatio : a;
+      ang = m.axis === 'idler' ? -a * D.idlerRatio : m.axis === 'pot' ? a * (D.potRatio || 1) : a;
       [x, y] = pivot.userData.pivot;
     } else if (m.kind === 'slide') x = xOfUs(s.us);
     else if (m.kind === 'min') x = (s.min - D.ref[0]) / D.usPerMm;
@@ -227,7 +219,15 @@ function setLimit(i, which, v) {
 }
 
 // ---------------------------------------------------------------- view controls
-const groups = { lid: 'solid', separator: true, deck: true, tray: true, board: true, plug: true };
+const groups = { lid: 'solid' };
+const tog = document.getElementById('toggles');
+for (const [k, label, on] of D.toggles) {
+  groups[k] = on;
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" id="show-${k}"${on ? ' checked' : ''}> ${label}`;
+  tog.appendChild(l);
+  l.querySelector('input').addEventListener('change', e => { groups[k] = e.target.checked; applyView(); });
+}
 function applyView() {
   for (const { p, mesh } of parts) {
     const g = p.group;
@@ -243,8 +243,6 @@ document.querySelectorAll('[data-lid]').forEach(b => b.addEventListener('click',
   document.querySelectorAll('[data-lid]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
   applyView();
 }));
-for (const k of ['separator', 'deck', 'tray', 'board', 'plug'])
-  document.getElementById('show-' + k).addEventListener('change', e => { groups[k] = e.target.checked; applyView(); });
 const ex = document.getElementById('explode');
 ex.addEventListener('input', () => { explode = +ex.value; document.getElementById('explode-out').textContent = Math.round(explode * 100) + '%'; update(); });
 
@@ -255,16 +253,16 @@ function cam(dir, dist, target) {
   camera.position.copy(t).add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist * fit));
   controls.update();
 }
-const views = {
-  front: () => cam([-0.75, -1.5, 1.25], 230),
-  top: () => cam([0, -0.08, 1], 210, new THREE.Vector3(C.x, C.y, 0)),
-  ends: () => cam([-1.4, -0.55, 0.45], 210),
-  mech: () => { document.querySelector('[data-lid="off"]').click(); cam([-0.55, -1.2, 1.6], 190, new THREE.Vector3(C.x, C.y, 22)); },
-};
-document.getElementById('cam-front').onclick = views.front;
-document.getElementById('cam-top').onclick = views.top;
-document.getElementById('cam-ends').onclick = views.ends;
-document.getElementById('cam-mech').onclick = views.mech;
+const views = {};
+for (const v of D.views) {
+  views[v.id] = () => {
+    if (v.lid) document.querySelector(`[data-lid="${v.lid}"]`).click();
+    cam(v.dir, v.dist, v.target ? new THREE.Vector3(...v.target) : null);
+  };
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = v.label; b.onclick = views[v.id];
+  document.getElementById('cams').appendChild(b);
+}
 
 // ---------------------------------------------------------------- dragging knobs and sliders in 3D
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -317,6 +315,6 @@ function resize() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
-resize(); views.front(); applyView(); update();
+resize(); views[D.views[0].id](); applyView(); update();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 </script>

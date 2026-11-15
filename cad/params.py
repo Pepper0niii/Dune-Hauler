@@ -1,165 +1,175 @@
-"""Every number of Clamp Duo in one place (mm, degrees).
+"""Clamp Duo: every number in one place (mm, degrees).
 
-Two parts:
-  BOARD  the CCPM Servo Consistency Master as you bought it. These are READ FROM PHOTOS (the shop's top view and the
-         maker's bottom view, using the 2.54 mm header pitch as a ruler). Measure your boards ("Measure first" in the
-         README), change the numbers here and rebuild. Everything else follows.
-  DESIGN the box and the stop mechanism.
+A one-hand paddle: a slim handle that holds the 7.2 V NiMH pack (door underneath) and a flat head with the two testers,
+one above the other. Nothing is stacked: the dial, the gears, the rack and the limit sliders of each tester sit at the
+height of the tester's pot shaft (its black knob pulled off).
 
 Frames
-  board frame  x along the board from the OUT edge (left) to the IN edge (right), y from the front edge (the
-               "CCPM SERVO CONSISTENCY MASTER" label side) to the back edge (the LED side), z = 0 on the top face of the
-               PCB, + up. Origin = front-left corner of the PCB's top face.
-  box frame    x as the board frame. y = board y + MOD_Y[i] for module i (0 = A at the front, 1 = B at the back).
-               z as the board frame (so z = 0 is the top of both PCBs).
+  board frame  as before: x from the tester's OUT edge to its IN edge, y from the label edge to the LED edge, z = 0 on
+               the top face of the PCB, origin at the PCB's front-left corner (sleeve off, black knob off).
+  world frame  each board is turned 180 degrees and placed with  X = TX - x,  Y = TY[i] - y.  So in the world the OUT
+               pins point right (+X), the slider lane is at the top of each module, and +Y runs from the handle to the
+               head. Module 0 = A (top of the head), module 1 = B (next to the handle).
 """
-from math import pi, radians, hypot, sqrt, atan2, cos, sin
+from math import radians, hypot, sqrt
 
 # ======================================================================================================== BOARD
-PCB_L, PCB_W, PCB_T = 31.3, 27.5, 1.6        # read 31.3 x 27.5 from the bottom photo (listing: 46 x 32 x 17 with pins + sleeve)
-POT_XY = (20.6, 11.0)                        # centre of the potentiometer shaft (= the original knob)
-KNOB0_D = 12.3                               # original black knob: outside diameter of its knurled top part
-KNOB0_TOP = 16.0                             # original knob: top of the yellow cap above the PCB top   <-- MEASURE
-LED_XY = [(9.3, 24.0), (17.3, 24.0), (25.2, 24.0)]   # Man, Neutral, Auto (3 mm LEDs)
+# Measured by us with a dial caliper (2026-11-15): PCB length and width, the pot shaft, the pot body. The rest
+# was read from the same photos: the top views corrected for perspective (the camera height solved from the pot's two
+# rivets, which fit to 0.04 mm), the heights from the side view and the caliper's 16.29 mm over the shaft.
+PCB_L, PCB_W = 32.37, 28.19                                 # caliper: OUT edge to IN edge, label edge to LED edge
+PCB_T = 1.6                                                 # <-- MEASURE (not in the photos; 1.6 assumed)
+POT_XY = (19.53, 11.69)                                     # shaft centre (photos, +-0.15)
+SHAFT_D = 5.97                                              # caliper, over the knurl
+SHAFT_FLAT = None                                           # knurled (18 splines), no flat
+SHAFT_TOP = 14.1                                            # side photo 14.2, top views 13.95
+POT_TOP = 7.7                                               # top of the collar the shaft comes out of (side photo)
+POT_BODY = (11.87, 9.87, 7.5)                               # caliper: along x, along y; frame height (side photo)
+POT_DEG = 270.0                                             # how far the shaft turns, end to end (typical)
+LED_XY = [(9.5, 25.1), (17.85, 25.1), (26.05, 25.1)]        # Man, Neutral, Auto (photos)
 LED_NAMES = ["MAN", "NEUTRAL", "AUTO"]
-LED_TOP = 7.0                                # top of the LED domes above the PCB                       <-- MEASURE
+LED_TOP = 7.0                                               # upper bound (3 mm LEDs); the light pipes stand clear of it
 LED_D = 3.0
-BTN_XY = (5.5, 5.2)                          # 6 x 6 tact switch ("Select"), pins 6.5 apart along x
-BTN_TOP = 7.0                                # top of its round plunger above the PCB                     <-- MEASURE
-BTN_BODY_H, BTN_CAP_D = 3.5, 3.5
-OUT_ROWS_Y = (11.6, 14.1, 16.7)              # output header: -, +, S (S is at the back)
-OUT_PAD_X = (3.6, 6.3, 8.9)                  # its three pad columns
-OUT_TIP_X = -4.6                             # tips of the output pins (past the left edge)
-OUT_PIN_Z = (1.5, 4.04, 6.58)                # the three stacked rows (servo 1-3, all the same signal)
-IN_ROWS_Y = (2.4, 4.9, 7.5)                  # input header: -, +, S
-IN_PAD_X = 28.9
-IN_TIP_X = 40.9                              # tips of the input pins (past the right edge)
-IN_BODY_X = (31.3, 33.8)                     # its black plastic hangs past the PCB edge
-IN_PIN_Z = 1.4
-HOLES = [(2.15, 25.3), (22.0, 3.0)]          # two mounting holes, about 2.3 mm (not used to locate: photo accuracy)
-PLUG_W, PLUG_H, PLUG_L = 7.8, 2.54, 14.0     # a servo plug housing (JR / Futaba)
+BTN_XY = (5.5, 5.5)                                         # Select button (photos)
+BTN_TOP = 4.3                                               # top of its cap (photos: a 6 x 6 x 4.3 switch)
+BTN_BODY_H, BTN_CAP_D = 3.4, 3.5
+HOLES = [(2.2, 26.1), (22.7, 3.0)]                          # the PCB's two mounting holes (kept clear)
+OUT_ROWS_Y = (12.0, 14.55, 17.1)                            # output header: -, +, S (photos)
+OUT_PAD_X = (4.0, 6.6, 9.2)
+OUT_BODY_X = (-0.85, 1.65)                                  # its plastic body overhangs the OUT edge
+OUT_TIP_X = -6.6                                            # pin tips (photos)
+OUT_PIN_Z = (1.5, 4.04, 6.58)
+IN_ROWS_Y = (2.97, 5.47, 8.0)                               # input header: -, +, S (photos)
+IN_PAD_X = 29.6
+IN_BODY_X = (28.3, 31.4)
+IN_BODY_H = 2.8
+IN_PIN_BASE = (31.4, 1.8)                                   # (x, z): the IN pins leave the body here ...
+IN_TIP = (36.3, 5.8)                                        # ... and end here: on your testers they are bent up ~30 deg
+PLUG_W, PLUG_H, PLUG_L = 7.8, 2.54, 14.0
+
+# the battery: DURATRAX DTXC2192 7.2 V 1600 mAh NiMH, six 2/3A cells flat, TRX plug on a 60 mm lead
+BATT_L, BATT_W, BATT_H = 86.0, 34.0, 17.0                   # <-- MEASURE (listed size)
+TRX_POCKET = (36.0, 17.0, 10.5)                             # the battery's TRX plug mated with yours, lying across the handle
 
 # ======================================================================================================= DESIGN
 NAME = "CLAMP DUO"
-SUBTITLE = "ANALOG SERVO TESTER  -  HARD STOPS"
 MODULES = ["A", "B"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# --- gears (all module 0.8, 20 deg pressure angle) ---
+# --- gears: dial pinion K drives the rack (the stop) and, through the idler I, the pot gear P (a follower) ---
 M = 0.8
-Z_POT, Z_IDLER, Z_KNOB = 14, 10, 14
-R_POT = M * Z_POT / 2                        # 5.6: one mm of rack per 10.2 deg of the pot
-BACKLASH_CD = 0.10                           # every centre distance is opened by this much
-FACE = 5.0                                   # gear and rack face width
-KNOB_XY = (30.0, 1.5)                        # the knob you turn: in front of the pot, clear of the slot and the button
+Z_P, Z_I, Z_K = 14, 10, 14
+R_K = M * Z_K / 2
+BACKLASH_CD = 0.10
+POT_CD_EXTRA = 0.05                                         # the pot gear runs in a bearing in the lid
+FACE = 5.0
+KNOB_XY = (30.0, 1.5)                                       # the dial, in front of the pot (board frame)
 
 
 def _idler_xy():
     (px, py), (kx, ky) = POT_XY, KNOB_XY
-    a = M * (Z_POT + Z_IDLER) / 2 + BACKLASH_CD
-    dx, dy = kx - px, ky - py
+    a = M * (Z_K + Z_I) / 2 + BACKLASH_CD                   # K-I
+    b = M * (Z_P + Z_I) / 2 + BACKLASH_CD + POT_CD_EXTRA    # P-I
+    dx, dy = px - kx, py - ky
     d = hypot(dx, dy)
-    h = sqrt(a * a - (d / 2) ** 2)
+    t = (a * a - b * b + d * d) / (2 * d)
+    h = sqrt(a * a - t * t)
     ux, uy = dx / d, dy / d
-    mx, my = px + dx / 2, py + dy / 2
-    return (mx + uy * h, my - ux * h)        # the side away from the rack
+    bx, by = kx + ux * t, ky + uy * t
+    c1 = (bx - uy * h, by + ux * h)
+    c2 = (bx + uy * h, by - ux * h)
+    return max((c1, c2), key=lambda c: c[0] + c[1])        # the side away from the rack and the button
 
 
 IDLER_XY = _idler_xy()
 
-# --- travel and scale ---
-POT_DEG = 280.0                              # knob/pot rotation from 1000 to 2000 us (the tester's 1.5 +/- 0.5 ms)
-T_TRAVEL = R_POT * radians(POT_DEG)          # rack travel for that rotation (27.4 mm)
+# --- travel, scale, clicks ---
+T_TRAVEL = R_K * radians(POT_DEG * Z_P / Z_K)               # rack travel for the pot's full turn
 US_PER_MM = 1000.0 / T_TRAVEL
-X_MID = POT_XY[0]                            # rack (fin) centre at 1500 us
-SCALE_REVERSED = False                       # True if turning YOUR tester's knob clockwise makes the pulse SHORTER:
-                                             # only the engraved numbers change (2000 on the left, 1000 on the right)
-STEP_US = 25                                 # one click of a limit slider. 25 needs resin; use 50 for FDM printing
-TOOTH_P = STEP_US / US_PER_MM                # detent pitch (0.68 mm at 25 us)
-TOOTH_H = 0.40                               # detent tooth height
+STEP_US = 25
+TOOTH_P = STEP_US / US_PER_MM
+TOOTH_H = 0.40
+SCALE_REVERSED = False                                      # True if the dial turned clockwise makes the pulse SHORTER
 
 
 def label_us(us):
-    """The number engraved at the scale position drawn for `us` (the design assumes clockwise = longer)."""
     return 3000 - us if SCALE_REVERSED else us
 
 
-def x_of_us(us):
-    return X_MID + (us - 1500.0) / US_PER_MM
+def xw_of_us(us):
+    """World X of the fin's centre (= the stop) for a pulse width. 1500 us is at X = TX - KNOB_XY[0]."""
+    return TX - KNOB_XY[0] + (us - 1500.0) / US_PER_MM
 
 
-# --- rack (shuttle) ---
-RACK_PITCH_Y = POT_XY[1] + R_POT + BACKLASH_CD          # 16.7
-RACK_TIP_Y = RACK_PITCH_Y - M
-RACK_ROOT_Y = RACK_PITCH_Y + 1.25 * M
-RACK_BACK_Y = RACK_ROOT_Y + 2.8                          # back face of the shuttle
-RACK_E = 2.5                                             # teeth beyond the contact zone at each end of travel
+# --- rack (shuttle), board frame: pitch line below the dial, teeth up ---
+RACK_PITCH_Y = KNOB_XY[1] - R_K - BACKLASH_CD              # -4.2
+RACK_TIP_Y = RACK_PITCH_Y + M
+RACK_ROOT_Y = RACK_PITCH_Y - 1.30 * M
+RACK_BACK = 2.8
+RACK_FRONT_Y = RACK_ROOT_Y - RACK_BACK                      # front face of the shuttle
+RACK_E = 2.5
 RACK_LEN = T_TRAVEL + 2 * RACK_E
-FIN_X, FIN_Y = 4.0, 1.8                                  # fin = the stop the sliders block, and the pointer
-LANE_Y = RACK_ROOT_Y + 0.1 + FIN_Y / 2                   # centre line of the fin, the slot and the sliders (18.7)
+LANE_Y_B = -12.5                                            # board y of the lane's centre line
+FIN_X, FIN_Y = 5.0, 1.8
 
-# --- sliders ---
-SL_L = 10.0                                  # slider body length along the lane
-SL_W = 5.8                                   # across the lane
-CH_W = 6.0                                   # slider channel width
-SLOT_W = 2.4                                 # slot in the top plate
+# --- sliders (as Clamp Duo v1) ---
+SL_L, SL_W, CH_W, SLOT_W = 10.0, 5.8, 6.0, 2.4
 STEM_X, STEM_Y = 6.0, 1.8
-PAD_X, PAD_Y, PAD_T = 10.0, 5.8, 2.2           # pad as wide as the body: the slider prints on its side
-TIP = FIN_X / 2                              # pad overhang toward the fin: its point = where the fin stops
+PAD_X, PAD_Y, PAD_T = 10.0, 5.8, 2.2
+TIP = FIN_X / 2
 LANE_HALF = T_TRAVEL / 2 + FIN_X / 2 + SL_L
-LANE_X = (X_MID - LANE_HALF, X_MID + LANE_HALF)
-
-# --- vertical stack (z = 0 at the PCB top) ---
-FLOOR_T = 2.0
-POST_H = 3.0                                 # under the PCB: room for its solder joints
-Z_FLOOR_TOP = -PCB_T - POST_H                # -4.6
-Z_BOTTOM = Z_FLOOR_TOP - FLOOR_T             # -6.6
-CUP_DEPTH, ROOF_T = 5.0, 3.0                 # knob adapter: grips the top 5 mm of the original knob
-GROOVE_W, GROOVE_D = 2.8, 1.7
-TONGUE_W, TONGUE_H = 2.4, 1.6
-DISC_D, DISC_T = 11.0, 3.4
-Z_ROOF = KNOB0_TOP                           # adapter roof (underside) sits on the original knob
-Z_ADAPT_TOP = Z_ROOF + ROOF_T
-Z_DISC_BOT = Z_ADAPT_TOP + 0.2               # disc body; its tongue hangs into the adapter's groove
-Z_DISC_TOP = Z_DISC_BOT + DISC_T
-DISC_GROOVE_D = 2.0
-P_TONGUE_ENG = 1.3                           # spindle tongue depth in the disc's top groove
-Z_DECK_BOT = Z_DISC_TOP + 0.8                # 0.8 to spare if your knob is a little taller
-DECK_T = 1.2
-Z_DECK_TOP = Z_DECK_BOT + DECK_T
-GAP = 0.3
-Z_GEAR_BOT = Z_DECK_TOP + GAP
-Z_GEAR_TOP = Z_GEAR_BOT + FACE
-Z_SEP_BOT = Z_GEAR_TOP + GAP
-SEP_T = 1.2
-Z_SEP_TOP = Z_SEP_BOT + SEP_T
-Z_RACK_BOT, Z_RACK_TOP = Z_DECK_TOP + 0.1, Z_SEP_BOT - 0.1
-CH_H = 4.8                                   # slider channel height
-Z_CEIL = Z_SEP_TOP + CH_H
-TOP_T = 2.0
-Z_TOP = Z_CEIL + TOP_T                       # the top face of the box
-SPRING_PRE = 0.2                             # slider springs: preload, travel to release the teeth
+SPRING_PRE = 0.2
 PRESS = TOOTH_H + 0.15
+CH_H = 4.8
 
-# --- box outline ---
-WALL = 2.2
-ENV_X = (X_MID - T_TRAVEL / 2 - RACK_LEN / 2, X_MID + T_TRAVEL / 2 + RACK_LEN / 2)   # where a shuttle can be
-BOX_X = (ENV_X[0] - 0.5 - WALL, ENV_X[1] + 0.5 + WALL)
-MOD_Y = [11.0, 50.0]
-BOX_Y = (0.0, 81.0)
-CORNER = 3.0                                 # outside corner radius (plan view)
-SCREW_POSTS = [(BOX_X[0] + 3.4, 3.4), (BOX_X[1] - 3.4, 3.4), (BOX_X[0] + 3.4, BOX_Y[1] - 3.4),
-               (BOX_X[1] - 3.4, BOX_Y[1] - 3.4)]
-SCREW_L = 35                                 # M3 x 35 countersunk, from under the tray into a nut in the lid
+# --- heights (z = 0 at the PCB top) ---
+POST_H = 2.5                                                # under the PCB
+FLOOR_T = 1.6
+Z_FLOOR_TOP = -PCB_T - POST_H
+Z_BOT = Z_FLOOR_TOP - FLOOR_T                               # the table
+Z_G0 = POT_TOP + 1.5                                        # gear layer
+Z_G1 = Z_G0 + FACE
+Z_R0, Z_R1 = Z_G0 - 0.2, Z_G1 + 0.2                         # rack
+Z_CEIL = Z_G1 + 1.0                                         # underside of the top
+TOP_T = 2.0
+Z_TOP = Z_CEIL + TOP_T
+Z_LANE_FLOOR = Z_CEIL - CH_H                                # the sliders' springs ride on this
+ARM_Z = (Z_LANE_FLOOR + 0.15, Z_LANE_FLOOR + 1.85)          # the arm from the rack to the fin, through the
+                                                            # lane's back wall
+Z_SPLIT = 4.0                                               # head: tray below, lid above
+FILLET_TOP, FILLET_BOT = 3.0, 2.0
 
-# --- hardware fits (the same as the Clamp-Arm / Clamp Box fit tests) ---
+# --- hardware and fits ---
 M3_HOLE, M3_CSK, NUT_AF, NUT_T = 3.4, 6.3, 5.7, 2.6
-FIT = 0.2                                    # running clearance per side for printed parts in printed holes
+FIT = 0.2
+POCKET = 0.35                                               # play round the PCB: the pot gear's bearing places it
 
-# --- PCB pocket ---
-POCKET = 0.4                                 # play round the PCB
-PILLARS = [(1.3, 26.2), (30.0, 26.2), (1.3, 1.3)]          # where the deck presses each PCB down (bare corners)
+# --- layout in the world ---
+TX = 30.0                                                   # the dials sit on X = 0
+MOD_PITCH = 45.5                                            # the printer's plate sets the length
+TY = [MOD_PITCH, 0.0]                                       # A above B
+WALL = 2.2
+HEAD_X = (TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5 - WALL, TX - OUT_TIP_X + 0.6)
+NUM_OFF = 3.0                                               # scale numbers: centre this far past the slot's edge
+HEAD_Y = (TY[1] - (PCB_W + POCKET + 1.2 + 0.5) - WALL,
+          TY[0] - LANE_Y_B + max(CH_W / 2 + 1.0 + WALL, SLOT_W / 2 + NUM_OFF + 0.9 + FILLET_TOP + 0.3))
+CORNER = 9.0                                                # plan-view corner radius of the head
 
-# --- knob ---
-KNOB_D, KNOB_H = 20.0, 12.0
-K_SHAFT_D = 10.0
+# handle: the battery lies along Y; the TRX plugs lie across it at the head end
+HANDLE_SIDE = 3.0                                          # the door runs in grooves in these
+BAY_W = BATT_W + 1.8
+BAY_L = BATT_L + 1.5
+HANDLE_W = BAY_W + 2 * HANDLE_SIDE
+HANDLE_XC = (HEAD_X[0] + HEAD_X[1]) / 2
+HANDLE_END_T = 2.2
+NECK = TRX_POCKET[1] + 2.0                                  # from the head's bottom wall to the battery bay
+HANDLE_Y = (HEAD_Y[0] - NECK - BAY_L - HANDLE_END_T, HEAD_Y[0] + WALL)
+WAIST_R = 14.0
+DOOR_T = 2.0
+Z_DOOR_BOT = Z_BOT + 0.5                                    # the door sits 0.5 mm up from the table
+Z_DOOR_TOP = Z_DOOR_BOT + DOOR_T
+BAY_H = Z_CEIL - Z_DOOR_TOP                                 # the pack lies on the door
+
+# --- dial ---
+KNOB_D, KNOB_H = 20.0, 8.0
+K_SHAFT_D = 9.0

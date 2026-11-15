@@ -1,204 +1,201 @@
-# Clamp Duo: two analog servo testers with adjustable hard stops
+# Clamp Duo: two servo testers with adjustable hard stops, in one hand
 
-**Status: designed and checked in CAD. Not printed or tested yet.** Print the fit gauge first and measure your testers
-(see [Measure first](#measure-first)).
+**Status: designed and checked in CAD, built from your caliper measurements and photos. Not printed or tested yet.**
 
 ![Clamp Duo](docs/img/hero.jpg)
 
-Clamp Duo holds two **CCPM Servo Consistency Master** testers (the blue 3-channel "servo tester" boards) side by side. Each tester gets
-its own knob, and each knob can only turn between two **limit sliders** that you set on the top of the box. The knob
-stops hard at a limit, so a servo on that tester cannot be driven past it, which protects things like the clamp arm's
-claws. The **Select** buttons and the three **MAN / NEUTRAL / AUTO** LEDs of both testers are on top, with their names
-engraved. Servo plugs go in at the left end and power at the right end.
+Clamp Duo is a flat paddle for two **CCPM Servo Consistency Master** testers (the red "HW-141 V2.0" boards, blue
+sleeve and black knob removed). You hold it by the handle in one hand; it also lies flat and steady on a table. Each
+tester gets a **dial** on top. The dial turns the tester's pot through gears, and it can only turn between two
+**limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on that tester cannot be driven
+past it. The **Select** buttons and the **MAN / NEUTRAL / AUTO** LEDs of both testers are on top, with their names
+engraved. The handle holds the **Duratrax 7.2 V NiMH pack**, behind a sliding door underneath that clicks shut (no
+screws).
 
 | | |
 |---|---|
-| Outside | **65.1 x 81.0 mm**, 44.8 mm high (57.2 mm with the knobs) |
+| Outside | **68.8 x 207.5 mm**, 22.9 mm thick (31.1 mm at the dials); handle 41.8 mm wide |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 4 box parts + 24 small parts + a fit gauge, about **100 ml** of resin, no supports |
-| Bought parts | **4 x M3 x 35** and **2 x M3 x 12** countersunk screws + **6 M3 nuts** (the same Voltaat packs as the arm) |
-| Tester | "4.8-6V Multi Servo Tester - 3 Channel ESC CCPM Controller", Voltaat VT-1180, with the blue sleeve and foam removed |
+| Printed parts | 3 body parts + 30 small parts, about **95 ml** of resin, on **two plates** (see [Print](#print)) |
+| Bought parts | **5 x M3 x 14** countersunk screws + 5 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
+| Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
-**Open the 3D viewer**: turn the knobs and watch them stop at the
-sliders, move the limits, see through the lid, pull the box apart. (Private link: it opens for us and people the
-owner shares it with. The same page is [`viewer/clamp_duo.html`](viewer/clamp_duo.html).)
+**Open the 3D viewer**: turn the dials and watch them stop at the
+sliders, move the limits, see through the lid, open the door, pull it apart. (Private link: it opens for us and
+people we shares it with. The same page is [`viewer/clamp_duo.html`](viewer/clamp_duo.html).)
 
-On this page **front** is the side with the name, **left end** has the servo outputs (`OUT`), **right end** has the
-power inputs (`IN`). Tester **A** is at the front, **B** at the back.
+On this page **up** is the far end of the head, **down** is the handle. Tester **A** is at the top, **B** next to the
+handle. Servo plugs go in on the **right** side.
+
+> **Power: please read.** The tester is rated **4.2 to 6.0 V**. The pack is 7.2 V nominal and about **8.4 V** fresh off
+> the charger, and the tester passes its input straight to the servos. You chose to wire the pack straight to the
+> testers. That can damage the testers and any servo that is not rated for 8.4 V ("HV" servos are). A 6 V BEC (switching
+> regulator) between the pack and tester B's input would fix it; say so and I add a pocket for one.
 
 ## How the stop works
 
-![The slider lane with the lid see-through](docs/img/lane.jpg)
+![Inside one module, the lid see-through](docs/img/lane.jpg)
 
-Each tester has its own train of gears under the lid:
+Everything of one tester lies at the height of its pot shaft; nothing is stacked:
 
 ```
- your knob ─ knob gear (14 teeth) ─ idler (10) ─ pot gear (14) ─ rack ─ fin ──► stopped by the MIN / MAX slider
-                                                    │
-                                                    └─ Oldham coupling ─ adapter cup ─ the tester's own knob (pot)
+ your dial ─ dial pinion (14 teeth) ─┬─ rack ─ fin ──► stopped by the MIN / MAX slider in the lane on top
+                                      └─ idler (10) ─ pot gear (14) on the tester's pot shaft
 ```
 
-- The **pot gear** sits right above the tester's own black knob. An **adapter cup** is pressed onto that knob and an
-  **Oldham coupling** (a small disc with a tongue and a groove) joins them, so the pot turns with the gear even if the
-  pot sits up to about 1 mm away from where the photos put it. The force of a stop never goes into the tester's
-  potentiometer: it goes from your knob through the gears and the rack into the slider's teeth.
-- The pot gear drives a **rack** (a toothed bar) left and right: 27.4 mm for 280° of knob, so **1 mm is 36.5 µs**.
-  A **fin** on the rack rises into the slot on top; it is the pointer on the scale and the part the sliders block.
-- Each **slider** has fine teeth on top that lock into teeth in the lane's ceiling. **Press it down** (0.55 mm), **slide
-  it**, **let go**: two printed springs push it back up and it clicks into the next tooth. One click is 0.68 mm = **25 µs**.
-  Pushed sideways while locked, the teeth hold; they do not slip.
-- Your knob and the tester's knob turn the same way and by the same amount (the idler keeps the direction). Clockwise
-  moves the fin to the right, toward the longer pulses.
-
-Why the knob is not simply on top of the tester's knob: a rack on the pot's axis would run right through either the
-LEDs (behind the pot) or the Select button (in front of it), and a knob there would cover its own slot. Moving the knob
-to the front, with an idler to keep the direction, leaves the slot, the LEDs and the button all visible.
-
-![The gear train with the lid, separator and knobs off](docs/img/mechanism.jpg)
-
-> **The stops only work in Man mode.** The tester's Neutral mode always sends 1500 µs and its Auto mode sweeps the whole
-> range, whatever the knob says. Check that the **MAN** LED is on before you trust a limit.
+- The **rack** slides under the lane; its **fin** sticks up through the slot in the top and is the pointer on the
+  engraved scale. The sliders sit in the same slot. When the fin meets a slider, the rack cannot move, so the pinion and
+  your dial cannot turn. **The stop force goes dial → pinion → rack → slider → lid. It never goes through the tester's
+  pot.**
+- The **pot gear** is a follower: it only turns the pot. Its hub turns in a bearing through the top, so the gear mesh
+  is set by the lid and not by where the pot sits on its board. The hub shows on top next to the dial and turns with the
+  pot (the line on it is the pot's angle).
+- The **idler** makes dial and pot turn the same way: dial clockwise = pot clockwise = fin to the right = longer pulse.
+- The dial turns 270° for the whole 1000 to 2000 µs and the rack moves 26.39 mm (37.89 µs per mm).
+- Each slider has a row of teeth on top that lock into teeth under the top of the lane, one tooth per 25 µs
+  (0.66 mm). A small spring under it keeps it up and locked. **Press it down, slide, let go.**
 
 ## Using it
 
-1. **Power**: a 4.8-6 V supply (a receiver battery, a BEC or the arm's 6 V rail) into `IN A` / `IN B` at the right end.
-   The order is engraved above each window (`- + S`). **Reversed polarity can destroy the tester.**
-2. **Servos**: up to three per tester into `OUT A` / `OUT B` at the left end, stacked. All three get the same signal.
-3. **Limits**: press a slider down, slide it, let go. Its point shows the pulse width where the knob will stop.
-4. **Select** until **MAN** lights, then turn the knob. It stops at the sliders.
+1. **Battery**: press the tab at the end of the door, slide the door out toward the end of the handle, put the pack in
+   with its lead toward the head, plug it into the TRX plug in the neck, slide the door back until it clicks.
+2. **Servos**: up to three per tester into `OUT A` / `OUT B` on the right side, stacked. All three get the same signal.
+   The pin order is engraved next to each window (`-` nearest the far end of the head, `S` nearest the handle). That
+   order is taken from the shop's photos; check it against your tester before plugging in a servo.
+3. **Limits**: press a slider down, slide it, let go. Its point shows the pulse width where the dial will stop.
+4. **Select** until **MAN** lights, then turn the dial. It stops at the sliders. (Neutral and Auto ignore the knob, so
+   the stops only hold in Man mode.)
 
-| Left end: servo outputs | Right end: power inputs |
+| Underside: the battery door | Door off: the pack, the TRX plug in the neck |
 |---|---|
-| ![OUT end with three plugs per tester](docs/img/hero_plugs.jpg) | ![IN end](docs/img/back.jpg) |
+| ![Underside](docs/img/under.jpg) | ![Door off](docs/img/open.jpg) |
 
-![Top panel: what is engraved where](docs/img/panel.svg)
+![Inside: testers, gears, racks, jumper and power wires](docs/img/inside.jpg)
 
 ### Check the scale once
 
-The engraved scale assumes what the listing says: the tester sends 1.5 ± 0.5 ms, from 1000 µs at one end of its knob
-to 2000 µs at the other, over 280°, and longer pulses when you turn **clockwise**. Before you rely on the numbers:
+The engraved scale assumes that the tester sends 1000 µs at one end of its pot and 2000 µs at the other, over
+270°, and longer pulses when the pot turns clockwise. Before you rely on the numbers:
 
-- **Direction**: in Man mode turn the knob clockwise. If the servo moves the way it does for longer pulses, the scale is
-  right. If not, set `SCALE_REVERSED = True` in [`cad/params.py`](cad/params.py) and rebuild: only the engraved numbers
-  change.
-- **Span**: put both sliders at the ends (1000 and 2000). Turn the knob to each stop. If you can feel the tester's own
-  knob hit its end before the slider, its travel is less than 280°: measure it and set `POT_DEG`. With the
-  [ESP32 tester](https://github.com/Pepper0niii/Dune-Hauler/tree/ESP-Web-Apps) you can check the numbers: set a servo to
-  1000 µs there, mark the horn, then find the same position with Clamp Duo and read the scale.
+- **Direction**: in Man mode turn a dial clockwise. If the servo moves the way it does for longer pulses, the scale is
+  right. If not, set `SCALE_REVERSED = True` in [`cad/params.py`](cad/params.py) and rebuild: only the numbers change.
+- **Span**: put both sliders at the ends of the lane and turn the dial to each stop. If you feel the pot reach its own
+  end first, its travel is less than 270°: measure it and set `POT_DEG`.
 
-## Measure first
+## The tester as measured
 
-Every size of the tester comes from photos (the shop's top view and the maker's photos of both sides of the board,
-scaled with the 2.54 mm pin pitch). Check these with calipers, change the number in
-[`cad/params.py`](cad/params.py) and rebuild, or tell the team the measurement.
+You measured with a dial caliper; the rest comes from the same photos. The four top-view photos were corrected for
+perspective: the camera's height in each was solved from the pot's two rivets (they fit to 0.04 mm across the four
+photos), which also gives the heights of things seen from above. The two mounting holes, which lie on the PCB, land
+within 0.15 mm of each other in all four.
 
-| Measure on your tester (sleeve off) | Drawn | Matters for | Key |
-|---|---|---|---|
-| PCB length x width | 31.3 x 27.5 | the pocket in the tray (0.4 mm play) | `PCB_L`, `PCB_W` |
-| **Top of the black knob above the PCB** | **16.0** | the height of the whole gear stack (0.8 mm spare) | `KNOB0_TOP` |
-| Diameter of the black knob's top part | 12.3 | the adapter's grip (test with the 3 rings on the gauge) | `KNOB0_D` |
-| Knob centre from the OUT edge / from the front edge | 20.6 / 11.0 | ± 1 mm is taken up by the Oldham coupling | `POT_XY` |
-| Top of the LEDs above the PCB | 7.0 | the light pipes stop 2 mm above it | `LED_TOP` |
-| LED centres from the OUT edge (all 24.0 from the front) | 9.3 / 17.3 / 25.2 | the light pipes (3 mm LEDs) | `LED_XY` |
-| Top of the Select button above the PCB | 7.0 | the plunger's length (it rests on the button) | `BTN_TOP` |
-| Select button centre | 5.5 / 5.2 | the plunger | `BTN_XY` |
-| Tips of the OUT pins / IN pins past the PCB edges | 4.6 / 9.6 | where the plug windows are | `OUT_TIP_X`, `IN_TIP_X` |
-| Turning range of the black knob, end to end | 280° | the scale (see above) | `POT_DEG` |
-
-Then print [`print_kit/fit_gauge.stl`](print_kit/fit_gauge.stl) (5 ml):
-
-![Fit gauge](docs/img/fit_gauge.jpg)
-
-| Piece | Test | Good |
+| | Value | From |
 |---|---|---|
-| PCB rest (posts + corner stops) | drop a tester in, sleeve and foam off | it sits flat on the four posts, with a little play |
-| Three rings `-.5` `-.2` `+.1` | push each over the tester's black knob | the adapter grips between `-.2` and `+.1`: those two should go on by hand and not turn. If only `-.5` grips, set `KNOB0_D` 0.5 mm smaller; if `+.1` is already too tight, 0.1 mm larger |
-| Wall with two windows | push three stacked servo plugs through the big window, one through the small | they slide through |
-| Standing block (a 22 mm piece of slider lane) | slide a real `slider_min` in from one end, stem in the slot | press: it slides; let go: it clicks and will not slide |
-| Cube | M3 screw through, head in the cone; nut into the slot | as in the Clamp-Arm fit test (hole 3.4, cone 6.3, slot 5.7) |
+| PCB, OUT edge to IN edge x label edge to LED edge | **32.37 x 28.19 mm** | caliper |
+| Pot shaft, over the knurl (18 splines, no flat) | **5.97 mm** | caliper |
+| Pot body | **11.87 x 9.87 mm**, 7.5 mm high, collar to 7.7 mm | caliper; height from the side photo |
+| Pot shaft centre | 19.53 mm from the OUT edge, 11.69 mm from the label edge (± 0.15) | photos |
+| Shaft end above the PCB | 14.1 mm (side photo 14.2, top views 13.95; caliper 16.29 over the solder side) | photos |
+| LEDs (Man, Neutral, Auto) | x 9.5 / 17.85 / 26.05, y 25.1 | photos |
+| Select switch | at (5.5, 5.5), cap top 4.3 mm: a 6 x 6 x 4.3 switch | photos |
+| OUT pins | rows at y 12.0 / 14.55 / 17.1, tips 6.6 mm past the OUT edge, body overhangs the edge 0.85 mm | photos |
+| IN pins | rows at y 2.97 / 5.47 / 8.0, **bent up about 40°**: tips 3.9 mm past the IN edge and 5.8 mm up | photos |
+| PCB thickness | 1.6 mm **assumed** | not measured |
+
+The design does not need the pot to be exactly there: the PCB has 0.35 mm of play in its pocket and the pot
+gear's bearing puts the board where the gear needs it. The Select plunger rests on the switch and still reaches it if
+the switch is 1 mm lower than measured. The pot gear rests on the end of the shaft; its hub stays in the bearing with
+the shaft 0.6 mm lower or 0.4 mm higher than measured.
+
+**Still worth measuring before you print** (send the numbers and I rebuild):
+
+1. **PCB thickness** (1.6 assumed). If it is thinner, the board can lift that much in its pocket.
+2. **The battery**: length, width, height, and which end the lead comes out of (the listed size is used).
+3. **Your IN pins**: they are bent up. The female jumper housings fit on them as they are; if you straighten them, tell
+   me and I move the jumper path.
 
 ## Print
 
-Everything prints flat, exactly as exported, with **no supports** (checked: no part has a feature that starts in mid-air).
-Details, orientation and volumes per part: [`print_kit/PRINT_LIST.md`](print_kit/PRINT_LIST.md).
+Every file in [`print_kit/`](print_kit) is in its printing pose, flat. The paddle is 207.5 mm long, which fits the
+Saturn 4 Ultra 16K's 211.68 mm plate with room for the support feet, but the parts together are bigger than one plate:
 
-| Parts | How many | Resin |
-|---|---|---|
-| `tray`, `deck`, `separator`, `lid` | 1 each | about 77 ml, the box colour |
-| `knob` | 2 | 7 ml, yellow |
-| `knob_gear`, `idler`, `pot_gear`, `disc`, `adapter`, `shuttle`, `slider_min`, `slider_max` | 2 each | about 9 ml, a tough resin |
-| `plunger` | 2 | 1 ml, red |
-| `light_pipe` | 6 | 1 ml, **clear** |
-| `fit_gauge` | 1 | 5 ml |
+- **Plate 1**: `lid` + `door` + all small parts.
+- **Plate 2**: `tray`.
 
-The slider teeth (0.68 mm pitch) are made for the resin printer. **For an FDM printer** set `STEP_US = 50` in
-`cad/params.py` and rebuild: the teeth become 1.37 mm and a click is 50 µs.
+Lift 5 mm on supports, Light preset, **+Platform** (supports only from the plate). Keep supports off the critical
+faces listed in [`print_kit/PRINT_LIST.md`](print_kit/PRINT_LIST.md) (gear teeth, the pot gear's bore, the slider teeth,
+the dial's D-flat, the door's tongues and hook).
 
 ## Assemble
 
-![Exploded](docs/img/exploded.jpg)
+You build it **upside down, into the lid**, so nothing has to be held in place.
 
-1. **Take each tester out of its blue sleeve** and peel off the foam pad under it.
-2. **Centre each tester's knob.** Power it, plug in a servo, press Select until **NEUTRAL** lights and note where the
-   servo sits. Press Select until **MAN** lights and turn the black knob until the servo sits in the same place. That is
-   1500 µs. Unplug, without turning the knob again.
-3. **Press an adapter onto each black knob**, groove running left-right (parallel to the long side with the pins).
-4. **Drop an Oldham disc on each adapter**: its tongue (underneath) into the adapter's groove.
-5. **Testers into the tray**: OUT pins toward the left windows, IN pins toward the right windows.
-6. **Deck** onto the tray: its four pillars land on the PCB corners, the light tubes over the LEDs.
-7. **Pot gears** through the round holes in the deck, tongue down and running front-to-back; wiggle until the tongue
-   drops into the disc's groove.
-8. **Racks** (shuttles) on the deck behind the pot gears, teeth toward the gear, the notch on the back in line with the
-   pot gear's centre.
-9. **Knob gears**: first slide an M3 nut into the slot across the shaft. Stand each gear on the deck at its place, then
-   put the **idler** between it and the pot gear.
-10. **Separator** down over everything: the fins come up through the long slots, its two pins go into the idler and the
-    pot gear, the knob shafts through the round holes, and its two locating pins into the deck.
-11. **Sliders** on the separator either side of each fin: `slider_min` (point to the right) on the left, `slider_max`
-    (point to the left) on the right.
-12. **Lid**: put an M3 nut into the slot of each corner post, then lower it; the slider stems come up through the slots.
-13. **4 x M3 x 35** from under the tray, into the lid's nuts.
-14. **Knobs** onto the shafts (flat of the shaft to the front, so the pointer line faces back at 1500 µs), **M3 x 12**
-    from the top (M3 x 14 also fits).
-15. **Light pipes** (collar up) into the three holes behind each lane, **Select plungers** into their holes.
-16. Optional: paint the top of each fin red with a marker.
-
-![Inside, with the testers, adapters and Oldham discs](docs/img/inside.jpg)
+1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **B**'s IN pads from
+   underneath (`-` and `+`, the two pads nearest the label edge) and run them out past the IN edge; put the TRX pigtail
+   on their other end. Push female jumper housings onto the `-` and `+` IN pins of both testers and join A to B (`-` to
+   `-`, `+` to `+`).
+2. **Pot gears**: press one onto each pot shaft, hub up, until the end of the shaft meets the top of the bore.
+3. **Sliders**: hold the lid the right way up. Push each slider into its lane from below (stem up through the slot;
+   `slider_min` on the left, `slider_max` on the right) and press a **pad** onto the stem from above with a drop of
+   glue, pointing toward the middle of the lane. The pads now hold the sliders in.
+4. **Lid upside down** on a towel. Put in: an M3 nut in each of the five nut slots; the **dial pinions** into their
+   journals (shaft first); the **idlers** onto their pins; the **Select plungers** into their guides (tip up).
+5. **Testers in**: lay each tester upside down into the lid (components down): the pot gear's hub drops into its
+   bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each **rack** (shuttle) in front of
+   its dial pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot (the
+   arm passes under the edge of the lane's wall). Run the jumper wires along
+   the passage by the left wall and the power wires out toward the handle.
+6. **Tray** onto it, floor up: it closes over the testers and the racks. Five **M3 x 14** through the tray into the nuts.
+7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
+   1500 µs), screw it with an M3 x 8 into the nut in the shaft (slide the nut into the shaft's cross slot first) and
+   press the red cap into the counterbore. Press the red **Select caps** onto the plungers (a drop of glue) and the six
+   **light pipes** into their holes, collar up.
+8. **Battery**: lay the pack in the handle, plug it into the TRX in the neck, slide the door in until it clicks.
 
 ## Checks
 
-Run by `cad/checks.py`; the numbers are in [`docs/checks.json`](docs/checks.json).
+Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`](docs/checks.json).
 
-- **Watertight**: all 16 print files are single closed solids.
-- **No supports needed**: every part sliced every 0.1 mm in its printing pose; no region starts in mid-air.
-- **Nothing overlaps** in the assembled box, except the two press fits that are meant to: the adapter's crush ribs on
-  the tester's knob (0.1 mm a side) and the slider springs' 0.2 mm preload.
-- **Knob sweep**: 81 positions from 1000 to 2000 µs with the sliders at the ends of their lanes. No moving part
-  (knob, 3 gears, adapter, disc, rack) touches anything. The gear teeth have 2.7° and 3.9° of backlash.
-- **The stop**: with the sliders at 1150 and 1850 µs the fin just touches each slider at its limit and is blocked 10 µs
-  past it (the knob turns 98° each way).
-- **Slider lock**: at every 25 µs position a locked slider sits free, and is blocked if pushed half a click. Pressed
-  down it slides both ways (only inward at the ends of the lane).
-- **Plugs**: three stacked servo plugs on each OUT header and one on each IN header clear the box.
-- **Numbers**: corner screws 0.7 mm through their nuts, knob screws all the way through theirs, pot-gear tongue
-  5.91 mm across in a 6.4 mm hole, slider springs at 1.0 % strain when fully pressed.
+- **One solid each**: all 15 print files are single closed solids. Regions that start in
+  mid-air in the printing pose: 37 on the lid, 7 on the door, 2 on the shuttle (letter centres and edges on the faces that point at the plate). A support
+  from the plate reaches every one of them.
+- **Nothing overlaps** in the assembled paddle except the intended fits: the pot gear's six lands on the knurl
+  (0.08 mm a side), the slider springs' 0.2 mm preload on the lane floor, the battery against the bay's three
+  leaf springs (1 mm preload), the OUT pins inside the servo plugs and the IN pins inside the jumper housings.
+- **Dial sweep**: 81 positions per tester from 1000 to 2000 µs, with the sliders at the
+  ends of their lanes. No moving part (dial, knob, cap, idler, pot gear, rack) touches anything.
+- **The stop**: with the sliders at 1150 and 1850 µs the fin just touches each slider
+  at its limit and is blocked 10 µs past it (the dial turns 94.5° each way from the centre).
+- **Slider lock**: a locked slider sits free and is blocked if pushed half a click either way; pressed down it slides
+  (tested at 1000, 1500, 1550 and 2000 µs).
+- **Door**: slides all the way out without touching (58 positions); closed, the hook sits in its notch;
+  the latch tab bends 0.62 % when it clicks.
+- **Battery**: a pack 2 mm smaller than listed lies loose; a pack 1.5 mm bigger touches only the leaf springs. Bay
+  height 18.4 mm for the 17 mm pack.
+- **Servo plugs**: three plugs on each OUT header clear the paddle (0 mm³).
+- **Pot gear**: with the shaft 0.6 mm lower or 0.4 mm higher than measured, the gear clears everything over the whole
+  sweep and its hub is still 1.5 mm into the bearing (0.15 mm
+  a side).
+- **Select plunger**: its head stands 1.3 mm over the top, so it still reaches a switch
+  1.0 mm lower than measured; it can rise 1.2 mm.
+- **Numbers**: body screws 1.4 mm through their nuts, dial screws all the way through
+  theirs, slider springs at 1.0 % strain when fully pressed.
 
-**Could not check**: real fits on a print; the strength of anything (fin, teeth, springs: hand estimates only); the
-sizes and heights of the tester (photos only, see Measure first); the tester's knob range and direction; how firmly the
-adapter grips the black knob.
+**Could not check**: real fits on a print; the strength of anything (fin, teeth, springs: hand estimates only); the PCB
+thickness, the battery's real size and the pot's real range and direction; how firmly the pot gear grips the knurl.
 
 ## Files
 
 | Path | What |
 |---|---|
-| [`cad/params.py`](cad/params.py) | every number: the tester as measured, the box, gears, scale, fits |
-| [`cad/clamp_duo.py`](cad/clamp_duo.py) | builds every part and writes `print_kit/` |
-| [`cad/gears.py`](cad/gears.py) | involute gear and rack outlines |
-| [`cad/checks.py`](cad/checks.py) | the checks above, writes `out/checks.json` |
-| `cad/renders.py`, `cad/scene.py`, `cad/panel.py`, `cad/viewer.py` | the pictures, the panel drawing and the viewer |
+| [`cad/params.py`](cad/params.py) | every number: the tester as measured, the paddle, gears, scale, fits |
+| [`cad/clamp_duo.py`](cad/clamp_duo.py) | builds every part, writes `print_kit/` and `out/parts/` |
+| [`cad/gears.py`](cad/gears.py), [`cad/cadlib.py`](cad/cadlib.py) | gear and rack outlines; small solid and mesh helpers |
+| [`cad/checks.py`](cad/checks.py) | the checks above |
+| [`cad/renders.py`](cad/renders.py), [`cad/viewer.py`](cad/viewer.py) | the pictures and the 3D viewer |
 | `tools/` | headless three.js renderer and the viewer template |
 | [`print_kit/`](print_kit) | the STL files and the print list (generated) |
-| `docs/img/`, `viewer/` | generated pictures and viewer |
+| `docs/img/`, `docs/checks.json`, `viewer/` | generated pictures, check results and viewer |
 
 Rebuild (from the root of this branch):
 
@@ -206,14 +203,9 @@ Rebuild (from the root of this branch):
 pip install -r cad/requirements.txt
 (cd tools && npm install)        # three.js for the pictures; needs Playwright's Chromium
 python cad/clamp_duo.py          # parts and print_kit/ (about 4 min)
-python cad/checks.py             # out/checks.json (about 10 min)
-python cad/renders.py && python cad/panel.py && python cad/viewer.py
+python cad/checks.py             # docs/checks.json (about 8 min)
+python cad/renders.py && python cad/viewer.py
 ```
 
-## Where the sizes come from
-
-- The shop page: Voltaat, "4.8-6V Multi Servo Tester - 3 Channel ESC CCPM Controller", product VT-1180: top-view
-  photo (LED and knob positions, pin rows) and specifications (4.8-6.0 V, 1.5 ± 0.5 ms, 3 channels).
-- The maker's photo sheet of the same tester (Amazon B1T1L0sfkQL): the bare PCB from above and below (outline, header
-  pads, mounting holes, tact switch pads) and the listed size **46 x 32 x 17 mm**, which is pin tip to pin tip x sleeve
-  width x sleeve height. Scale: the 2.54 mm pin pitch.
+The first version of this project, a 45 mm tall box with the gears stacked above the testers, is in this branch's
+history (commit `cdaa11e`).

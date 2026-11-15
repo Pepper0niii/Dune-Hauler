@@ -1,507 +1,586 @@
-"""Clamp Duo: a box for two CCPM servo testers, each knob with two adjustable hard stops.
+"""Clamp Duo: a flat one-hand paddle for two CCPM servo testers, each with adjustable hard stops.
 
-    python cad/clamp_duo.py          builds every part, writes print_kit/*.stl and out/ (assembled parts for the checks,
-                                     the renders and the viewer)
+    python cad/clamp_duo.py        builds every part, writes print_kit/*.stl and out/parts/ (the parts in place)
 
-How the stop works (one module):
-    knob -> knob gear K -> idler I -> pot gear P (on the tester's own knob, through an Oldham coupling) -> rack shuttle.
-    A fin on the shuttle rises into the slider lane. The two sliders (MIN, MAX) lock into fine teeth in the lane's
-    ceiling; the fin cannot pass them, so the knob cannot turn past them. Press a slider down to release it, slide,
-    let go: it clicks into the next tooth (one click = STEP_US). The fin is also the pointer on the scale.
-All numbers are in params.py.
+Per tester (one "module"), all at the height of the pot shaft (the tester's black knob is pulled off):
+    dial K --+-- rack (the stop): a fin on the rack is blocked by the MIN / MAX sliders in the lane on top
+             +-- idler I -- pot gear P on the pot shaft (a follower: no stop force ever reaches the pot)
+Dial clockwise = pot clockwise = fin to the right = longer pulse. All numbers: params.py.
 """
 import json
 import sys
-from math import cos, sin, radians, pi, atan2, degrees
+from math import cos, sin, radians, degrees, atan2, hypot, pi
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Cylinder, Cone, Plane, Polygon, Pos, Rot, RectangleRounded, Text, Circle,
-                       extrude, mirror, export_stl, Compound, Location, Rectangle, Sketch, Solid)
+                       extrude, mirror, export_stl, Compound, Location, fillet, chamfer, Sketch)
+from shapely import affinity
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import params as P  # noqa: E402
 import gears as G  # noqa: E402
+from cadlib import box, cyl, cone, poly_solid, rrect, face_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 KIT = ROOT / "print_kit"
-MIN = (Align.MIN, Align.MIN, Align.MIN)
 CEN = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
-# ------------------------------------------------------------------------------------------------------- helpers
-def box(x0, x1, y0, y1, z0, z1):
-    return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN)
+def LOC(i):
+    """Board frame of module i -> world."""
+    return Pos(P.TX, P.TY[i], 0) * Rot(0, 0, 180)
 
 
-def cyl(x, y, z0, z1, d):
-    return Pos(x, y, z0) * Cylinder(d / 2, z1 - z0, align=CEN)
+def W(i, x, y):
+    """A board point of module i in the world."""
+    return P.TX - x, P.TY[i] - y
 
 
-def cone(x, y, z0, z1, d0, d1):
-    return Pos(x, y, z0) * Cone(d0 / 2, d1 / 2, z1 - z0, align=CEN)
-
-
-def poly_solid(shp, z0, z1):
-    """shapely polygon (no holes) -> prism."""
-    from shapely.geometry.polygon import orient
-    pts = list(orient(shp, 1.0).exterior.coords)[:-1]          # counter-clockwise: the face points +z
-    face = Polygon(*pts, align=None)
-    s = Pos(0, 0, z0) * extrude(face, z1 - z0, dir=(0, 0, 1))
-    bb = s.bounding_box()
-    assert abs(bb.min.Z - z0) < 1e-6 and abs(bb.max.Z - z1) < 1e-6, (bb.min.Z, bb.max.Z, z0, z1)
-    return s
-
-
-def rrect(x0, x1, y0, y1, z0, z1, r):
-    sk = RectangleRounded(x1 - x0, y1 - y0, r)
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * extrude(sk, z1 - z0)
-
-
-def text_cut(s, size, x, y, z_top, depth=0.6, rot=0.0, align=(Align.CENTER, Align.CENTER)):
-    """Lettering to subtract from a face that faces +z at z_top."""
-    t = Text(s, size, font_path=P.FONT, align=align)
-    t = extrude(t, depth + 0.5)
+def text_cut(s, size, x, y, z_top, depth=0.5, rot=0.0):
+    t = extrude(Text(s, size, font_path=P.FONT, align=(Align.CENTER, Align.CENTER)), depth + 0.5)
     return Pos(x, y, z_top - depth) * Rot(0, 0, rot) * t
 
 
-def _face_text(s, size, origin, right, normal, depth):
-    """Lettering on a vertical face: `right` = reading direction, `normal` = outward. Cut depth into the face."""
+def bottom_text(s, size, x, y, z_face, depth=0.5, rot=0.0):
     t = extrude(Text(s, size, font_path=P.FONT, align=(Align.CENTER, Align.CENTER)), depth + 0.5)
-    o = tuple(origin[k] - normal[k] * depth for k in range(3))
-    return Plane(origin=o, x_dir=right, z_dir=normal) * t
+    return Plane(origin=(x, y, z_face + depth), x_dir=(cos(radians(rot)), sin(radians(rot)), 0), z_dir=(0, 0, -1)) * t
 
 
-def text_on_xface(s, size, x_face, y, z, outward, depth=0.6):
-    """Lettering cut into an end face (outward = +1: right end, -1: left end), readable from outside."""
-    if outward > 0:
-        return _face_text(s, size, (x_face, y, z), (0, 1, 0), (1, 0, 0), depth)
-    return _face_text(s, size, (x_face, y, z), (0, -1, 0), (-1, 0, 0), depth)
+def union(items):
+    s = None
+    for it in items:
+        if it is None:
+            continue
+        s = it if s is None else s + it
+    return s
 
 
-def text_on_front(s, size, x, z, y_face=0.0, depth=0.6):
-    """Lettering cut into the front face (normal -y), readable from the front."""
-    return _face_text(s, size, (x, y_face, z), (1, 0, 0), (0, -1, 0), depth)
-
-
-def mod(i, x, y):
-    return x, y + P.MOD_Y[i]
-
-
-def outline(z0, z1, inset=0.0):
-    return rrect(P.BOX_X[0] + inset, P.BOX_X[1] - inset, P.BOX_Y[0] + inset, P.BOX_Y[1] - inset, z0, z1,
-                 max(0.5, P.CORNER - inset))
-
-
-# ------------------------------------------------------------------------------------------------- gear outlines
-GP = G.gear_outline(P.M, P.Z_POT)
-GI = G.gear_outline(P.M, P.Z_IDLER)
-GK = G.gear_outline(P.M, P.Z_KNOB)
-P0 = G.place(GP, P.POT_XY, 90.0)                     # pot gear at 1500 us: a tooth points at the rack
-PH_I, _ = G.best_phase(P0, GI, P.IDLER_XY, P.Z_IDLER)
-PH_K, _ = G.best_phase(G.place(GI, P.IDLER_XY, PH_I), GK, P.KNOB_XY, P.Z_KNOB)
-RACK2D = G.rack_outline(P.M, -P.RACK_LEN / 2, P.RACK_LEN / 2, P.RACK_BACK_Y - P.RACK_PITCH_Y)
+# ======================================================================================================== GEARS
+GK = G.gear_outline(P.M, P.Z_K)
+GI = G.gear_outline(P.M, P.Z_I)
+GP = G.gear_outline(P.M, P.Z_P)
+K0 = G.place(GK, P.KNOB_XY, -90.0)                       # at 1500 us a tooth of the dial points down at the rack
+PH_I, _ = G.best_phase(K0, GI, P.IDLER_XY, P.Z_I)
+PH_P, _ = G.best_phase(G.place(GI, P.IDLER_XY, PH_I), GP, P.POT_XY, P.Z_P)
+_rack = G.rack_outline(P.M, -P.RACK_LEN / 2, P.RACK_LEN / 2, P.RACK_BACK + 1.30 * P.M)
+RACK2D = affinity.translate(affinity.scale(_rack, 1, -1, origin=(0, 0)), P.KNOB_XY[0], P.RACK_PITCH_Y)
 
 
 def angles(us):
-    """Gear angles (deg, about +z) and rack shift for a pulse width: knob clockwise = longer pulse = fin to the right."""
-    dx = (us - 1500.0) / P.US_PER_MM
-    a = -degrees(dx / P.R_POT)                       # pot (and knob) angle
-    return dict(pot=a, idler=-a * P.Z_POT / P.Z_IDLER, knob=a, dx=dx)
+    """Board-frame angles (deg about +z) and the rack's shift for a pulse width. Longer pulse: dial and pot clockwise,
+    rack to -x in the board frame (= +X, to the right, in the world)."""
+    dx = -(us - 1500.0) / P.US_PER_MM
+    a = degrees(dx / P.R_K)
+    return dict(knob=a, idler=-a * P.Z_K / P.Z_I, pot=a * P.Z_K / P.Z_P, dx=dx)
 
 
 # ======================================================================================================== BOARD
-def board(i):
-    """The tester as simple solids (for checks and pictures), sleeve and foam removed."""
-    parts = {}
-    def M(x, y):
-        return mod(i, x, y)
-    parts["pcb"] = box(0, P.PCB_L, 0, P.PCB_W, -P.PCB_T, 0).moved(Location((0, P.MOD_Y[i], 0)))
-    px, py = M(*P.POT_XY)
-    parts["pot"] = box(px - 5.5, px + 4.5, py - 5.5, py + 5.5, 0, 6.8)
-    parts["knob0"] = cyl(px, py, 7.2, P.KNOB0_TOP, P.KNOB0_D)
-    bx, by = M(*P.BTN_XY)
-    parts["button"] = box(bx - 3, bx + 3, by - 3, by + 3, 0, P.BTN_BODY_H) + cyl(bx, by, 0, P.BTN_TOP, P.BTN_CAP_D)
-    leds = None
-    for (lx, ly) in P.LED_XY:
-        x, y = M(lx, ly)
-        s = cyl(x, y, 1.0, 1.8, 3.8) + cyl(x, y, 1.0, P.LED_TOP - 1.5, P.LED_D) + Pos(x, y, P.LED_TOP - 1.5) * \
-            Cone(P.LED_D / 2, 0.6, 1.5, align=CEN)
-        leds = s if leds is None else leds + s
-    parts["leds"] = leds
-    # output header: plastic block + three stacked rows of right-angle pins
-    oy = [M(0, yy)[1] for yy in P.OUT_ROWS_Y]
-    hdr = box(0.2, 2.7, oy[0] - 1.27, oy[2] + 1.27, 0, P.OUT_PIN_Z[2] + 1.4)
+def board_local():
+    """The tester as simple solids in its board frame (sleeve, foam and black knob removed), as measured."""
+    b = {}
+    b["pcb"] = box(0, P.PCB_L, 0, P.PCB_W, -P.PCB_T, 0)
+    for (hx, hy) in P.HOLES:
+        b["pcb"] -= cyl(hx, hy, -P.PCB_T - 1, 1, 2.4)
+    px, py = P.POT_XY
+    bx_, by_, bh_ = P.POT_BODY
+    pot = box(px - bx_ / 2, px + bx_ / 2, py - by_ / 2, py + by_ / 2, 0, bh_)
+    pot += cyl(px, py, bh_ - 0.01, P.POT_TOP, 6.8)                          # the collar round the shaft
+    pot += cyl(px, py, P.POT_TOP - 0.01, P.SHAFT_TOP, P.SHAFT_D)
+    pot += cyl(px, py + by_ / 2 + 0.6, 0, 4.5, 3.0)                          # the plastic nub on its LED side
+    b["pot"] = pot
+    bx, by = P.BTN_XY
+    b["button"] = box(bx - 3, bx + 3, by - 3, by + 3, 0, P.BTN_BODY_H) + cyl(bx, by, 0, P.BTN_TOP, P.BTN_CAP_D)
+    b["leds"] = union(cyl(x, y, 1.0, P.LED_TOP - 1.5, P.LED_D) + cyl(x, y, 0.0, 1.8, 3.8) +
+                      Pos(x, y, P.LED_TOP - 1.5) * Cone(P.LED_D / 2, 0.6, 1.5, align=CEN) for (x, y) in P.LED_XY)
+    oy = P.OUT_ROWS_Y
+    hdr = box(P.OUT_BODY_X[0], P.OUT_BODY_X[1], oy[0] - 1.27, oy[2] + 1.27, 0, P.OUT_PIN_Z[2] + 1.27)
     for k, z in enumerate(P.OUT_PIN_Z):
         for y in oy:
             hdr += box(P.OUT_TIP_X, P.OUT_PAD_X[k] + 0.32, y - 0.32, y + 0.32, z - 0.32, z + 0.32)
             hdr += box(P.OUT_PAD_X[k] - 0.32, P.OUT_PAD_X[k] + 0.32, y - 0.32, y + 0.32, 0, z + 0.32)
-    parts["out_header"] = hdr
-    iy = [M(0, yy)[1] for yy in P.IN_ROWS_Y]
-    hin = box(P.IN_BODY_X[0], P.IN_BODY_X[1], iy[0] - 1.27, iy[2] + 1.27, P.IN_PIN_Z - 1.25, P.IN_PIN_Z + 1.25)
+    b["out_header"] = hdr
+    iy = P.IN_ROWS_Y
+    hin = box(P.IN_BODY_X[0], P.IN_BODY_X[1], iy[0] - 1.27, iy[2] + 1.27, 0, P.IN_BODY_H)
     for y in iy:
-        hin += box(P.IN_PAD_X - 0.32, P.IN_TIP_X, y - 0.32, y + 0.32, P.IN_PIN_Z - 0.32, P.IN_PIN_Z + 0.32)
-    parts["in_header"] = hin
-    return parts
+        hin += in_pin(y, 0.32)
+    b["in_header"] = hin
+    return b
 
 
-def plugs(i):
-    """Servo plugs pushed fully home: 3 on the output, 1 on the input (for the window check)."""
-    oy = P.MOD_Y[i] + P.OUT_ROWS_Y[1]
-    s = None
-    for z in P.OUT_PIN_Z:
-        b = box(0.2 - P.PLUG_L, 0.2, oy - P.PLUG_W / 2, oy + P.PLUG_W / 2, z - P.PLUG_H / 2 + 0.02, z + P.PLUG_H / 2 - 0.02)
-        s = b if s is None else s + b
-    iy = P.MOD_Y[i] + P.IN_ROWS_Y[1]
-    s_in = box(P.IN_BODY_X[1], P.IN_BODY_X[1] + P.PLUG_L, iy - P.PLUG_W / 2, iy + P.PLUG_W / 2,
-               P.IN_PIN_Z - P.PLUG_H / 2, P.IN_PIN_Z + P.PLUG_H / 2)
-    return s, s_in
+def in_pin(y, half, x_from=None, x_to=None):
+    """A square bar along the tester's IN pin (bent up toward its tip), y = its row, half = half its thickness. By
+    default from the header body to the tip; x_from/x_to (along the pin's run in x) to cut it shorter or longer."""
+    (x0, z0), (x1, z1) = P.IN_PIN_BASE, P.IN_TIP
+    x_from = x0 - 0.5 if x_from is None else x_from
+    x_to = x1 if x_to is None else x_to
+    ang = degrees(atan2(z1 - z0, x1 - x0))
+    t = lambda x: (x - x0) / cos(radians(ang))                               # distance along the pin
+    bar = box(t(x_from), t(x_to), y - half, y + half, -half, half)
+    return Pos(x0, 0, z0) * Rot(0, -ang, 0) * bar
 
 
-# =========================================================================================================== TRAY
-OUT_BAY_HALF, IN_BAY_HALF = 10.0, 9.0
-OUT_BAY_FACE = P.OUT_TIP_X - 0.4                 # the bay's back wall face (pins end 0.4 inside it)
-IN_BAY_FACE = P.IN_TIP_X + 0.4
-OUT_WIN = (P.OUT_PIN_Z[0] - P.PLUG_H / 2 - 0.7, P.OUT_PIN_Z[2] + P.PLUG_H / 2 + 0.7, 5.0)     # z0, z1, half width
-IN_WIN = (P.IN_PIN_Z - P.PLUG_H / 2 - 0.7, P.IN_PIN_Z + P.PLUG_H / 2 + 0.7, 5.0)
-POSTS = [(0.2, 3.5, 0.2, 1.2), (23.5, 26.5, 0.2, 1.8), (0.2, 3.2, 24.3, 27.3), (28.1, 31.1, 24.8, 27.3)]
+def plugs_local():
+    """Three servo plugs pushed home onto the OUT pins (against the header's body)."""
+    oy = P.OUT_ROWS_Y[1]
+    x1 = P.OUT_BODY_X[0]
+    return union(box(x1 - P.PLUG_L, x1, oy - P.PLUG_W / 2, oy + P.PLUG_W / 2, z - P.PLUG_H / 2 + 0.02,
+                     z + P.PLUG_H / 2 - 0.02) for z in P.OUT_PIN_Z)
+
+
+# ===================================================================================================== THE BODY
+HX0, HX1 = P.HEAD_X
+HY0, HY1 = P.HEAD_Y
+HAX0, HAX1 = P.HANDLE_XC - P.HANDLE_W / 2, P.HANDLE_XC + P.HANDLE_W / 2
+HAY0, HAY1 = P.HANDLE_Y
+END_R = 6.0                                     # the handle's end is square-ish: the door slides out there
+
+
+def outline_face(inset=0.0):
+    """Plan view: a rounded head and a handle with a rounded end, joined by small waist fillets."""
+    head = Pos((HX0 + HX1) / 2, (HY0 + HY1) / 2) * RectangleRounded(HX1 - HX0 - 2 * inset, HY1 - HY0 - 2 * inset,
+                                                                     P.CORNER - inset)
+    hl = (HAY1 + P.CORNER + 6.0) - HAY0
+    handle = Pos(P.HANDLE_XC, HAY0 + hl / 2) * RectangleRounded(P.HANDLE_W - 2 * inset, hl - 2 * inset, END_R - inset)
+    sk = head + handle
+    concave = [v for v in sk.vertices() if abs(v.Y - (HY0 + inset)) < 1e-3 and (abs(v.X - (HAX0 + inset)) < 1e-3 or
+                                                                              abs(v.X - (HAX1 - inset)) < 1e-3)]
+    if concave:
+        from build123d import fillet as f2
+        sk = f2(concave, radius=2.5)
+    return sk
+
+
+def body_solid():
+    s = Pos(0, 0, P.Z_BOT) * extrude(outline_face(), P.Z_TOP - P.Z_BOT)
+    top = s.edges().group_by(Axis.Z)[-1]
+    s = fillet(top, P.FILLET_TOP)
+    bot = s.edges().group_by(Axis.Z)[0]
+    s = fillet(bot, P.FILLET_BOT)
+    return s
+
+
+def cavity_head():
+    """Inside of the head (below the top's underside, above the floor)."""
+    return Pos(0, 0, P.Z_FLOOR_TOP) * extrude(outline_face(P.WALL), P.Z_CEIL - P.Z_FLOOR_TOP) & \
+        box(HX0, HX1, HY0 + P.WALL, HY1, P.Z_FLOOR_TOP, P.Z_CEIL)
+
+
+BAY_X0, BAY_X1 = P.HANDLE_XC - P.BAY_W / 2, P.HANDLE_XC + P.BAY_W / 2
+BAY_Y1 = HY0 - P.NECK                                   # the bay's head end (the TRX plugs sit in the neck above it)
+BAY_Y0 = BAY_Y1 - P.BAY_L
+END_Y = BAY_Y0 - P.HANDLE_END_T                          # outer face of the handle's end... (outline end)
+GROOVE = (P.Z_DOOR_TOP - 1.3 - 0.15, P.Z_DOOR_TOP + 0.15, 1.5)
+LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(2.6, 0.8), hook_h=0.8, lip=4.0, ramp=1.0)
+
+
+def cavity_handle():
+    """Battery bay and neck: open at the bottom (the door), up to the top's underside. Above the door's grooves the neck
+    is 1 mm wider each side: the mated TRX plugs lie across it."""
+    return box(BAY_X0, BAY_X1, BAY_Y0, HY0 + 0.5, P.Z_BOT - 1, P.Z_CEIL) + \
+        box(BAY_X0 - 1.0, BAY_X1 + 1.0, BAY_Y1, HY0 + 0.5, GROOVE[1] + 0.3, P.Z_CEIL)
+
+
+# ====================================================================================================== SCREWS
+SCREWS = [(30.6, 59.8), (32.5, 12.5), (-23.5, 28.0), (-25.0, -25.8), (-13.5, -26.5)]
+SCREW_L = 14                                            # M3 x 14 countersunk, from under the tray into a nut in the lid
+NUT_Z = P.Z_SPLIT + 0.3
+
+
+# ========================================================================================================= TRAY
+POSTS = [(0.2, 3.5, 0.2, 1.2), (24.6, 27.6, 0.2, 1.8), (0.2, 1.2, 21.5, 27.9), (29.0, 32.1, 24.6, 27.9)]
+OUT_WIN = (P.OUT_PIN_Z[0] - P.PLUG_H / 2 - 0.7, P.OUT_PIN_Z[2] + P.PLUG_H / 2 + 0.7, 5.0)
+OUT_CUT_X1 = P.OUT_BODY_X[0] + 0.3                      # the window's cut stops at the header's body
+RAIL_Y = (-7.3, -5.9)                                   # board frame, under the rack (its groove is 0.2 wider each side)
+LANE_X = (P.KNOB_XY[0] - P.LANE_HALF, P.KNOB_XY[0] + P.LANE_HALF)
+LANE_YIN = (P.LANE_Y_B - P.CH_W / 2, P.LANE_Y_B + P.CH_W / 2)
+CH_WALL = 1.0
+RACK_ENV = (P.KNOB_XY[0] - P.T_TRAVEL / 2 - P.RACK_LEN / 2, P.KNOB_XY[0] + P.T_TRAVEL / 2 + P.RACK_LEN / 2)
+RAIL_X1 = P.TX - (-28.3 + 2.1)                          # board x: the rail ends here (the jumper wires pass the end)
+
+
+def tray_module():
+    """Board-frame features of the tray for one module: (adds, cuts)."""
+    add, cut = [], []
+    for (x0, x1, y0, y1) in POSTS:
+        add.append(box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, -P.PCB_T))
+    q, h, L = P.POCKET, 1.0, 1.2
+    Wd, Lx = P.PCB_W, P.PCB_L
+    locs = [(-q - L, -q, -q - L, 3.0), (-q - L, 3.5, -q - L, -q),
+            (-q - L, -q, Wd - 3.5, Wd + q + L), (-q - L, 3.5, Wd + q, Wd + q + L),
+            (Lx + q, Lx + q + L, Wd - 3.5, Wd + q + L), (Lx - 3.5, Lx + q + L, Wd + q, Wd + q + L),
+            (Lx - 5.5, Lx + q, -q - L, -q), (Lx + q, Lx + q + L, -q - L, 0.8)]
+    for (x0, x1, y0, y1) in locs:
+        add.append(box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, h))
+    # the rail the rack slides on, and the lane's floor (the sliders' springs ride on it)
+    add.append(box(RACK_ENV[0] - 0.3, min(RACK_ENV[1] + 0.3, RAIL_X1), RAIL_Y[0], RAIL_Y[1], P.Z_FLOOR_TOP - 0.1,
+                   P.Z_R0 + 0.5))
+    add.append(box(LANE_X[0] - CH_WALL, LANE_X[1] + CH_WALL, LANE_YIN[0] - CH_WALL, LANE_YIN[1] + CH_WALL,
+                   P.Z_FLOOR_TOP - 0.1, P.Z_LANE_FLOOR))
+    # servo plug window through the wall at the OUT pins
+    oy = P.OUT_ROWS_Y[1]
+    cut.append(box(P.OUT_TIP_X - 3.0, OUT_CUT_X1, oy - OUT_WIN[2], oy + OUT_WIN[2], OUT_WIN[0], OUT_WIN[1]))
+    return add, cut
 
 
 def tray():
-    z0, z1 = P.Z_BOTTOM, P.Z_DECK_BOT
-    t = outline(z0, z1) - outline(P.Z_FLOOR_TOP, z1 + 1, P.WALL)
+    body = body_solid()
+    t = body & box(HX0 - 5, HX1 + 5, HY0, HY1 + 5, P.Z_BOT - 1, P.Z_SPLIT)
+    t -= cavity_head()
+    # the wall toward the handle has a passage low down for the battery lead and the power wires
+    t -= box(P.HANDLE_XC - 12.0, P.HANDLE_XC + 12.0, HY0 - 1, HY0 + P.WALL + 1, P.Z_FLOOR_TOP, P.Z_SPLIT + 1)
     for i in range(2):
-        ym = P.MOD_Y[i]
-        oc, ic = ym + P.OUT_ROWS_Y[1], ym + P.IN_ROWS_Y[1]
-        # bays: notches in the end walls, a back wall with the plug window, side walls
-        t -= box(P.BOX_X[0] - 1, OUT_BAY_FACE, oc - OUT_BAY_HALF, oc + OUT_BAY_HALF, P.Z_FLOOR_TOP, z1 + 1)
-        t += box(OUT_BAY_FACE, -1.2, oc - OUT_BAY_HALF - P.WALL, oc + OUT_BAY_HALF + P.WALL, P.Z_FLOOR_TOP, z1)
-        for y0 in (oc - OUT_BAY_HALF - P.WALL, oc + OUT_BAY_HALF):
-            t += box(P.BOX_X[0] + 1, OUT_BAY_FACE, y0, y0 + P.WALL, P.Z_FLOOR_TOP, z1)
-        t -= box(OUT_BAY_FACE - 1, 0.5, oc - OUT_WIN[2], oc + OUT_WIN[2], OUT_WIN[0], OUT_WIN[1])
-        t -= box(IN_BAY_FACE, P.BOX_X[1] + 1, ic - IN_BAY_HALF, ic + IN_BAY_HALF, P.Z_FLOOR_TOP, z1 + 1)
-        t += box(P.IN_BODY_X[1] + 0.4, IN_BAY_FACE, ic - IN_BAY_HALF - P.WALL, ic + IN_BAY_HALF + P.WALL, P.Z_FLOOR_TOP, z1)
-        for y0 in (ic - IN_BAY_HALF - P.WALL, ic + IN_BAY_HALF):
-            t += box(IN_BAY_FACE, P.BOX_X[1] - 1, y0, y0 + P.WALL, P.Z_FLOOR_TOP, z1)
-        t -= box(P.IN_BODY_X[1], IN_BAY_FACE + 1, ic - IN_WIN[2], ic + IN_WIN[2], IN_WIN[0], IN_WIN[1])
-        # PCB rests and corner locators
-        for (x0, x1, y0, y1) in POSTS:
-            t += box(x0, x1, ym + y0, ym + y1, P.Z_FLOOR_TOP - 0.1, -P.PCB_T)
-        q, h, L = P.POCKET, 1.0, 1.2
-        W, Lx = P.PCB_W, P.PCB_L
-        locs = [
-            (-q - L, -q, ym - q - L, ym + 3.0), (-q - L, 3.5, ym - q - L, ym - q),                 # front-left
-            (-q - L, -q, ym + W - 3.5, ym + W + q + L), (-q - L, 3.5, ym + W + q, ym + W + q + L),  # back-left
-            (Lx + q, Lx + q + L, ym + W - 3.5, ym + W + q + L), (Lx - 3.5, Lx + q + L, ym + W + q, ym + W + q + L),
-            (Lx - 5.5, Lx + q, ym - q - L, ym - q), (Lx + q, Lx + q + L, ym - q - L, ym + 0.8),    # front-right
-        ]
-        for (x0, x1, y0, y1) in locs:
-            t += box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, h)
-    # wall between the two boards (holds the deck up in the middle)
-    ymid = (P.MOD_Y[0] + P.PCB_W + P.MOD_Y[1]) / 2
-    t += box(P.BOX_X[0] + 1, P.BOX_X[1] - 1, ymid - 1.0, ymid + 1.0, P.Z_FLOOR_TOP - 0.1, z1)
-    # bays cut through the middle wall too
-    for i in range(2):
-        ym = P.MOD_Y[i]
-        oc, ic = ym + P.OUT_ROWS_Y[1], ym + P.IN_ROWS_Y[1]
-        t -= box(P.BOX_X[0] - 1, OUT_BAY_FACE, oc - OUT_BAY_HALF, oc + OUT_BAY_HALF, P.Z_FLOOR_TOP, z1 + 1)
-        t -= box(IN_BAY_FACE, P.BOX_X[1] + 1, ic - IN_BAY_HALF, ic + IN_BAY_HALF, P.Z_FLOOR_TOP, z1 + 1)
-    # screw posts, countersunk from below
-    for (x, y) in P.SCREW_POSTS:
-        t += cyl(x, y, P.Z_FLOOR_TOP - 0.1, z1, 7.0)
-        t -= cyl(x, y, z0 - 1, z1 + 1, P.M3_HOLE)
-        t -= cone(x, y, z0 - 0.01, z0 + (P.M3_CSK - P.M3_HOLE) / 2 + 0.01, P.M3_CSK + 0.02, P.M3_HOLE - 0.02)
-    # name on the front face
-    zc = (P.Z_BOTTOM + P.Z_DECK_BOT) / 2
-    xc = (P.BOX_X[0] + P.BOX_X[1]) / 2
-    t -= text_on_front(P.NAME, 8.0, xc, zc + 3.5)
-    t -= text_on_front(P.SUBTITLE, 2.6, xc, zc - 6.0)
+        add, cut = tray_module()
+        for a in add:
+            t += LOC(i) * a
+        for c in cut:
+            t -= LOC(i) * c
+    for (x, y) in SCREWS:
+        t += cyl(x, y, P.Z_FLOOR_TOP - 0.1, P.Z_SPLIT, 5.6)
+        t -= cyl(x, y, P.Z_BOT - 1, P.Z_SPLIT + 1, P.M3_HOLE)
+        t -= cone(x, y, P.Z_BOT - 0.01, P.Z_BOT + (P.M3_CSK - P.M3_HOLE) / 2 + 0.01, P.M3_CSK + 0.02, P.M3_HOLE - 0.02)
     return t
 
 
-# =========================================================================================================== DECK
-LED_HOLE, PIPE_D = 3.0, 2.6
+# ========================================================================================================== LID
+LED_HOLE, PIPE_D, CB_PIPE = 3.0, 2.6, 4.2
+PIPE_GAP = 2.0
 PLUNGER_D = 4.0
-J_POT = 6.4
-
-
-def deck():
-    d = outline(P.Z_DECK_BOT, P.Z_DECK_TOP)
-    for (x, y) in P.SCREW_POSTS:
-        d -= cyl(x, y, P.Z_DECK_BOT - 1, P.Z_DECK_TOP + 1, P.M3_HOLE)
-    for i in range(2):
-        px, py = mod(i, *P.POT_XY)
-        d -= cyl(px, py, P.Z_DECK_BOT - 1, P.Z_DECK_TOP + 1, J_POT)
-        for (sx, sy) in LOCATORS:
-            x, y = mod(i, sx, sy)
-            d -= cyl(x, y, P.Z_DECK_BOT - 1, P.Z_DECK_TOP + 1, LOC_D + 2 * 0.1)
-        bx, by = mod(i, *P.BTN_XY)
-        d += cyl(bx, by, P.Z_DECK_BOT - 6, P.Z_DECK_BOT, 7.0)            # a short guide under the deck
-        d -= cyl(bx, by, P.Z_DECK_BOT - 7, P.Z_DECK_TOP + 1, PLUNGER_D + 2 * P.FIT)
-        for (lx, ly) in P.LED_XY:
-            x, y = mod(i, lx, ly)
-            d += cyl(x, y, P.LED_TOP + 3.0, P.Z_DECK_BOT, 5.0)            # light tube down to the LED
-            d -= cyl(x, y, P.LED_TOP + 2.0, P.Z_DECK_TOP + 1, LED_HOLE)
-        for (cx, cy) in P.PILLARS:
-            x, y = mod(i, cx, cy)
-            d += cyl(x, y, 0.1, P.Z_DECK_BOT, 3.0) + cone(x, y, P.Z_DECK_BOT - 2, P.Z_DECK_BOT, 3.0, 4.4)
-    return d
-
-
-# ====================================================================================================== SEPARATOR
-SEP_INSET = P.WALL + 0.25
-FIN_SLOT = (P.x_of_us(1000) - P.FIN_X / 2 - 0.4, P.x_of_us(2000) + P.FIN_X / 2 + 0.4, P.FIN_Y / 2 + 0.2)
+HUB_D = 9.0                                             # the pot gear's hub: runs in a bearing through the top
+J_POT = HUB_D + 2 * 0.15
+HUB_TOP = P.Z_TOP - 0.3                                 # with the pot shaft as drawn; it rides +-0.6 with the shaft
+PILLARS = ((1.25, 22.6, 2.2), (30.0, 26.4, 3.0), (1.15, 1.15, 2.2))   # board frame: x, y, diameter
 J_KNOB = P.K_SHAFT_D + 2 * P.FIT
-PIN_P, PIN_I = 3.3, 3.0
-SPACERS = [(-6.5, 4.0), (45.0, 9.0), (-2.0, 24.5), (43.0, 24.5), (10.0, -4.0)]
-LOCATORS = [(-6.5, 4.0), (43.0, 24.5)]          # pins under two spacers, into holes in the deck: keep the gear axes in line
-LOC_D = 2.6
-
-
-def separator():
-    s = outline(P.Z_SEP_BOT, P.Z_SEP_TOP, SEP_INSET)
-    for (x, y) in P.SCREW_POSTS:
-        s -= cyl(x, y, P.Z_SEP_BOT - 1, P.Z_SEP_TOP + 1, 7.0 + 2 * 0.15)
-    for i in range(2):
-        ym = P.MOD_Y[i]
-        kx, ky = mod(i, *P.KNOB_XY)
-        s -= cyl(kx, ky, P.Z_SEP_BOT - 1, P.Z_SEP_TOP + 1, J_KNOB)
-        bx, by = mod(i, *P.BTN_XY)
-        s -= cyl(bx, by, P.Z_SEP_BOT - 1, P.Z_SEP_TOP + 1, PLUNGER_D + 1.0)
-        for (lx, ly) in P.LED_XY:
-            x, y = mod(i, lx, ly)
-            s -= cyl(x, y, P.Z_SEP_BOT - 1, P.Z_SEP_TOP + 1, LED_HOLE)
-        s -= box(FIN_SLOT[0], FIN_SLOT[1], ym + P.LANE_Y - FIN_SLOT[2], ym + P.LANE_Y + FIN_SLOT[2],
-                 P.Z_SEP_BOT - 1, P.Z_SEP_TOP + 1)
-        # hanging below: pot-gear pin, idler pin, the shuttle's back guide wall, spacers on the deck
-        px, py = mod(i, *P.POT_XY)
-        s += cyl(px, py, P.Z_GEAR_TOP - 4.0, P.Z_SEP_BOT + 0.01, PIN_P)
-        ix, iy = mod(i, *P.IDLER_XY)
-        s += cyl(ix, iy, P.Z_DECK_TOP + 0.2, P.Z_SEP_BOT + 0.01, PIN_I)
-        s += box(P.ENV_X[0] - 0.3, P.ENV_X[1] + 0.3, ym + P.RACK_BACK_Y + 0.2, ym + P.RACK_BACK_Y + 1.2,
-                 P.Z_DECK_TOP, P.Z_SEP_BOT + 0.01)
-        for (sx, sy) in SPACERS:
-            x, y = mod(i, sx, sy)
-            s += box(x - 2, x + 2, y - 2, y + 2, P.Z_DECK_TOP, P.Z_SEP_BOT + 0.01)
-        for (sx, sy) in LOCATORS:
-            x, y = mod(i, sx, sy)
-            s += cyl(x, y, P.Z_DECK_TOP - 1.0, P.Z_DECK_TOP + 0.01, LOC_D)
-    return s
-
-
-# ============================================================================================================ LID
-CH_WALL = 1.0
-CB_PIPE = 4.2
+COLLAR_D, COLLAR_H = 14.0, 2.0
+PIN_I = 3.0
 
 
 def ceiling_teeth_x():
-    """x of the ceiling teeth centres along a lane (the sliders' teeth sit in the gaps)."""
     p = P.TOOTH_P
-    x0 = P.X_MID - P.FIN_X / 2
-    k0 = int((P.LANE_X[0] - x0) / p) - 2
-    k1 = int((P.LANE_X[1] - x0) / p) + 2
-    return [x0 + k * p for k in range(k0, k1 + 1) if P.LANE_X[0] + 0.2 < x0 + k * p < P.LANE_X[1] - 0.2]
+    x0 = P.xw_of_us(1500) - P.FIN_X / 2
+    lo, hi = P.TX - LANE_X[1], P.TX - LANE_X[0]
+    k0, k1 = int((lo - x0) / p) - 2, int((hi - x0) / p) + 2
+    return [x0 + k * p for k in range(k0, k1 + 1) if lo + 0.2 < x0 + k * p < hi - 0.2]
+
+
+def lid_module(i):
+    """World features of the lid for module i: (adds, cuts)."""
+    add, cut = [], []
+    zc, zt = P.Z_CEIL, P.Z_TOP
+    L = LOC(i)
+    # the slider lane (in the world: along X at Y = TY - LANE_Y_B)
+    ly = P.TY[i] - P.LANE_Y_B
+    lx0, lx1 = P.TX - LANE_X[1], P.TX - LANE_X[0]
+    add.append(box(lx0 - CH_WALL, lx1 + CH_WALL, ly + P.CH_W / 2, ly + P.CH_W / 2 + CH_WALL, P.Z_LANE_FLOOR + 0.02, zc + 0.01))
+    add.append(box(lx0 - CH_WALL, lx1 + CH_WALL, ly - P.CH_W / 2 - CH_WALL, ly - P.CH_W / 2, P.ARM_Z[1] + 0.25, zc + 0.01))
+    add.append(box(lx0 - CH_WALL, lx0, ly - P.CH_W / 2, ly + P.CH_W / 2, P.Z_LANE_FLOOR + 0.02, zc + 0.01))
+    add.append(box(lx1, lx1 + CH_WALL, ly - P.CH_W / 2, ly + P.CH_W / 2, P.Z_LANE_FLOOR + 0.02, zc + 0.01))
+    tw = P.TOOTH_P * 0.47
+    for tx in ceiling_teeth_x():
+        for (y0, y1) in ((ly - P.CH_W / 2, ly - P.SLOT_W / 2), (ly + P.SLOT_W / 2, ly + P.CH_W / 2)):
+            add.append(box(tx - tw / 2, tx + tw / 2, y0, y1, zc - P.TOOTH_H, zc + 0.01))
+    cut.append(box(lx0 + 1.6, lx1 - 1.6, ly - P.SLOT_W / 2, ly + P.SLOT_W / 2, zc - P.TOOTH_H - 1, zt + 1))
+    # the dial: journal through the top and a collar on it
+    kx, ky = W(i, *P.KNOB_XY)
+    add.append(cyl(kx, ky, zc - 0.5, zc + 0.01, J_KNOB + 4.0))
+    add.append(cyl(kx, ky, zt - 0.01, zt + COLLAR_H, COLLAR_D))
+    cut.append(cyl(kx, ky, zc - 1, zt + COLLAR_H + 1, J_KNOB))
+    # idler pin, room for a pot shaft longer than drawn
+    ix, iy = W(i, *P.IDLER_XY)
+    add.append(cyl(ix, iy, P.Z_G0 - 0.3, zc + 0.01, PIN_I))
+    # the pot gear's bearing: through the top, a short boss below it, a lead-in to find the hub
+    px, py = W(i, *P.POT_XY)
+    add.append(cyl(px, py, zc - 0.4, zc + 0.01, J_POT + 3.0))
+    cut.append(cyl(px, py, zc - 1, zt + 1, J_POT))
+    cut.append(cone(px, py, zc - 0.41, zc + 0.2, J_POT + 1.2, J_POT - 0.02))
+    # light pipes
+    for (lx, lyy) in P.LED_XY:
+        x, y = W(i, lx, lyy)
+        add.append(cyl(x, y, P.LED_TOP + PIPE_GAP + 1.0, zc + 0.01, LED_HOLE + 1.6))
+        cut.append(cyl(x, y, P.LED_TOP + PIPE_GAP - 1.0, zt + 1, LED_HOLE))
+        cut.append(cyl(x, y, zt - 1.0, zt + 1, CB_PIPE))
+    # Select plunger
+    bx, by = W(i, *P.BTN_XY)
+    add.append(cyl(bx, by, PL_GUIDE_Z0, zc + 0.01, PLUNGER_D + 3.0))
+    cut.append(cyl(bx, by, PL_GUIDE_Z0 - 1, zt + 1, PLUNGER_D + 2 * P.FIT))
+    # pillars that hold the PCB down
+    for (cx, cy, pd) in PILLARS:
+        x, y = W(i, cx, cy)
+        add.append(cyl(x, y, 0.1, zc + 0.01, pd) + cone(x, y, zc - 2.0, zc + 0.01, pd, pd + 2.0))
+    # the plug window (the lid's part of it) is cut in lid()
+    return add, cut
 
 
 def lid():
-    zb, zc, zt = P.Z_DECK_TOP, P.Z_CEIL, P.Z_TOP
-    L = outline(zb, zt) - outline(zb - 1, zc, P.WALL)
-    for (x, y) in P.SCREW_POSTS:
-        L += cyl(x, y, zb, zc + 0.01, 7.0)
-        L -= cyl(x, y, zb - 1, zc - 1.0, P.M3_HOLE)
-        # nut slot, open toward the middle of the box
-        cx, cy = (P.BOX_X[0] + P.BOX_X[1]) / 2, (P.BOX_Y[0] + P.BOX_Y[1]) / 2
-        ang = degrees(atan2(cy - y, cx - x))
-        nz = zb + 0.5
-        slot = box(-P.NUT_AF / 2, 6.0, -P.NUT_AF / 2, P.NUT_AF / 2, 0, P.NUT_T)
-        L -= Pos(x, y, nz) * Rot(0, 0, ang) * slot
-    teeth_x = ceiling_teeth_x()
+    body = body_solid()
+    l = body - box(HX0 - 5, HX1 + 5, HY0, HY1 + 5, P.Z_BOT - 1, P.Z_SPLIT)
+    l -= cavity_head()
+    l -= cavity_handle()
     for i in range(2):
-        ym = P.MOD_Y[i]
-        ly = ym + P.LANE_Y
-        x0, x1 = P.LANE_X
-        # slider channel walls and end walls
-        L += box(x0 - CH_WALL, x1 + CH_WALL, ly - P.CH_W / 2 - CH_WALL, ly - P.CH_W / 2, P.Z_SEP_TOP + 0.02, zc + 0.01)
-        L += box(x0 - CH_WALL, x1 + CH_WALL, ly + P.CH_W / 2, ly + P.CH_W / 2 + CH_WALL, P.Z_SEP_TOP + 0.02, zc + 0.01)
-        L += box(x0 - CH_WALL, x0, ly - P.CH_W / 2, ly + P.CH_W / 2, P.Z_SEP_TOP + 0.02, zc + 0.01)
-        L += box(x1, x1 + CH_WALL, ly - P.CH_W / 2, ly + P.CH_W / 2, P.Z_SEP_TOP + 0.02, zc + 0.01)
-        # ceiling teeth (two bands either side of the slot)
-        tw = P.TOOTH_P * 0.47
-        for tx in teeth_x:
-            for (y0, y1) in ((ly - P.CH_W / 2, ly - P.SLOT_W / 2), (ly + P.SLOT_W / 2, ly + P.CH_W / 2)):
-                L += box(tx - tw / 2, tx + tw / 2, y0, y1, zc - P.TOOTH_H, zc + 0.01)
-        # slot
-        L -= box(x0 + 1.6, x1 - 1.6, ly - P.SLOT_W / 2, ly + P.SLOT_W / 2, zc - P.TOOTH_H - 1, zt + 1)
-        # knob journal
-        kx, ky = mod(i, *P.KNOB_XY)
-        L += cyl(kx, ky, zc - 4.0, zc + 0.01, J_KNOB + 4.0)
-        L -= cyl(kx, ky, zc - 5.0, zt + 1, J_KNOB)
-        # light pipes: tube down to the separator, counterbore for the pipe's collar
-        for (lx, lyy) in P.LED_XY:
-            x, y = mod(i, lx, lyy)
-            L += cyl(x, y, P.Z_SEP_TOP + 0.02, zc + 0.01, LED_HOLE + 1.4)
-            L -= cyl(x, y, P.Z_SEP_TOP - 1, zt + 1, LED_HOLE)
-            L -= cyl(x, y, zt - 1.0, zt + 1, CB_PIPE)
-        # button
-        bx, by = mod(i, *P.BTN_XY)
-        L += cyl(bx, by, zc - 4.0, zc + 0.01, PLUNGER_D + 3.0)
-        L -= cyl(bx, by, zc - 5.0, zt + 1, PLUNGER_D + 2 * P.FIT)
-    L -= top_marks()
-    L -= end_marks()
-    return L
+        add, cut = lid_module(i)
+        for a in add:
+            l += a
+        for c in cut:
+            l -= c
+        oy = P.OUT_ROWS_Y[1]
+        l -= LOC(i) * box(P.OUT_TIP_X - 3.0, OUT_CUT_X1, oy - OUT_WIN[2], oy + OUT_WIN[2], OUT_WIN[0], OUT_WIN[1])
+    # nut bosses for the six screws from below
+    for (x, y) in SCREWS:
+        l += cyl(x, y, P.Z_SPLIT, P.Z_CEIL + 0.01, 6.6)
+        l -= cyl(x, y, P.Z_SPLIT - 1, P.Z_CEIL - 1.0, P.M3_HOLE)
+        cx, cy = (HX0 + HX1) / 2, (HY0 + HY1) / 2
+        ang = degrees(atan2(cy - y, cx - x))
+        l -= Pos(x, y, NUT_Z) * Rot(0, 0, ang) * box(-P.NUT_AF / 2, 6.0, -P.NUT_AF / 2, P.NUT_AF / 2, 0, P.NUT_T)
+    # the right side: pin order over each servo window, and the module letter
+    for i in range(2):
+        for ch, yy in zip(("-", "+", "S"), P.OUT_ROWS_Y):
+            x, y = W(i, 0, yy)
+            l -= face_text(ch, 2.4, (HX1, y, OUT_WIN[1] + 1.8), (0, 1, 0), (1, 0, 0), 0.5, P.FONT)
+        x, y = W(i, 0, P.OUT_ROWS_Y[1])
+        l -= face_text("OUT " + P.MODULES[i], 2.4, (HX1, y - 11.0, OUT_WIN[1] + 1.8), (0, 1, 0), (1, 0, 0), 0.5, P.FONT)
+    l += handle_insides()
+    l -= door_track()
+    l -= top_marks()
+    return l
 
 
+# ======================================================================================================= HANDLE
+def handle_insides():
+    """Hanging from the handle's ceiling: a stop at the bay's head end (upper half: the lead leaves low), springs on
+    one side and at the far end, and nothing else (the door is the floor)."""
+    zc = P.Z_CEIL + 0.01
+    parts = []
+    parts.append(box(BAY_X0 + 4.0, BAY_X1 - 4.0, BAY_Y1, BAY_Y1 + 1.6, P.Z_DOOR_TOP + 9.0, zc))
+    for yy in (BAY_Y1 - 20.0, BAY_Y0 + 22.0):
+        parts.append(side_spring(BAY_X1, yy, P.Z_DOOR_TOP + 1.0))
+    parts.append(end_spring(BAY_Y0, P.HANDLE_XC, P.Z_DOOR_TOP + 1.0))
+    return union(parts)
+
+
+def side_spring(x_wall, y0, z0):
+    """Leaf on the bay's right wall pushing the pack left (tip 1 mm proud of a pack of the listed width)."""
+    zc = P.Z_CEIL + 0.01
+    tip_x = BAY_X0 + P.BATT_W - 1.0                 # the pack sits against the left wall
+    root = box(x_wall - 1.2, x_wall, y0, y0 + 2.0, z0, zc)
+    dy, dx = 14.0, (x_wall - 0.6) - tip_x
+    ang = degrees(atan2(dx, dy))
+    leaf = Pos(x_wall - 0.6, y0 + 2.0, z0) * Rot(0, 0, ang) * box(-0.45, 0.45, 0, hypot(dx, dy), 0, zc - z0)
+    pad = box(tip_x, tip_x + 1.0, y0 + 2.0 + dy - 1.2, y0 + 2.0 + dy + 0.6, z0, zc)
+    return root + leaf + pad
+
+
+def end_spring(y_wall, xc, z0):
+    """Leaf at the handle's far end pushing the pack toward the head-end stop."""
+    zc = P.Z_CEIL + 0.01
+    tip_y = BAY_Y1 - P.BATT_L - 1.0 + 0.0
+    root = box(xc - 7.0 - 2.0, xc - 7.0, y_wall, y_wall + 1.2, z0, zc)
+    dx, dy = 14.0, tip_y - (y_wall + 0.6)
+    ang = degrees(atan2(dy, dx))
+    leaf = Pos(xc - 7.0, y_wall + 0.6, z0) * Rot(0, 0, ang) * box(0, hypot(dx, dy), -0.45, 0.45, 0, zc - z0)
+    pad = box(xc + 7.0 - 1.2, xc + 7.0 + 0.6, tip_y, tip_y + 1.0, z0, zc)
+    return root + leaf + pad
+
+
+def door_track():
+    """Grooves in the handle's side walls, the slot through the end wall, the latch's notch."""
+    g0, g1, gd = GROOVE
+    c = None
+    for (x0, x1) in ((BAY_X0 - gd, BAY_X0), (BAY_X1, BAY_X1 + gd)):
+        g = box(x0, x1, HAY0 - 5, HY0 + 0.01, g0, g1)
+        c = g if c is None else c + g
+    c += box(BAY_X0 - gd, BAY_X1 + gd, HAY0 - 5, BAY_Y0 + 0.1, P.Z_BOT - 1, g1)
+    h0, h1 = LATCH["hook_y"]
+    yc = P.HANDLE_XC
+    c += box(yc - LATCH["w"] / 2 - 0.4, yc + LATCH["w"] / 2 + 0.4, HAY0 + h1 - 0.25, HAY0 + h0 + 0.25,
+             g1 - 0.2, P.Z_DOOR_TOP + LATCH["hook_h"] + 0.25)
+    return c
+
+
+def hook_solid(pts_yz, x0, x1):
+    """The outline pts_yz (y, z) extruded from x0 to x1."""
+    face = Polygon(*pts_yz, align=None)
+    pl = Plane(origin=(0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))   # sketch x = world y, sketch y = world z
+    sol = pl * extrude(face, x1 - x0)
+    bb = sol.bounding_box()
+    return Pos(x0 - bb.min.X, 0, 0) * sol
+
+
+def door(hook=True):
+    """Sliding battery door: tongues in the handle's grooves; a hook on a flexible tab clicks into the notch under the
+    end wall. To open: press the pull lip (sticking out at the end) toward the table... (see README), slide it out."""
+    z0, z1 = P.Z_DOOR_BOT, P.Z_DOOR_TOP
+    c = 0.2
+    yb, yt = HAY0, HY0 - 0.25
+    d = box(BAY_X0 + c, BAY_X1 - c, yb, yt, z0, z1)
+    d += box(BAY_X0 - GROOVE[2] + c, BAY_X1 + GROOVE[2] - c, yb, yt, z1 - 1.3, z1)
+    Lt = LATCH
+    xc, w = P.HANDLE_XC, Lt["w"]
+    for xs in (xc - w / 2 - Lt["slot"], xc + w / 2):
+        d -= box(xs, xs + Lt["slot"], yb - 1, yb + Lt["len"], z0 - 1, z1 + 1)
+    d -= box(xc - w / 2, xc + w / 2, yb - 1, yb + Lt["len"] - 2.0, z0 - 1, z1 - Lt["t"])
+    h0, h1 = Lt["hook_y"]
+    if hook:
+        pts = [(yb + h0 + Lt["ramp"], z1 - 0.01), (yb + h0, z1 + Lt["hook_h"]), (yb + h1, z1 + Lt["hook_h"]), (yb + h1, z1 - 0.01)]
+        d += hook_solid(pts, xc - w / 2 + 1.0, xc + w / 2 - 1.0)
+    d += box(xc - w / 2, xc + w / 2, yb - Lt["lip"], yb + 0.01, z1 - Lt["t"], z1)
+    d += box(xc - w / 2, xc + w / 2, yb - Lt["lip"], yb - Lt["lip"] + 1.4, z1 - Lt["t"] - 0.9, z1 - Lt["t"] + 0.01)
+    # outside: a battery outline, the pack's name, how to open
+    yc = (yb + yt) / 2 + 6
+    bw, bh = 16.0, 46.0
+    o = box(xc - bw / 2, xc + bw / 2, yc - bh / 2, yc + bh / 2, z0 - 1, z0 + 0.5)
+    o -= box(xc - bw / 2 + 1.2, xc + bw / 2 - 1.2, yc - bh / 2 + 1.2, yc + bh / 2 - 1.2, z0 - 2, z0 + 1)
+    o += box(xc - 4, xc + 4, yc + bh / 2, yc + bh / 2 + 2.5, z0 - 1, z0 + 0.5)
+    d -= o
+    d -= bottom_text("7.2V NiMH", 3.4, xc, yc, z0, rot=90)
+    d -= bottom_text("PRESS TAB, SLIDE OUT", 2.6, xc, yb + 30.0, z0, rot=90)
+    return d
+
+
+# ======================================================================================================= MARKS
 def top_marks():
     zt = P.Z_TOP
-    cut = None
-    def add(c):
-        nonlocal cut
-        cut = c if cut is None else cut + c
+    cut = []
     for i in range(2):
-        ym = P.MOD_Y[i]
-        ly = ym + P.LANE_Y
-        add(text_cut(P.MODULES[i], 6.5, -7.0, ym + 4.0, zt))
-        bx, by = mod(i, *P.BTN_XY)
-        add(text_cut("SELECT", 1.9, bx, by - 4.6, zt, depth=0.5))
-        for name, (lx, lyy) in zip(P.LED_NAMES, P.LED_XY):
-            x, y = mod(i, lx, lyy)
-            add(text_cut(name, 1.8, x, y + 3.2, zt, depth=0.5))
-        # scale: a tick every 50 us, long ticks and numbers every 250 us
+        ty = P.TY[i]
+        ly = ty - P.LANE_Y_B
+        cut.append(text_cut(P.MODULES[i], 9.0, -19.5, ty - 17.5, zt, depth=0.6))
+        for k, (name, (lx, lyy)) in enumerate(zip(P.LED_NAMES, P.LED_XY)):
+            x, y = W(i, lx, lyy)
+            cut.append(text_cut(name, 1.6, x, y + 3.2, zt))                             # one row, on the board side
+        bx, by = W(i, *P.BTN_XY)
+        cut.append(text_cut("SELECT", 1.9, bx, by - 4.8, zt))
         for us in range(1000, 2001, 50):
-            x = P.x_of_us(us)
+            x = P.xw_of_us(us)
             big = us % 250 == 0
-            h = 2.4 if big else 1.3
+            h = 2.2 if big else 1.2
             w = 0.45 if big else 0.3
-            add(box(x - w / 2, x + w / 2, ly - P.SLOT_W / 2 - 0.5 - h, ly - P.SLOT_W / 2 - 0.5, zt - 0.4, zt + 1))
+            cut.append(box(x - w / 2, x + w / 2, ly - P.SLOT_W / 2 - 0.5 - h, ly - P.SLOT_W / 2 - 0.5, zt - 0.4, zt + 1))
             if big:
-                add(text_cut(str(P.label_us(us)), 1.8, x, ly - P.SLOT_W / 2 - 4.2, zt, depth=0.5))
-        add(text_cut("us", 1.8, P.x_of_us(2000) + 5.0, ly - P.SLOT_W / 2 - 4.2, zt, depth=0.5))
-        # knob: ticks at 1000, 1500 and 2000 us
-        kx, ky = mod(i, *P.KNOB_XY)
-        for us in (1000, 1500, 2000):
+                cut.append(text_cut(str(P.label_us(us)), 1.8, x, ly + P.SLOT_W / 2 + P.NUM_OFF, zt))
+        cut.append(text_cut("us", 1.8, P.xw_of_us(2000) + 4.5, ly + P.SLOT_W / 2 + P.NUM_OFF, zt))
+        kx, ky = W(i, *P.KNOB_XY)
+        for us in (1000, 2000):
             a = angles(us)["knob"]
-            r0, r1 = P.KNOB_D / 2 + 1.6, P.KNOB_D / 2 + 3.0
-            t = Pos(kx, ky, zt - 0.5) * Rot(0, 0, a) * box(-0.25, 0.25, r0, r1, 0, 1.5)
-            add(t)
-    return cut
+            r0, r1 = P.KNOB_D / 2 + 1.0, P.KNOB_D / 2 + 2.6
+            cut.append(Pos(kx, ky, zt - 0.5) * Rot(0, 0, a) * box(-0.25, 0.25, r0, r1, 0, 1.5))
+    # the name along the handle
+    cut.append(text_cut(P.NAME, 6.5, P.HANDLE_XC, (BAY_Y0 + BAY_Y1) / 2, zt, depth=0.6, rot=90))
+    return union(cut)
 
 
-def end_marks():
-    cut = None
-    def add(c):
-        nonlocal cut
-        cut = c if cut is None else cut + c
-    zm = (P.Z_DECK_TOP + P.Z_TOP) / 2
-    for i in range(2):
-        ym = P.MOD_Y[i]
-        # left end: OUT, then S + - over the pins (seen from the left, S is on the left)
-        add(text_on_xface("OUT " + P.MODULES[i], 3.0, P.BOX_X[0], ym + P.OUT_ROWS_Y[1], zm + 3.0, -1))
-        for s, yy in zip(("-", "+", "S"), P.OUT_ROWS_Y):
-            add(text_on_xface(s, 3.0, P.BOX_X[0], ym + yy + (0.0 if s != "S" else 0.4), zm - 2.6, -1))
-        add(text_on_xface("IN " + P.MODULES[i] + "  4.8-6V", 2.6, P.BOX_X[1], ym + P.IN_ROWS_Y[1] + 1.5, zm + 3.0, +1))
-        for s, yy in zip(("-", "+", "S"), P.IN_ROWS_Y):
-            add(text_on_xface(s, 3.0, P.BOX_X[1], ym + yy, zm - 2.6, +1))
-    return cut
+# ================================================================================================= MOVING PARTS
+SHAFT_K_TOP = P.Z_TOP + COLLAR_H + 2.5
+GRIP_Z0 = P.Z_TOP + 0.2
+GRIP_TOP = GRIP_Z0 + P.KNOB_H
+CB_FLOOR = GRIP_TOP - 1.6
+KSCREW_TIP = CB_FLOOR - 8.0 + 1.0                       # M3 x 8 countersunk
+KNUT_Z = KSCREW_TIP + 0.3
+D_FLAT = 3.6
 
 
-# ======================================================================================================== MOVING
-def pot_gear():
-    """Gear on the tester's knob axis: Oldham tongue below, journal through the deck, pin hole on top. At 1500 us."""
-    px, py = P.POT_XY
-    g = poly_solid(G.place(GP, (0, 0), 90.0), P.Z_GEAR_BOT, P.Z_GEAR_TOP)
-    g += cyl(0, 0, P.Z_DECK_BOT - 0.2, P.Z_GEAR_BOT + 0.01, J_POT - 2 * 0.1)
-    tl = 5.4
-    g += box(-P.TONGUE_W / 2, P.TONGUE_W / 2, -tl / 2, tl / 2, P.Z_DISC_TOP - P.P_TONGUE_ENG, P.Z_DECK_BOT - 0.19)
-    g -= cyl(0, 0, P.Z_GEAR_TOP - 4.5, P.Z_GEAR_TOP + 1, PIN_P + 2 * P.FIT)
-    return Pos(px, py, 0) * g
+def dial_local():
+    """Dial pinion with its shaft (board frame, at 1500 us)."""
+    kx, ky = P.KNOB_XY
+    g = poly_solid(G.place(GK, (0, 0), -90.0), P.Z_G0, P.Z_G1)
+    g += cyl(0, 0, P.Z_G1 - 0.01, SHAFT_K_TOP, P.K_SHAFT_D)
+    g -= box(-6, 6, D_FLAT, 6, P.Z_TOP + COLLAR_H + 0.2, SHAFT_K_TOP + 1)          # flat: faces the lane (world +Y)
+    g -= cyl(0, 0, KNUT_Z - 3.0, SHAFT_K_TOP + 1, 2.6)
+    g -= box(-6, 6, -P.NUT_AF / 2 - 0.05, P.NUT_AF / 2 + 0.05, KNUT_Z, KNUT_Z + P.NUT_T)
+    return Pos(kx, ky, 0) * g
 
 
-def idler_gear():
+def knob_local():
+    """The knob on top (board frame). Its pointer faces world +Y (the lane) at 1500 us."""
+    kx, ky = P.KNOB_XY
+    z0, z1 = GRIP_Z0, GRIP_TOP
+    g = cyl(0, 0, z0, z1, P.KNOB_D)
+    g -= cyl(0, 0, z1 - 1.2, z1 + 0.01, P.KNOB_D + 0.02) - Pos(0, 0, z1 - 1.2) * Cone(P.KNOB_D / 2, P.KNOB_D / 2 - 1.2, 1.21, align=CEN)
+    for k in range(24):
+        g -= Pos(0, 0, z0 + 1.0) * Rot(0, 0, 360 * k / 24) * cyl(P.KNOB_D / 2 + 0.5, 0, 0, z1 - z0, 1.6)
+    g -= box(-0.5, 0.5, -P.KNOB_D / 2 - 0.1, -3.5, z1 - 0.7, z1 + 1)             # pointer line (board -y = world +Y)
+    g -= cyl(0, -6.0, z1 - 1.2, z1 + 1, 4.5)                                        # finger dimple near the rim
+    g -= cyl(0, 0, z0 - 1, z0 + COLLAR_H + 0.3, COLLAR_D + 0.6)                     # room for the collar
+    bore = cyl(0, 0, z0 - 1, SHAFT_K_TOP, P.K_SHAFT_D + 0.2) - box(-7, 7, D_FLAT + 0.1, 7, z0 - 2, SHAFT_K_TOP + 1)
+    g -= bore
+    g -= cyl(0, 0, z0, z1 + 1, P.M3_HOLE)
+    g -= cone(0, 0, CB_FLOOR - (P.M3_CSK - P.M3_HOLE) / 2 - 0.6, CB_FLOOR + 0.01, P.M3_HOLE, P.M3_CSK + 0.4)
+    g -= cyl(0, 0, CB_FLOOR, z1 + 1, P.M3_CSK + 0.4)
+    return Pos(kx, ky, 0) * g
+
+
+CAP_D, CAP_T = P.M3_CSK + 0.4 - 0.05, 1.5                  # snug in the counterbore (a drop of glue holds it)
+
+
+def cap_local():
+    """Press-in cap over the knob's screw."""
+    kx, ky = P.KNOB_XY
+    return Pos(kx, ky, 0) * cyl(0, 0, GRIP_TOP - CAP_T, GRIP_TOP, CAP_D)
+
+
+def idler_local():
     ix, iy = P.IDLER_XY
-    g = poly_solid(G.place(GI, (0, 0), PH_I), P.Z_GEAR_BOT, P.Z_GEAR_TOP)
-    g -= cyl(0, 0, P.Z_GEAR_BOT - 1, P.Z_GEAR_TOP + 1, PIN_I + 2 * 0.15)
+    g = poly_solid(G.place(GI, (0, 0), PH_I), P.Z_G0, P.Z_G1)
+    g -= cyl(0, 0, P.Z_G0 - 1, P.Z_G1 + 1, PIN_I + 0.3)
     return Pos(ix, iy, 0) * g
 
 
-SHAFT_TOP = P.Z_TOP + 4.0
-GRIP_Z0 = P.Z_TOP + 0.4
-GRIP_TOP = GRIP_Z0 + P.KNOB_H
-CB_FLOOR = GRIP_TOP - 3.0
-SCREW_TIP = CB_FLOOR - 12.0 + 1.0                 # M3 x 12 countersunk, head sunk 1 mm below the counterbore floor
-NUT_Z = SCREW_TIP + 0.4
-D_FLAT = 4.0                                      # half-width across the flat
+def pot_gear_local():
+    """Pot gear: pressed onto the knurled pot shaft (black knob off) until the shaft's end meets the top of the bore.
+    Its hub turns in a bearing through the lid, so the mesh with the idler is set by the lid, not by the pot."""
+    px, py = P.POT_XY
+    g = poly_solid(G.place(GP, (0, 0), PH_P), P.Z_G0, P.Z_G1)
+    g += cyl(0, 0, P.Z_G1 - 0.01, HUB_TOP, HUB_D)
+    g -= cone(0, 0, HUB_TOP - 0.6, HUB_TOP + 0.01, HUB_D - 1.2, HUB_D + 0.02)   # chamfer: finds the bearing
+    g += cyl(0, 0, HUB_TOP - 0.61, HUB_TOP, HUB_D - 1.2)
+    g -= box(-0.4, 0.4, 1.2, HUB_D / 2 + 0.1, HUB_TOP - 0.5, HUB_TOP + 1)        # line on the hub: the pot's angle
+    d = P.SHAFT_D
+    bore = cyl(0, 0, P.Z_G0 - 1, P.SHAFT_TOP, d + 0.5)
+    lands = union(Rot(0, 0, 60 * k) * box(d / 2 - 0.08, d / 2 + 0.6, -0.5, 0.5, P.Z_G0 - 1, P.SHAFT_TOP) for k in range(6))
+    g -= bore - lands                                                    # six lands the knurl bites into
+    g -= cone(0, 0, P.Z_G0 - 0.01, P.Z_G0 + 0.8, d + 1.4, d - 0.2)       # lead-in at the bottom
+    if P.SHAFT_FLAT:
+        g += box(P.SHAFT_FLAT - d / 2, d / 2 + 0.6, -d / 2, d / 2, P.Z_G0, P.SHAFT_TOP)
+    return Pos(px, py, 0) * g
 
 
-def knob_gear():
-    kx, ky = P.KNOB_XY
-    g = poly_solid(G.place(GK, (0, 0), PH_K), P.Z_GEAR_BOT, P.Z_GEAR_TOP)
-    g += cyl(0, 0, P.Z_GEAR_TOP - 0.01, SHAFT_TOP, P.K_SHAFT_D)
-    g -= box(-6, 6, -6, -D_FLAT, P.Z_TOP + 0.2, SHAFT_TOP + 1)                     # D flat (front side)
-    g -= cyl(0, 0, NUT_Z - 3.0, SHAFT_TOP + 1, 2.6)                                  # M3 thread clearance (screw cuts in)
-    g -= box(-6, 6, -P.NUT_AF / 2 - 0.05, P.NUT_AF / 2 + 0.05, NUT_Z, NUT_Z + P.NUT_T)   # nut slot across the shaft
-    return Pos(kx, ky, 0) * g
-
-
-def knob_grip():
-    kx, ky = P.KNOB_XY
-    z0, z1 = GRIP_Z0, GRIP_TOP
-    g = cyl(0, 0, z0, z0 + 1.6, P.KNOB_D + 2.0) + cyl(0, 0, z0 + 1.6, z1, P.KNOB_D)
-    for k in range(20):                                                              # grip flutes
-        a = 360 * k / 20
-        g -= Pos(0, 0, z0 + 2.6) * Rot(0, 0, a) * cyl(P.KNOB_D / 2 + 0.55, 0, 0, z1 - z0, 1.9)
-    g -= Pos(0, 0, z0 + 0.5) * box(-0.4, 0.4, P.KNOB_D / 2 - 0.3, P.KNOB_D / 2 + 1.5, 0, 1.2)   # skirt pointer notch
-    g -= box(-0.5, 0.5, 4.0, P.KNOB_D / 2 + 0.1, z1 - 0.8, z1 + 1)                   # pointer line on top
-    # D bore onto the shaft
-    bore = cyl(0, 0, z0 - 1, SHAFT_TOP, P.K_SHAFT_D + 2 * 0.1) - box(-7, 7, -7, -D_FLAT - 0.1, z0 - 2, SHAFT_TOP + 1)
-    g -= bore
-    g -= cyl(0, 0, z0, z1 + 1, P.M3_HOLE)
-    g -= cyl(0, 0, CB_FLOOR, z1 + 1, P.M3_CSK + 0.4)
-    g -= cone(0, 0, CB_FLOOR - (P.M3_CSK - P.M3_HOLE) / 2 - 1.0, CB_FLOOR + 0.01, P.M3_HOLE, P.M3_CSK + 0.4)
-    return Pos(kx, ky, 0) * g
-
-
-def shuttle():
-    s = poly_solid(G.place(RACK2D, (P.X_MID, P.RACK_PITCH_Y), 0), P.Z_RACK_BOT, P.Z_RACK_TOP)
-    fx, fy = P.X_MID, P.LANE_Y
-    s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, fy - P.FIN_Y / 2, fy + P.FIN_Y / 2, P.Z_RACK_TOP - 0.01, P.Z_CEIL - 0.6)
-    s += box(fx - 0.7, fx + 0.7, fy - P.FIN_Y / 2, fy + P.FIN_Y / 2, P.Z_CEIL - 0.61, P.Z_TOP - 0.3)
-    # centre mark on the shuttle's back (for assembly)
-    s -= box(fx - 0.3, fx + 0.3, P.RACK_BACK_Y - 0.4, P.RACK_BACK_Y + 1, P.Z_RACK_TOP - 1.5, P.Z_RACK_TOP + 1)
+def shuttle_local():
+    """Rack (teeth up, toward the dial), an arm forward through the lane's back wall, the fin (the stop and pointer)."""
+    s = poly_solid(RACK2D, P.Z_R0, P.Z_R1)
+    s -= box(-100, 200, RAIL_Y[0] - 0.2, RAIL_Y[1] + 0.2, P.Z_R0 - 1, P.Z_R0 + 0.7)            # groove for the rail
+    fx = P.KNOB_XY[0]
+    fy0, fy1 = P.LANE_Y_B - P.FIN_Y / 2, P.LANE_Y_B + P.FIN_Y / 2
+    s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, fy0, P.RACK_FRONT_Y + 0.5, P.ARM_Z[0], P.ARM_Z[1])
+    s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, fy0, fy1, P.ARM_Z[0], P.Z_CEIL - 0.6)
+    s += box(fx - 0.7, fx + 0.7, fy0, fy1, P.Z_CEIL - 0.61, P.Z_TOP - 0.3)
+    s -= box(fx - 0.3, fx + 0.3, P.RACK_FRONT_Y - 1, P.RACK_FRONT_Y + 0.4, P.Z_R1 - 1.5, P.Z_R1 + 1)   # centre mark
     return s
 
 
-# sliders: modelled as the MIN slider with its stop face at x = 0; the MAX slider is its mirror
-SL_TOP = P.Z_CEIL - P.TOOTH_H               # body top when locked
+# sliders: as in Clamp Duo v1, now in the world frame of the lane (MIN on the left, its point to the right)
+SL_TOP = P.Z_CEIL - P.TOOTH_H
 SL_BOT = SL_TOP - 2.2
 BEAM_TOP = SL_BOT - 1.0
 BEAM_BOT = BEAM_TOP - 0.6
-NUB_BOT = P.Z_SEP_TOP - P.SPRING_PRE
+NUB_BOT = P.Z_LANE_FLOOR - P.SPRING_PRE
 PAD_Z0 = P.Z_TOP + 1.2
+TENON = 1.4                                             # the stem goes this far into the pad
 
 
 def slider_local(kind):
-    """kind 'min': body from x = -SL_L to 0 (stop face at 0, facing +x toward the fin)."""
     Ls, w = P.SL_L, P.SL_W
     s = box(-Ls, 0, -w / 2, w / 2, SL_BOT, SL_TOP)
-    s += box(-Ls / 2 - P.STEM_X / 2, -Ls / 2 + P.STEM_X / 2, -P.STEM_Y / 2, P.STEM_Y / 2, SL_TOP - 0.01, PAD_Z0 + 0.01)
-    pad = Polygon((-Ls, -P.PAD_Y / 2), (0, -P.PAD_Y / 2), (P.TIP, 0), (0, P.PAD_Y / 2), (-Ls, P.PAD_Y / 2), align=None)
-    s += Pos(0, 0, PAD_Z0) * extrude(pad, P.PAD_T)
-    for k in range(3):                                                    # finger ridges
-        x = -Ls + 2.0 + 2.6 * k
-        s += box(x - 0.4, x + 0.4, -P.PAD_Y / 2, P.PAD_Y / 2, PAD_Z0 + P.PAD_T - 0.01, PAD_Z0 + P.PAD_T + 0.5)
-    # teeth on top, in the gaps of the ceiling teeth when the stop face sits on a 25 us step
+    s += box(-Ls / 2 - P.STEM_X / 2, -Ls / 2 + P.STEM_X / 2, -P.STEM_Y / 2, P.STEM_Y / 2, SL_TOP - 0.01, PAD_Z0 + TENON)
     p = P.TOOTH_P
-    xs0 = P.x_of_us(1000) - P.FIN_X / 2 if kind == "min" else P.x_of_us(2000) + P.FIN_X / 2
+    xs0 = P.xw_of_us(1000) - P.FIN_X / 2 if kind == "min" else P.xw_of_us(2000) + P.FIN_X / 2
     tw = p * 0.44
     for tx in ceiling_teeth_x():
-        g = tx + p / 2 - xs0                                              # gap centre, slider-local
+        g = tx + p / 2 - xs0
         if kind == "max":
-            g = -g                                                        # (the MAX body is mirrored afterwards)
+            g = -g
         if -Ls + 0.4 < g < -0.4:
             for (y0, y1) in ((-w / 2, -P.SLOT_W / 2 - 0.1), (P.SLOT_W / 2 + 0.1, w / 2)):
                 s += box(g - tw / 2, g + tw / 2, y0, y1, SL_TOP - 0.01, SL_TOP + P.TOOTH_H - 0.05)
-    # two spring beams underneath, rooted at the outer end
-    for (y0, y1) in ((-w / 2, -P.FIN_Y / 2 - 0.6), (P.FIN_Y / 2 + 0.6, w / 2)):     # flush with the sides (prints on its side)
+    for (y0, y1) in ((-w / 2, -P.FIN_Y / 2 - 0.6), (P.FIN_Y / 2 + 0.6, w / 2)):
         s += box(-Ls, -Ls + 1.5, y0, y1, BEAM_TOP - 0.01, SL_BOT + 0.01)
         s += box(-Ls, -0.3, y0, y1, BEAM_BOT, BEAM_TOP)
         s += box(-1.6, -0.3, y0, y1, NUB_BOT, BEAM_BOT + 0.01)
@@ -510,185 +589,180 @@ def slider_local(kind):
     return s
 
 
+def pad_local(kind):
+    """The finger pad, pressed onto the slider's stem from above once the slider is in its lane (a drop of glue)."""
+    Ls = P.SL_L
+    pad = Polygon((-Ls, -P.PAD_Y / 2), (0, -P.PAD_Y / 2), (P.TIP, 0), (0, P.PAD_Y / 2), (-Ls, P.PAD_Y / 2), align=None)
+    s = Pos(0, 0, PAD_Z0) * extrude(pad, P.PAD_T)
+    for k in range(3):
+        x = -Ls + 2.0 + 2.6 * k
+        s += box(x - 0.4, x + 0.4, -P.PAD_Y / 2, P.PAD_Y / 2, PAD_Z0 + P.PAD_T - 0.01, PAD_Z0 + P.PAD_T + 0.5)
+    c = 0.05
+    s -= box(-Ls / 2 - P.STEM_X / 2 - c, -Ls / 2 + P.STEM_X / 2 + c, -P.STEM_Y / 2 - c, P.STEM_Y / 2 + c,
+             PAD_Z0 - 0.01, PAD_Z0 + TENON + 0.15)
+    if kind == "max":
+        s = mirror(s, about=Plane.YZ)
+    return s
+
+
 def slider(kind, i, us, pressed=False):
-    """kind 'min' or 'max', module i, the pulse width it stops the knob at."""
-    xs = P.x_of_us(us) - P.FIN_X / 2 if kind == "min" else P.x_of_us(us) + P.FIN_X / 2
-    return Pos(xs, P.MOD_Y[i] + P.LANE_Y, -P.PRESS if pressed else 0.0) * slider_local(kind)
+    """A slider with its pad, in the lane of module i, its stop at pulse width us."""
+    xs = P.xw_of_us(us) - P.FIN_X / 2 if kind == "min" else P.xw_of_us(us) + P.FIN_X / 2
+    return Pos(xs, P.TY[i] - P.LANE_Y_B, -P.PRESS if pressed else 0.0) * Compound([slider_local(kind), pad_local(kind)])
 
 
-def adapter():
-    """Cup pressed onto the tester's own knob; groove (along x) on top for the Oldham disc."""
-    px, py = P.POT_XY
-    zr = P.Z_ROOF
-    d_in = P.KNOB0_D + 0.3
-    a = cyl(0, 0, zr - P.CUP_DEPTH, zr + P.ROOF_T, d_in + 3.2) - cyl(0, 0, zr - P.CUP_DEPTH - 1, zr, d_in)
-    for k in range(8):                                                     # crush ribs
-        ang = 360 * k / 8
-        a += Pos(0, 0, zr - P.CUP_DEPTH) * Rot(0, 0, ang) * box(-0.4, 0.4, P.KNOB0_D / 2 - 0.1, d_in / 2 + 0.3, 0.6, P.CUP_DEPTH)
-    a -= box(-10, 10, -P.GROOVE_W / 2, P.GROOVE_W / 2, zr + P.ROOF_T - P.GROOVE_D, zr + P.ROOF_T + 1)
-    a -= Pos(0, 0, zr - P.CUP_DEPTH - 0.01) * Cone(d_in / 2 + 0.6, d_in / 2, 0.6, align=CEN)     # lead-in
-    return Pos(px, py, 0) * a
+PL_TIP = 0.8                                            # the plunger's tip on the switch's cap
+PL_FLANGE = (P.BTN_TOP + PL_TIP, P.BTN_TOP + PL_TIP + 0.8)     # keeps it in when the paddle is upside down
+PL_GUIDE_Z0 = PL_FLANGE[1] + 1.2                        # it can rise 1.2 mm (a taller switch, or upside down)
+PL_HEAD_GAP = 1.3                                       # head over the top: reaches a switch up to 1 mm lower
 
 
-def disc():
-    px, py = P.POT_XY
-    z0, z1 = P.Z_DISC_BOT, P.Z_DISC_TOP
-    d = cyl(0, 0, z0, z1, P.DISC_D)
-    d -= box(-P.GROOVE_W / 2, P.GROOVE_W / 2, -10, 10, z1 - P.DISC_GROOVE_D, z1 + 1)               # top groove along y
-    d += box(-4.5, 4.5, -P.TONGUE_W / 2, P.TONGUE_W / 2, z0 - P.TONGUE_H, z0 + 0.01)                # tongue along x
-    return Pos(px, py, 0) * d
+PL_CAP_T, PL_TENON = 1.6, 1.0
 
 
-def plunger():
+def plunger_local():
+    """Select plunger: rests on the switch's cap. Goes in from inside the lid (the flange keeps it in); its cap is
+    pressed on from outside."""
     bx, by = P.BTN_XY
-    z0 = P.BTN_TOP
-    zc = P.Z_TOP + 1.5
-    p = cyl(0, 0, z0, zc + 0.01, PLUNGER_D) + cyl(0, 0, zc, zc + 1.6, 6.4)
+    zc = P.Z_TOP + PL_HEAD_GAP
+    p = cyl(0, 0, P.BTN_TOP, PL_FLANGE[0] + 0.01, 3.0)
+    p += cyl(0, 0, PL_FLANGE[0], PL_FLANGE[1], PLUNGER_D + 2.0)
+    p += cyl(0, 0, PL_FLANGE[1] - 0.01, zc + PL_TENON, PLUNGER_D)
     return Pos(bx, by, 0) * p
 
 
-def light_pipe(k):
-    """Clear rod from just above the LED to the top face; its collar sits flush in a counterbore."""
+def plunger_cap_local():
+    """The Select button's cap, pressed onto the plunger from outside (a drop of glue)."""
+    bx, by = P.BTN_XY
+    zc = P.Z_TOP + PL_HEAD_GAP
+    c = cyl(0, 0, zc, zc + PL_CAP_T, 6.4) - cyl(0, 0, zc - 0.01, zc + PL_TENON + 0.1, PLUNGER_D + 0.1)
+    return Pos(bx, by, 0) * c
+
+
+def pipe_local(k):
     lx, ly = P.LED_XY[k]
-    z0 = P.LED_TOP + 2.0
+    z0 = P.LED_TOP + PIPE_GAP
     return Pos(lx, ly, 0) * (cyl(0, 0, z0, P.Z_TOP - 0.99, PIPE_D) + cyl(0, 0, P.Z_TOP - 1.0, P.Z_TOP, CB_PIPE - 0.3))
 
 
-# ====================================================================================================== ASSEMBLY
 DEFAULT_LIMITS = (1150, 1850)
 
 
 def moving(i, us=1500, lim=DEFAULT_LIMITS, pressed=(False, False)):
-    """Moving parts of module i at a pulse width (us), with the sliders at lim."""
     a = angles(us)
-    ym = P.MOD_Y[i]
-    px, py = mod(i, *P.POT_XY)
-    ix, iy = mod(i, *P.IDLER_XY)
-    kx, ky = mod(i, *P.KNOB_XY)
-    def rot_about(shape, x, y, deg):
-        return Pos(x, y, 0) * Rot(0, 0, deg) * Pos(-x, -y + 0, 0) * shape
-    P0 = Pos(0, ym, 0)
+    L = LOC(i)
+    def rot_about(shape, xy, deg):
+        x, y = xy
+        return Pos(x, y, 0) * Rot(0, 0, deg) * Pos(-x, -y, 0) * shape
     return {
-        "pot_gear": rot_about(P0 * pot_gear(), px, py, a["pot"]),
-        "adapter": rot_about(P0 * adapter(), px, py, a["pot"]),
-        "disc": rot_about(P0 * disc(), px, py, a["pot"]),
-        "idler": rot_about(P0 * idler_gear(), ix, iy, a["idler"]),
-        "knob_gear": rot_about(P0 * knob_gear(), kx, ky, a["knob"]),
-        "knob": rot_about(P0 * knob_grip(), kx, ky, a["knob"]),
-        "shuttle": Pos(a["dx"], ym, 0) * shuttle(),
+        "dial": L * rot_about(dial_local(), P.KNOB_XY, a["knob"]),
+        "knob": L * rot_about(knob_local(), P.KNOB_XY, a["knob"]),
+        "cap": L * rot_about(cap_local(), P.KNOB_XY, a["knob"]),
+        "idler": L * rot_about(idler_local(), P.IDLER_XY, a["idler"]),
+        "pot_gear": L * rot_about(pot_gear_local(), P.POT_XY, a["pot"]),
+        "shuttle": L * (Pos(a["dx"], 0, 0) * shuttle_local()),
         "slider_min": slider("min", i, lim[0], pressed[0]),
         "slider_max": slider("max", i, lim[1], pressed[1]),
     }
 
 
 def fixed_small(i):
-    ym = P.MOD_Y[i]
-    d = {"plunger": Pos(0, ym, 0) * plunger()}
+    L = LOC(i)
+    d = {"plunger": L * plunger_local(), "plunger_cap": L * plunger_cap_local()}
     for k in range(3):
-        d[f"pipe{k}"] = Pos(0, ym, 0) * light_pipe(k)
+        d[f"pipe{k}"] = L * pipe_local(k)
     return d
 
 
-FLIP = ("lid", "deck", "separator", "pot_gear", "adapter", "disc", "plunger", "light_pipe")
+def board(i):
+    return {k: LOC(i) * v for k, v in board_local().items()}
+
+
+def plugs(i):
+    return LOC(i) * plugs_local()
+
+
+WIRE_X, WIRE_Z = -28.3, 4.7                            # world X of the jumper wires' passage past the lanes; height
+
+
+def wiring():
+    """Battery, its TRX plugs, the power wires from tester B, the jumper from B's IN pins to A's (for the checks)."""
+    w = {}
+    w["battery"] = rrect(BAY_X0 + 0.05, BAY_X0 + 0.05 + P.BATT_W, BAY_Y1 - P.BATT_L, BAY_Y1, P.Z_DOOR_TOP,
+                         P.Z_DOOR_TOP + P.BATT_H, 3.0)
+    tx, ty, tz = P.TRX_POCKET
+    w["trx"] = box(P.HANDLE_XC - tx / 2, P.HANDLE_XC + tx / 2, BAY_Y1 + 1.8, BAY_Y1 + 1.8 + ty, P.Z_DOOR_TOP + 0.6,
+                   P.Z_DOOR_TOP + 0.6 + tz)
+    # female jumper housings pushed onto the - and + IN pins of both testers (along the bent pins), and the two wires
+    # between them: down from the housings, out to the passage by the head's left wall, along it from B to A
+    (x0, z0), (x1, z1) = P.IN_PIN_BASE, P.IN_TIP
+    ang = atan2(z1 - z0, x1 - x0)
+    xe, ze = x0 + P.PLUG_L * cos(ang), z0 + P.PLUG_L * sin(ang)              # the housing's far end (its axis)
+    jp, jw = [], []
+    for i in range(2):
+        for yy in (P.IN_ROWS_Y[0], P.IN_ROWS_Y[1]):
+            jp.append(LOC(i) * in_pin(yy, 1.25, x0 + 0.05, xe))
+            X, Y = W(i, xe, yy)
+            jw.append(box(X - 1.4, X, Y - 0.7, Y + 0.7, WIRE_Z - 0.7, ze))
+            jw.append(box(WIRE_X - 0.7, X - 0.7, Y - 0.7, Y + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
+    yA, yB = P.TY[0] - P.IN_ROWS_Y[0], P.TY[1] - P.IN_ROWS_Y[1]
+    jw.append(box(WIRE_X - 0.7, WIRE_X + 0.7, yB - 0.7, yA + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
+    w["jumper_plugs"] = union(jp)
+    w["jumper_wire"] = union(jw)
+    # tester B's two power wires: from under its IN pads, out past the PCB's IN edge, down to the neck
+    pw = []
+    for yy in (P.IN_ROWS_Y[0], P.IN_ROWS_Y[1]):
+        x, y = W(1, P.IN_PAD_X, yy)
+        xo = P.TX - (P.PCB_L + 2.5)
+        z0, z1 = P.Z_DOOR_TOP + 0.2, P.Z_DOOR_TOP + 1.6                    # under the PCB, over the door
+        pw.append(box(xo - 0.8, x + 0.8, y - 0.7, y + 0.7, z0, z1))
+        pw.append(box(xo - 0.7, xo + 0.7, HY0 - 2.0, y + 0.7, z0, z1))
+    w["power_wires"] = union(pw)
+    return w
+
+
+# ======================================================================================================= EXPORT
+FLIP = ("lid", "knob", "pot_gear", "plunger", "light_pipe", "slider_pad", "plunger_cap")             # top face down; the door prints outside down
 
 
 def print_orient(name, shape):
-    """Move a part from its place in the box to its printing pose: flat on z = 0, centred on the origin.
-    Flipped parts print top face down; sliders print on their side; everything else as it sits in the box."""
     s = shape
     if name in FLIP:
         s = Rot(180, 0, 0) * s
-    if name.startswith("slider"):
+    if name in ("slider_min", "slider_max"):
         s = Rot(90, 0, 0) * s
+    if name == "shuttle":
+        s = Rot(-90, 0, 0) * s                         # fin face down: the fin, then the arm, then the rack grow up
     bb = s.bounding_box()
     return Pos(-(bb.min.X + bb.max.X) / 2, -(bb.min.Y + bb.max.Y) / 2, -bb.min.Z) * s
 
 
-# ===================================================================================================== FIT GAUGE
-def fit_gauge():
-    """Print first. Five test pieces on one plate (separate bodies), every one the same geometry as the real part:
-    1 PCB rest (posts + corner locators): your tester must drop in
-    2 three grip rings for the original knob (crush ribs 0.5 / 0.2 tighter than drawn, and 0.1 looser)
-    3 plug windows: three stacked servo plugs through OUT, one through IN
-    4 a slider lane, 22 mm long, printed standing: slide a real slider in from one end; press, slide, release, click
-    5 M3 hole + countersink + nut slot (as the box's screw posts)"""
-    parts = []
-    # 1 PCB rest
-    L, W, q, Lc = P.PCB_L, P.PCB_W, P.POCKET, 1.2
-    base = box(-q - Lc - 1.5, L + q + Lc + 1.5, -q - Lc - 1.5, W + q + Lc + 1.5, 0, 1.2)
-    base -= box(4, L - 4, 4, W - 4, -1, 2)
-    for (x0, x1, y0, y1) in POSTS:
-        base += box(x0, x1, y0, y1, 1.19, 1.2 + P.POST_H)
-    h = 1.2 + P.POST_H + P.PCB_T + 1.0
-    locs = [
-        (-q - Lc, -q, -q - Lc, 3.0), (-q - Lc, 3.5, -q - Lc, -q),
-        (-q - Lc, -q, W - 3.5, W + q + Lc), (-q - Lc, 3.5, W + q, W + q + Lc),
-        (L + q, L + q + Lc, W - 3.5, W + q + Lc), (L - 3.5, L + q + Lc, W + q, W + q + Lc),
-        (L - 5.5, L + q, -q - Lc, -q), (L + q, L + q + Lc, -q - Lc, 0.8),
-    ]
-    for (x0, x1, y0, y1) in locs:
-        base += box(x0, x1, y0, y1, 1.19, h)
-    base -= text_cut("PCB", 3.0, L / 2, W / 2 - 8, 1.2, 0.5)
-    parts.append(Pos(0, 0, 0) * base)
-    # 2 grip rings
-    for k, (dd, lab) in enumerate(((-0.5, "-.5"), (-0.2, "-.2"), (0.1, "+.1"))):
-        d_in = P.KNOB0_D + 0.3
-        r = cyl(0, 0, 0, P.CUP_DEPTH, d_in + 3.2) - cyl(0, 0, -1, P.CUP_DEPTH + 1, d_in)
-        for j in range(8):
-            r += Rot(0, 0, 360 * j / 8) * box(-0.4, 0.4, (P.KNOB0_D + dd) / 2 - 0.1, d_in / 2 + 0.3, 0, P.CUP_DEPTH)
-        r += box(d_in / 2 + 1.0, d_in / 2 + 9.0, -3.0, 3.0, 0, 1.6)
-        r -= text_cut(lab, 3.0, d_in / 2 + 5.0, 0, 1.6, 0.6)
-        parts.append(Pos(48 + 26 * k, 8, 0) * r)
-    # 3 plug windows (as in the bay walls)
-    ow, oz0, oz1 = OUT_WIN[2], OUT_WIN[0], OUT_WIN[1]
-    iz0, iz1 = IN_WIN[0], IN_WIN[1]
-    wall = box(0, 30, 0, 3.0, 0, max(oz1 - oz0, iz1 - iz0) + 4)
-    wall -= box(2, 2 + 2 * ow, -1, 4, 2, 2 + (oz1 - oz0))
-    wall -= box(16, 16 + 2 * IN_WIN[2], -1, 4, 2, 2 + (iz1 - iz0))
-    wall += box(0, 30, 0, 10, 0, 1.6)
-    parts.append(Pos(48, 26, 0) * wall)
-    # 4 slider lane, standing on its end (lane axis vertical)
-    lane = 22.0
-    ch, cw = P.CH_H, P.CH_W
-    z_floor0 = -1.2
-    blk = box(-cw / 2 - 1.2, cw / 2 + 1.2, z_floor0, ch + P.TOP_T, 0, lane)          # (x across, y up = z in box, z along)
-    blk -= box(-cw / 2, cw / 2, 0, ch, -1, lane + 1)
-    blk -= box(-P.SLOT_W / 2, P.SLOT_W / 2, ch - 1, ch + P.TOP_T + 1, -1, lane + 1)
-    tw = P.TOOTH_P * 0.47
-    n = int(lane / P.TOOTH_P)
-    for k in range(1, n):
-        zc = k * P.TOOTH_P
-        for (x0, x1) in ((-cw / 2, -P.SLOT_W / 2), (P.SLOT_W / 2, cw / 2)):
-            blk += box(x0, x1, ch - P.TOOTH_H, ch + 0.01, zc - tw / 2, zc + tw / 2)
-    parts.append(Pos(84, 32, 0) * blk)
-    # 5 screw test
-    sb = box(0, 12, 0, 12, 0, 8)
-    sb -= cyl(6, 6, -1, 9, P.M3_HOLE)
-    sb -= cone(6, 6, -0.01, (P.M3_CSK - P.M3_HOLE) / 2 + 0.01, P.M3_CSK + 0.02, P.M3_HOLE - 0.02)
-    sb -= Pos(6, 6, 4.0) * box(-P.NUT_AF / 2, 7, -P.NUT_AF / 2, P.NUT_AF / 2, 0, P.NUT_T)
-    parts.append(Pos(96, 26, 0) * sb)
-    return Compound(children=parts)
-
-
 KIT_PARTS = {
-    # name: (builder, how many, material, what it is)
-    "tray": (lambda: tray(), 1, "box resin", "base: PCB rests, plug bays, screw posts, name on the front"),
-    "deck": (lambda: deck(), 1, "box resin", "plate over the boards: presses the PCBs down, light tubes, pot-gear journals"),
-    "separator": (lambda: separator(), 1, "box resin", "plate between the gears and the sliders: fin slots, gear pins, rack guides"),
-    "lid": (lambda: lid(), 1, "box resin", "top: slider lanes with detent teeth, scales, labels, knob journals"),
-    "knob": (lambda: knob_grip(), 2, "yellow", "the knob you turn"),
-    "knob_gear": (lambda: knob_gear(), 2, "tough", "knob gear and shaft (14 teeth)"),
-    "idler": (lambda: idler_gear(), 2, "tough", "idler gear (10 teeth)"),
-    "pot_gear": (lambda: pot_gear(), 2, "tough", "pot gear (14 teeth) with the Oldham tongue"),
-    "disc": (lambda: disc(), 2, "tough", "Oldham disc between the adapter and the pot gear"),
-    "adapter": (lambda: adapter(), 2, "tough", "cup pressed onto the tester's own knob"),
-    "shuttle": (lambda: shuttle(), 2, "tough", "rack with the stop fin / pointer (paint the fin tip red)"),
-    "slider_min": (lambda: slider_local("min"), 2, "tough or PETG", "left limit slider"),
-    "slider_max": (lambda: slider_local("max"), 2, "tough or PETG", "right limit slider"),
-    "plunger": (lambda: plunger(), 2, "red", "Select button plunger"),
-    "light_pipe": (lambda: light_pipe(0), 6, "clear", "LED light pipe"),
-    "fit_gauge": (lambda: fit_gauge(), 1, "as the box", "print first: PCB rest, knob grip rings, plug windows, slider lane, M3"),
+    "tray": (lambda: tray(), 1, "body colour", "the head's bottom: PCB rests, rack rails, lane floors, servo windows"),
+    "lid": (lambda: lid(), 1, "body colour", "top of the head and the whole handle: lanes, scales, labels, journals"),
+    "door": (lambda: door(), 1, "tough", "battery door with the latch tab"),
+    "dial": (lambda: dial_local(), 2, "tough", "dial pinion and shaft (14 teeth)"),
+    "knob": (lambda: knob_local(), 2, "accent colour", "the knob you turn"),
+    "idler": (lambda: idler_local(), 2, "tough", "idler (10 teeth)"),
+    "pot_gear": (lambda: pot_gear_local(), 2, "tough", "pot gear (14 teeth): pressed onto the pot shaft"),
+    "shuttle": (lambda: shuttle_local(), 2, "tough, dark", "rack, arm and stop fin (paint the fin's tip red)"),
+    "slider_min": (lambda: slider_local("min"), 2, "tough", "left limit slider"),
+    "slider_max": (lambda: slider_local("max"), 2, "tough", "right limit slider"),
+    "slider_pad": (lambda: pad_local("min"), 4, "accent colour", "finger pad: press onto a slider's stem (turn it to point inward)"),
+    "plunger": (lambda: plunger_local(), 2, "red", "Select plunger (from inside the lid)"),
+    "plunger_cap": (lambda: plunger_cap_local(), 2, "red", "Select button cap: press onto the plunger from outside"),
+    "cap": (lambda: cap_local(), 2, "red", "cap over the knob's screw (press in)"),
+    "light_pipe": (lambda: pipe_local(0), 6, "clear", "LED light pipe"),
 }
+
+
+def clean_stl(f):
+    import trimesh
+    m = trimesh.load(str(f))
+    m.merge_vertices(digits_vertex=4)
+    m.remove_unreferenced_vertices()
+    assert m.is_watertight, f
+    m.export(str(f))
 
 
 def export_kit(names=None):
@@ -697,40 +771,97 @@ def export_kit(names=None):
     for name, (fn, n, mat, what) in KIT_PARTS.items():
         if names and name not in names:
             continue
-        s = fn()
-        s = s if name == "fit_gauge" else print_orient(name, s)
-        if name == "fit_gauge":
-            bb = s.bounding_box()
-            s = Pos(-(bb.min.X + bb.max.X) / 2, -(bb.min.Y + bb.max.Y) / 2, -bb.min.Z) * s
+        s = print_orient(name, fn())
         f = KIT / f"{name}.stl"
-        big = name in ("tray", "deck", "separator", "lid", "fit_gauge")
+        big = name in ("tray", "lid", "door")
         export_stl(s, str(f), tolerance=0.02 if big else 0.01, angular_tolerance=0.2 if big else 0.1)
+        clean_stl(f)
         bb = s.bounding_box()
-        info[name] = dict(count=n, material=mat, what=what, size_mm=[round(bb.size.X, 1), round(bb.size.Y, 1), round(bb.size.Z, 1)],
-                          volume_ml=round(s.volume / 1000, 2))
-        print("kit", name, info[name], flush=True)
+        info[name] = dict(count=n, material=mat, what=what, size_mm=[round(bb.size.X, 1), round(bb.size.Y, 1),
+                                                                    round(bb.size.Z, 1)], volume_ml=round(s.volume / 1000, 2))
+        print("kit", name, info[name]["size_mm"], info[name]["volume_ml"], flush=True)
     return info
 
 
+CRITICAL = {                                    # faces that must not get supports (our rule 3)
+    "tray": "rails, lane floors, PCB rests (all face up; supports only under the floor)",
+    "lid": "lane teeth, journals, bearing, nut slots, door grooves (all face up)",
+    "door": "tongues, latch hook (face up)",
+    "dial": "pinion teeth, D-flat, nut slot",
+    "knob": "D-bore, countersink",
+    "idler": "teeth, bore",
+    "pot_gear": "teeth, bore and its lands (hub end down)",
+    "shuttle": "rack teeth, rail groove",
+    "slider_min": "detent teeth, spring nubs, the stem's top",
+    "slider_max": "detent teeth, spring nubs, the stem's top",
+    "slider_pad": "the socket",
+    "plunger": "-",
+    "plunger_cap": "the socket",
+    "cap": "-",
+    "light_pipe": "the top face (it shows)",
+}
+PLATES = {"tray": 2}                             # everything else on plate 1
+
+
+def write_print_list(info):
+    rows = []
+    for k, (name, d) in enumerate(info.items(), 1):
+        sx, sy, sz = d["size_mm"]
+        rows.append(f"| {k} | `{name}.stl` | {d['count']} | {PLATES.get(name, 1)} | {d['material']} | "
+                    f"{sx} x {sy} x {sz} | {d['volume_ml']} ml | {CRITICAL[name]} | {d['what']} |")
+    total = sum(d["count"] * d["volume_ml"] for d in info.values())
+    text = f"""# Clamp Duo: print list
+
+**Not printed or tested yet.** Generated by `cad/clamp_duo.py` (rebuild instead of editing). Units: mm. Every STL is one
+closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
+
+Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
+**+Platform** (supports grow only from the plate). The paddle is longer than half the plate is wide, so it takes
+**two plates**: plate 1 = `lid` + `door` + all small parts, plate 2 = `tray`.
+
+| # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
+|---|---|---|---|---|---|---|---|---|
+""" + "\n".join(rows) + f"""
+
+Resin: about **{total:.0f} ml** in all.
+
+Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
+down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;
+`plunger` top end down; `plunger_cap` top down;
+`light_pipe` collar down; `dial`, `idler`, `cap` as modelled.
+
+After washing: clear the bores, the pot gear's lands, the slider and lane teeth and the nut slots with a pick; cure.
+Bought: 5 x M3 x 14 countersunk + 5 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
+"""
+    (KIT / "PRINT_LIST.md").write_text(text)
+
+
 def make_all():
-    parts = {"tray": tray(), "deck": deck(), "separator": separator(), "lid": lid()}
-    return parts
+    return {"tray": tray(), "lid": lid(), "door": door()}
 
 
 if __name__ == "__main__":
     import time
     t0 = time.time()
-    OUT.mkdir(exist_ok=True)
-    (OUT / "parts").mkdir(exist_ok=True)
+    (OUT / "parts").mkdir(parents=True, exist_ok=True)
     big = make_all()
-    print("box parts", round(time.time() - t0, 1), "s")
+    print("body parts", round(time.time() - t0, 1), "s", flush=True)
     for k, v in big.items():
-        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.01, angular_tolerance=0.15)
+        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02, angular_tolerance=0.2)
     for i in range(2):
+        m = P.MODULES[i]
         for k, v in {**moving(i), **fixed_small(i)}.items():
-            export_stl(v, str(OUT / "parts" / f"{k}_{P.MODULES[i]}.stl"), tolerance=0.01, angular_tolerance=0.15)
+            if k == "shuttle":                          # the fin's tip in the slot, apart, so the pictures paint it red
+                tip = box(-200, 200, -200, 200, P.Z_CEIL - 0.62, P.Z_TOP + 1)
+                export_stl(v & tip, str(OUT / "parts" / f"pointer_{m}.stl"), tolerance=0.01, angular_tolerance=0.15)
+                v = v - tip
+            export_stl(v, str(OUT / "parts" / f"{k}_{m}.stl"), tolerance=0.01, angular_tolerance=0.15)
         for k, v in board(i).items():
-            export_stl(v, str(OUT / "parts" / f"board_{k}_{P.MODULES[i]}.stl"), tolerance=0.02, angular_tolerance=0.2)
+            export_stl(v, str(OUT / "parts" / f"board_{k}_{m}.stl"), tolerance=0.03, angular_tolerance=0.2)
+        export_stl(plugs(i), str(OUT / "parts" / f"plug_{m}.stl"))
+    for k, v in wiring().items():
+        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.03, angular_tolerance=0.2)
     info = export_kit()
     (OUT / "kit.json").write_text(json.dumps(info, indent=1))
+    write_print_list(info)
     print("done", round(time.time() - t0, 1), "s")

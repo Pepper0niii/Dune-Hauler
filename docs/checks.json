@@ -1,97 +1,242 @@
 {
- "watertight": {
-  "tray": true,
-  "deck": true,
-  "separator": true,
-  "lid": true,
-  "pot_gear": true,
-  "idler": true,
-  "knob_gear": true,
-  "knob": true,
-  "shuttle": true,
-  "slider_min": true,
-  "slider_max": true,
-  "adapter": true,
-  "disc": true,
-  "plunger": true,
-  "pipe": true
- },
- "volume_cm3": {
-  "tray": 43.25,
-  "deck": 8.4,
-  "separator": 6.68,
-  "lid": 19.05,
-  "pot_gear": 0.49,
-  "idler": 0.18,
-  "knob_gear": 1.24,
-  "knob": 3.33,
-  "shuttle": 0.68,
-  "slider_min": 0.34,
-  "slider_max": 0.34,
-  "adapter": 0.87,
-  "disc": 0.3,
-  "plunger": 0.46,
-  "pipe": 0.16
- },
- "print_islands": {
-  "tray": [],
-  "deck": [],
-  "separator": [],
-  "lid": [],
-  "knob": [],
-  "knob_gear": [],
-  "idler": [],
-  "pot_gear": [],
-  "disc": [],
-  "adapter": [],
-  "shuttle": [],
-  "slider_min": [],
-  "slider_max": [],
-  "plunger": [],
-  "light_pipe": [],
-  "fit_gauge": []
+ "print_files": {
+  "tray": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 30.98,
+   "size_mm": [
+    68.8,
+    98.8,
+    16.1
+   ]
+  },
+  "lid": {
+   "watertight": true,
+   "islands": 37,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 45.95,
+   "size_mm": [
+    68.8,
+    207.5,
+    24.9
+   ]
+  },
+  "door": {
+   "watertight": true,
+   "islands": 7,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 7.89,
+   "size_mm": [
+    38.4,
+    112.4,
+    3.1
+   ]
+  },
+  "dial": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.77,
+   "size_mm": [
+    12.5,
+    12.7,
+    12.5
+   ]
+  },
+  "knob": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.8,
+   "size_mm": [
+    20.0,
+    20.0,
+    8.0
+   ]
+  },
+  "idler": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.18,
+   "size_mm": [
+    9.4,
+    9.5,
+    5.0
+   ]
+  },
+  "pot_gear": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.47,
+   "size_mm": [
+    12.7,
+    12.5,
+    7.7
+   ]
+  },
+  "shuttle": {
+   "watertight": true,
+   "islands": 2,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.66,
+   "size_mm": [
+    31.4,
+    7.9,
+    10.0
+   ]
+  },
+  "slider_min": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.21,
+   "size_mm": [
+    10.0,
+    9.6,
+    5.8
+   ]
+  },
+  "slider_max": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.21,
+   "size_mm": [
+    10.0,
+    9.6,
+    5.8
+   ]
+  },
+  "slider_pad": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.13,
+   "size_mm": [
+    12.5,
+    5.8,
+    2.7
+   ]
+  },
+  "plunger": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.2,
+   "size_mm": [
+    6.0,
+    6.0,
+    15.2
+   ]
+  },
+  "plunger_cap": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.04,
+   "size_mm": [
+    6.4,
+    6.4,
+    1.6
+   ]
+  },
+  "cap": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.05,
+   "size_mm": [
+    6.7,
+    6.6,
+    1.5
+   ]
+  },
+  "light_pipe": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.05,
+   "size_mm": [
+    3.9,
+    3.9,
+    8.2
+   ]
+  }
  },
  "static_overlaps": [],
  "intended_overlaps": [
   [
-   "adapter_A",
-   "board_knob0_A",
-   2.55,
-   "crush ribs pressed onto the original knob (0.1 mm per side)"
+   "battery",
+   "lid",
+   230.776,
+   "the bay's three leaf springs, 1 mm pre-load on a pack of the listed size"
   ],
   [
-   "adapter_B",
-   "board_knob0_B",
-   2.55,
-   "crush ribs pressed onto the original knob (0.1 mm per side)"
+   "board_in_header_A",
+   "jumper_plugs",
+   6.744,
+   "the IN pins inside the female jumper plugs"
   ],
   [
-   "separator",
+   "board_in_header_B",
+   "jumper_plugs",
+   6.744,
+   "the IN pins inside the female jumper plugs"
+  ],
+  [
+   "board_out_header_A",
+   "plug_A",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_out_header_B",
+   "plug_B",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_pot_A",
+   "pot_gear_A",
+   1.588,
+   "the pot gear's six lands pressed onto the shaft (0.08 mm a side)"
+  ],
+  [
+   "board_pot_B",
+   "pot_gear_B",
+   1.588,
+   "the pot gear's six lands pressed onto the shaft (0.08 mm a side)"
+  ],
+  [
    "slider_max_A",
+   "tray",
    0.728,
-   "slider springs pre-loaded 0.2 mm (drawn undeflected)"
+   "slider springs pre-loaded 0.2 mm on the lane floor (drawn undeflected)"
   ],
   [
-   "separator",
    "slider_max_B",
+   "tray",
    0.728,
-   "slider springs pre-loaded 0.2 mm (drawn undeflected)"
+   "slider springs pre-loaded 0.2 mm on the lane floor (drawn undeflected)"
   ],
   [
-   "separator",
    "slider_min_A",
+   "tray",
    0.728,
-   "slider springs pre-loaded 0.2 mm (drawn undeflected)"
+   "slider springs pre-loaded 0.2 mm on the lane floor (drawn undeflected)"
   ],
   [
-   "separator",
    "slider_min_B",
+   "tray",
    0.728,
-   "slider springs pre-loaded 0.2 mm (drawn undeflected)"
+   "slider springs pre-loaded 0.2 mm on the lane floor (drawn undeflected)"
   ]
  ],
- "sweep_1000_2000_us": {
-  "steps": 81,
+ "sweep": {
+  "steps_per_module": 81,
   "collisions": {}
  },
  "stop": {
@@ -99,13 +244,13 @@
    1150,
    1850
   ],
-  "at_min_gap_free": true,
+  "at_min_free": true,
   "past_min_blocked": true,
-  "at_max_gap_free": true,
+  "at_max_free": true,
   "past_max_blocked": true,
-  "knob_deg_range": [
-   98.0,
-   -98.0
+  "dial_deg": [
+   94.5,
+   -94.5
   ]
  },
  "slider_lock": [
@@ -113,76 +258,82 @@
    "slider": "min",
    "us": 1000,
    "locked_free": true,
-   "locked_half_click_blocked": true,
-   "pressed_slides": true,
-   "pressed_body_clear_of_separator": true,
-   "spring_room_mm": 0.25
+   "half_click_blocked": true,
+   "pressed_slides": true
   },
   {
    "slider": "min",
    "us": 1500,
    "locked_free": true,
-   "locked_half_click_blocked": true,
-   "pressed_slides": true,
-   "pressed_body_clear_of_separator": true,
-   "spring_room_mm": 0.25
+   "half_click_blocked": true,
+   "pressed_slides": true
   },
   {
    "slider": "max",
    "us": 1550,
    "locked_free": true,
-   "locked_half_click_blocked": true,
-   "pressed_slides": true,
-   "pressed_body_clear_of_separator": true,
-   "spring_room_mm": 0.25
+   "half_click_blocked": true,
+   "pressed_slides": true
   },
   {
    "slider": "max",
    "us": 2000,
    "locked_free": true,
-   "locked_half_click_blocked": true,
-   "pressed_slides": true,
-   "pressed_body_clear_of_separator": true,
-   "spring_room_mm": 0.25
+   "half_click_blocked": true,
+   "pressed_slides": true
   }
  ],
- "plugs_vs_box_mm3": {
-  "plugout_A": 0.0,
-  "plugin_A": 0.0,
-  "plugout_B": 0.0,
-  "plugin_B": 0.0
+ "door": {
+  "slides_out_free": true,
+  "positions": 58,
+  "closed_with_hook_free": true,
+  "tab_strain_pct": 0.62
+ },
+ "battery": {
+  "listed_mm": [
+   86.0,
+   34.0,
+   17.0
+  ],
+  "two_mm_smaller_free": true,
+  "bigger_touches_only_springs": true,
+  "bay_height_mm": 18.4
+ },
+ "plugs": {
+  "A": 0.0,
+  "B": 0.0
+ },
+ "pot_bearing": {
+  "A shaft -0.6 mm: worst overlap": 0.0,
+  "A shaft +0.4 mm: worst overlap": 0.0,
+  "B shaft -0.6 mm: worst overlap": 0.0,
+  "B shaft +0.4 mm: worst overlap": 0.0,
+  "hub_engagement_mm_at_minus_0_6": 1.5,
+  "bearing_clearance_mm": 0.15,
+  "pcb_play_mm": 0.35
+ },
+ "plunger": {
+  "head_gap_mm": 1.3,
+  "reaches_lower_switch_mm": 1.0,
+  "can_rise_mm": 1.2,
+  "lifted_1mm_free": true
  },
  "numbers": {
-  "rack_travel_mm": 27.37,
-  "us_per_mm": 36.54,
+  "size_mm": [
+   68.8,
+   207.5,
+   22.9
+  ],
+  "height_with_knobs": 31.1,
+  "handle_width": 41.8,
+  "rack_travel_mm": 26.39,
+  "us_per_mm": 37.89,
   "click_us": 25,
-  "click_mm": 0.684,
-  "knob_turn_deg_1000_to_2000": 280.0,
-  "backlash_window_deg": {
-   "pot_idler": 3.9,
-   "idler_knob": 2.71
-  },
-  "box_mm": [
-   65.1,
-   81.0,
-   44.8
-  ],
-  "height_with_knob": 57.2,
-  "corner_screw_tip_above_nut_top": 0.7,
-  "knob_screw_tip_below_nut_bottom": 0.4,
-  "pipe_bottom_above_led": 2.0,
-  "pot_tongue_diagonal_vs_deck_hole": [
-   5.91,
-   6.4
-  ],
-  "knob_shaft_d_vs_journal": [
-   10.0,
-   10.4
-  ],
-  "slider_spring_strain_pct": 1.0,
-  "min_slider_range_us": [
-   1000,
-   2000
-  ]
+  "click_mm": 0.66,
+  "dial_turn_deg_1000_2000": 270.0,
+  "screws": 5,
+  "screw_tip_above_nut_top": 1.4,
+  "knob_screw_tip_below_nut": 0.3,
+  "slider_spring_strain_pct": 1.0
  }
 }
