@@ -24,8 +24,13 @@ Build (Linux, ESP-IDF v5.5.2, MicroPython v1.29.0 checkout):
          0x8000 build-PAD/partition_table/partition-table.bin 0x10000 build-PAD/micropython.bin
 
 v3.1 also patches MicroPython itself (`micropython-servo-tester.patch`, `git apply` in the MicroPython checkout):
-`ports/esp32/gccollect.c` lets the Python heap grow only while `MICROPY_GC_NET_RESERVE` (24 KB, set in the board's
+`ports/esp32/gccollect.c` lets the Python heap grow only while `MICROPY_GC_NET_RESERVE` (16 KB, set in the board's
 `mpconfigboard.h`) stays free for Wi-Fi and Bluetooth. Without it one heap growth could take all the network memory.
+The start heap (80 KB) and the reserve can be changed without reflashing: NVS namespace `servotester`, keys `heapkb`
+(48-160) and `netreskb` (0-64); `btstackkb` (4-12, default 8) sets the Bluetooth task stack (`usermod/ds4/ds4.c`).
+`ports/esp32/main.c` falls back to the built-in size if the tuned heap cannot be allocated.
+`ports/esp32/network_wlan.c` pins the hotspot to WPA2-AES (CCMP) with group re-keying off: with the IDF defaults
+clients lost ~8 s of traffic about every 60 s.
 
 The BTstack patch also guards one `idf_build_set_property` call in BTstack's `BTstack_project.cmake` (MicroPython's build
 reads component files before that command exists).

@@ -7,11 +7,11 @@
 
 // The app's compiled modules run from the "romfs" flash partition (see v2 notes in firmware/BUILD.md).
 #define MICROPY_VFS_ROM (1)
-// v3.1: the Python heap starts at 100 KB - what it grew to anyway with a phone connected (measured: 60-66 KB live
-// + garbage between collections) - so it rarely has to grow while Wi-Fi is busy ...
-#define MICROPY_GC_INITIAL_HEAP_SIZE (100 * 1024)
-// ... and when it does, at least 24 KB always stay free for Wi-Fi, lwIP and Bluetooth (ports/esp32/gccollect.c patch).
-#define MICROPY_GC_NET_RESERVE (24 * 1024)
+// v3.1: Python heap at start (100 KB was measured to cost the network exactly those 20 KB: back to 80) ...
+#define MICROPY_GC_INITIAL_HEAP_SIZE (80 * 1024)
+// ... and when it grows, at least this much always stays free for Wi-Fi, lwIP and Bluetooth (gccollect.c patch).
+// Both can be changed WITHOUT reflashing: NVS namespace "servotester", keys heapkb / netreskb (see gccollect.c).
+#define MICROPY_GC_NET_RESERVE (16 * 1024)
 // No MicroPython BLE: Bluetooth is used by Bluepad32 (PS4 controller, module 'ds4').
 #define MICROPY_PY_BLUETOOTH (0)
 // Not used by the Servo Tester; left out to make room for Bluetooth Classic (same flash layout as v2).

@@ -7,7 +7,9 @@ import gc
 from util import asyncio, sleep_ms, ticks_ms, ticks_diff, ticks_add
 
 LOG_MAX = 30
-LOW_MEM = 14000         # bytes of free RAM below which the oldest phone connection is dropped
+LOW_MEM = 14000         # bytes of free Python RAM below which the live stream pauses (v3.1)
+CRIT_MEM = 6000         # v3.1: ... and below which the oldest phone connection is dropped (was LOW_MEM: since the
+                        # heap may not grow into the Wi-Fi memory any more, 8-14 KB free is normal with 2 phones)
 MEM_EVERY = 10          # seconds between [mem] lines on the serial console
 LOW_IDF = 8000          # v2: bytes of free Wi-Fi / network (ESP-IDF) memory below which the same happens
 
@@ -119,7 +121,9 @@ class GuardMixin:
         if m < LOW_MEM:
             gc.collect()
             m = hw.mem()
-            if m < LOW_MEM and len(self.srv.clients) > 1:
+            if m < LOW_MEM:
+                self.srv.calm = ticks_add(now, 3000)    # first: 3 s without the live position stream
+            if m < CRIT_MEM and len(self.srv.clients) > 1:
                 self.srv.clients[0].alive = False       # its task closes the socket and frees the RAM
                 self.log('low memory (%d KB): dropped the oldest phone' % (m // 1024))
         # v2: the other memory - Wi-Fi, sockets and I2C live in the ESP-IDF heap, which the Python heap borrows from

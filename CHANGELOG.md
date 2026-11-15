@@ -6,7 +6,7 @@ Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
 We reported: the Wi-Fi does not connect, and when it does it barely works, drops and comes back. Found on the
 real board with a second (USB) Wi-Fi card on the laptop and a phone-like load test (`backup`-style tools: page loads,
-a WebSocket sending 10 slider moves a second, pings) - three causes:
+a WebSocket sending 10 slider moves a second, pings) - four causes:
 
 1. **The Bluetooth search for new controllers ran all the time** (3.0 opened pairing by default). It shares the radio
    with Wi-Fi: with it on, **2 of 47 pings and 1 of 5 page loads** got through; with it off, 86 of 87 and 8 of 8.
@@ -16,14 +16,23 @@ a WebSocket sending 10 slider moves a second, pings) - three causes:
 2. **Memory: the Python heap grew into the Wi-Fi memory.** MicroPython grows its heap by taking the largest free
    block - with Bluetooth on that was everything the network had left (measured down to 2-4 KB free; the hotspot then
    stops passing packets until the heap shrinks again).
-   - Firmware: the heap may only grow while **24 KB stay free for Wi-Fi / Bluetooth** (patch in
-     `firmware/micropython-servo-tester.patch`), and it starts at 100 KB (what it grew to anyway) so it rarely needs to.
+   - Firmware: the heap starts at 80 KB and may only grow while **16 KB stay free for Wi-Fi / Bluetooth** (patch in
+     `firmware/micropython-servo-tester.patch`). Both numbers and the Bluetooth task stack can be tuned without
+     reflashing (NVS namespace `servotester`: `heapkb` 48-160, `netreskb` 0-64, `btstackkb` 4-12; printed at boot).
+     A 100 KB start was tried and was worse (network down to 1-2 KB).
+   - App: memory guard - the live stream pauses 3 s at 14 KB Python free; a phone is only disconnected below 6 KB
+     (was 14 KB, which dropped phones that were fine); garbage is collected every 8 KB allocated (was 12).
    - Firmware: TCP windows 2 x MSS per connection (was 4 x), Wi-Fi dynamic buffers capped at 16.
    - App: pages are sent **gzip-compressed** (89 KB -> 28 KB; `deploy.ps1` makes the `.gz`): a page load holds the
      radio and memory a third of the time, and loads faster. One reused send buffer instead of 1 KB of garbage per chunk.
    - App: when network memory is low the **live position stream pauses 3 s** (also with a single phone - before, the
      guard only acted with 2 phones). Normal messages (E-STOP, toasts) still go out.
-3. **"Does not connect": a stale saved password.** A device that saved the hotspot with the old password keeps failing
+3. **The hotspot re-keyed its WPA2 security about every 60 s**, and each time the client had **~8 s with no
+   traffic** (Windows log: "Wireless security stopped" -> "started" every minute; the laptop sometimes left for another
+   known network). Same with Bluetooth off; an open (no password) hotspot had 279 of 279 pings and no re-keys.
+   - Firmware: the hotspot is pinned to plain WPA2-AES (CCMP) with group re-keying off (`network_wlan.c` in the
+     MicroPython patch; boot prints `wifi: hotspot cipher A -> 4, group rekey B -> 0 s`).
+4. **"Does not connect": a stale saved password.** A device that saved the hotspot with the old password keeps failing
    ("PSK mismatch" in Windows). Fix on the device: forget the network, join again with the current password.
 
 Diagnostics: the serial `[mem]` line now comes every 10 s with Python live / heap size, network free and its largest

@@ -26,6 +26,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/idf_additions.h"
+#include "nvs.h"
 
 #include <btstack_port_esp32.h>
 #include <btstack_run_loop.h>
@@ -217,7 +218,17 @@ static mp_obj_t ds4_start(void) {
     if (!started) {
         started = true;
         // core 0: Wi-Fi and Bluetooth live there; MicroPython runs on core 1
-        if (xTaskCreatePinnedToCore(bt_task, "ds4", 8192, NULL, 5, NULL, 0) != pdPASS) {
+        // stack size: NVS "servotester" / "btstackkb" (4..12 KB, default 8) - tunable without reflashing
+        uint32_t stack = 8192;
+        nvs_handle_t h;
+        if (nvs_open("servotester", NVS_READONLY, &h) == ESP_OK) {
+            int32_t v;
+            if (nvs_get_i32(h, "btstackkb", &v) == ESP_OK && v >= 4 && v <= 12) {
+                stack = (uint32_t)v * 1024;
+            }
+            nvs_close(h);
+        }
+        if (xTaskCreatePinnedToCore(bt_task, "ds4", stack, NULL, 5, NULL, 0) != pdPASS) {
             started = false;
             mp_raise_msg(&mp_type_OSError, MP_ERROR_TEXT("no memory for the Bluetooth task"));
         }
