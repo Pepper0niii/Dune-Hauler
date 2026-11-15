@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Headless render page for tools/render.js. Scene JSON: {parts:[{name,file,color,opacity?,metal?}]}.
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+const q = new URLSearchParams(location.search);
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8090a0, 1.6); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.8); scene.add(fill);
+const meshes = {};
+const groupBox = new THREE.Box3();
+async function load() {
+  const sc = await (await fetch(q.get('scene'))).json();
+  const loader = new STLLoader();
+  const base = q.get('scene').replace(/[^/]*$/, '');
+  for (const p of sc.parts) {
+    const g = loader.parse(await (await fetch(p.file.startsWith('/') ? p.file : base + p.file)).arrayBuffer());
+    g.computeVertexNormals();
+    const op = p.opacity ?? 1;
+    const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.metal ? 0.35 : 0.55, metalness: p.metal ? 0.6 : 0.02,
+      transparent: op < 1, opacity: op, depthWrite: op >= 1, side: THREE.DoubleSide, flatShading: false });
+    const m = new THREE.Mesh(g, mat); m.name = p.name; m.renderOrder = op < 1 ? 2 : 1;
+    m.userData.explode = p.explode || [0, 0, 0]; m.userData.baseOpacity = op;
+    if (p.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), new THREE.LineBasicMaterial({ color: p.edges, transparent: true, opacity: 0.35 })); m.add(e); }
+    scene.add(m); meshes[p.name] = m;
+    g.computeBoundingBox(); groupBox.union(g.boundingBox);
+  }
+}
+let camera;
+window.setView = (v) => {
+  const ex = v.explode || 0;
+  for (const [n, m] of Object.entries(meshes)) {
+    m.visible = !(v.hide || []).some(h => n.startsWith(h)) && (!v.only || v.only.some(h => n.startsWith(h)));
+    m.position.set(...m.userData.explode.map(e => e * ex));
+    const ghost = (v.ghost || []).some(h => n.startsWith(h));
+    const op = ghost ? (v.ghostOpacity || 0.16) : m.userData.baseOpacity;
+    m.material.transparent = op < 1; m.material.opacity = op; m.material.depthWrite = op >= 1; m.renderOrder = op < 1 ? 2 : 1;
+  }
+  const vis = new THREE.Box3();
+  for (const m of Object.values(meshes)) if (m.visible) vis.union(new THREE.Box3().setFromObject(m));
+  const c = v.target ? new THREE.Vector3(...v.target) : vis.getCenter(new THREE.Vector3());
+  const r = vis.getSize(new THREE.Vector3()).length() / 2;
+  const d = new THREE.Vector3(...(v.dir || [-1, -1.4, 1.1])).normalize();
+  const up = new THREE.Vector3(...(v.up || [0, 0, 1]));
+  const zoom = v.zoom || 1;
+  if (v.ortho) {
+    const h = r / zoom, a = W / H;
+    camera = new THREE.OrthographicCamera(-h * a, h * a, h, -h, 0.1, 5000);
+  } else camera = new THREE.PerspectiveCamera(v.fov || 30, W / H, 0.5, 5000);
+  const dist = v.ortho ? r * 6 : r / Math.tan((v.fov || 30) * Math.PI / 360) / zoom;
+  camera.position.copy(c).addScaledVector(d, dist); camera.up.copy(up); camera.lookAt(c);
+  if (v.key) key.position.copy(c).add(new THREE.Vector3(...v.key).normalize().multiplyScalar(r * 4));
+  else key.position.copy(camera.position).add(new THREE.Vector3(-r, -r * 0.5, r * 2));
+  key.intensity = v.keyI ?? 2.2; hemi.intensity = v.hemiI ?? 1.6;
+  fill.position.copy(c).addScaledVector(d.clone().multiplyScalar(-1), r * 3).add(new THREE.Vector3(0, 0, r));
+  scene.background = new THREE.Color(v.bg || '#ffffff');
+  renderer.render(scene, camera);
+};
+load().then(() => { window.sceneInfo = { parts: Object.keys(meshes).length }; window.ready = true; })
+  .catch(e => { window.loadError = String(e); });
+</script></body></html>
