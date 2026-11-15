@@ -1,7 +1,7 @@
 # Guided calibration (CalibMixin), buttons only:
 #   cal_start -> the joint goes SLOWLY to its neutral (the saved home 'c') -> MAX side: cal_nudge +1/+5 us until it
 #   looks right -> cal_mark ("This is the MAX": saved 5 us back toward neutral) -> back to neutral -> MIN side the same
-#   way -> back to neutral -> cal_save (saves ONLY min and max; neutral/home is never changed by calibration).
+#   way -> back to neutral -> cal_save (saves min and max; v3.2: plus the neutral/home if "Set HOME here" was tapped).
 # Cancel, E-STOP, joint OFF, OUTPUT off or the phone leaving restore the old limits. While calibrating, ONLY in memory,
 # the channel's mn..mx is widened to fmn..fmx (pulses stay clipped to it); flash keeps the old limits (the 'channels'
 # save source is swapped). The confirmed set is saved via change_limits() -> limits.set_limits (all-or-nothing).
@@ -171,6 +171,32 @@ class CalibMixin:
             k['mv'] = True
             self.cal_bc()
 
+    def m_cal_sethome(self, cl, m):
+        # v3.2 "Set HOME here": the joint's real pulse right now becomes its neutral (home). Saved together with min
+        # and max (also into the loaded profile); Cancel puts the old home back. The joint does not move: with
+        # Reverse on, the mirror point moves with the home, so the change goes through keep_still.
+        k = self.cal_touch(cl)
+        if not k:
+            return
+        if k['mv']:
+            return self.cal_refuse(cl, 'Wait until the joint stops (or tap STOP first)')
+        i = k['i']
+        c = self.ch[i]
+        real = int(round(self.eng.phys(i, c['v'])))
+        lo = k['lo'] if k['lo'] is not None else k['old']['mn']
+        hi = k['hi'] if k['hi'] is not None else k['old']['mx']
+        if not lo < real < hi:
+            return self.cal_refuse(cl, 'HOME %d must be between the min %d and the max %d - redo that end first, '
+                                       'or move the joint inside' % (real, lo, hi))
+        if not k['wmn'] < real < k['wmx']:
+            return self.cal_refuse(cl, 'HOME must be inside the factory limits')
+        self.eng.keep_still(i, lambda: c.update(c=real))
+        k['home'] = real
+        self.log('CH%d calibration: new HOME %d (saved with min and max)' % (i + 1, real))
+        self.hub.emit('ch', [i])
+        self.hub.emit('val')
+        self.cal_bc('HOME set to %d us. It is saved when you tap Save (Cancel keeps the old %d).' % (real, k['old']['c']))
+
     def m_cal_side(self, cl, m):         # redo one side: forget its mark and start that side again from neutral
         k = self.cal_touch(cl)
         s = m.get('s')
@@ -211,10 +237,14 @@ class CalibMixin:
         k = self.cal_touch(cl)
         if not k:
             return
-        if k['lo'] is None or k['hi'] is None:
-            return self.cal_refuse(cl, 'Set both the MAX and the MIN before saving')
         i, home = k['i'], k['home']
-        final = {'mn': k['lo'], 'mx': k['hi']}           # neutral (home) is never changed by calibration
+        if (k['lo'] is None or k['hi'] is None) and home == k['old']['c']:
+            return self.cal_refuse(cl, 'Set both the MAX and the MIN before saving')
+        # an end that was not marked again keeps its old value (v3.2: so a new HOME alone can be saved)
+        final = {'mn': k['old']['mn'] if k['lo'] is None else k['lo'],
+                 'mx': k['old']['mx'] if k['hi'] is None else k['hi']}
+        if home != k['old']['c']:
+            final['c'] = home
         if k['flo'] is not None:                         # ends marked while unlocked: new factory limits
             final['fmn'] = k['flo']
         if k['fhi'] is not None:

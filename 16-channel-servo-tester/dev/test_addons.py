@@ -68,8 +68,8 @@ async def main():
     # v19 numbers (see docs/CLAMP.md): direction-safe limits, home = neutral 1500
     lim = lambda c: [c[k] for k in ('fmn', 'mn', 'c', 'mx', 'fmx')]
     # v3: the numbers calibrated on the real arm (downloaded from the board 2026-11-15), both joints reversed
-    check('lift limits as calibrated 1300/1305/1500/1915/1920, reversed', lim(prof['ch'][1]) == [1300, 1305, 1500, 1915, 1920] and prof['ch'][1]['rv'] is True, prof['ch'][1])
-    check('grip limits as calibrated 997/1002/1500/1872/1877, reversed', lim(prof['ch'][2]) == [997, 1002, 1500, 1872, 1877] and prof['ch'][2]['rv'] is True, prof['ch'][2])
+    check('lift limits as calibrated 1245/1250/1500/1951/1956, reversed', lim(prof['ch'][1]) == [1245, 1250, 1500, 1951, 1956] and prof['ch'][1]['rv'] is True, prof['ch'][1])
+    check('grip limits as calibrated 735/1600/2000/2245/2256, reversed', lim(prof['ch'][2]) == [735, 1600, 2000, 2245, 2256] and prof['ch'][2]['rv'] is True, prof['ch'][2])
     check('add-on listed', 'clamp' in a.addons and a.lists()['addons'][0]['id'] == 'clamp')
     task = asyncio.create_task(a.main())
     for _ in range(200):          # wait until the server accepts connections (start-up time varies)
@@ -91,7 +91,7 @@ async def main():
         # load the profile: channels take its limits
         await ws.send(json.dumps({'t': 'prof_load', 'name': PN}))
         full = await recv_until(ws, 'full')
-        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1305 and full['c'][2]['mx'] == 1872 and full['c'][1]['rv'], full['c'][1])
+        check('profile loads into channels', full['c'][1]['n'] == 'Lift (arm)' and full['c'][1]['mn'] == 1250 and full['c'][2]['mx'] == 2245 and full['c'][1]['rv'], full['c'][1])
         check('other channels reset to defaults', full['c'][5]['n'] == '' and full['c'][5]['mn'] == 500)
         # delete the profile by hand: the add-on must NOT re-seed it on a later boot
         await ws.send(json.dumps({'t': 'prof_del', 'name': PN}))

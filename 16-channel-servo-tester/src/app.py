@@ -18,7 +18,7 @@ from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '3.1.0'
+VERSION = '3.2.0'
 IP = '192.168.4.1'
 GC_EVERY = 8 * 1024    # bytes allocated between garbage collections (see main(); v3.1: 8, was 12)
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
@@ -442,8 +442,23 @@ class App(ChannelMixin, CalibMixin, SecMixin, PadMixin, ProfileMixin, GuardMixin
         w.write(('{"app":"%s","ver":"%s"' % (NAME, VERSION)).encode())
         for name, obj in (('settings', self.s), ('channels', self.ch), ('profiles', self.profiles),
                           ('scenes', self.scenes), ('seqs', self.seqs), ('presets', self.presets)):
+            # v3.2: one channel / one profile at a time. Dumping all 16 channels at once needed ~10 KB in one piece;
+            # with the phones connected that failed and the download stopped after ~2.7 KB (found 2026-11-15).
             w.write(b',"' + name.encode() + b'":')
-            w.write(json.dumps(obj).encode())
+            if isinstance(obj, list):
+                w.write(b'[')
+                for n, item in enumerate(obj):
+                    w.write((b',' if n else b'') + json.dumps(item).encode())
+                    await w.drain()
+                w.write(b']')
+            elif isinstance(obj, dict) and name != 'settings':
+                w.write(b'{')
+                for n, key in enumerate(list(obj)):
+                    w.write((b',' if n else b'') + json.dumps(key).encode() + b':' + json.dumps(obj[key]).encode())
+                    await w.drain()
+                w.write(b'}')
+            else:
+                w.write(json.dumps(obj).encode())
             await w.drain()
             gc.collect()
         w.write(b'}')

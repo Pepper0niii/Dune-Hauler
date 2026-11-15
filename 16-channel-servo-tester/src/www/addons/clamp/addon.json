@@ -7,8 +7,8 @@
 "profile_data": {
 "ch": [
 {},
-{"n": "Lift (arm)", "m": "servo", "fmn": 1300, "mn": 1305, "c": 1500, "mx": 1915, "fmx": 1920, "rv": true, "v": 1500, "tt": 0, "a0": 1500, "a1": 2166.667, "sa": 90},
-{"n": "Grip (crab claws)", "m": "servo", "fmn": 997, "mn": 1002, "c": 1500, "mx": 1872, "fmx": 1877, "rv": true, "v": 1500, "tt": 0, "a0": 1500, "a1": 2166.667, "sa": 90},
+{"n": "Lift (arm)", "m": "servo", "fmn": 1245, "mn": 1250, "c": 1500, "mx": 1951, "fmx": 1956, "rv": true, "v": 1500, "tt": 0, "a0": 1500, "a1": 2166.667, "sa": 90},
+{"n": "Grip (crab claws)", "m": "servo", "fmn": 735, "mn": 1600, "c": 2000, "mx": 2245, "fmx": 2256, "rv": true, "v": 2000, "tt": 0, "a0": 1500, "a1": 2166.667, "sa": 90},
 {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 ],
 "drv": {"freq": 50, "osc": 1, "outdrv": true, "invrt": false, "outne": 0, "allcall": true, "och": false}

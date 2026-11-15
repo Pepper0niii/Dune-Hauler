@@ -44,6 +44,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <div class="row"><label>Speed (L1 / R1)</label><div class="seg"><button data-lvl="0">Slow</button><button data-lvl="1">Normal</button><button data-lvl="2">Fast</button></div></div>
 <div class="row"><label>Dead zone (%)</label><input type="number" id="dz" min="0" max="50" step="1"></div>
 <div class="row"><label>D-pad step (&micro;s)</label><input type="number" id="st" min="1" max="100" step="1"></div>
+<div class="row"><label>&#x2715; HOME speed (seconds for a full min&ndash;max travel)</label><input type="number" id="hs" min="1" max="20" step="1"></div>
+<div class="row"><label>Joints ON when the controller connects after power-up</label><div class="seg"><button data-arm="1">On</button><button data-arm="0">Off</button></div></div>
+<p class="mu" style="margin:0">On: power the board (boot profile), press PS - ready to drive, no phone needed. After an E-STOP or a lost controller it is SHARE 1 s again.</p>
 </div>
 
 <div class="card"><h2>Which joint</h2>
@@ -56,7 +59,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <div class="card"><h2>Buttons</h2><table>
 <tr><td>PS</td><td>E-STOP - every output off (works always, also during calibration)</td></tr>
 <tr><td>SHARE 1 s</td><td>Joints ON (and OUTPUT on) / joints OFF. After an E-STOP or a lost controller this is how you start again.</td></tr>
-<tr><td>&#x2715; Cross</td><td>HOME - the mapped joints go to neutral</td></tr>
+<tr><td>&#x2715; Cross</td><td>HOME - the mapped joints glide to neutral (speed above); moving a stick takes that joint back</td></tr>
+<tr><td>Rumble</td><td>While you push a joint into its min or max - it keeps rumbling until you let go</td></tr>
 <tr><td>OPTIONS</td><td>Speed &harr; Position mode</td></tr>
 <tr><td>L1 / R1</td><td>Slower / faster</td></tr>
 <tr><td>D-pad</td><td>One step per press; holding repeats</td></tr>
@@ -91,13 +95,15 @@ function render(){const p=S.pad,q=p&&p.p;
  $('#pair').textContent=left?'Pairing... hold SHARE + PS now ('+left+' s) - tap to stop':'Pair a new controller';$('#pair').classList.toggle('warn',!!left);$('#pair').classList.toggle('on',!left);
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===q.mode));
  $$('[data-lvl]').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===q.lvl));
- ['dz','st'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k]});
+ ['dz','st','hs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k]});
+ $$('[data-arm]').forEach(b=>b.classList.toggle('on',(b.dataset.arm==='1')===q.arm));
  ['ls','tr','rs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k];$('#'+k+'i').checked=q[k+'i']})}
 $$('[data-on]').forEach(b=>b.onclick=()=>cfg({on:b.dataset.on==='1'}));
 let PEND=0;$('#pair').onclick=()=>tx({t:'pad_pair',on:!PEND});setInterval(()=>{if(PEND){if(Date.now()>PEND)PEND=0;render()}},1000);
 $$('[data-mode]').forEach(b=>b.onclick=()=>cfg({mode:b.dataset.mode}));
 $$('[data-lvl]').forEach(b=>b.onclick=()=>cfg({lvl:+b.dataset.lvl}));
-['dz','st'].forEach(k=>$('#'+k).onchange=e=>{const v=e.target.value.trim();if(/^\d+$/.test(v))cfg({[k]:+v});else{toast('Whole numbers only','err');render()}});
+$$('[data-arm]').forEach(b=>b.onclick=()=>cfg({arm:b.dataset.arm==='1'}));
+['dz','st','hs'].forEach(k=>$('#'+k).onchange=e=>{const v=e.target.value.trim();if(/^\d+$/.test(v))cfg({[k]:+v});else{toast('Whole numbers only','err');render()}});
 ['ls','tr','rs'].forEach(k=>{$('#'+k).onchange=e=>cfg({[k]:+e.target.value});$('#'+k+'i').onchange=e=>cfg({[k+'i']:e.target.checked})});
 $('#forget').onclick=()=>{if(confirm('Forget every paired controller? You will have to pair again with SHARE + PS.'))tx({t:'pad_forget'})};
 $('#estop').onclick=()=>tx({t:'estop'});

@@ -26,17 +26,18 @@ button:disabled{opacity:.35}.row{display:grid;grid-template-columns:1fr 1fr;gap:
 #estop{background:#7a1010;font-size:13px}
 #toast{position:fixed;left:16px;right:16px;top:12px;max-width:528px;margin:0 auto;display:none;z-index:5}
 .unl{background:#6b3d0a;font-size:15px}.unl.arm{background:#b45309}.rev{background:#3b2f6b;font-size:15px}.rev.on{background:#6d4fd8}
+.sethome{background:#8a5a00;margin-top:10px}
 .hide{display:none!important}
 </style></head><body>
 <main>
 <div class="top"><a href="/">&larr; Servo Tester</a><a href="/a/clamp">Clamp page</a></div>
 <h1 id="ttl">Calibrate</h1>
-<p class="sub">Starts at neutral. You move the joint 1 or 5 &micro;s at a time and tap when it is at the end. Neutral (home) is never changed.</p>
+<p class="sub">Starts at neutral. You move the joint 1 or 5 &micro;s at a time and tap when it is at the end. To change neutral (home), move the joint there and tap <b>Set HOME here</b>.</p>
 <div id="why" class="msg err hide"></div>
 <button id="enOn" class="nud sm hide">Switch this joint ON</button>
 <div class="card">
 <div class="grid"><div><b id="vMn">-</b><span>Min (saved)</span></div><div><b id="vC">-</b><span>Neutral</span></div><div><b id="vMx">-</b><span>Max (saved)</span></div></div>
-<div class="bar"><i class="old" id="bOld"></i><i class="home" id="bHome"></i><i class="lo" id="bLo"></i><i class="hi" id="bHi"></i><i class="pos" id="bPos"></i></div>
+<div class="bar"><i class="old" id="bOld"></i><i class="home" id="bHm"></i><i class="lo" id="bLo"></i><i class="hi" id="bHi"></i><i class="pos" id="bPos"></i></div>
 <div class="legend"><span>factory <b id="fMn">-</b></span><span>new min <b id="nLo">-</b> &middot; new max <b id="nHi">-</b></span><span>factory <b id="fMx">-</b></span></div>
 </div>
 <div class="card"><div class="big"><span id="vPos">-</span> <small style="font-size:18px">&micro;s</small></div><div class="step" id="step"></div></div>
@@ -53,6 +54,9 @@ servo range (<span id="wR"></span> &micro;s). Go slowly - the printed stops are 
 <button class="mark" data-mark>This is the MIN</button></div>
 <div id="pSave" class="hide"><button id="bSave" class="mark save">Save min and max</button>
 <div class="row"><button id="rMax">Redo MAX</button><button id="rMin">Redo MIN</button></div></div>
+<div id="pHome" class="hide"><button id="bSetHome" class="mark sethome">Set HOME here</button>
+<p class="mu" id="homeNote" style="font-size:13px;color:var(--mu);margin:4px 2px 0">Move the joint with the buttons above to where it should rest, then tap. Saved with min and max (Cancel keeps the old home).</p>
+<button id="bSaveHome" class="mark save hide" style="margin-top:8px">Save the new HOME (keep min and max)</button></div>
 <div class="row"><button id="bHome">Go to neutral</button><button id="bCancel" class="cancel">Cancel (keep old)</button></div>
 <button id="bRev" class="rev hide">Reverse direction: OFF</button>
 <div style="height:8px"></div>
@@ -82,7 +86,7 @@ function onMsg(m){switch(m.t){
  case's':S.drv=m.drv||S.drv;break;
  case'toast':toast(m.m,m.k);break;
  case'cal':if(m.i===undefined||m.i===I||m.phase==='idle'){S.cal=m;
-   if(m.phase==='done'){stopRep();note(m.ok?'Saved: min '+m.saved.mn+', max '+m.saved.mx+(m.saved.fmn!=null||m.saved.fmx!=null?', factory '+(m.saved.fmn??'same')+' - '+(m.saved.fmx??'same'):'')+' (neutral '+m.home+' unchanged)':'NOT saved: '+m.e,!m.ok)}
+   if(m.phase==='done'){stopRep();note(m.ok?'Saved: min '+m.saved.mn+', max '+m.saved.mx+(m.saved.fmn!=null||m.saved.fmx!=null?', factory '+(m.saved.fmn??'same')+' - '+(m.saved.fmx??'same'):'')+(m.saved.c!=null?', NEW home '+m.saved.c:' (home '+m.home+' unchanged)'):'NOT saved: '+m.e,!m.ok)}
    else if(m.e)note(m.e,/must|lost|cannot|wait|nudge/i.test(m.e)&&!/saved as/i.test(m.e))}
   else S.cal={phase:'busy',other:m.i};break}
  render()}
@@ -112,7 +116,7 @@ function render(){
   const v0=S.cur[I]!==undefined?S.cur[I]:c.v,p=on?phys(v0,k.wmn,k.home,k.wmx,rv):phys(v0,c.mn,c.c,c.mx,rv);$('#vPos').textContent=Math.round(p);
   $('#bOld').style.left=Math.min(P(o.mn),P(o.mx))+'%';$('#bOld').style.width=Math.abs(P(o.mx)-P(o.mn))+'%';
   $('.legend').style.flexDirection=rv?'row-reverse':'';
-  $('#bHome').style.left=L(o.c);$('#bPos').style.left=L(p);
+  $('#bHm').style.left=L(on?k.home:o.c);$('#bPos').style.left=L(p);
   show('#bLo',on&&k.lo!=null);if(on&&k.lo!=null)$('#bLo').style.left=L(k.lo);
   show('#bHi',on&&k.hi!=null);if(on&&k.hi!=null)$('#bHi').style.left=L(k.hi)}
  $('#nLo').textContent=on&&k.lo!=null?k.lo:'-';$('#nHi').textContent=on&&k.hi!=null?k.hi:'-';
@@ -120,6 +124,9 @@ function render(){
  show('#bUnl',on&&!k.unl);show('#bRev',on);show('#revNote',on&&rv);
  $('#bRev').textContent='Reverse direction: '+(rv?'ON':'OFF');$('#bRev').classList.toggle('on',rv);show('#unlWarn',on&&!!k.unl);if(on&&k.unl)$('#wR').textContent=k.wmn+'-'+k.wmx;
  show('#pMax',ph==='max');show('#pMin',ph==='min');show('#pSave',ph==='save');
+ const hch=on&&k.home!==k.old.c;show('#pHome',on&&ph!=='move');show('#bSaveHome',hch&&ph!=='save');
+ $('#bSetHome').textContent=hch?'Set HOME here (new home: '+k.home+', was '+k.old.c+')':'Set HOME here';
+ if(on)$('#vC').textContent=k.home;
  $('#bHome').disabled=!on||ph==='move';$('#bCancel').disabled=!on;
  if(ph!=='max'&&ph!=='min')stopRep();
  $('#step').textContent=!on?'Tap Start: the joint moves slowly to its neutral position.':
@@ -141,6 +148,8 @@ $('#bHome').onclick=()=>tx({t:'cal_home'});
 $('#rMax').onclick=()=>tx({t:'cal_side',s:'max'});
 $('#rMin').onclick=()=>tx({t:'cal_side',s:'min'});
 $('#bSave').onclick=()=>tx({t:'cal_save'});
+$('#bSetHome').onclick=()=>{stopRep();tx({t:'cal_sethome'})};
+$('#bSaveHome').onclick=()=>tx({t:'cal_save'});
 let unlT=0;$('#bUnl').onclick=()=>{const b=$('#bUnl');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to UNLOCK (the joint can then reach its printed stops)';clearTimeout(unlT);
   unlT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Unlock factory limits\u2026'},5000);return}

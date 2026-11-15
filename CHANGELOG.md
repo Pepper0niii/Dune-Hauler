@@ -2,6 +2,28 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.2.0 (2026-11-15) - controller-only driving, rumble at the limits, slow HOME, Set HOME in calibration
+
+Team requests after using 3.1 with the real arm and a DualShock 4 (the board's calibration was backed up first and is
+not touched by the update; the Clamp add-on's built-in profile now carries the new numbers: Lift 1245 / 1250 / 1500 /
+1951 / 1956, Grip 735 / 1600 / 2000 / 2245 / 2256, both reversed).
+
+- **Rumble at a limit keeps going** while the stick (or D-pad) pushes into min or max - also when the joint was
+  already there - and stops within 0.25 s of letting go (was: one short pulse, only on the way in). Position mode too.
+- **Ready to drive without a phone:** the first controller connection after power-up switches the mapped joints ON
+  (and OUTPUT). Profiles do not store "on", so a boot profile always came up with the joints off. Setting on the
+  controller page (*Joints ON when the controller connects after power-up*, default on). After an E-STOP or a lost
+  controller it is still SHARE 1 s.
+- **Cross (HOME) glides** to neutral instead of jumping: *HOME speed* on the controller page, 1-20 s for a full
+  min-max travel (default 3). Moving a stick takes that joint back; E-STOP cancels.
+- **Calibration: Set HOME here.** Move the joint to where it should rest and tap; saved with min and max - or alone
+  (*Save the new HOME*, min and max kept) - into the channel and the loaded profile, like the limits. Cancel restores.
+- **Home edits no longer move the joint when Reverse is on.** Reverse mirrors around Home, so a new Home moved every
+  position of the joint; the change now keeps the real output still (main page and calibration).
+- Fixed: the calibration page's *Go to neutral* button never worked (it shared its id with a marker on the bar).
+- Fixed: the backup download (`/api/export`) stopped after ~2.7 KB; it now sends one channel / profile at a time.
+- Tests: 25 new checks in `dev/test_pad.py` (with our calibration) and 14 in `dev/test_calib.py`.
+
 ## 3.1.0 (2026-11-15) - Wi-Fi that stays up with Bluetooth on
 
 We reported: the Wi-Fi does not connect, and when it does it barely works, drops and comes back. Found on the

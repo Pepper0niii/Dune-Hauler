@@ -32,12 +32,17 @@ D_UP, D_DOWN, D_RIGHT, D_LEFT = 1, 2, 4, 8
 M_PS, M_SHARE, M_OPTIONS = 1, 2, 4
 
 PHONES_WITH_BT = 2             # Bluetooth takes ~30 KB of the network memory: 2 phones + the controller, not 3
+# v3.2: at a limit the controller rumbles for as long as the stick (or D-pad) keeps pushing into it - a pulse of
+# LIM_PULSE_MS renewed every LIM_REPEAT_MS, so it stops within a quarter second of letting go.
+LIM_PULSE_MS, LIM_REPEAT_MS = 250, 200
 
+# v3.2 'arm': joints ON by themselves when the controller first connects after power-up (no phone needed).
+#      'hs':  Cross (HOME) glides to neutral; seconds a full min..max travel takes (was instant).
 PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 1, 'dz': 10, 'st': 5,
-               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False}
+               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False, 'arm': True, 'hs': 3}
 PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 2), 'dz': ('i', 0, 50),
               'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
-              'rs': ('i', -1, 15), 'rsi': ('b',)}
+              'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20)}
 COLORS = {'off': (255, 60, 0), 'spd': (0, 140, 0), 'pos': (0, 40, 200), 'cal': (130, 0, 130), 'stop': (200, 0, 0)}
 
 
@@ -72,7 +77,7 @@ class PadMixin:
         self.store.register('pad', lambda: self.pad)
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
         self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
-                   'stopped': False, 'held': {}, 'lim': {}}
+                   'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True}
 
     # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
     async def pad_loop(self):
@@ -114,6 +119,12 @@ class PadMixin:
             self.log('PS4 controller connected%s' % (' (%s)' % st['name'] if st['name'] else ''))
             self.toast(None, 'PS4 controller connected')
             self.pad_rumble(150, 90)
+            # v3.2: the first connection after power-up switches the joints ON (team: boot profile + controller =
+            # ready to go, no phone). After an E-STOP or a lost controller it is SHARE 1 s again, as before.
+            if k['first']:
+                k['first'] = False
+                if self.pad['arm'] and not k['stopped'] and not self.cal:
+                    self.pad_arm(True)
             self.bc(st)
             return
         if seq != k['seq']:
@@ -138,12 +149,13 @@ class PadMixin:
             st['bat'] = r[10]
             self.bc(st)
         if m & M_PS and not pm & M_PS:                     # E-STOP works always, also during a calibration
-            k['stopped'] = True
+            k['stopped'], k['home'] = True, {}
             self.do_estop('PS4 controller')
             self.pad_rumble(400, 255)
             self.pad_color()
             return
         if self.cal:                                       # calibration owns the joint: the controller only watches
+            k['home'] = {}
             self.pad_color()
             return
         p = self.pad
@@ -165,17 +177,18 @@ class PadMixin:
             self.pad_set({'lvl': p['lvl'] + 1})
             self.pad_rumble(50, 70)
         moved = False
-        if b & B_CROSS and not pb & B_CROSS:
-            ids = [i for i in (p['ls'], p['tr'], p['rs']) if self.pad_ok(i)]
-            if ids:
-                self.eng.center(ids)
-                k['held'] = {}
-                moved = True
+        home = k['home']
+        if b & B_CROSS and not pb & B_CROSS:               # HOME: glide to neutral at the 'hs' speed (see pad_home)
+            for i in (p['ls'], p['tr'], p['rs']):
+                if self.pad_ok(i):
+                    home[i] = True
+            k['held'] = {}
         if d and (d != pdd or ticks_diff(now, k['trep']) >= k['rep']):     # D-pad: one step, repeats while held
             k['trep'], k['rep'] = now, (400 if d != pdd else REPEAT_MS)       # first repeat a bit later
             for bit, key, sgn in ((D_UP, 'ls', 1), (D_DOWN, 'ls', -1), (D_RIGHT, 'tr', 1), (D_LEFT, 'tr', -1)):
                 i = p[key]
                 if d & bit and self.pad_ok(i):
+                    home.pop(i, None)                      # touching a joint takes it back from HOME
                     moved |= self.pad_move(i, self.ch[i]['v'] + sgn * p['st'])
         dz = p['dz'] / 100.0
         for key, raw in (('ls', -r[5] / 512.0), ('rs', -r[7] / 512.0), ('tr', (r[9] - r[8]) / 1023.0)):
@@ -184,8 +197,12 @@ class PadMixin:
                 continue
             v = -raw if p[key + 'i'] else raw
             v = 0.0 if abs(v) < dz else (v - dz if v > 0 else v + dz) / (1.0 - dz)    # dead zone, then 0..1 again
-            if self.pad_ok(i):
+            if v != 0.0:
+                home.pop(i, None)
+            if self.pad_ok(i) and i not in home:
                 moved |= self.pad_axis(i, max(-1.0, min(1.0, v)), dt)
+        for i in list(home):
+            moved |= self.pad_home(i, dt)
         if moved:
             self.last_act = now
             self.hub.emit('val')
@@ -210,23 +227,56 @@ class PadMixin:
         nv = tgt if abs(tgt - cur) <= rate * 2 else cur + (rate * 2 if tgt > cur else -rate * 2)
         if nv == c['c'] and v == 0.0:
             held.pop(i, None)
-        return nv != cur and self.pad_move(i, nv)
+        if nv == cur:                                      # holding the stick at an end: keep rumbling
+            if v != 0.0 and (cur >= c['mx'] or cur <= c['mn']):
+                self.pad_buzz(i, 'mx' if cur >= c['mx'] else 'mn')
+            return False
+        return self.pad_move(i, nv)
 
     def pad_move(self, i, v):
-        c, lim = self.ch[i], self.pk['lim']
+        # one move asked by a stick / D-pad. Pushing INTO a limit (also when already there) rumbles - see pad_buzz.
+        c = self.ch[i]
         at = 'mx' if v >= c['mx'] else 'mn' if v <= c['mn'] else ''
-        if at and lim.get(i) != at:                         # short buzz when a joint reaches a limit
-            self.pad_rumble(60, 140)
-        lim[i] = at
+        if at:
+            self.pad_buzz(i, at)
+        else:
+            self.pk['lim'].pop(i, None)
         old = c['v']
+        if at and old == c[at]:                            # already there: nothing to move (and nothing to save)
+            return False
         self.eng.set_value(i, v)
         return c['v'] != old
 
-    def pad_arm(self):
+    def pad_buzz(self, i, at):
+        k = self.pk
+        now = k.get('now') or ticks_ms()
+        if k['lim'].get(i) != at or ticks_diff(now, k['tb']) >= LIM_REPEAT_MS:
+            k['lim'][i], k['tb'] = at, now
+            self.pad_rumble(LIM_PULSE_MS, 140)
+
+    def pad_home(self, i, dt):
+        # Cross: the joint glides to neutral; a full min..max travel takes 'hs' seconds
+        c, home = self.ch[i], self.pk['home']
+        if not self.pad_ok(i):
+            home.pop(i, None)
+            return False
+        cur, tgt = c['v'], c['c']
+        st = (c['mx'] - c['mn']) / self.pad['hs'] * dt
+        nv = tgt if abs(tgt - cur) <= st else (cur + st if tgt > cur else cur - st)
+        if nv == tgt:
+            home.pop(i, None)
+        if nv == cur:
+            return False
+        self.eng.set_value(i, nv)
+        return True
+
+    def pad_arm(self, force_on=False):
         p, ids = self.pad, [i for i in (self.pad['ls'], self.pad['tr'], self.pad['rs']) if 0 <= i < len(self.ch)]
         if not ids:
             return
-        if self.eng.master and all(self.ch[i]['en'] for i in ids):
+        if force_on and self.eng.master and all(self.ch[i]['en'] for i in ids):
+            return                                         # already on
+        if not force_on and self.eng.master and all(self.ch[i]['en'] for i in ids):
             self.eng.set_en(ids, False)
             self.log('PS4 controller: joints OFF')
             self.pad_rumble(120, 100)
@@ -242,7 +292,7 @@ class PadMixin:
 
     def pad_lost(self, why):
         k, st = self.pk, self.pst
-        k['lost'], k['held'] = True, {}
+        k['lost'], k['held'], k['home'] = True, {}, {}
         if not ds4 or ds4.read() is None:
             st['con'] = False
         if any(c['en'] for c in self.ch):                  # our rule: lost controller = all outputs off

@@ -24,7 +24,17 @@ class ChannelMixin:
         c = self.ch[i]
         old = limits.current(c)
         oldv = c['v']
-        ok, msg = limits.set_limits(c, d, factory)
+        res = [False, '']
+
+        def change():
+            res[0], res[1] = limits.set_limits(c, d, factory)
+        # v3.2: with Reverse on, the output is mirrored around Home - a new Home moved every position of the joint
+        # (team: "the whole servo changes"). keep_still keeps the real output where it is.
+        if c['rv'] and isinstance(d, dict) and 'c' in d:
+            self.eng.keep_still(i, change)
+        else:
+            change()
+        ok, msg = res
         if not ok:
             return False, msg
         try:
