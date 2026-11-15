@@ -160,7 +160,10 @@ for _m in (V16, V17, V18, V19, V191):
 FIXED_DOWN = {"tough_resin/fit_test.stl": [(0, 0, -1)],     # its flat bottom (bores horizontal, like the parts)
               "tough_resin/base.stl": [(0, 0, -1)],         # its floor: about 1,270 mm2 on the bed
               # crab claws flat, so the gear axis is vertical and the walls form the teeth (layers never across a tooth)
-              "gripper_teeth/jaw_left.stl": [(0, 0, -1), (0, 0, 1)], "gripper_teeth/jaw_right.stl": [(0, 0, -1), (0, 0, 1)]}
+              "gripper_teeth/jaw_left.stl": [(0, 0, -1), (0, 0, 1)], "gripper_teeth/jaw_right.stl": [(0, 0, -1), (0, 0, 1)],
+              # the swivel base (Design A) is 124 mm tall with its column down to the swivel disc: on its floor it stands on 317 mm2
+              # with layers across the column. Lie it on its front face: 124 x 46 x 52, layers along the column, less overhang.
+              "with_swivel:tough_resin/base.stl": [(1, 0, 0)]}
 # v19.1's deep curved arm: the least-overhang face stands it 89 mm tall with its layers across the link. Lie it on its side
 # instead (lowest height with at least 200 mm2 on the bed): 139 x 62 x 47.5, layers along the link.
 LOWEST = {"tough_resin/arm.stl"}
@@ -200,8 +203,9 @@ def orient_fdm():
                 rel = os.path.relpath(fp, d).replace(os.sep, "/")
                 m0 = trimesh.load(fp)
                 vol0 = m0.volume
-                if rel in FIXED_DOWN:
-                    cands = [np.array(v, float) for v in FIXED_DOWN[rel]]
+                key = f"{kit}:{rel}" if f"{kit}:{rel}" in FIXED_DOWN else rel
+                if key in FIXED_DOWN:
+                    cands = [np.array(v, float) for v in FIXED_DOWN[key]]
                 else:
                     fac = sorted(zip(m0.facets_area, m0.facets_normal), key=lambda a: -a[0])[:30]
                     cands = [n for _, n in fac] + [np.array(v, float) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
@@ -210,7 +214,7 @@ def orient_fdm():
                     m = m0.copy()
                     m.apply_transform(to_down(n))
                     c, o = score(m)
-                    if (c < (200 if rel in LOWEST else 60) and rel not in FIXED_DOWN) or max(m.extents[:2]) > 250:
+                    if (c < (200 if rel in LOWEST else 60) and key not in FIXED_DOWN) or max(m.extents[:2]) > 250:
                         continue
                     sc = m.extents[2] if rel in LOWEST else o - 0.3 * c
                     if best is None or sc < best[0]:

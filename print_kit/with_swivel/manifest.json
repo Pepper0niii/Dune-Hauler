@@ -78,11 +78,11 @@
    "watertight": true,
    "volume_cm3": 28.3,
    "size_mm": [
-    52.0,
+    123.7,
     46.0,
-    123.7
+    52.0
    ],
-   "bed_contact_mm2": 317
+   "bed_contact_mm2": 268
   },
   {
    "file": "tough_resin/pedestal.stl",

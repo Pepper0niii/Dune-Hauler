@@ -12,7 +12,7 @@ Gripper: print `gripper_teeth/` (crab claws). The silicone gripper needs flexibl
 | 2 | `tough_resin/arm.stl` | 139.0 × 61.8 × 47.5 | main link: fork on both lift-servo discs (inside 52.5), G1 boss with 2 bearings | lies on its side (layers along the arm); tree supports; brim 5 mm |
 | 3 | `tough_resin/follower.stl` | 133.0 × 35.1 × 10.0 | parallel link S2 -> G2, 2 bearings in each end | few; brim 5 mm (thin standing strip) |
 | 4 | `tough_resin/head.stl` | 67.0 × 55.4 × 75.9 | gripper body: grip-servo housing, G1/G2 clevis, column and bottom plate for jaw_right's axle | tree supports; block them in the servo housing and the bearing pockets |
-| 5 | `tough_resin/base.stl` | 52.0 × 46.0 × 123.7 | shoulder: lift-servo housing, S2 clevis, bumper stop; fixed kit: 4 x M3 x 12 to the car (or the v20 car plate) | tree supports; block them in the servo housing and the S2 clevis |
+| 5 | `tough_resin/base.stl` | 123.7 × 46.0 × 52.0 | shoulder: lift-servo housing, S2 clevis, bumper stop; fixed kit: 4 x M3 x 12 to the car (or the v20 car plate) | tree supports; block them in the servo housing and the S2 clevis |
 | 6 | `tough_resin/pedestal.stl` | 66.0 × 56.0 × 57.8 | Design A only: swivel-servo housing, 4 x M3 x 12 to the car | tree supports; block them in the servo housing |
 | 7 | `gripper_teeth/jaw_left.stl` | 104.7 × 36.4 × 20.0 | CRAB CLAW left (bolts to the grip servo's disc); lies flat, gear axis vertical | little or none; keep teeth clean |
 | 8 | `gripper_teeth/jaw_right.stl` | 105.6 × 36.4 × 20.0 | CRAB CLAW right (2 bearings, M3 x 35 axle); lies flat, gear axis vertical | little or none; keep teeth clean |

@@ -31,9 +31,9 @@
  },
  "tough_resin/arm.stl": {
   "down_normal": [
-   0.583,
    -0.0,
-   -0.813
+   -0.0,
+   -1.0
   ],
   "size_mm": [
    139.0,

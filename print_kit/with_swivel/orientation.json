@@ -31,9 +31,9 @@
  },
  "tough_resin/arm.stl": {
   "down_normal": [
-   0.583,
    -0.0,
-   -0.813
+   -0.0,
+   -1.0
   ],
   "size_mm": [
    139.0,
@@ -46,17 +46,17 @@
  },
  "tough_resin/base.stl": {
   "down_normal": [
+   1.0,
    0.0,
-   0.0,
-   -1.0
+   0.0
   ],
   "size_mm": [
-   52.0,
+   123.7,
    46.0,
-   123.7
+   52.0
   ],
-  "bed_contact_mm2": 317,
-  "steep_overhang_mm2": 4969,
+  "bed_contact_mm2": 268,
+  "steep_overhang_mm2": 4036,
   "watertight": true
  },
  "tough_resin/fit_test.stl": {
