@@ -1,0 +1,46 @@
+{
+ "slab": {
+  "title": "Slab",
+  "hold": "one hand, from below; thumb on the dials",
+  "note": "The mechanism as checked now. Battery along the left edge.",
+  "size_mm": [
+   107.6,
+   108.0,
+   22.9
+  ],
+  "with_dials": 28.4
+ },
+ "compact": {
+  "title": "Compact slab",
+  "hold": "one hand, from below; thumb on the dials",
+  "note": "Smaller rack pinion: the head is 12 mm narrower. Fits one print plate.",
+  "size_mm": [
+   95.2,
+   108.0,
+   22.9
+  ],
+  "with_dials": 28.4
+ },
+ "paddle": {
+  "title": "Short paddle",
+  "hold": "one hand, by the handle",
+  "note": "Testers side by side in a wide head, servo plugs out of the far end, battery in the handle.",
+  "size_mm": [
+   104.0,
+   164.4,
+   22.9
+  ],
+  "with_dials": 28.4
+ },
+ "gamepad": {
+  "title": "Two-grip",
+  "hold": "two hands, a thumb on each dial",
+  "note": "Testers side by side, battery in the bar between two grips. Each hand runs one tester.",
+  "size_mm": [
+   124.0,
+   108.2,
+   22.9
+  ],
+  "with_dials": 28.4
+ }
+}
