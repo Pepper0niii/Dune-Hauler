@@ -2,6 +2,17 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.5.0 (2026-11-16) - five speed levels, times set in the app
+
+- **5 speed levels** (was 3): very slow / slow / normal / fast / very fast, default 8 / 4 / 2 / 1 / 0.5 s for a full
+  sweep with the stick all the way. D-pad up / down and R1 / L1 step through them. A board's old setting moves to the
+  same speed on the new scale (slow -> slow, normal -> normal, fast -> fast), once.
+- **The five times are editable** on the controller page (0.1-60 s each). Stored small on purpose (team: simple
+  features must not take space): five whole numbers in tenths of a second inside the existing `pad.json` - about 20
+  bytes, no new file, no new module; the old built-in table was removed so the defaults exist once.
+- Tests: 12 new checks (levels, each time, migration once, strict validation, saved across restart, file size, an
+  edited time really drives the stick).
+
 ## 3.4.0 (2026-11-16) - D-pad up / down change the speed
 
 Team: the up and down buttons should change the speed of the controls.

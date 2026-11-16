@@ -41,7 +41,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <div class="card"><h2>Driving</h2>
 <div class="row"><label>Sticks move the joint by</label><div class="seg"><button data-mode="spd">Speed</button><button data-mode="pos">Position</button></div></div>
 <p class="mu" style="margin:0 0 6px">Speed: push further = faster, let go = it stays. Position: stick = place between neutral and the end, let go = back to neutral. OPTIONS switches it on the controller.</p>
-<div class="row"><label>Speed (L1 / R1 or D-pad &darr; / &uarr;)</label><div class="seg"><button data-lvl="0">Slow</button><button data-lvl="1">Normal</button><button data-lvl="2">Fast</button></div></div>
+<div class="row"><label>Speed (L1 / R1 or D-pad &darr; / &uarr;)</label><div class="seg"><button data-lvl="0">Very slow</button><button data-lvl="1">Slow</button><button data-lvl="2">Normal</button><button data-lvl="3">Fast</button><button data-lvl="4">Very fast</button></div></div>
+<div class="row"><label>Full sweep time per level (s): very slow &rarr; very fast</label><span id="sp" style="display:flex;gap:4px"><input type="number" data-sp="0" min="0.1" max="60" step="0.1" style="width:58px"><input type="number" data-sp="1" min="0.1" max="60" step="0.1" style="width:58px"><input type="number" data-sp="2" min="0.1" max="60" step="0.1" style="width:58px"><input type="number" data-sp="3" min="0.1" max="60" step="0.1" style="width:58px"><input type="number" data-sp="4" min="0.1" max="60" step="0.1" style="width:58px"></span></div>
 <div class="row"><label>Dead zone (%)</label><input type="number" id="dz" min="0" max="50" step="1"></div>
 <div class="row"><label>D-pad step (&micro;s)</label><input type="number" id="st" min="1" max="100" step="1"></div>
 <div class="row"><label>&#x2715; HOME speed (seconds for a full min&ndash;max travel)</label><input type="number" id="hs" min="1" max="20" step="1"></div>
@@ -62,7 +63,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <tr><td>&#x2715; Cross</td><td>HOME - the mapped joints glide to neutral (speed above); moving a stick takes that joint back</td></tr>
 <tr><td>Rumble</td><td>While you push a joint into its min or max - it keeps rumbling until you let go</td></tr>
 <tr><td>OPTIONS</td><td>Speed &harr; Position mode</td></tr>
-<tr><td>L1 / R1, D-pad &darr; / &uarr;</td><td>Slower / faster (slow / normal / fast); a longer buzz when already at the end</td></tr>
+<tr><td>L1 / R1, D-pad &darr; / &uarr;</td><td>Slower / faster - 5 levels (times above; default 8 / 4 / 2 / 1 / 0.5 s for a full sweep); a longer buzz when already at the end</td></tr>
 <tr><td>D-pad &larr; / &rarr;</td><td>Grip one step per press; holding repeats</td></tr>
 <tr><td>Light bar</td><td>green = speed &middot; blue = position &middot; orange = joints off &middot; purple = calibrating &middot; red = E-STOP</td></tr>
 <tr><td>Safety</td><td>Controller lost (out of range, battery, no signal for 1 s) = E-STOP. While a joint is being calibrated the controller can only E-STOP.</td></tr>
@@ -97,12 +98,15 @@ function render(){const p=S.pad,q=p&&p.p;
  $$('[data-lvl]').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===q.lvl));
  ['dz','st','hs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k]});
  $$('[data-arm]').forEach(b=>b.classList.toggle('on',(b.dataset.arm==='1')===q.arm));
+ $$('[data-sp]').forEach(e=>{if(document.activeElement!==e&&q.sp)e.value=q.sp[+e.dataset.sp]/10});
  ['ls','tr','rs'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=q[k];$('#'+k+'i').checked=q[k+'i']})}
 $$('[data-on]').forEach(b=>b.onclick=()=>cfg({on:b.dataset.on==='1'}));
 let PEND=0;$('#pair').onclick=()=>tx({t:'pad_pair',on:!PEND});setInterval(()=>{if(PEND){if(Date.now()>PEND)PEND=0;render()}},1000);
 $$('[data-mode]').forEach(b=>b.onclick=()=>cfg({mode:b.dataset.mode}));
 $$('[data-lvl]').forEach(b=>b.onclick=()=>cfg({lvl:+b.dataset.lvl}));
 $$('[data-arm]').forEach(b=>b.onclick=()=>cfg({arm:b.dataset.arm==='1'}));
+$$('[data-sp]').forEach(e=>e.onchange=()=>{const v=[...$$('[data-sp]')].map(x=>Math.round(parseFloat(x.value)*10));
+ if(v.every(n=>n>=1&&n<=600))cfg({sp:v});else{toast('Times from 0.1 to 60 s','err');render()}});
 ['dz','st','hs'].forEach(k=>$('#'+k).onchange=e=>{const v=e.target.value.trim();if(/^\d+$/.test(v))cfg({[k]:+v});else{toast('Whole numbers only','err');render()}});
 ['ls','tr','rs'].forEach(k=>{$('#'+k).onchange=e=>cfg({[k]:+e.target.value});$('#'+k+'i').onchange=e=>cfg({[k+'i']:e.target.checked})});
 $('#forget').onclick=()=>{if(confirm('Forget every paired controller? You will have to pair again with SHARE + PS.'))tx({t:'pad_forget'})};

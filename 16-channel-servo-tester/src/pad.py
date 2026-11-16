@@ -25,7 +25,7 @@ except ImportError:            # v2 firmware or the PC simulator without the fak
 STALE_MS = 1000                # no new report for this long = link lost
 SHARE_HOLD_MS = 1000
 REPEAT_MS = 150                # D-pad auto-repeat while held
-SECS = (4.0, 2.0, 1.0)         # full range travel time per speed level: slow / normal / fast
+TOP = 4                        # v3.5: speed levels 0..4 = very slow .. very fast; full-sweep times in pad 'sp' (0.1 s)
 # button bits (Bluepad32 uni_gamepad.h)
 B_CROSS, B_L1, B_R1 = 0x01, 0x10, 0x20
 D_UP, D_DOWN, D_RIGHT, D_LEFT = 1, 2, 4, 8
@@ -38,11 +38,11 @@ LIM_PULSE_MS, LIM_REPEAT_MS = 250, 200
 
 # v3.2 'arm': joints ON by themselves when the controller first connects after power-up (no phone needed).
 #      'hs':  Cross (HOME) glides to neutral; seconds a full min..max travel takes (was instant).
-PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 1, 'dz': 10, 'st': 5,
-               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False, 'arm': True, 'hs': 3}
-PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 2), 'dz': ('i', 0, 50),
+PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 2, 'dz': 10, 'st': 5,
+               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False, 'arm': True, 'hs': 3, 'sp': [80, 40, 20, 10, 5]}
+PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 4), 'l5': ('b',), 'dz': ('i', 0, 50),
               'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
-              'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20)}
+              'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20), 'sp': ('l', 5, 1, 600)}
 COLORS = {'off': (255, 60, 0), 'spd': (0, 140, 0), 'pos': (0, 40, 200), 'cal': (130, 0, 130), 'stop': (200, 0, 0)}
 
 
@@ -60,6 +60,11 @@ def pad_clean(d):
         elif sc[0] == 'e':
             if v in sc[1]:
                 out[k] = v
+        elif sc[0] == 'l':                                 # list of sc[1] whole numbers, each sc[2]..sc[3]
+            if isinstance(v, list) and len(v) == sc[1]:
+                n = [limits.to_int(x) for x in v]
+                if all(x is not None and sc[2] <= x <= sc[3] for x in n):
+                    out[k] = n
         else:
             n = limits.to_int(v)
             if n is not None and sc[1] <= n <= sc[2]:
@@ -73,8 +78,15 @@ class PadMixin:
 
     def pad_init(self):
         self.pad = dict(PAD_DEFAULT)
-        self.pad.update(pad_clean(self.store.load('pad', {})))
+        saved = pad_clean(self.store.load('pad', {}))
+        moved = 'lvl' in saved and not saved.get('l5')
+        if moved:                                          # v3.5: 3 levels became 5 - same speed on the new scale
+            saved['lvl'] += 1
+        saved['l5'] = True
+        self.pad.update(saved)
         self.store.register('pad', lambda: self.pad)
+        if moved:
+            self.save_now('pad')                           # saved at once: a second boot must not move it again
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
         self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
                    'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True}
@@ -209,7 +221,7 @@ class PadMixin:
 
     def pad_level(self, step):
         lv = self.pad['lvl'] + step
-        if 0 <= lv <= 2:
+        if 0 <= lv <= TOP:
             self.pad_set({'lvl': lv})
             self.pad_rumble(50, 70)
         else:
@@ -220,7 +232,7 @@ class PadMixin:
 
     def pad_axis(self, i, v, dt):
         c, held = self.ch[i], self.pk['held']
-        rate = (c['mx'] - c['mn']) / SECS[self.pad['lvl']] * dt          # us this step at full deflection
+        rate = (c['mx'] - c['mn']) * 10 / self.pad['sp'][self.pad['lvl']] * dt   # us this step at full deflection
         if self.pad['mode'] == 'spd':
             return v != 0.0 and self.pad_move(i, self.eng.move_by(i, c['v'], v * rate))
         if v != 0.0:                                       # position: stick = place between neutral and an end

@@ -153,23 +153,28 @@ async def main():
     ds4.set(l2=0)
 
     # --- L1 / R1 speed levels ---
-    for _ in range(3):
+    check('v3.5: 5 levels, default normal (2 = 2 s per full travel)', a.pad['sp'] == [80, 40, 20, 10, 5] and a.pad['lvl'] == 2)
+    for _ in range(5):
         ds4.set(b=ds4.L1)
         run(a, 0.04)
         ds4.set(b=0)
         run(a, 0.04)
-    check('L1 lowers the level, stops at slow (0)', a.pad['lvl'] == 0)
-    a.eng.set_value(1, 1500)
-    ds4.set(ly=-512)
-    run(a, 1.0)
-    check('slow level: full range takes 4 s', abs(lift['v'] - (1500 + rng / 4.0)) < 3, lift['v'])
-    ds4.set(ly=0)
-    for _ in range(4):
+    check('L1 lowers the level, stops at very slow (0)', a.pad['lvl'] == 0)
+    for lv, secs in ((0, 8.0), (1, 4.0), (3, 1.0), (4, 0.5)):
+        a.pad_set({'lvl': lv})
+        a.eng.set_value(1, 1500)
+        ds4.set(ly=-512)
+        run(a, 0.2)
+        ds4.set(ly=0)
+        run(a, 0.02)
+        want = min(lift['mx'], 1500 + rng / secs * 0.2)
+        check('v3.5: level %d: full range in %g s' % (lv, secs), abs(lift['v'] - want) < 3, (lift['v'], want))
+    for _ in range(6):
         ds4.set(b=ds4.R1)
         run(a, 0.04)
         ds4.set(b=0)
         run(a, 0.04)
-    check('R1 raises the level, stops at fast (2)', a.pad['lvl'] == 2)
+    check('R1 raises the level, stops at very fast (4)', a.pad['lvl'] == 4)
 
     # --- D-pad steps ---
     a.eng.set_value(2, 1500)
@@ -183,35 +188,36 @@ async def main():
     ds4.set(d=0)
     run(a, 0.1)
     # v3.4 (team): D-pad up / down = faster / slower, like R1 / L1; the lift no longer steps with them
-    a.pad_set({'lvl': 1})
+    a.pad_set({'lvl': 2})
     a.eng.set_value(1, 1500)
     ds4.LOG[:] = []
     ds4.set(d=ds4.UP)
     run(a, 0.04)
-    check('v3.4: D-pad up = faster (normal -> fast) + short buzz', a.pad['lvl'] == 2 and ds4.last('rumble')[1] == 50, (a.pad['lvl'], ds4.LOG))
+    check('v3.4: D-pad up = faster (normal -> fast) + short buzz', a.pad['lvl'] == 3 and ds4.last('rumble')[1] == 50, (a.pad['lvl'], ds4.LOG))
     run(a, 1.0)
-    check('v3.4: holding D-pad up does not repeat, lift does not move', a.pad['lvl'] == 2 and lift['v'] == 1500, (a.pad['lvl'], lift['v']))
-    ds4.set(d=0)
-    run(a, 0.04)
-    ds4.set(d=ds4.UP)
-    run(a, 0.04)
-    check('v3.4: already fastest: stays, longer buzz', a.pad['lvl'] == 2 and ds4.last('rumble')[1] == 250, ds4.last('rumble'))
-    for _ in range(3):
+    check('v3.4: holding D-pad up does not repeat, lift does not move', a.pad['lvl'] == 3 and lift['v'] == 1500, (a.pad['lvl'], lift['v']))
+    for _ in range(2):
+        ds4.set(d=0)
+        run(a, 0.04)
+        ds4.set(d=ds4.UP)
+        run(a, 0.04)
+    check('v3.4: already fastest (very fast, 4): stays, longer buzz', a.pad['lvl'] == 4 and ds4.last('rumble')[1] == 250, (a.pad['lvl'], ds4.last('rumble')))
+    for _ in range(5):
         ds4.set(d=0)
         run(a, 0.04)
         ds4.set(d=ds4.DOWN)
         run(a, 0.04)
-    check('v3.4: D-pad down = slower, stops at slow', a.pad['lvl'] == 0 and ds4.last('rumble')[1] == 250, (a.pad['lvl'], ds4.last('rumble')))
+    check('v3.4: D-pad down = slower, stops at very slow', a.pad['lvl'] == 0 and ds4.last('rumble')[1] == 250, (a.pad['lvl'], ds4.last('rumble')))
     check('v3.4: lift did not move with D-pad up / down', lift['v'] == 1500, lift['v'])
     ds4.set(d=0)
     run(a, 0.04)
-    a.pad_set({'lvl': 2})
+    a.pad_set({'lvl': 3})
     ds4.set(d=ds4.DOWN | ds4.RIGHT)
     run(a, 0.04)
-    check('v3.4: D-pad down + right together: slower AND grip step', a.pad['lvl'] == 1 and grip['v'] > 1520, (a.pad['lvl'], grip['v']))
+    check('v3.4: D-pad down + right together: slower AND grip step', a.pad['lvl'] == 2 and grip['v'] > 1520, (a.pad['lvl'], grip['v']))
     ds4.set(d=0)
     run(a, 0.1)
-    a.pad_set({'lvl': 2})
+    a.pad_set({'lvl': 3})
     a.eng.set_value(2, 1500)
     ds4.set(d=ds4.RIGHT)
     run(a, 0.02)
@@ -535,7 +541,7 @@ async def main():
     ds4.start()
     ds4.connect()
     run(g, 0.1)
-    g.pad_set({'lvl': 1})                                # normal: full range in 2 s = 350.5 real us/s
+    g.pad_set({'lvl': 2})                                # normal: full range in 2 s = 350.5 real us/s
 
     def real_speed(start, secs, ly):
         g.eng.set_value(1, start)
@@ -587,6 +593,46 @@ async def main():
     for _ in range(40):                                  # what the engine loop does: 1 s in 25 ms steps
         cur = g.eng.move_by(1, cur, -v1 * 0.025)
     check('v3.3: timed scene: joint arrives at the end in the set time', abs(g.eng.phys(1, cur) - 1951) < 1.5, g.eng.phys(1, cur))
+    ds4.reset()
+
+    # ===== v3.5: old 3-level setting moves to the same speed on the 5-level scale, exactly once =====
+    shutil.rmtree(DATA, ignore_errors=True)
+    os.makedirs(DATA, exist_ok=True)
+    with open(os.path.join(DATA, 'pad.json'), 'w') as f:
+        json.dump({'lvl': 0, 'mode': 'spd'}, f)          # 3.4 board: "slow" (4 s)
+    h = make_app()
+    check('v3.5: old "slow" (4 s) becomes level 1 = slow 4 s', h.pad['lvl'] == 1 and h.pad['sp'][1] == 40, h.pad)
+    h.store.flush()
+    h2 = make_app()
+    check('v3.5: ...and a second boot does not move it again', h2.pad['lvl'] == 1, h2.pad)
+    h2.pad_set({'lvl': 4})
+    # the five times are editable (controller page), strictly checked
+    for bad in ([80, 40, 20, 10], [80, 40, 20, 10, 0], [80, 40, 20, 10, 601], [80, 40, 20, 10, 'x'], [80, 40, 20, 10, 2.5], 50, 'fast'):
+        h2.m_pad_cfg(Cl(), {'t': 'pad_cfg', 'd': {'sp': bad}})
+    check('v3.5: bad time lists rejected (4 values, 0, 601, text, 2.5, number, text)', h2.pad['sp'] == [80, 40, 20, 10, 5], h2.pad['sp'])
+    h2.m_pad_cfg(Cl(), {'t': 'pad_cfg', 'd': {'sp': [120, 60, 30, 15, 3]}})
+    check('v3.5: new times accepted', h2.pad['sp'] == [120, 60, 30, 15, 3], h2.pad['sp'])
+    h2.store.flush()
+    h3 = make_app()
+    check('v3.5: very fast + the new times saved across a restart', h3.pad['lvl'] == 4 and h3.pad['sp'] == [120, 60, 30, 15, 3], h3.pad)
+    check('v3.5: the times take little room (pad.json < 300 bytes)', os.path.getsize(os.path.join(DATA, 'pad.json')) < 300,
+          os.path.getsize(os.path.join(DATA, 'pad.json')))
+    # the edited time is really used: very fast = 0.3 s per full travel now
+    h3.change_limits(1, {'fmn': 1245, 'mn': 1250, 'c': 1777, 'mx': 1951, 'fmx': 1956}, True)
+    h3.s['rveven'] = False
+    h3.eng.set_en([1], True)
+    ds4.reset()
+    ds4.start()
+    ds4.connect()
+    run(h3, 0.1)
+    h3.eng.set_en([1], True)
+    h3.eng.set_value(1, 1250)
+    ds4.set(ly=-512)
+    run(h3, 0.1)
+    ds4.set(ly=0)
+    run(h3, 0.02)
+    want = 1250 + 701 / 0.3 * 0.1
+    check('v3.5: an edited time drives the stick speed (very fast 0.3 s)', abs(h3.ch[1]['v'] - want) < 4, (h3.ch[1]['v'], want))
     ds4.reset()
 
     # --- with Bluetooth running the board takes 2 phones, not 3 (RAM) ---
