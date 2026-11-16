@@ -43,7 +43,9 @@ PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 2, 'dz': 10, 'st': 
 PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 4), 'l5': ('b',), 'dz': ('i', 0, 50),
               'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
               'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20), 'sp': ('l', 5, 1, 600)}
-COLORS = {'off': (255, 60, 0), 'spd': (0, 140, 0), 'pos': (0, 40, 200), 'cal': (130, 0, 130), 'stop': (200, 0, 0)}
+# v3.6 light bar = speed level 0..4 (blue, cyan, green, yellow, RED = fastest); joints off dim white, E-STOP white
+COLORS = {0: (0, 0, 255), 1: (0, 160, 200), 2: (0, 200, 0), 3: (255, 160, 0), 4: (255, 0, 0),
+          'off': (40, 40, 40), 'cal': (130, 0, 130), 'stop': (255, 255, 255)}
 
 
 def pad_clean(d):
@@ -337,7 +339,7 @@ class PadMixin:
                                           if 0 <= i < len(self.ch))):
             want = 'off'
         else:
-            want = self.pad['mode']
+            want = self.pad['lvl']
         if want != k['col'] and ds4:
             k['col'] = want
             ds4.color(*COLORS[want])

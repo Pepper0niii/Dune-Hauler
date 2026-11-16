@@ -87,7 +87,7 @@ async def main():
     check('PS held while connecting is NOT an E-STOP', not any('EMERGENCY' in t for t in toasts(cl)))
     run(a, 0.5)
     check('joints OFF: stick does nothing', lift['v'] == 1500 and not lift['en'])
-    check('light bar orange while the joints are off', ds4.last('color')[1] == padmod.COLORS['off'], ds4.last('color'))
+    check('light bar dim white while the joints are off', ds4.last('color')[1] == padmod.COLORS['off'], ds4.last('color'))
     ds4.set(m=0, ly=0)
     run(a, 0.1)
 
@@ -102,7 +102,7 @@ async def main():
     check('keeping Share held does not toggle again', lift['en'])
     ds4.set(m=0)
     run(a, 0.1)
-    check('light bar green (speed mode, armed)', ds4.last('color')[1] == padmod.COLORS['spd'])
+    check('light bar green (normal speed, armed)', ds4.last('color')[1] == padmod.COLORS[2] == (0, 200, 0))
 
     # --- speed mode (default), level 1 = full range in 2 s ---
     rng = lift['mx'] - lift['mn']
@@ -201,12 +201,14 @@ async def main():
         run(a, 0.04)
         ds4.set(d=ds4.UP)
         run(a, 0.04)
+    check('v3.6: light follows the speed: very fast = RED', ds4.last('color')[1] == (255, 0, 0), ds4.last('color'))
     check('v3.4: already fastest (very fast, 4): stays, longer buzz', a.pad['lvl'] == 4 and ds4.last('rumble')[1] == 250, (a.pad['lvl'], ds4.last('rumble')))
     for _ in range(5):
         ds4.set(d=0)
         run(a, 0.04)
         ds4.set(d=ds4.DOWN)
         run(a, 0.04)
+    check('v3.6: light follows the speed: very slow = blue', ds4.last('color')[1] == (0, 0, 255), ds4.last('color'))
     check('v3.4: D-pad down = slower, stops at very slow', a.pad['lvl'] == 0 and ds4.last('rumble')[1] == 250, (a.pad['lvl'], ds4.last('rumble')))
     check('v3.4: lift did not move with D-pad up / down', lift['v'] == 1500, lift['v'])
     ds4.set(d=0)
@@ -246,7 +248,7 @@ async def main():
     run(a, 0.04)
     ds4.set(m=0)
     run(a, 0.04)
-    check('Options: position mode, blue light', a.pad['mode'] == 'pos' and ds4.last('color')[1] == padmod.COLORS['pos'])
+    check('Options: position mode (light keeps the speed colour)', a.pad['mode'] == 'pos' and ds4.last('color')[1] == padmod.COLORS[a.pad['lvl']])
     ds4.set(ly=-256)                                     # ~half up (after the dead zone: (0.5-0.1)/0.9)
     run(a, 1.0)
     half = 1500 + (0.5 - 0.1) / 0.9 * (lift['mx'] - 1500)
@@ -290,7 +292,7 @@ async def main():
     ds4.set(m=0)
     await asyncio.sleep(0.2)                             # the calibration task notices the joints went off
     check('PS during calibration = E-STOP, calibration ends', a.cal is None and not lift['en'] and not grip['en'])
-    check('light bar red after E-STOP', ds4.last('color')[1] == padmod.COLORS['stop'])
+    check('light bar white after E-STOP', ds4.last('color')[1] == padmod.COLORS['stop'] == (255, 255, 255))
     ds4.set(ly=-512)
     run(a, 0.5)
     check('after E-STOP the sticks do nothing', not lift['en'] and lift['v'] == a.ch[1]['v'])
@@ -298,7 +300,7 @@ async def main():
     run(a, 1.1)
     ds4.set(m=0)
     run(a, 0.04)
-    check('Share 1 s after E-STOP: joints back ON, green again', lift['en'] and ds4.last('color')[1] == padmod.COLORS['spd'])
+    check('Share 1 s after E-STOP: joints back ON, speed colour again', lift['en'] and ds4.last('color')[1] == padmod.COLORS[a.pad['lvl']])
 
     # --- failsafe: no phone, controller connected = no failsafe stop ---
     a.s['fs'] = 2

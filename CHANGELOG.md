@@ -2,6 +2,12 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.6.0 (2026-11-16) - light bar shows the speed
+
+- Controller light bar = speed level: blue very slow, cyan slow, green normal, yellow fast, **red very fast**.
+  Red was E-STOP before, so E-STOP is now white and "joints off" dim white (was orange); calibrating stays purple.
+  Speed / position mode no longer has its own colour (OPTIONS still buzzes). Two changed lines + the colour table.
+
 ## 3.5.0 (2026-11-16) - five speed levels, times set in the app
 
 - **5 speed levels** (was 3): very slow / slow / normal / fast / very fast, default 8 / 4 / 2 / 1 / 0.5 s for a full
