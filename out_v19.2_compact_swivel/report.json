@@ -1,0 +1,374 @@
+{
+ "parts": {
+  "ring": {
+   "size_mm": [
+    53.0,
+    53.0,
+    21.5
+   ],
+   "volume_cm3": 17.93,
+   "watertight": true,
+   "print": "flange on the bed (gear and post up, no supports)",
+   "valid": true
+  },
+  "cap": {
+   "size_mm": [
+    30.0,
+    30.0,
+    2.9
+   ],
+   "volume_cm3": 2.01,
+   "watertight": true,
+   "print": "flat bottom on the bed",
+   "valid": true
+  },
+  "turntable": {
+   "size_mm": [
+    79.9,
+    50.0,
+    39.0
+   ],
+   "volume_cm3": 38.76,
+   "watertight": true,
+   "print": "deck bottom on the bed (housing up; the cap counterbore and insert holes open upward)",
+   "valid": true
+  },
+  "pinion": {
+   "size_mm": [
+    35.8,
+    35.8,
+    10.0
+   ],
+   "volume_cm3": 5.95,
+   "watertight": true,
+   "print": "screw-head side on the bed (hub up)",
+   "valid": true
+  }
+ },
+ "fixed_base_module": "clamp_arm_v20 (v19.1 with FDM fits)",
+ "numbers": {
+  "yaw_axis": [
+   -26.0,
+   0.0
+  ],
+  "servo_shaft": [
+   -56.713,
+   -10.0
+  ],
+  "servo_centre_z": -35.0,
+  "turntable_z": [
+   -61.0,
+   -51.0
+  ],
+  "ring_z": [
+   -75.5,
+   -54.0
+  ],
+  "plate_top_z": -75.5,
+  "disc_screws_xy": [
+   [
+    -59.3918,
+    -16.4672
+   ],
+   [
+    -63.1802,
+    -7.3212
+   ],
+   [
+    -54.0342,
+    -3.5328
+   ],
+   [
+    -50.2459,
+    -12.6788
+   ]
+  ]
+ },
+ "static_overlaps_mm3": [],
+ "gear_mesh": {
+  "module": 2.0,
+  "teeth": [
+   16,
+   16
+  ],
+  "pressure_deg": 25.0,
+  "centre_distance": 32.3,
+  "face_mm": [
+   10.5,
+   9.0
+  ],
+  "max_overlap_mm2": 0.0,
+  "max_gap_mm": 0.366,
+  "table_deg_ov_gap": [
+   [
+    -90.0,
+    0.0,
+    0.359
+   ],
+   [
+    -75.0,
+    0.0,
+    0.36
+   ],
+   [
+    -60.0,
+    0.0,
+    0.359
+   ],
+   [
+    -45.0,
+    0.0,
+    0.359
+   ],
+   [
+    -30.0,
+    0.0,
+    0.36
+   ],
+   [
+    -15.0,
+    0.0,
+    0.36
+   ],
+   [
+    0.0,
+    0.0,
+    0.359
+   ],
+   [
+    15.0,
+    0.0,
+    0.36
+   ],
+   [
+    30.0,
+    0.0,
+    0.359
+   ],
+   [
+    45.0,
+    0.0,
+    0.359
+   ],
+   [
+    60.0,
+    0.0,
+    0.36
+   ],
+   [
+    75.0,
+    0.0,
+    0.359
+   ],
+   [
+    90.0,
+    0.0,
+    0.359
+   ]
+  ],
+  "sense_check_wrong_sense_overlap_mm2_at_5deg": 9.08
+ },
+ "swivel_sweep": {
+  "angles": [
+   -90,
+   -60,
+   -30,
+   0,
+   30,
+   60,
+   90
+  ],
+  "overlaps_mm3": []
+ },
+ "arm_sweep": {
+  "hits": [],
+  "closest_mm_above_turntable_top": [
+   [
+    -33.25,
+    "follower",
+    1.59
+   ],
+   [
+    -31.0,
+    "follower",
+    1.83
+   ],
+   [
+    -29.0,
+    "follower",
+    2.38
+   ]
+  ]
+ },
+ "screw_paths": {
+  "checked": 17,
+  "blocked": [],
+  "all": [
+   [
+    "base to turntable insert",
+    [
+     -37.5,
+     -16.0
+    ],
+    0.0
+   ],
+   [
+    "ring to car plate / car",
+    [
+     -37.5,
+     -16.0
+    ],
+    0.0
+   ],
+   [
+    "base to turntable insert",
+    [
+     -37.5,
+     16.0
+    ],
+    0.0
+   ],
+   [
+    "ring to car plate / car",
+    [
+     -37.5,
+     16.0
+    ],
+    0.0
+   ],
+   [
+    "base to turntable insert",
+    [
+     -14.0,
+     -18.0
+    ],
+    0.0
+   ],
+   [
+    "ring to car plate / car",
+    [
+     -14.0,
+     -18.0
+    ],
+    0.0
+   ],
+   [
+    "base to turntable insert",
+    [
+     -14.0,
+     18.0
+    ],
+    0.0
+   ],
+   [
+    "ring to car plate / car",
+    [
+     -14.0,
+     18.0
+    ],
+    0.0
+   ],
+   [
+    "cap screw into the post insert",
+    [
+     -26.0,
+     0.0
+    ],
+    0.0
+   ],
+   [
+    "pinion to output disc (2 x 7)",
+    [
+     -59.3918,
+     -16.4672
+    ],
+    0.0
+   ],
+   [
+    "pinion to output disc (2 x 7)",
+    [
+     -63.1802,
+     -7.3212
+    ],
+    0.0
+   ],
+   [
+    "pinion to output disc (2 x 7)",
+    [
+     -54.0342,
+     -3.5328
+    ],
+    0.0
+   ],
+   [
+    "pinion to output disc (2 x 7)",
+    [
+     -50.2459,
+     -12.6788
+    ],
+    0.0
+   ],
+   [
+    "driver from above onto base screw",
+    [
+     -37.5,
+     -16.0
+    ],
+    0.0
+   ],
+   [
+    "driver from above onto base screw",
+    [
+     -37.5,
+     16.0
+    ],
+    0.0
+   ],
+   [
+    "driver from above onto base screw",
+    [
+     -14.0,
+     -18.0
+    ],
+    0.0
+   ],
+   [
+    "driver from above onto base screw",
+    [
+     -14.0,
+     18.0
+    ],
+    0.0
+   ]
+  ]
+ },
+ "screws": {
+  "base_M3x12_tip_z": -60.0,
+  "turntable_bottom_z": -61.0,
+  "base_screw_tip_above_pinion_top_mm": 2.0,
+  "disc_screw_into_disc_mm_if_7_under_head": 3.7,
+  "ring_M3x12_into_plate_mm": 8.0
+ },
+ "heights": {
+  "S1_above_plate_top_mm": 75.5,
+  "design_B_S1_above_plate_top_mm": 51.0,
+  "design_A_S1_above_pedestal_floor_mm": 111.9,
+  "rise_over_design_B_mm": 24.5,
+  "rise_saved_vs_design_A_mm": 36.4,
+  "swivel_servo_top_z": -9.0,
+  "housing_top_z": -22.0
+ },
+ "envelope": {
+  "turning_parts_max_radius_from_yaw_axis_mm": 52.3,
+  "x_min_any_yaw": -78.3,
+  "y_range_any_yaw": [
+   -52.3,
+   52.3
+  ],
+  "lowest_turning_part_above_plate_top_mm": 4.5,
+  "car_plate_x": [
+   -67.0,
+   6.0
+  ]
+ }
+}

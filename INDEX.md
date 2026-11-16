@@ -7,6 +7,7 @@ A map of this folder. The full design history, with measurements, is in [`README
 | You want to | Go to |
 |---|---|
 | **Print it** | [`print_kit/`](print_kit/): `with_swivel/` (Design A, 3 servos) or `no_swivel/` (Design B, 2 servos). Each has `PRINT_LIST.md`. `fit_test` is optional (a calibration coupon; skip it if your printing is already accurate). |
+| **Add a compact swivel to Design B** | [`out_v19.2_compact_swivel/`](out_v19.2_compact_swivel/): `ring`, `turntable`, `pinion`, `cap` (STL + STEP). Assembly, hardware and checks: README, section "v19.2 compact swivel". Source `cad/swivel_compact_v19_2.py` |
 | **Look at it in 3D** | `viewer/v19.1.html` (online); assembly guide: `viewer/assembly_v19.1.html` (online) |
 | **Change the design** | `cad/clamp_arm_v20.py` (FDM; builds on v19.1 → v19 → v18.1 → v18 → v17 → v16 → ... → `clamp_arm.py`) |
 | **Wire and run the servos** | `firmware/clamp_arm_v19_1/clamp_arm_v19_1.ino` (v19's hard-coded lift and grip limits; its `D` command uses the claws' grip table. v19 uses `clamp_arm_v19/`, v18 and v18.1 use `clamp_arm_v17/`) |
@@ -54,6 +55,7 @@ Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 | v19.1 | v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the V and 18 mm flat fingertips, 16 mm claw gears (last resin version) | `out_v19.1/` | `viewer/v19.1.html`, `assembly_v19.1.html` | `clamp_arm_v19_1/` (v19's sketch + the claws' grip table) |
 | **v20 FDM** | **v19.1 refitted for FDM (Bambu P1S, PLA) from our fit test: fork 52.5 inside, nuts 5.6, bearings 8.15, M3 3.4; new fit test lying like the parts; kit laid flat (claws gear-axis vertical, arm on its side); per-part STEP; interface + assembly checked** | `out_v20/` | — | `clamp_arm_v19_1/` |
 | v20 FDM car plate | 10 mm PLA plate that puts the v19 Design B base on the Wild Rider's front deck (heat-set inserts, zip-tie channels, optional M3 to the deck); arm unchanged | `out_v20_car_plate/` | `docs/v20_car_plate_side.png` | `clamp_arm_v19/` |
+| v19.2 compact swivel (Design C) | A swivel under the unchanged Design B fixed base: turntable + upright swivel servo behind the base, 16-tooth pinion round a 16-tooth gear fixed to the car (1:1); S1 24.5 mm above Design B, 36.4 below Design A; bolts into the v20 Design B car plate's inserts | `out_v19.2_compact_swivel/` | `docs/v19.2_compact_swivel.png` | `clamp_arm_v19_1/` (`HAS_SWIVEL = true`) |
 
 "none" under Firmware means that version did not change the control code; use the nearest earlier sketch.
 

@@ -4,6 +4,7 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
+- **v19.2 compact swivel (Design C, not printed or tested):** a swivel that goes under the Design B fixed base instead of the tall Design A pedestal. The swivel servo stands upright behind the base and turns with it; a 16-tooth pinion on its output rolls round a 16-tooth gear fixed to the car (1:1). The lift axis is 24.5 mm higher than Design B and 36.4 mm lower than Design A. Bolts into the v20 Design B car plate's existing inserts, or to the car. Source `cad/swivel_compact_v19_2.py`, print files `out_v19.2_compact_swivel/`, firmware `firmware/clamp_arm_v19_1/` (`HAS_SWIVEL = true`, unchanged).
 - **v20 FDM (current, not printed or tested):** v19.1 refitted for our Bambu Lab P1S (FDM, PLA) from our print of the v19 fit test: the arm's fork 52.5 mm inside (52.0 broke the gauge), nut pockets 5.6 (v19.1: 5.7); bearings 8.15 and M3 holes 3.4 confirmed. New fit test that prints lying like the parts. Kits in `print_kit/` (FDM: parts laid flat), source `cad/clamp_arm_v20.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
 - **v20 FDM car plate (not printed or tested):** a 10 mm PLA plate that carries the v19 Design B fixed base on the front deck of our RC car (Wild Rider rock crawler). The arm, base and head are unchanged (v19 and v19.1 use the same base). Source `cad/car_plate_v20.py`, checks `cad/check_car_plate_v20.py`, print file `out_v20_car_plate/car_plate_v20_PRINT.stl`.
 - **v19.1 (last resin version):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the square V and 18 mm flat fingertips, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
@@ -18,6 +19,52 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v19.2 compact swivel (Design C, not printed or tested)
+
+![Compact swivel, side and top](docs/v19.2_compact_swivel.png)
+
+**Why.** Design A hangs the swivel servo upright *under* the arm: the base reaches down round both of the servo's discs to a pedestal, so the base is 124 mm tall, the lift axis S1 sits 111.9 mm above the car (Design B: 51.0) and it needs its own car plate. We asked for a compact swivel that fits the v19.1 / v20 parts and the v20 car plate.
+
+**How it works.** Four printed parts go between the **unchanged Design B fixed base** and the car:
+
+| Part | What it is | Size (mm), PLA | Print |
+|---|---|---|---|
+| `ring` | fixed to the car: a 4 mm flange with the fixed base's 4 car screws, a 16-tooth gear (module 2, 25°, 10.5 wide) and a Ø16 centre post with a heat-set insert on top | 53 × 53 × 21.5, 17.9 cm³ | flange on the bed, no supports |
+| `turntable` | turns: a 10 mm deck the base screws onto (4 heat-set inserts, 4.9 mm, at the base's pattern), a Ø16.5 bore on the post, and a housing for the swivel servo behind the base | 80 × 50 × 39, 38.8 cm³ | deck on the bed, housing up |
+| `pinion` | 16 teeth, screwed to the swivel servo's output disc with the servo's own 4 × 2 × 7 screws (3.3 mm under the heads, 3.7 mm into the disc, as every other disc joint) | Ø35.8 × 10, 6.0 cm³ | screw-head side down |
+| `cap` | Ø30 × 2.9 washer screwed into the post: holds the turntable down when the arm tips it | 2.0 cm³ | flat |
+
+- The swivel servo stands upright, output disc **down**, behind the base (shaft at x −56.7, y −10). Its pinion rolls round the fixed gear: a servo turn of φ turns the arm by φ, **in the same direction as Design A**, so `firmware/clamp_arm_v19_1/` works as it is: `HAS_SWIVEL = true`, swivel servo on pin 8, `YAW_DIR = -1`, −90..+90°.
+- The turntable rests on the fixed gear's top face (the thrust face) and turns on the post; the cap stops it lifting. End play 0.2 mm (one layer): if the cap binds, sand the post top; grease the gear top, the post and the cap.
+- Stack (S1 = 0): fixed base floor −51.0 = turntable top; turntable deck −61.0..−51.0; gears −71.5..−61.0; flange −75.5..−71.5 = car plate top.
+
+**Heights.** S1 is **75.5 mm** above the car plate top: 24.5 mm more than Design B (51.0), **36.4 mm less than Design A** (111.9). The claws' lowest reach moves up by the same 24.5 mm compared with Design B.
+
+**Fits the parts you have.**
+- **Fixed base (v19.1 / v20 Design B):** unchanged. Its 4 × M3 × 12 countersunk go into the turntable's inserts (screw tips 2 mm above the pinion).
+- **v20 Design B car plate:** unchanged. The ring's 4 screws are at the base's pattern (x −37.5 / −14, y ±16 / ±18), so they go into the plate's existing inserts (M3 × 12: 8 mm into the plate). Without the plate, screw the ring to the car with M3 nuts underneath, as the fixed base was.
+- Arm, follower, head, claws: unchanged; the link interface (S1, S2, G1, G2) is not touched.
+
+**Assembly.**
+1. Ring onto the car plate (4 × M3 × 12 countersunk). Heat-set insert into the post top. Inserts into the turntable's 4 holes.
+2. Swivel servo to centre (1500 µs). Drop it into the housing from the top (wire out of the slot in the +y end wall), disc through the deck.
+3. Turntable upside down: screw the pinion onto the output disc (4 × 2 × 7). Set screw (M3 × 8 + nut in the slot of the back boss) onto the case.
+4. Turntable onto the post with the arm pointing straight ahead and the teeth meshed. Cap on, M3 × 8 countersunk into the post insert.
+5. Fixed base onto the turntable (its 4 × M3 × 12 into the inserts), then the arm as for Design B.
+
+**Extra hardware** (on top of Design B): a third RDS3225 (its own 4 × 2 × 7 disc screws), 5 heat-set M3 inserts (4 in the turntable, 1 in the post), 4 × M3 × 12 countersunk (ring to plate; the base reuses its own 4), 1 × M3 × 8 countersunk (cap), 1 × M3 × 8 + 1 M3 nut (set screw), grease.
+
+**Checks** (`python cad/swivel_compact_v19_2.py`, numbers in `out_v19.2_compact_swivel/report.json`; arm and base from `clamp_arm_v20`):
+- Every part a valid solid; every STL watertight.
+- In place at swivel 0°: car plate, ring, cap, turntable, pinion, fixed base, lift servo and swivel servo: **0 overlaps** (28 pairs).
+- Gear mesh in 2D every 1° from −95 to +95°: **0 mm² overlap**, gap 0.36 mm all the way (backlash only, never out of mesh). Turning the pinion the wrong way overlaps 9 mm² at 5°, so the 1:1 same-direction sense is right.
+- Swivel sweep in 3D at −90, −60, −30, 0, 30, 60, 90°: turntable, base, lift servo, swivel servo and pinion against car plate, ring and cap: **0 overlaps**.
+- Arm, follower, head and both crab claws over the lift travel (−31..+27° every 2°, plus the printed stops −33.25° and +29°) against the turntable, the swivel servo and the pinion: **0 overlaps**. Closest: the follower, 1.6 mm above the turntable top at −33.25° (the same as on the v20 car plate: the turntable's front edge copies the plate's).
+- Screw paths: **17 of 17 clear** (base into the inserts, ring into the plate, cap into the post, 4 disc screws through the pinion, a screwdriver from above onto each base screw).
+- **Keep-out on the car:** the swivel servo and pinion sweep a circle of **R 52.3 mm** round the swivel axis (x −26, y 0), from 4.5 mm above the plate top (14.5 above the deck) upward. At ±90° they reach y ±52 (the deck is about 91 mm wide) and at 0° x −78 (11 mm behind the plate). Nothing on the car is modelled: check that the round cap behind the deck stays out of that circle.
+
+**Not done:** nothing printed. Strength not analysed (rough figure: the servo's full 25 kg·cm stall puts 153 N on the 16-tooth teeth, about 21 MPa root stress in PLA). The servo's mounting ears are not modelled (as in every v19 housing). The new v19.2 claws were not part of the arm sweep: they change only the gear teeth, inside the head.
 
 ## v20 FDM: v19.1 refitted for our P1S (not printed or tested)
 
