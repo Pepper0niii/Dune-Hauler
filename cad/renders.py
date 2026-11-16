@@ -49,6 +49,7 @@ def scene():
     return sc / "scene.json"
 
 
+BODY_PARTS = ("lid", "tray", "door")
 PLATE = (211.68, 118.37)                          # Saturn 4 Ultra 16K build plate
 MAT_COLOUR = {"body colour": BODY, "tough": GEAR, "tough, dark": DARK, "accent colour": YELLOW, "red": RED}
 
@@ -64,47 +65,40 @@ def plates_scene():
     pw, ph = PLATE
     parts = []
 
-    def put(tag, name, x, y):
+    def put(tag, name, x, y, turn=False):
         m = trimesh.load(str(ROOT / "print_kit" / f"{name}.stl"))
+        if turn:                                        # long side along the plate's width
+            m.apply_transform(trimesh.transformations.rotation_matrix(1.5707963, [0, 0, 1]))
         b = m.bounds
         m.apply_translation([x - b[0][0], y - b[0][1], -b[0][2]])
-        fn = f"{tag}.stl"
-        m.export(str(sc / fn))
-        parts.append(dict(name=tag, file=fn, color=MAT_COLOUR.get(kit[name]["material"], "#999999"), explode=[0, 0, 0]))
+        m.export(str(sc / f"{tag}.stl"))
+        parts.append(dict(name=tag, file=f"{tag}.stl", color=MAT_COLOUR.get(kit[name]["material"], "#999999"),
+                          explode=[0, 0, 0]))
+        return m.bounds[1][0] - m.bounds[0][0], m.bounds[1][1] - m.bounds[0][1]
 
     for k, y0 in ((1, 0.0), (2, -150.0)):
         bed = trimesh.creation.box([pw, ph, 0.4])
         bed.apply_translation([pw / 2, y0 + ph / 2, -0.7])
         bed.export(str(sc / f"p{k}_bed.stl"))
         parts.append(dict(name=f"p{k}_bed", file=f"p{k}_bed.stl", color="#8f99a6", explode=[0, 0, 0]))
-    body = ["lid", "tray", "door"]
-    gap = 2.5
-    xs = (pw - sum(kit[n]["size_mm"][0] for n in body) - gap * (len(body) - 1)) / 2
-    for n in body:
-        sx, sy, _ = kit[n]["size_mm"]
-        put(f"p1_{n}", n, xs, (ph - sy) / 2)
-        xs += sx + gap
-    small = [(n, i) for n, v in kit.items() if n not in body for i in range(v["count"])]
+    # plate 1: the lid turned, the small parts in rows beside it
+    lx, ly = kit["lid"]["size_mm"][1], kit["lid"]["size_mm"][0]
+    put("p1_lid", "lid", 6.0, (ph - ly) / 2, turn=True)
+    small = [(n, i) for n, v in kit.items() if n not in BODY_PARTS for i in range(v["count"])]
     small.sort(key=lambda t: -kit[t[0]]["size_mm"][1])
-    rows, row, width = [], [], 0.0                      # rows across the plate, tallest first, then centred
+    x0, x1 = 6.0 + lx + 6.0, pw - 6.0
+    x, y, row_h = x0, 8.0, 0.0
     for n, i in small:
-        sx = kit[n]["size_mm"][0]
-        if row and width + sx > pw - 24.0:
-            rows.append(row)
-            row, width = [], 0.0
-        row.append((n, i))
-        width += sx + 6.0
-    rows.append(row)
-    heights = [max(kit[n]["size_mm"][1] for n, _ in r) for r in rows]
-    y = (ph - sum(heights) - 8.0 * (len(rows) - 1)) / 2
-    for r, rh in zip(rows, heights):
-        w = sum(kit[n]["size_mm"][0] for n, _ in r) + 6.0 * (len(r) - 1)
-        x = (pw - w) / 2
-        for n, i in r:
-            sx, sy, _ = kit[n]["size_mm"]
-            put(f"p2_{n}_{i}", n, x, -150.0 + y + (rh - sy) / 2)
-            x += sx + 6.0
-        y += rh + 8.0
+        sx, sy, _ = kit[n]["size_mm"]
+        if x + sx > x1:
+            x, y, row_h = x0, y + row_h + 5.0, 0.0
+        put(f"p1_{n}_{i}", n, x, y)
+        x, row_h = x + sx + 5.0, max(row_h, sy)
+    # plate 2: the tray and the door turned, one above the other
+    ty, dy = kit["tray"]["size_mm"][0], kit["door"]["size_mm"][0]
+    gap = (ph - ty - dy) / 3
+    put("p2_tray", "tray", (pw - kit["tray"]["size_mm"][1]) / 2, -150.0 + gap, turn=True)
+    put("p2_door", "door", (pw - kit["door"]["size_mm"][1]) / 2, -150.0 + 2 * gap + ty, turn=True)
     (sc / "scene.json").write_text(json.dumps(dict(parts=parts)))
     return sc / "scene.json", pw, ph
 

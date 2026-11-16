@@ -10,9 +10,10 @@ resin and held together with M3 bolts and nuts.
 
 ![Analog Servo Tester](docs/img/hero.jpg)
 
-> **Status: v5 is designed and checked in CAD, and not printed yet.** We printed the version before it
-> (v4, the Compact slab): the battery fits, but the TRX plugs had no room. v5 adds the room and an opening for
-> them. **Before printing, measure the TRX plugs** (see [Open items](#open-items)).
+> **Status: v6 is designed and checked in CAD, and not printed yet.** We printed the version before it
+> (v4, the Compact slab): the battery fits, but the TRX plugs had no room. v5 added the room and an opening for them;
+> v6 is sized to our measurements: the pack **90 mm** long, the two plugs **40 mm** pushed together.
+> Still worth measuring: the plugs' width and height (see [Open items](#open-items)).
 
 | I want to | Go to |
 |---|---|
@@ -26,12 +27,12 @@ resin and held together with M3 bolts and nuts.
 
 | | |
 |---|---|
-| Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials), flat bottom |
+| Outside | **96.9 x 113.4 mm**, 22.9 mm thick (29.6 mm at the dials), flat bottom |
 | Testers | 2 x **CCPM Servo Consistency Master** (red "HW-141 V2.0" board), sleeve and knob removed; **A** at the top, **B** at the bottom |
 | Limits | two sliders per tester, **25 µs a click**, engraved scale 1000 to 2000 µs |
 | Servos | up to 3 per tester, plugged into the right side (`OUT A`, `OUT B`) |
-| Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
-| Printed | 3 body parts (lid, tray, door, each one piece) + 24 small parts, about **86 ml** of opaque resin on **two plates** (Saturn 4 Ultra 16K) |
+| Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug; drawn 90 x 34 x 17 mm (length measured, 90 mm; the listed 86 was short) |
+| Printed | 3 body parts (lid, tray, door, each one piece) + 24 small parts, about **88 ml** of opaque resin on **two plates** (Saturn 4 Ultra 16K) |
 | Bought | **M3 bolts and nuts only** (nothing threads into the plastic), a male TRX connector, a few cm of 20 AWG wire, one 2-wire jumper: the full list is in the [build guide](docs/BUILD.md#1-what-you-need) |
 
 ## Power: please read
@@ -84,10 +85,10 @@ The first time, check the scale's direction and span: [build guide, first power-
 What is still open, most important first. Each one is a measurement or a decision for us; send the answer and
 the CAD is rebuilt.
 
-1. **Measure the TRX plugs** before printing v5: length, width and height of the two plugs pushed together
-   (without the wires), and the pack's lead length. They are drawn 36 x 17 x 10.5 mm; the space holds
-   about 48.7 x 17.5 x 11.1 mm.
-2. **Print v5 and report**: what fits, what is tight, what is loose. Only v4 has been printed so far.
+1. **The TRX plugs' width and height**: their length is measured (40 mm pushed together); they are drawn
+   40 x 17 x 10.5 mm, and the space holds about 50.0 x 17.5 x 11.1 mm. If yours are
+   wider than 17.5 or taller than 11.1 mm, send the sizes before printing.
+2. **Print v6 and report**: what fits, what is tight, what is loose. Only v4 has been printed so far.
 3. **Power**: add a pocket for a 6 V BEC, or keep the pack wired straight to the testers (see [Power](#power-please-read)).
 4. **Measure** the PCB thickness (1.6 mm assumed), and the battery's real size and which end its lead comes out of.
 5. **Check the OUT pin order** on the real tester against the engraving (taken from the shop's photos).
@@ -102,7 +103,8 @@ the CAD is rebuilt.
 | drafts | 2026-11-15 | [Four shape drafts](docs/drafts/shapes.html); we picked the Slab, then the Compact slab | - | [`3bfd3bf`](https://github.com/Pepper0niii/Dune-Hauler/commit/3bfd3bf) |
 | v3 | 2026-11-16 | The Slab | no | [`9c08e97`](https://github.com/Pepper0niii/Dune-Hauler/commit/9c08e97) |
 | v4 | 2026-11-16 | The Compact slab, then: no clear parts, flush door, 6 mm corners | **yes, once**: the battery fits, no room for the TRX plugs | [`8aa13e3`](https://github.com/Pepper0niii/Dune-Hauler/commit/8aa13e3) to [`8ba05c5`](https://github.com/Pepper0niii/Dune-Hauler/commit/8ba05c5) |
-| **v5** | 2026-11-16 | v4 with room and an opening for the TRX plugs; renamed Analog Servo Tester | **not yet** | [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) and later |
+| v5 | 2026-11-16 | v4 with room and an opening for the TRX plugs; renamed Analog Servo Tester | no | [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) to [`64aaa84`](https://github.com/Pepper0niii/Dune-Hauler/commit/64aaa84) |
+| **v6** | 2026-11-16 | Sized to our measurements: pack 90 mm, TRX plugs 40 mm; slab 4 mm longer; the body parts lie turned on the plates | **not yet** | after `64aaa84` |
 
 What changed in each, and why: [design notes, history](docs/DESIGN.md#8-history).
 

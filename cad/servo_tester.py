@@ -148,7 +148,7 @@ STOP_Z0 = P.Z_DOOR_TOP + 12.0                   # the stop over the TRX plugs: i
 # The mated TRX plugs lie across the neck, the battery's female on the left (room beside it for the pack's lead to
 # turn up), the male on the right: it reaches through an opening in the strip's wall into the testers' corner, where
 # it lies on a pad and its two wires leave for tester B along a floor channel.
-TRX_X0 = BAY_X0 + 10.0
+TRX_X0 = BAY_X0 + 8.5                              # 9.5 mm beside it for the pack's lead
 TRX_X1 = TRX_X0 + P.TRX_POCKET[0]
 TRX_Y = (NECK_Y0 + 0.25, NECK_Y0 + 0.25 + P.TRX_POCKET[1])
 TRX_Z0 = P.Z_DOOR_TOP + 0.9                      # just over the door's latch hook
@@ -193,7 +193,7 @@ def cavity_bay():
 
 
 # ====================================================================================================== SCREWS
-SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-5.0, -31.6), (22.0, -31.9), (-13.0, 69.2)]
+SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-9.5, -12.0), (22.0, -31.9), (-13.0, 69.2)]
 SCREW_L = 14                                            # M3 x 14 countersunk, from under the tray into a nut in the lid
 NUT_Z = P.Z_SPLIT + 0.3
 
@@ -739,7 +739,7 @@ def wire_channels():
     ch.append((POW_X + g, POW_X + g + w, py - g - w, P.TY[1] - P.IN_ROWS_Y[1] - 1.5, POW_CH_H))
     ch.append((xs, POW_X + g + w, py - g - w, py - g, POW_CH_H))
     ch.append((xs, POW_X - g, py + g, py + g + w, POW_CH_H))
-    return ch
+    return [c for c in ch if c[1] - c[0] > 0.5]         # a plug long enough to reach the channel needs no lead-in walls
 
 
 def wiring():
@@ -860,7 +860,7 @@ CRITICAL = {                                    # faces that must not get suppor
     "plunger_cap": "the socket",
     "cap": "-",
 }
-PLATES = {k: 1 if k in ("tray", "lid", "door") else 2 for k in CRITICAL}     # body parts / small parts
+PLATES = {k: 2 if k in ("tray", "door") else 1 for k in CRITICAL}     # lid + small parts / tray + door
 
 
 def write_print_list(info):
@@ -876,8 +876,9 @@ def write_print_list(info):
 closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of
-109.8 mm), so the kit takes two plates: plate 1 = `lid` + `tray` + `door`, plate 2 = the small parts. No clear resin:
+**+Platform** (supports grow only from the plate). The body is longer than the plate is deep (109.8 mm usable), so
+the lid, the tray and the door lie **turned 90°** (their long side along the plate's 211 mm): plate 1 = `lid` + the
+small parts, plate 2 = `tray` + `door`. No clear resin:
 every part is opaque.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |

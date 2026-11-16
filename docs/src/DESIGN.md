@@ -91,7 +91,8 @@ Our requirements and decisions, in the order they were made. Keep them unless we
 - **The strip**, from the bottom end up: a 2.2 mm end wall (it carries the door's latch), the **neck** where the two TRX
   plugs lie across the strip, a **stop** hanging from the ceiling that the pack's top rests against, the pack
   ({{BATT}} mm, listed), 1.5 mm for the top leaf spring, the 2.2 mm top wall. Two more leaf springs on the right wall
-  push the pack left. Height inside: {{BAY_H}} mm for the 17 mm pack.
+  push the pack left. Height inside: {{BAY_H}} mm for the 17 mm pack. The pack's length (90 mm) is our
+  measurement; its width and height are the listed ones (the v4 print showed them fitting).
 - **The door** runs in grooves in the strip's two side walls and sits 0.5 mm up from the table. It is flush with the
   body and follows its rounded corner. A flexible tab near its bottom end carries a hook that clicks in behind the end
   wall; a fingernail in the slot over the tab lifts it.
@@ -99,7 +100,8 @@ Our requirements and decisions, in the order they were made. Keep them unless we
   {{TRX_ROOM}} mm beside it for the pack's lead to turn up. The male plug reaches through a {{OPENING}} mm opening in the
   strip's right wall into the testers' corner and lies on a pad on the tray; its two 20 AWG wires go along a floor
   channel to tester B's IN pads. Free room around the plugs: {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm (they are drawn
-  {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm, **assumed**). The bolt that used to sit in that corner moved to its right.
+  {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm: the length measured by us, the width and height **assumed**). The bolt that
+  used to sit in that corner moved up, beside tester B.
 - **Why the corners are {{CORNER}} mm**: with 12 mm corners, the neck broke through the curved wall at the bottom left and
   the pack's corner reached past the top left. At {{CORNER}} mm everything inside keeps at least {{SKIN_MIN}} mm of wall.
 
@@ -129,8 +131,8 @@ bearing puts the board where the gear needs it. The Select plunger rests on the 
 switch is 1 mm lower than measured. The pot gear rests on the end of the shaft; its hub stays in the bearing with the
 shaft 0.6 mm lower or 0.4 mm higher than measured.
 
-**Assumed, not measured** (each is an open item in the README): the PCB thickness, the battery's real size and where
-its lead leaves, the TRX plugs' size, the pot's travel ({{POTDEG}}°) and direction, the OUT pin order.
+**Assumed, not measured** (each is an open item in the README): the PCB thickness, the battery's width and height and
+where its lead leaves, the TRX plugs' width and height, the pot's travel ({{POTDEG}}°) and direction, the OUT pin order.
 
 ## 6. Fits
 
@@ -170,7 +172,8 @@ lead length; how firmly the pot gear grips the knurl; how well the LEDs show thr
 | **v4 printed** | We printed the Compact slab once | Result: **the battery fits; the TRX plugs had no room** (the neck was as wide as the plugs, no room for their wires, and only a 7 x 3.6 mm hole toward the testers) |
 | v5, [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) | The opening into the testers' corner, the pad for the male plug, the 20 AWG channel, the bolt moved; a connector check | The printed v4 |
 | v5, [`7de6ddc`](https://github.com/Pepper0niii/Dune-Hauler/commit/7de6ddc) | The docs say "M3 bolts into nuts" everywhere | Our rule: M3 hardware only, nothing threaded into plastic |
-| v5 | Renamed **Analog Servo Tester** (was Clamp Duo); its own branch `Analog-Servo-Tester`; these docs | We asked for a clearer name and full documentation |
+| v5, [`64aaa84`](https://github.com/Pepper0niii/Dune-Hauler/commit/64aaa84) | Renamed **Analog Servo Tester** (was Clamp Duo); its own branch `Analog-Servo-Tester`; these docs | We asked for a clearer name and full documentation |
+| **v6** | The pack 90 mm long (was the listed 86), the joined TRX plugs 40 mm (was 36 assumed): the strip and slab 4 mm longer, the plugs shifted, the bolt in that corner moved up beside tester B, the body parts turned 90° on the plates | Our measurements |
 
 ## 9. Working on the CAD
 
@@ -208,7 +211,7 @@ plugs free.
 
 | To change | Edit in `cad/params.py` | Then |
 |---|---|---|
-| The battery's size | `BATT_L, BATT_W, BATT_H` | full rebuild; the slab's length follows the pack, and must stay within the plate (109.8 mm usable) |
+| The battery's size | `BATT_L, BATT_W, BATT_H` | full rebuild; the slab's length follows the pack; the body parts lie turned on the plates, so up to about 200 mm fits |
 | The TRX plugs' size | `TRX_POCKET` | full rebuild; `checks.py` reports the free room |
 | The scale's direction | `SCALE_REVERSED` | full rebuild; only the engraved numbers change |
 | The pot's travel | `POT_DEG` | full rebuild; the dial's turn and the scale follow |

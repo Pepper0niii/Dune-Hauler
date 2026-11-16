@@ -5,8 +5,8 @@ Everything to go from the files to a working tester: what to buy, how to print, 
 and how to check it the first time. Back to the [README](../README.md); the reasons behind the design are in the
 [design notes](DESIGN.md).
 
-> **{{VERSION}} is not printed yet.** The version before it (v4) was printed once: the battery fitted, the TRX plugs did
-> not. Measure your TRX plugs first ([step 1.4](#14-measure-before-you-print)). If anything does not fit, note what and
+> **{{VERSION}} is not printed yet.** v4 was printed once: the battery fitted, the TRX plugs did not. {{VERSION}} is sized
+> to the measured pack (90 mm) and plugs (40 mm long); check their width and height ([step 1.4](#14-measure-before-you-print)). If anything does not fit, note what and
 > by how much, and report it: that is how the next version gets made.
 
 ![Exploded: tray, testers, gears and racks, lid, dials](img/exploded.jpg)
@@ -28,7 +28,7 @@ file to print.
 | Part | How many | Notes |
 |---|---|---|
 | CCPM Servo Consistency Master servo tester (red "HW-141 V2.0" board) | 2 | the blue sleeve, the black knob and the foam come off |
-| Duratrax DTX 1600 NiMH pack (DTXC2192): 7.2 V, 1600 mAh, TRX plug | 1 | listed {{BATT}} mm; a pack up to 1.5 mm bigger still fits |
+| Duratrax DTX 1600 NiMH pack (DTXC2192): 7.2 V, 1600 mAh, TRX plug | 1 | drawn {{BATT}} mm (90 mm long, measured); a pack up to 1.5 mm bigger still fits |
 | **M3 x 14 countersunk bolt** (ISO 10642 / DIN 7991, hex socket) | 6 | the body: from under the tray into nuts in the lid |
 | **M3 x 8 countersunk bolt** (same kind) | 2 | each knob onto its dial shaft |
 | **M3 hex nut** (ISO 4032 / DIN 934: 5.5 mm across flats, 2.4 mm thick) | 8 | 6 in the lid's slots, 1 in each dial shaft |
@@ -52,18 +52,19 @@ Measure these with the caliper. If one is different from the drawn size, send it
 
 | What | Drawn as | Room in the design |
 |---|---|---|
-| The two TRX plugs pushed together, without the wires: length x width x height | {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm (assumed) | {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm, and {{TRX_ROOM}} mm beside the pack's plug for its lead to turn |
-| The battery: length x width x height, and which end the lead leaves | {{BATT}} mm (listed), lead at the bottom end | a pack 2 mm smaller lies loose; 1.5 mm bigger still fits on the springs |
+| The two TRX plugs pushed together, without the wires: length x width x height | {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm (length measured, width and height assumed) | {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm, and {{TRX_ROOM}} mm beside the pack's plug for its lead to turn |
+| The battery: length x width x height, and which end the lead leaves | {{BATT}} mm (length measured, the rest listed), lead at the bottom end | a pack 2 mm smaller lies loose; 1.5 mm bigger still fits on the springs |
 | The tester's PCB thickness | 1.6 mm (assumed) | the board has {{POCKET}} mm of play in its pocket |
 
 ## 2. Print
 
-| Plate 1: `lid` + `tray` + `door` (about {{ML_P1}} ml) | Plate 2: the {{N_SMALL}} small parts (about {{ML_P2}} ml) |
+| Plate 1: `lid` + the {{N_SMALL}} small parts (about {{ML_P1}} ml) | Plate 2: `tray` + `door` (about {{ML_P2}} ml) |
 |---|---|
 | ![Plate 1](img/plate1.jpg) | ![Plate 2](img/plate2.jpg) |
 
-The pictures show one layout that fits, from above, on the Saturn 4 Ultra 16K's plate (grey). The lid and the tray each
-use 109.4 of the plate's 109.8 mm usable depth, which is why the small parts get their own plate.
+The pictures show one layout that fits, from above, on the Saturn 4 Ultra 16K's plate (grey). The body is longer than
+the plate is deep (109.8 mm usable), so the lid, the tray and the door lie **turned 90°**, their long side along the
+plate's 211 mm width. Turning them on the plate does not change their pose (still the same face down).
 
 - **Pose**: print every file exactly as it is in `print_kit/` (flat, the first-named face down). Do not tilt the parts.
 - **Supports**: lift the parts **5 mm** on supports, Light preset, mode **+Platform** (supports grow only from the

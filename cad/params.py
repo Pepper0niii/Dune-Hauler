@@ -48,12 +48,14 @@ IN_TIP = (36.3, 5.8)                                        # ... and end here: 
 PLUG_W, PLUG_H, PLUG_L = 7.8, 2.54, 14.0
 
 # the battery: DURATRAX DTXC2192 7.2 V 1600 mAh NiMH, six 2/3A cells flat, TRX plug on a 60 mm lead
-BATT_L, BATT_W, BATT_H = 86.0, 34.0, 17.0                   # <-- MEASURE (listed size)
-TRX_POCKET = (36.0, 17.0, 10.5)                             # the battery's female TRX plug mated with the male one wired
-                                                            # to the testers: length, width, height (assumed, not measured)
+BATT_L, BATT_W, BATT_H = 90.0, 34.0, 17.0                   # length: we measured 9 cm (listed 86); width,
+                                                            # height: listed (the v4 print: the pack fits)
+TRX_POCKET = (40.0, 17.0, 10.5)                             # the battery's female TRX plug mated with the male one wired
+                                                            # to the testers: length 40 (team: female 22, both 40),
+                                                            # width and height assumed
 
 # ======================================================================================================= DESIGN
-VERSION = "v5"                                              # bump for every change we will print
+VERSION = "v6"                                              # bump for every change we will print
 NAME = "ANALOG SERVO TESTER"
 NAME_LINES = ("ANALOG", "SERVO TESTER")                  # engraved on the battery strip, two lines
 MODULES = ["A", "B"]
