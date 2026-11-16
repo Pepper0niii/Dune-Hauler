@@ -49,7 +49,8 @@ PLUG_W, PLUG_H, PLUG_L = 7.8, 2.54, 14.0
 
 # the battery: DURATRAX DTXC2192 7.2 V 1600 mAh NiMH, six 2/3A cells flat, TRX plug on a 60 mm lead
 BATT_L, BATT_W, BATT_H = 86.0, 34.0, 17.0                   # <-- MEASURE (listed size)
-TRX_POCKET = (36.0, 17.0, 10.5)                             # the battery's TRX plug mated with yours, lying across the handle
+TRX_POCKET = (36.0, 17.0, 10.5)                             # the battery's female TRX plug mated with the male one wired
+                                                            # to the testers: length, width, height (assumed, not measured)
 
 # ======================================================================================================= DESIGN
 NAME = "CLAMP DUO"

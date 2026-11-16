@@ -4,7 +4,7 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 25.98,
+   "volume_ml": 26.1,
    "size_mm": [
     55.1,
     109.4,
@@ -15,7 +15,7 @@
    "watertight": true,
    "islands": 33,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 44.1,
+   "volume_ml": 43.59,
    "size_mm": [
     96.9,
     109.4,
@@ -315,6 +315,24 @@
   "trx_within_wall": true,
   "wall_min_mm": 1.2,
   "corner_radius_mm": 6.0
+ },
+ "connector": {
+  "plugs_mm": [
+   36.0,
+   17.0,
+   10.5
+  ],
+  "plugs_free": true,
+  "length_mm": 48.7,
+  "room_left_mm": 10.2,
+  "room_right_mm": 2.4,
+  "depth_mm": 17.5,
+  "full_depth_free": true,
+  "height_under_stop_mm": 11.1,
+  "opening_mm": [
+   17.5,
+   14.8
+  ]
  },
  "numbers": {
   "size_mm": [

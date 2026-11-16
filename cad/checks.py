@@ -249,6 +249,28 @@ def main():
                        trx_within_wall=overlap(wires["trx"], shell) < TOL, wall_min_mm=P.SKIN_MIN,
                        corner_radius_mm=P.CORNER)
 
+    # 9d. the TRX plugs: the mated pair touches nothing; how much free room there is around it, as a box at its depth
+    #     and from its bottom up to the pack's stop, grown left and right until it would touch the lid, tray or door
+    def clear_box(x0, x1, y0=D.TRX_Y[0], y1=D.TRX_Y[1]):
+        b = mesh(D.box(x0, x1, y0, y1, D.TRX_Z0, D.STOP_Z0 - 0.05))
+        return all(overlap(b, M[k]) < TOL for k in ("lid", "tray", "door"))
+
+    def grow(lo, hi, ok):                               # the last value from lo toward hi that is still ok
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        return lo
+    cx0 = grow(D.TRX_X0, D.BAY_X0 - 3.0, lambda x: clear_box(x, D.TRX_X1))
+    cx1 = grow(D.TRX_X1, D.HX1, lambda x: clear_box(D.TRX_X0, x))
+    trx = wires["trx"]
+    res["connector"] = dict(
+        plugs_mm=list(P.TRX_POCKET), plugs_free=all(overlap(trx, M[k]) < TOL for k in ("lid", "tray", "door")) and
+        overlap(trx, wires["battery"]) < TOL,
+        length_mm=round(cx1 - cx0, 1), room_left_mm=round(D.TRX_X0 - cx0, 1), room_right_mm=round(cx1 - D.TRX_X1, 1),
+        depth_mm=round(P.NECK, 1), full_depth_free=clear_box(D.TRX_X0, D.TRX_X1, D.NECK_Y0 + 0.02, D.BAY_Y0 - 0.02),
+        height_under_stop_mm=round(D.STOP_Z0 - D.TRX_Z0, 1),
+        opening_mm=[round(D.BAY_Y0 - D.NECK_Y0, 1), round(D.WINDOW_Z[1] - D.WINDOW_Z[0], 1)])
+
     # 10. numbers
     res["numbers"] = dict(
         size_mm=[round(D.HX1 - D.HX0, 1), round(D.HY1 - D.HY0, 1), round(P.Z_TOP - P.Z_BOT, 1)],

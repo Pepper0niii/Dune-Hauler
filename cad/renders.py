@@ -79,6 +79,8 @@ if __name__ == "__main__":
         dict(name="inside", dir=[-0.4, -0.75, 1.3], zoom=1.9, target=[hx, hy, 4], bg=LIGHT, hide=inside),
         dict(name="lane", dir=[-0.25, -1.0, 1.0], zoom=3.4, target=[0, P.TY[1] - P.LANE_Y_B, 12], bg=LIGHT,
              ghost=["lid"], ghostOpacity=0.2, hide=["knob", "plug"]),
+        dict(name="plug", dir=[-0.25, -0.75, 1.35], zoom=2.4, target=[-28.0, P.SLAB_Y[0] + 11.0, 2.0], bg=LIGHT,
+             ghost=["lid"], ghostOpacity=0.22, hide=["knob", "slider", "plunger", "cap", "plug"]),
         dict(name="exploded", dir=[-0.9, -1.1, 0.55], zoom=0.95, target=[cx, cy, 25], bg=LIGHT, explode=1.0,
              hide=["plug"]),
     ]

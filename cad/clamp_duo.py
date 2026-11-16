@@ -145,7 +145,15 @@ GROOVE = (P.Z_DOOR_TOP - 1.3 - 0.15, P.Z_DOOR_TOP + 0.15, 1.5)
 LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(P.END_T + 1.7, P.END_T + 0.1), hook_h=0.8, ramp=1.0,
              nail=(10.0, 1.0, 1.6))                # the fingernail slot over the tab's end: width, depth, height
 STOP_Z0 = P.Z_DOOR_TOP + 12.0                   # the stop over the TRX plugs: it holds the pack by its upper part
-WIRE_PASS = (NECK_Y0 + 6.0, NECK_Y0 + 13.0)     # Y of the power wires' hole from the testers into the neck
+# The mated TRX plugs lie across the neck, the battery's female on the left (room beside it for the pack's lead to
+# turn up), the male on the right: it reaches through an opening in the strip's wall into the testers' corner, where
+# it lies on a pad and its two wires leave for tester B along a floor channel.
+TRX_X0 = BAY_X0 + 10.0
+TRX_X1 = TRX_X0 + P.TRX_POCKET[0]
+TRX_Y = (NECK_Y0 + 0.25, NECK_Y0 + 0.25 + P.TRX_POCKET[1])
+TRX_Z0 = P.Z_DOOR_TOP + 0.9                      # just over the door's latch hook
+CONN_YC = (TRX_Y[0] + TRX_Y[1]) / 2
+WINDOW_Z = (GROOVE[1], P.Z_DOOR_TOP + 15.0)      # the opening from the neck into the testers' corner, over the groove
 
 
 def outline_face(inset=0.0):
@@ -176,15 +184,16 @@ def tray_region():
 
 def cavity_bay():
     """Battery bay and neck: open at the bottom (the door), up to the top's underside. Above the door's grooves the neck
-    is 1 mm wider each side: the mated TRX plugs lie across it. A hole low in the wall lets the power wires in."""
+    is 1 mm wider each side: the mated TRX plugs lie across it, the male one through the opening into the testers'
+    corner."""
     c = box(BAY_X0, BAY_X1, NECK_Y0, BAY_Y1, P.Z_BOT - 1, P.Z_CEIL) + \
         box(BAY_X0 - 1.0, BAY_X1 + 1.0, NECK_Y0, BAY_Y0, GROOVE[1] + 0.3, P.Z_CEIL)
     c &= Pos(0, 0, P.Z_BOT - 2) * extrude(outline_face(P.SKIN_MIN), P.Z_TOP - P.Z_BOT + 4)   # keep the corners closed
-    return c + box(BAY_X1 - 0.1, MX0 + 0.1, WIRE_PASS[0], WIRE_PASS[1], GROOVE[1] + 0.3, P.Z_FLOOR_TOP + 5.0)
+    return c + box(BAY_X1 - 0.1, MX0 + 0.1, NECK_Y0, BAY_Y0, WINDOW_Z[0], WINDOW_Z[1])
 
 
 # ====================================================================================================== SCREWS
-SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-13.5, -31.0), (22.0, -31.9), (-13.0, 69.2)]
+SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-5.0, -31.6), (22.0, -31.9), (-13.0, 69.2)]
 SCREW_L = 14                                            # M3 x 14 countersunk, from under the tray into a nut in the lid
 NUT_Z = P.Z_SPLIT + 0.3
 
@@ -247,8 +256,10 @@ def tray():
         for c in cut:
             t -= LOC(i) * c
     t &= box(MX0, HX1 + 5, HY0 - 5, HY1 + 5, P.Z_BOT - 1, P.Z_CEIL)      # nothing of the tray inside the bay's wall
-    # wire channels on the floor, to keep the wires tidy: the jumper wires from A to B, B's power wires to
-    # the battery strip
+    # the pad the male TRX plug lies on in the testers' corner (level with the opening's sill)
+    t += box(MX0, TRX_X1 + 0.3, TRX_Y[0], TRX_Y[1], P.Z_FLOOR_TOP - 0.1, TRX_Z0 - 0.05)
+    # wire channels on the floor, to keep the wires tidy: the jumper wires from A to B, B's power wires from the
+    # male TRX plug
     for (x0, x1, y0, y1, h) in wire_channels():
         t += box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + h)
     # the jumper wires pass under tester B's rail and lane floor
@@ -707,6 +718,7 @@ JUMP_X = P.TX - JUMP_XE - 0.7                           # world X of the wires' 
 
 CHAN_GAP, CHAN_WALL = 1.7, 1.0                          # wire channels: the slot the wires lie in, its walls
 JUMP_CH_H, POW_CH_H = 3.2, 4.8                          # channel heights above the floor (two wires, one over the other)
+POW_GAP, POW_WD = 2.2, 1.8                              # B's power wires (20 AWG silicone): channel width, wire
 POW_X = P.TX - (P.PCB_L + 2.5)                          # world X of B's power wires' run down to the battery strip
 
 
@@ -714,16 +726,17 @@ def wire_channels():
     """Walls of the floor channels as (x0, x1, y0, y1, height)."""
     g, w = CHAN_GAP / 2, CHAN_WALL
     yA, yB = P.TY[0] - P.IN_ROWS_Y[0], P.TY[1] - P.IN_ROWS_Y[1]
-    py = (WIRE_PASS[0] + WIRE_PASS[1]) / 2
     ch = []
     for sx in (-1, 1):                                  # the jumper channel, beside the testers
         x0 = JUMP_X + sx * g if sx > 0 else JUMP_X - g - w
         ch.append((x0, x0 + w, yB - 2.5, yA + 2.5, JUMP_CH_H))
-    yin = P.TY[1] - P.IN_ROWS_Y[0] + 1.5                # B's power wires enter from under the PCB above this
-    ch.append((POW_X - g - w, POW_X - g, py + g, yin + 1.0, POW_CH_H))       # open at the turn toward the strip
+    g = POW_GAP / 2                                     # B's power wires: from the male TRX plug's end, then up to B
+    py, xs = CONN_YC, TRX_X1 + 2.5
+    yin = P.TY[1] - P.IN_ROWS_Y[0] + 1.5                # they go in under the PCB above this
+    ch.append((POW_X - g - w, POW_X - g, py + g, yin + 1.0, POW_CH_H))       # open at the turn toward the plug
     ch.append((POW_X + g, POW_X + g + w, py - g - w, P.TY[1] - P.IN_ROWS_Y[1] - 1.5, POW_CH_H))
-    ch.append((MX0, POW_X + g + w, py - g - w, py - g, POW_CH_H))
-    ch.append((MX0, POW_X - g, py + g, py + g + w, POW_CH_H))
+    ch.append((xs, POW_X + g + w, py - g - w, py - g, POW_CH_H))
+    ch.append((xs, POW_X - g, py + g, py + g + w, POW_CH_H))
     return ch
 
 
@@ -732,9 +745,7 @@ def wiring():
     w = {}
     w["battery"] = rrect(BAY_X0 + 0.05, BAY_X0 + 0.05 + P.BATT_W, PACK_Y[0], PACK_Y[1], P.Z_DOOR_TOP,
                          P.Z_DOOR_TOP + P.BATT_H, 3.0)
-    tx, ty, tz = P.TRX_POCKET
-    w["trx"] = box(BAY_XC - tx / 2, BAY_XC + tx / 2, NECK_Y0 + 0.3, NECK_Y0 + 0.3 + ty, P.Z_DOOR_TOP + 1.2,
-                   P.Z_DOOR_TOP + 1.2 + tz)
+    w["trx"] = box(TRX_X0, TRX_X1, TRX_Y[0], TRX_Y[1], TRX_Z0, TRX_Z0 + P.TRX_POCKET[2])
     # female jumper housings pushed onto the - and + IN pins of both testers (along the bent pins), and the two wires
     # between them: down from the housings, out to the passage by the head's left wall, along it from B to A
     (x0, z0), (x1, z1) = P.IN_PIN_BASE, P.IN_TIP
@@ -751,18 +762,21 @@ def wiring():
     jw.append(box(WX - 0.7, WX + 0.7, yB - 0.7, yA + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
     w["jumper_plugs"] = union(jp)
     w["jumper_wire"] = union(jw)
-    # tester B's two power wires: from under its IN pads, out past the PCB's IN edge into the channel, along it toward
-    # the bottom, through the hole in the bay's wall to the TRX plug in the neck
+    # tester B's two power wires (20 AWG): from under its IN pads, out past the PCB's IN edge into the channel, down it,
+    # along it to the male TRX plug's end and up into the plug
     pw = []
-    yt = (WIRE_PASS[0] + WIRE_PASS[1]) / 2
+    r = POW_WD / 2
     for k, yy in enumerate((P.IN_ROWS_Y[0], P.IN_ROWS_Y[1])):
         x, y = W(1, P.IN_PAD_X, yy)
-        z0 = GROOVE[1] + 0.45 + 1.6 * k                                   # the two wires one above the other
-        z1 = z0 + 1.4
-        pw.append(box(POW_X - 0.7, x + 0.7, y - 0.7, y + 0.7, -P.PCB_T - 1.6, -P.PCB_T - 0.2))
-        pw.append(box(POW_X - 0.7, POW_X + 0.7, y - 0.7, y + 0.7, min(z0, -P.PCB_T - 1.6), max(z1, -P.PCB_T - 0.2)))
-        pw.append(box(POW_X - 0.7, POW_X + 0.7, yt - 0.7, y + 0.7, z0, z1))
-        pw.append(box(BAY_XC + P.TRX_POCKET[0] / 2 + 0.05, POW_X + 0.7, yt - 0.7, yt + 0.7, z0, z1))
+        zc = P.Z_FLOOR_TOP + 0.1 + r + (POW_WD + 0.1) * k                # in the channel, one over the other
+        zp = -P.PCB_T - 0.15 - r                                        # under the PCB, to its pad
+        ze = TRX_Z0 + P.TRX_POCKET[2] / 2 + (k - 0.5) * (POW_WD + 0.1)  # out of the plug's end
+        pw.append(box(POW_X - r, x + r, y - r, y + r, zp - r, zp + r))
+        pw.append(box(POW_X - r, POW_X + r, y - r, y + r, min(zc, zp) - r, max(zc, zp) + r))
+        pw.append(box(POW_X - r, POW_X + r, CONN_YC - r, y + r, zc - r, zc + r))
+        pw.append(box(TRX_X1 + 0.6, POW_X + r, CONN_YC - r, CONN_YC + r, zc - r, zc + r))
+        pw.append(box(TRX_X1 + 0.6, TRX_X1 + 0.6 + POW_WD, CONN_YC - r, CONN_YC + r, zc - r, ze + r))
+        pw.append(box(TRX_X1 + 0.05, TRX_X1 + 0.6 + POW_WD, CONN_YC - r, CONN_YC + r, ze - r, ze + r))
     w["power_wires"] = union(pw)
     return w
 

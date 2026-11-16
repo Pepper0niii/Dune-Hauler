@@ -1,6 +1,7 @@
 # Clamp Duo: two servo testers with adjustable hard stops, in one compact slab
 
-**Status: designed and checked in CAD, built from your caliper measurements and photos. Not printed or tested yet.**
+**Status: designed and checked in CAD, built from your caliper measurements and photos. You printed the Compact slab
+once: the battery fits, but the TRX plugs had no room. This version makes room for them. It is not printed yet.**
 
 ![Clamp Duo](docs/img/hero.jpg)
 
@@ -19,8 +20,8 @@ through open holes in the top, and the wires inside run in channels moulded into
 |---|---|
 | Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 3 body parts + 24 small parts, about **87 ml** of resin, on **two plates** (see [Print](#print)) |
-| Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
+| Printed parts | 3 body parts + 24 small parts, about **86 ml** of resin, on **two plates** (see [Print](#print)) |
+| Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials), a **male TRX** (Traxxas) connector and about 20 cm of red and black **20 AWG** silicone wire |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
 **Open the 3D viewer**: turn the dials and watch them stop at the
@@ -64,8 +65,11 @@ pinion, it only travels 18.85 mm for the whole range, and that is what makes thi
 ## Using it
 
 1. **Battery**: turn the slab over. At the bottom end of the door there is a small slot between the door's tab and
-   the wall: put a fingernail in it, lift the tab about 1 mm and slide the door out. Plug the pack into the TRX plug at
-   the bottom of the strip, lay it in with its lead toward the bottom, slide the door back until it clicks.
+   the wall: put a fingernail in it, lift the tab about 1 mm and slide the door out. At the bottom of the strip the
+   male TRX plug reaches through an opening in the strip's right wall: plug the pack's TRX plug into it, lay the
+   joined plugs across the bottom of the strip (the pack's plug on the left, its lead turning up to the pack beside
+   it), lay the pack in with its lead toward the bottom and slide the door back until it clicks. To change packs, pull
+   the plugs apart there.
 2. **Servos**: up to three per tester into `OUT A` / `OUT B` on the right side, stacked. All three get the same signal.
    The pin order is engraved next to each window (`-` toward the top, `S` toward the bottom). That order is taken from
    the shop's photos; check it against your tester before plugging in a servo.
@@ -73,9 +77,15 @@ pinion, it only travels 18.85 mm for the whole range, and that is what makes thi
 4. **Select** until **MAN** lights, then turn the dial. It stops at the sliders. (Neutral and Auto ignore the knob, so
    the stops only hold in Man mode.)
 
-| Underside: the battery door | Door off: the pack and the TRX plug |
+| Underside: the battery door | Door off: the pack and the TRX plugs |
 |---|---|
 | ![Underside](docs/img/under.jpg) | ![Door off](docs/img/open.jpg) |
+
+![The TRX plugs, lid off: the pack's female plug on the left, the male plug through the opening into the testers' corner, its wires in the floor channel to tester B](docs/img/plug.jpg)
+
+The space for the plugs is 48.7 mm long (from the strip's left wall to the screw boss in the testers' corner),
+17.5 mm deep and 11.1 mm high under the pack's stop. The joined plugs are drawn 36 x 17 x
+10.5 mm (an assumption: measure yours), which leaves 10.2 mm beside the pack's plug for its lead to turn.
 
 ![Inside: testers, gears, racks, jumper and power wires](docs/img/inside.jpg)
 
@@ -138,9 +148,9 @@ the dial's D-flat, the door's tongues and hook).
 
 You build it **upside down, into the lid**, so nothing has to be held in place.
 
-1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **B**'s IN pads from
-   underneath (`-` and `+`, the two pads nearest the label edge) and run them out past the IN edge; put the TRX pigtail
-   on their other end. Push female jumper housings onto the `-` and `+` IN pins of both testers and join A to B (`-` to
+1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two **20 AWG** silicone wires, about
+   10 cm, to tester **B**'s IN pads from underneath (black to `-`, red to `+`: the two pads nearest the label edge) and
+   run them out past the IN edge; solder their other ends to the **male TRX** connector (red to its `+`). Push female jumper housings onto the `-` and `+` IN pins of both testers and join A to B (`-` to
    `-`, `+` to `+`).
 2. **Pot gears**: press one onto each pot shaft, hub up, until the end of the shaft meets the top of the bore.
 3. **Sliders**: hold the lid the right way up. Push each slider into its lane from below (stem up through the slot;
@@ -153,14 +163,16 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
    bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each **rack** (shuttle) in front of
    its dial pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot (the
    arm passes under the edge of the lane's wall). Lay the jumper wires (A to B) straight down the left of the testers
-   and B's power wires toward the hole low in the battery strip's wall and through it to the TRX plug; when the tray
-   goes on (next step) they drop into its floor channels: the jumper channel runs under tester B's rack and lane, the
-   power channel turns into the hole.
+   and B's power wires down beside tester B and across to the opening in the battery strip's wall, at the bottom
+   left of the testers; lay the male TRX plug in that corner, its end in the opening. When the tray goes on (next
+   step) the wires drop into its floor channels (the jumper channel runs under tester B's rack and lane, the power
+   channel turns toward the opening) and the plug onto its pad.
 6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** through the tray into the nuts.
 7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
    1500 µs), screw it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
    **Select caps** onto the plungers (a drop of glue).
-8. **Battery**: lay the pack in the strip, plug it into the TRX, slide the door in until it clicks.
+8. **Battery**: plug the pack into the male TRX plug in the opening, lay the plugs and the pack in (see Using it),
+   slide the door in until it clicks.
 
 ## Checks
 
@@ -183,6 +195,10 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
 - **Battery**: a pack 2 mm smaller than listed lies loose; a pack 1.5 mm bigger touches only the leaf springs. Bay
   height 18.4 mm for the 17 mm pack.
 - **Servo plugs**: three plugs on each OUT header clear the slab (0 mm³).
+- **TRX plugs**: the joined plugs (36 x 17 x 10.5 mm, assumed) touch
+  nothing; free room around them 48.7 x 17.5 x 11.1 mm
+  (10.2 mm left of them, 2.4 mm right); the opening into the testers' corner is
+  17.5 x 14.8 mm.
 - **Closed skin**: 27132 points just inside the outline, all round and up the sides, are all in the lid, the
   tray or the door except in the two servo windows and the door's fingernail slot. The battery and the TRX plugs stay
   at least 1.2 mm inside the outline (corner radius 6 mm).
@@ -195,7 +211,8 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
   theirs, slider springs at 1.0 % strain when fully pressed.
 
 **Could not check**: real fits on a print; the strength of anything (fin, teeth, springs: hand estimates only); the PCB
-thickness, the battery's real size and the pot's real range and direction; how firmly the pot gear grips the knurl;
+thickness, the battery's real size and the pot's real range and direction; the TRX plugs' real size and the pack's
+lead length; how firmly the pot gear grips the knurl;
 how well the LEDs show through their holes (they are 10 mm below the top).
 
 ## Files
