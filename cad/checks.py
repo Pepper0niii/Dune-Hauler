@@ -170,7 +170,7 @@ def main():
 
     # 6. the door slides out along -Y without touching; the latch hook sits in its notch
     door_nohook = mesh(D.door(hook=False))
-    travel = np.arange(0, D.NECK_Y1 - D.HAY0 + 6, 2.0)
+    travel = np.arange(0, D.BAY_Y1 - D.HAY0 + 6, 2.0)
     slide = [overlap(shift(door_nohook, 0, -t), lidm) for t in travel] + [overlap(shift(door_nohook, 0, -t), M["tray"]) for t in travel]
     res["door"] = dict(slides_out_free=max(slide) < TOL, positions=len(travel),
                        closed_with_hook_free=overlap(M["door"], lidm) < TOL and overlap(M["door"], M["tray"]) < TOL,
@@ -178,11 +178,11 @@ def main():
 
     # 7. battery: a pack 2 mm smaller fits loose, a pack 1.5 mm bigger touches only the springs
     springs = mesh(D.bay_insides())
-    small = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W - 2.0, D.BAY_Y1 - P.BATT_L + 2.0, D.BAY_Y1 - 0.05,
+    small = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W - 2.0, D.PACK_Y[0] + 0.05, D.PACK_Y[1] - 2.0,
                          P.Z_DOOR_TOP + 0.05, P.Z_DOOR_TOP + P.BATT_H - 1.0, 3.0))
-    bigp = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W + 1.5, D.BAY_Y1 - P.BATT_L - 1.5, D.BAY_Y1 - 0.05,
+    bigp = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W + 1.5, D.PACK_Y[0] + 0.05, D.PACK_Y[1] + 1.5,
                         P.Z_DOOR_TOP + 0.05, P.Z_DOOR_TOP + P.BATT_H + 0.5, 3.0))
-    stop = mesh(D.box(D.BAY_X0 + 4.0, D.BAY_X1 - 4.0, D.BAY_Y1, D.BAY_Y1 + 1.6, D.STOP_Z0, P.Z_CEIL + 0.01))
+    stop = mesh(D.box(D.BAY_X0 + 4.0, D.BAY_X1 - 4.0, D.BAY_Y0 - 1.6, D.BAY_Y0, D.STOP_Z0, P.Z_CEIL + 0.01))
     v_big = overlap(bigp, lidm)
     v_spr = overlap(bigp, springs) - overlap(bigp, stop)
     res["battery"] = dict(listed_mm=[P.BATT_L, P.BATT_W, P.BATT_H], two_mm_smaller_free=overlap(small, lidm) < TOL,

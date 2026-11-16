@@ -58,6 +58,7 @@ def union(items):
 
 # ======================================================================================================== GEARS
 GK = G.gear_outline(P.M, P.Z_K)
+GKR = G.gear_outline(P.M, P.Z_KR)
 GI = G.gear_outline(P.M, P.Z_I)
 GP = G.gear_outline(P.M, P.Z_P)
 K0 = G.place(GK, P.KNOB_XY, -90.0)                       # at 1500 us a tooth of the dial points down at the rack
@@ -69,9 +70,9 @@ RACK2D = affinity.translate(affinity.scale(_rack, 1, -1, origin=(0, 0)), P.KNOB_
 
 def angles(us):
     """Board-frame angles (deg about +z) and the rack's shift for a pulse width. Longer pulse: dial and pot clockwise,
-    rack to -x in the board frame (= +X, to the right, in the world)."""
+    rack to -x in the board frame (= +X, to the right, in the world). The rack runs on the dial's small pinion."""
     dx = -(us - 1500.0) / P.US_PER_MM
-    a = degrees(dx / P.R_K)
+    a = degrees(dx / P.R_KR)
     return dict(knob=a, idler=-a * P.Z_K / P.Z_I, pot=a * P.Z_K / P.Z_P, dx=dx)
 
 
@@ -135,13 +136,14 @@ MX0 = P.HEAD_X[0] + P.WALL                      # inner face of the wall between
 BAY_X0, BAY_X1 = P.BAY_X
 BAY_XC = (BAY_X0 + BAY_X1) / 2
 HAY0 = HY0                                      # the bay's bottom end: the door slides out here
-BAY_Y0 = HY0 + P.END_T
-BAY_Y1 = BAY_Y0 + P.BAY_L                       # the pack's top end (the stop); the TRX plugs lie above it
-NECK_Y1 = BAY_Y1 + P.NECK
+NECK_Y0 = HY0 + P.END_T                         # the TRX plugs lie across the bay here, at the bottom
+BAY_Y0 = NECK_Y0 + P.NECK                       # the stop: the pack sits on it ...
+BAY_Y1 = BAY_Y0 + P.BAY_L                       # ... and a leaf spring at the top pushes it down
+PACK_Y = (BAY_Y0, BAY_Y0 + P.BATT_L)
 GROOVE = (P.Z_DOOR_TOP - 1.3 - 0.15, P.Z_DOOR_TOP + 0.15, 1.5)
-LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(2.6, 0.8), hook_h=0.8, lip=4.0, ramp=1.0)
-STOP_Z0 = P.Z_DOOR_TOP + 11.3                   # the stop over the TRX plugs: it holds the pack by its upper half
-WIRE_PASS = (BAY_Y1 + 2.0, BAY_Y1 + 9.0)        # Y of the power wires' hole from the testers into the neck
+LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(2.6, 0.8), hook_h=0.8, lip=2.4, ramp=1.0)
+STOP_Z0 = P.Z_DOOR_TOP + 12.0                   # the stop over the TRX plugs: it holds the pack by its upper part
+WIRE_PASS = (NECK_Y0 + 6.0, NECK_Y0 + 13.0)     # Y of the power wires' hole from the testers into the neck
 
 
 def outline_face(inset=0.0):
@@ -173,13 +175,13 @@ def tray_region():
 def cavity_bay():
     """Battery bay and neck: open at the bottom (the door), up to the top's underside. Above the door's grooves the neck
     is 1 mm wider each side: the mated TRX plugs lie across it. A hole low in the wall lets the power wires in."""
-    return box(BAY_X0, BAY_X1, BAY_Y0, NECK_Y1, P.Z_BOT - 1, P.Z_CEIL) + \
-        box(BAY_X0 - 1.0, BAY_X1 + 1.0, BAY_Y1, NECK_Y1, GROOVE[1] + 0.3, P.Z_CEIL) + \
+    return box(BAY_X0, BAY_X1, NECK_Y0, BAY_Y1, P.Z_BOT - 1, P.Z_CEIL) + \
+        box(BAY_X0 - 1.0, BAY_X1 + 1.0, NECK_Y0, BAY_Y0, GROOVE[1] + 0.3, P.Z_CEIL) + \
         box(BAY_X1 - 0.1, MX0 + 0.1, WIRE_PASS[0], WIRE_PASS[1], GROOVE[1] + 0.3, P.Z_FLOOR_TOP + 5.0)
 
 
 # ====================================================================================================== SCREWS
-SCREWS = [(29.5, 64.0), (32.5, 12.5), (-23.5, 28.0), (-24.0, -30.5), (22.0, -32.0), (-24.0, 66.0)]
+SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-13.5, -31.0), (22.0, -31.9), (-13.0, 69.2)]
 SCREW_L = 14                                            # M3 x 14 countersunk, from under the tray into a nut in the lid
 NUT_Z = P.Z_SPLIT + 0.3
 
@@ -188,12 +190,12 @@ NUT_Z = P.Z_SPLIT + 0.3
 POSTS = [(0.2, 3.5, 0.2, 1.2), (24.6, 27.6, 0.2, 1.8), (0.2, 1.2, 21.5, 27.9), (29.0, 32.1, 24.6, 27.9)]
 OUT_WIN = (P.OUT_PIN_Z[0] - P.PLUG_H / 2 - 0.7, P.OUT_PIN_Z[2] + P.PLUG_H / 2 + 0.7, 5.0)
 OUT_CUT_X1 = P.OUT_BODY_X[0] + 0.3                      # the window's cut stops at the header's body
-RAIL_Y = (-7.3, -5.9)                                   # board frame, under the rack (its groove is 0.2 wider each side)
+RAIL_Y = (P.RACK_FRONT_Y + 1.0, P.RACK_FRONT_Y + 2.4)  # board frame, under the rack (its groove is 0.2 wider each side)
 LANE_X = (P.KNOB_XY[0] - P.LANE_HALF, P.KNOB_XY[0] + P.LANE_HALF)
 LANE_YIN = (P.LANE_Y_B - P.CH_W / 2, P.LANE_Y_B + P.CH_W / 2)
 CH_WALL = 1.0
 RACK_ENV = (P.KNOB_XY[0] - P.T_TRAVEL / 2 - P.RACK_LEN / 2, P.KNOB_XY[0] + P.T_TRAVEL / 2 + P.RACK_LEN / 2)
-RAIL_X1 = P.TX - (-28.3 + 2.1)                          # board x: the rail ends here (the jumper wires pass the end)
+RAIL_X1 = 999.0
 
 
 def tray_module():
@@ -230,6 +232,10 @@ def tray():
             t += LOC(i) * a
         for c in cut:
             t -= LOC(i) * c
+    t &= box(MX0, HX1 + 5, HY0 - 5, HY1 + 5, P.Z_BOT - 1, P.Z_CEIL)      # nothing of the tray inside the bay's wall
+    # the jumper wires pass under tester B's rail and lane floor
+    t -= box(JUMP_X - 1.6, JUMP_X + 1.6, P.TY[1] - RAIL_Y[1] - 1.0, P.TY[1] - (LANE_YIN[0] - CH_WALL) + 1.0,
+             P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + 2.6)
     for (x, y) in SCREWS:
         t += cyl(x, y, P.Z_FLOOR_TOP - 0.1, P.Z_SPLIT, 5.6)
         t -= cyl(x, y, P.Z_BOT - 1, P.Z_SPLIT + 1, P.M3_HOLE)
@@ -341,15 +347,16 @@ def lid():
 
 # ========================================================================================================== BAY
 def bay_insides():
-    """Hanging from the handle's ceiling: a stop at the bay's head end (upper half: the lead leaves low), springs on
-    one side and at the far end, and nothing else (the door is the floor)."""
+    """Hanging from the bay's ceiling: the stop the pack sits on (over the TRX plugs), two leaf springs on the right
+    wall pushing it left, one at the top pushing it down. Built for a pack against BAY_Y1, then mirrored."""
     zc = P.Z_CEIL + 0.01
     parts = []
     parts.append(box(BAY_X0 + 4.0, BAY_X1 - 4.0, BAY_Y1, BAY_Y1 + 1.6, STOP_Z0, zc))
     for yy in (BAY_Y1 - 20.0, BAY_Y0 + 22.0):
         parts.append(side_spring(BAY_X1, yy, P.Z_DOOR_TOP + 1.0))
     parts.append(end_spring(BAY_Y0, BAY_XC, P.Z_DOOR_TOP + 1.0))
-    return union(parts)
+    ym = (BAY_Y0 + BAY_Y1) / 2
+    return mirror(union(parts), about=Plane(origin=(0, ym, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)))
 
 
 def side_spring(x_wall, y0, z0):
@@ -381,7 +388,7 @@ def door_track():
     g0, g1, gd = GROOVE
     c = None
     for (x0, x1) in ((BAY_X0 - gd, BAY_X0), (BAY_X1, BAY_X1 + gd)):
-        g = box(x0, x1, HAY0 - 5, NECK_Y1 + 0.01, g0, g1)
+        g = box(x0, x1, HAY0 - 5, BAY_Y1 + 0.01, g0, g1)
         c = g if c is None else c + g
     c += box(BAY_X0 - gd, BAY_X1 + gd, HAY0 - 5, BAY_Y0 + 0.1, P.Z_BOT - 1, g1)
     h0, h1 = LATCH["hook_y"]
@@ -405,7 +412,7 @@ def door(hook=True):
     end wall. To open: press the pull lip (sticking out at the end) toward the table... (see README), slide it out."""
     z0, z1 = P.Z_DOOR_BOT, P.Z_DOOR_TOP
     c = 0.2
-    yb, yt = HAY0, NECK_Y1 - 0.25
+    yb, yt = HAY0, BAY_Y1 - 0.25
     d = box(BAY_X0 + c, BAY_X1 - c, yb, yt, z0, z1)
     d += box(BAY_X0 - GROOVE[2] + c, BAY_X1 + GROOVE[2] - c, yb, yt, z1 - 1.3, z1)
     Lt = LATCH
@@ -450,7 +457,7 @@ def top_marks():
             h = 2.2 if big else 1.2
             w = 0.45 if big else 0.3
             cut.append(box(x - w / 2, x + w / 2, ly - P.SLOT_W / 2 - 0.5 - h, ly - P.SLOT_W / 2 - 0.5, zt - 0.4, zt + 1))
-            if big:
+            if us % 500 == 0:
                 cut.append(text_cut(str(P.label_us(us)), 1.8, x, ly + P.SLOT_W / 2 + P.NUM_OFF, zt))
         cut.append(text_cut("us", 1.8, P.xw_of_us(2000) + 4.5, ly + P.SLOT_W / 2 + P.NUM_OFF, zt))
         kx, ky = W(i, *P.KNOB_XY)
@@ -475,9 +482,11 @@ D_FLAT = 3.6
 
 
 def dial_local():
-    """Dial pinion with its shaft (board frame, at 1500 us)."""
+    """The dial's gears and shaft (board frame, at 1500 us): rack pinion (10 teeth) below, gear K (14) above it."""
     kx, ky = P.KNOB_XY
     g = poly_solid(G.place(GK, (0, 0), -90.0), P.Z_G0, P.Z_G1)
+    g += poly_solid(G.place(GKR, (0, 0), -90.0), P.Z_KR0, P.Z_KR1)                  # the rack pinion, below
+    g += cyl(0, 0, P.Z_KR1 - 0.01, P.Z_G0 + 0.01, P.M * P.Z_KR - 2.5 * P.M)           # hub between the two
     g += cyl(0, 0, P.Z_G1 - 0.01, SHAFT_K_TOP, P.K_SHAFT_D)
     g -= box(-6, 6, D_FLAT, 6, P.Z_TOP + COLLAR_H + 0.2, SHAFT_K_TOP + 1)          # flat: faces the lane (world +Y)
     g -= cyl(0, 0, KNUT_Z - 3.0, SHAFT_K_TOP + 1, 2.6)
@@ -540,11 +549,13 @@ def pot_gear_local():
 
 
 def shuttle_local():
-    """Rack (teeth up, toward the dial), an arm forward through the lane's back wall, the fin (the stop and pointer)."""
+    """Rack (teeth toward the dial's pinion), a riser at its back, an arm forward through the lane's back wall, the
+    fin (the stop and pointer)."""
     s = poly_solid(RACK2D, P.Z_R0, P.Z_R1)
     s -= box(-100, 200, RAIL_Y[0] - 0.2, RAIL_Y[1] + 0.2, P.Z_R0 - 1, P.Z_R0 + 0.7)            # groove for the rail
     fx = P.KNOB_XY[0]
     fy0, fy1 = P.LANE_Y_B - P.FIN_Y / 2, P.LANE_Y_B + P.FIN_Y / 2
+    s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, P.RACK_FRONT_Y, P.RACK_FRONT_Y + P.RISER, P.Z_R1 - 0.01, P.ARM_Z[1])
     s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, fy0, P.RACK_FRONT_Y + 0.5, P.ARM_Z[0], P.ARM_Z[1])
     s += box(fx - P.FIN_X / 2, fx + P.FIN_X / 2, fy0, fy1, P.ARM_Z[0], P.Z_CEIL - 0.6)
     s += box(fx - 0.7, fx + 0.7, fy0, fy1, P.Z_CEIL - 0.61, P.Z_TOP - 0.3)
@@ -678,17 +689,21 @@ def plugs(i):
     return LOC(i) * plugs_local()
 
 
-WIRE_X, WIRE_Z = -28.3, 4.7                            # world X of the jumper wires' passage past the lanes; height
+WIRE_Z = P.Z_FLOOR_TOP + 1.2                          # the jumper wires run along the floor, under B's rack and lane
+_JA = atan2(P.IN_TIP[1] - P.IN_PIN_BASE[1], P.IN_TIP[0] - P.IN_PIN_BASE[0])
+JUMP_XE = P.IN_PIN_BASE[0] + P.PLUG_L * cos(_JA)        # board x of a jumper housing's far end (along the bent pin)
+JUMP_ZE = P.IN_PIN_BASE[1] + P.PLUG_L * sin(_JA)
+JUMP_X = P.TX - JUMP_XE - 0.7                           # world X of the wires' run from B to A
 
 
 def wiring():
     """Battery, its TRX plugs, the power wires from tester B, the jumper from B's IN pins to A's (for the checks)."""
     w = {}
-    w["battery"] = rrect(BAY_X0 + 0.05, BAY_X0 + 0.05 + P.BATT_W, BAY_Y1 - P.BATT_L, BAY_Y1, P.Z_DOOR_TOP,
+    w["battery"] = rrect(BAY_X0 + 0.05, BAY_X0 + 0.05 + P.BATT_W, PACK_Y[0], PACK_Y[1], P.Z_DOOR_TOP,
                          P.Z_DOOR_TOP + P.BATT_H, 3.0)
     tx, ty, tz = P.TRX_POCKET
-    w["trx"] = box(BAY_XC - tx / 2, BAY_XC + tx / 2, BAY_Y1 + 0.2, BAY_Y1 + 0.2 + ty, P.Z_DOOR_TOP + 0.6,
-                   P.Z_DOOR_TOP + 0.6 + tz)
+    w["trx"] = box(BAY_XC - tx / 2, BAY_XC + tx / 2, NECK_Y0 + 0.3, NECK_Y0 + 0.3 + ty, P.Z_DOOR_TOP + 1.2,
+                   P.Z_DOOR_TOP + 1.2 + tz)
     # female jumper housings pushed onto the - and + IN pins of both testers (along the bent pins), and the two wires
     # between them: down from the housings, out to the passage by the head's left wall, along it from B to A
     (x0, z0), (x1, z1) = P.IN_PIN_BASE, P.IN_TIP
@@ -700,25 +715,24 @@ def wiring():
             jp.append(LOC(i) * in_pin(yy, 1.25, x0 + 0.05, xe))
             X, Y = W(i, xe, yy)
             jw.append(box(X - 1.4, X, Y - 0.7, Y + 0.7, WIRE_Z - 0.7, ze))
-            jw.append(box(WIRE_X - 0.7, X - 0.7, Y - 0.7, Y + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
+    WX = JUMP_X
     yA, yB = P.TY[0] - P.IN_ROWS_Y[0], P.TY[1] - P.IN_ROWS_Y[1]
-    jw.append(box(WIRE_X - 0.7, WIRE_X + 0.7, yB - 0.7, yA + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
+    jw.append(box(WX - 0.7, WX + 0.7, yB - 0.7, yA + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
     w["jumper_plugs"] = union(jp)
     w["jumper_wire"] = union(jw)
-    # tester A's two power wires: from under its IN pads, out past the PCB's IN edge, along the floor to the passage by
-    # the left wall (under the jumper wires), up it, through the hole into the neck to the TRX plug
+    # tester B's two power wires: from under its IN pads, out past the PCB's IN edge, down to the floor, along it
+    # toward the bottom, through the hole in the bay's wall to the TRX plug in the neck
     pw = []
     for k, yy in enumerate((P.IN_ROWS_Y[0], P.IN_ROWS_Y[1])):
-        x, y = W(0, P.IN_PAD_X, yy)
-        xo = P.TX - (P.PCB_L + 2.5)
+        x, y = W(1, P.IN_PAD_X, yy)
+        xo = P.TX - (P.PCB_L + 2.5) - 1.6 * k
         z0 = GROOVE[1] + 0.45 + 1.6 * k                                   # the two wires one above the other
         z1 = z0 + 1.4
         yt = (WIRE_PASS[0] + WIRE_PASS[1]) / 2 + 1.6 * (1 - 2 * k)
         pw.append(box(xo - 0.7, x + 0.7, y - 0.7, y + 0.7, -P.PCB_T - 1.6, -P.PCB_T - 0.2))
-        pw.append(box(xo - 0.7, xo + 0.7, y - 0.7, y + 0.7, min(z0, -P.PCB_T - 1.6), -P.PCB_T - 0.2))
-        pw.append(box(WIRE_X - 0.7, xo + 0.7, y - 0.7, y + 0.7, z0, z1))
-        pw.append(box(WIRE_X - 0.7, WIRE_X + 0.7, y - 0.7, yt + 0.7, z0, z1))
-        pw.append(box(BAY_XC + P.TRX_POCKET[0] / 2 + 0.05, WIRE_X + 0.7, yt - 0.7, yt + 0.7, z0, z1))
+        pw.append(box(xo - 0.7, xo + 0.7, y - 0.7, y + 0.7, min(z0, -P.PCB_T - 1.6), max(z1, -P.PCB_T - 0.2)))
+        pw.append(box(xo - 0.7, xo + 0.7, yt - 0.7, y + 0.7, z0, z1))
+        pw.append(box(BAY_XC + P.TRX_POCKET[0] / 2 + 0.05, xo + 0.7, yt - 0.7, yt + 0.7, z0, z1))
     w["power_wires"] = union(pw)
     return w
 
@@ -802,7 +816,7 @@ CRITICAL = {                                    # faces that must not get suppor
     "cap": "-",
     "light_pipe": "the top face (it shows)",
 }
-PLATES = {"door": 2}                             # everything else on plate 1
+PLATES = {k: 1 if k in ("tray", "lid", "door") else 2 for k in CRITICAL}     # body parts / small parts
 
 
 def write_print_list(info):
@@ -818,7 +832,7 @@ def write_print_list(info):
 closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). The lid, the tray and the door together are wider than the plate, so the kit takes **two plates**: plate 1 = `lid` + `tray` + all small parts, plate 2 = `door`.
+**+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of 109.8 mm), so the kit takes **two plates**: plate 1 = `lid` + `tray` + `door`, plate 2 = all the small parts.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|

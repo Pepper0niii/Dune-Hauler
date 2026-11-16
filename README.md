@@ -1,10 +1,10 @@
-# Clamp Duo: two servo testers with adjustable hard stops, in one flat slab
+# Clamp Duo: two servo testers with adjustable hard stops, in one compact slab
 
 **Status: designed and checked in CAD, built from your caliper measurements and photos. Not printed or tested yet.**
 
 ![Clamp Duo](docs/img/hero.jpg)
 
-Clamp Duo is a flat slab for two **CCPM Servo Consistency Master** testers (the red "HW-141 V2.0" boards, blue sleeve
+Clamp Duo is a compact flat slab for two **CCPM Servo Consistency Master** testers (the red "HW-141 V2.0" boards, blue sleeve
 and black knob removed). You hold it in one hand from below with your thumb on the dials, or lay it on the table, where
 its flat bottom keeps it still. Each tester gets a **dial** on top. The dial turns the tester's pot through gears, and
 it can only turn between two **limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on
@@ -14,16 +14,16 @@ sliding door underneath that clicks shut (no screws).
 
 | | |
 |---|---|
-| Outside | **108.4 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
+| Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 3 body parts + 30 small parts, about **93 ml** of resin, on **two plates** (see [Print](#print)) |
+| Printed parts | 3 body parts + 30 small parts, about **85 ml** of resin, on **two plates** (see [Print](#print)) |
 | Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
 **Open the 3D viewer**: turn the dials and watch them stop at the
 sliders, move the limits, see through the lid, take the door off, pull it apart. (Private link: it opens for us
 and people we shares it with. The same page is [`viewer/clamp_duo.html`](viewer/clamp_duo.html).) The shape
-was chosen from [four drafts](docs/drafts/shapes.html).
+was chosen from [four drafts](docs/drafts/shapes.html): the Compact slab.
 
 On this page tester **A** is at the top, **B** at the bottom, the battery strip on the **left**, and the servo plugs go
 in on the **right** side.
@@ -37,29 +37,32 @@ in on the **right** side.
 
 ![Inside one module, the lid see-through](docs/img/lane.jpg)
 
-Everything of one tester lies at the height of its pot shaft; nothing is stacked:
+```
+ your dial ─┬─ rack pinion (10 teeth, low) ── rack ─ fin ──► stopped by the MIN / MAX slider in the lane on top
+            └─ gear (14 teeth) ─ idler (10) ─ pot gear (14) on the tester's pot shaft
+```
 
-```
- your dial ─ dial pinion (14 teeth) ─┬─ rack ─ fin ──► stopped by the MIN / MAX slider in the lane on top
-                                      └─ idler (10) ─ pot gear (14) on the tester's pot shaft
-```
+The dial carries two gears on one shaft. The small **rack pinion** sits low, beside the edge of the tester's board, and
+drives the rack; the bigger **gear** above it turns the pot through the idler. Because the rack runs on the small
+pinion, it only travels 18.85 mm for the whole range, and that is what makes this slab compact.
 
 - The **rack** slides under the lane; its **fin** sticks up through the slot in the top and is the pointer on the
   engraved scale. The sliders sit in the same slot. When the fin meets a slider, the rack cannot move, so the pinion and
-  your dial cannot turn. **The stop force goes dial → pinion → rack → slider → lid. It never goes through the tester's
-  pot.**
+  your dial cannot turn. **The stop force goes dial → rack pinion → rack → slider → lid. It never goes through the
+  tester's pot.**
 - The **pot gear** is a follower: it only turns the pot. Its hub turns in a bearing through the top, so the gear mesh
   is set by the lid and not by where the pot sits on its board. The hub shows on top next to the dial and turns with the
   pot (the line on it is the pot's angle).
 - The **idler** makes dial and pot turn the same way: dial clockwise = pot clockwise = fin to the right = longer pulse.
-- The dial turns 270° for the whole 1000 to 2000 µs and the rack moves 26.39 mm (37.89 µs per mm).
+- The dial turns 270° for the whole 1000 to 2000 µs and the rack moves 18.85 mm (53.05 µs per mm).
 - Each slider has a row of teeth on top that lock into teeth under the top of the lane, one tooth per 25 µs
-  (0.66 mm). A small spring under it keeps it up and locked. **Press it down, slide, let go.**
+  (0.471 mm). A small spring under it keeps it up and locked. **Press it down, slide, let go.**
 
 ## Using it
 
-1. **Battery**: turn the slab over, press the tab at the bottom end of the door, slide the door out, lay the pack in
-   with its lead toward the top, plug it into the TRX plug at the top of the strip, slide the door back until it clicks.
+1. **Battery**: turn the slab over, press the tab at the bottom end of the door, slide the door out, plug the pack into
+   the TRX plug at the bottom of the strip, lay it in with its lead toward the bottom, slide the door back until it
+   clicks.
 2. **Servos**: up to three per tester into `OUT A` / `OUT B` on the right side, stacked. All three get the same signal.
    The pin order is engraved next to each window (`-` toward the top, `S` toward the bottom). That order is taken from
    the shop's photos; check it against your tester before plugging in a servo.
@@ -118,10 +121,11 @@ the shaft 0.6 mm lower or 0.4 mm higher than measured.
 ## Print
 
 Every file in [`print_kit/`](print_kit) is in its printing pose, flat. On the Saturn 4 Ultra 16K (plate 211.68 x
-118.37 mm) the kit takes two plates:
+118.37 mm) the kit takes two plates. The lid, the tray and the door each use 109.4 of the plate's 109.8 mm depth, side by
+side; the strip left beside them is too narrow for the small parts.
 
-- **Plate 1**: `lid` + `tray` + all small parts.
-- **Plate 2**: `door`.
+- **Plate 1**: `lid` + `tray` + `door`.
+- **Plate 2**: all the small parts.
 
 Lift 5 mm on supports, Light preset, **+Platform** (supports only from the plate). Keep supports off the critical
 faces listed in [`print_kit/PRINT_LIST.md`](print_kit/PRINT_LIST.md) (gear teeth, the pot gear's bore, the slider teeth,
@@ -131,7 +135,7 @@ the dial's D-flat, the door's tongues and hook).
 
 You build it **upside down, into the lid**, so nothing has to be held in place.
 
-1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **A**'s IN pads from
+1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **B**'s IN pads from
    underneath (`-` and `+`, the two pads nearest the label edge) and run them out past the IN edge; put the TRX pigtail
    on their other end. Push female jumper housings onto the `-` and `+` IN pins of both testers and join A to B (`-` to
    `-`, `+` to `+`).
@@ -145,8 +149,9 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 5. **Testers in**: lay each tester upside down into the lid (components down): the pot gear's hub drops into its
    bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each **rack** (shuttle) in front of
    its dial pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot (the
-   arm passes under the edge of the lane's wall). Run the jumper wires and the power wires along the passage by the
-   battery strip's wall, and the power wires through the hole in that wall into the top of the battery strip.
+   arm passes under the edge of the lane's wall). Lay the jumper wires (A to B) straight down the left of the testers,
+   in line with the two notches at the bottom of the tray's rail and lane floor (they pass under tester B's rack there),
+   and B's power wires to the hole low in the battery strip's wall and through it to the TRX plug.
 6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** through the tray into the nuts.
 7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
    1500 µs), screw it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
@@ -158,7 +163,7 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`](docs/checks.json).
 
 - **One solid each**: all 15 print files are single closed solids. Regions that start in
-  mid-air in the printing pose: 37 on the lid, 7 on the door, 2 on the shuttle (letter centres and edges on the faces that point at the plate). A support
+  mid-air in the printing pose: 33 on the lid, 7 on the door (letter centres and edges on the faces that point at the plate). A support
   from the plate reaches every one of them.
 - **Nothing overlaps** in the assembled slab except the intended fits: the pot gear's six lands on the knurl
   (0.08 mm a side), the slider springs' 0.2 mm preload on the lane floor, the battery against the bay's three

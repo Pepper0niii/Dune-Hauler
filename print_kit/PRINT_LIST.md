@@ -4,27 +4,27 @@
 closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). The lid, the tray and the door together are wider than the plate, so the kit takes **two plates**: plate 1 = `lid` + `tray` + all small parts, plate 2 = `door`.
+**+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of 109.8 mm), so the kit takes **two plates**: plate 1 = `lid` + `tray` + `door`, plate 2 = all the small parts.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `tray.stl` | 1 | 1 | body colour | 66.6 x 109.4 x 16.1 | 30.84 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the testers' floor: PCB rests, rack rails, lane floors, servo windows |
-| 2 | `lid.stl` | 1 | 1 | body colour | 108.4 x 109.4 x 24.4 | 46.24 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | the top and the battery bay: lanes, scales, labels, journals, bearings |
-| 3 | `door.stl` | 1 | 2 | tough | 38.4 x 111.0 x 3.1 | 7.78 ml | tongues, latch hook (face up) | battery door with the latch tab |
-| 4 | `dial.stl` | 2 | 1 | tough | 12.5 x 12.7 x 11.5 | 0.71 ml | pinion teeth, D-flat, nut slot | dial pinion and shaft (14 teeth) |
-| 5 | `knob.stl` | 2 | 1 | accent colour | 18.0 x 18.0 x 6.5 | 1.09 ml | D-bore, countersink | the knob you turn |
-| 6 | `idler.stl` | 2 | 1 | tough | 9.4 x 9.5 x 5.0 | 0.18 ml | teeth, bore | idler (10 teeth) |
-| 7 | `pot_gear.stl` | 2 | 1 | tough | 12.7 x 12.5 x 7.7 | 0.47 ml | teeth, bore and its lands (hub end down) | pot gear (14 teeth): pressed onto the pot shaft |
-| 8 | `shuttle.stl` | 2 | 1 | tough, dark | 31.4 x 7.9 x 10.0 | 0.66 ml | rack teeth, rail groove | rack, arm and stop fin (paint the fin's tip red) |
-| 9 | `slider_min.stl` | 2 | 1 | tough | 10.0 x 9.6 x 5.8 | 0.21 ml | detent teeth, spring nubs, the stem's top | left limit slider |
-| 10 | `slider_max.stl` | 2 | 1 | tough | 10.0 x 9.6 x 5.8 | 0.21 ml | detent teeth, spring nubs, the stem's top | right limit slider |
-| 11 | `slider_pad.stl` | 4 | 1 | accent colour | 12.5 x 5.8 x 2.7 | 0.13 ml | the socket | finger pad: press onto a slider's stem (turn it to point inward) |
-| 12 | `plunger.stl` | 2 | 1 | red | 6.0 x 6.0 x 15.2 | 0.2 ml | - | Select plunger (from inside the lid) |
-| 13 | `plunger_cap.stl` | 2 | 1 | red | 6.4 x 6.4 x 1.6 | 0.04 ml | the socket | Select button cap: press onto the plunger from outside |
-| 14 | `cap.stl` | 2 | 1 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's screw (press in) |
-| 15 | `light_pipe.stl` | 6 | 1 | clear | 3.9 x 3.9 x 8.2 | 0.05 ml | the top face (it shows) | LED light pipe |
+| 1 | `tray.stl` | 1 | 1 | body colour | 55.1 x 109.4 x 16.1 | 25.19 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the testers' floor: PCB rests, rack rails, lane floors, servo windows |
+| 2 | `lid.stl` | 1 | 1 | body colour | 96.9 x 109.4 x 24.4 | 42.84 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | the top and the battery bay: lanes, scales, labels, journals, bearings |
+| 3 | `door.stl` | 1 | 1 | tough | 38.4 x 109.4 x 3.1 | 7.75 ml | tongues, latch hook (face up) | battery door with the latch tab |
+| 4 | `dial.stl` | 2 | 2 | tough | 12.5 x 12.7 x 17.1 | 0.96 ml | pinion teeth, D-flat, nut slot | dial pinion and shaft (14 teeth) |
+| 5 | `knob.stl` | 2 | 2 | accent colour | 18.0 x 18.0 x 6.5 | 1.09 ml | D-bore, countersink | the knob you turn |
+| 6 | `idler.stl` | 2 | 2 | tough | 9.5 x 9.4 x 5.0 | 0.18 ml | teeth, bore | idler (10 teeth) |
+| 7 | `pot_gear.stl` | 2 | 2 | tough | 12.5 x 12.7 x 7.7 | 0.47 ml | teeth, bore and its lands (hub end down) | pot gear (14 teeth): pressed onto the pot shaft |
+| 8 | `shuttle.stl` | 2 | 2 | tough, dark | 23.8 x 13.5 x 11.3 | 0.72 ml | rack teeth, rail groove | rack, arm and stop fin (paint the fin's tip red) |
+| 9 | `slider_min.stl` | 2 | 2 | tough | 10.0 x 9.6 x 5.8 | 0.21 ml | detent teeth, spring nubs, the stem's top | left limit slider |
+| 10 | `slider_max.stl` | 2 | 2 | tough | 10.0 x 9.6 x 5.8 | 0.21 ml | detent teeth, spring nubs, the stem's top | right limit slider |
+| 11 | `slider_pad.stl` | 4 | 2 | accent colour | 12.5 x 5.8 x 2.7 | 0.13 ml | the socket | finger pad: press onto a slider's stem (turn it to point inward) |
+| 12 | `plunger.stl` | 2 | 2 | red | 6.0 x 6.0 x 15.2 | 0.2 ml | - | Select plunger (from inside the lid) |
+| 13 | `plunger_cap.stl` | 2 | 2 | red | 6.4 x 6.4 x 1.6 | 0.04 ml | the socket | Select button cap: press onto the plunger from outside |
+| 14 | `cap.stl` | 2 | 2 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's screw (press in) |
+| 15 | `light_pipe.stl` | 6 | 2 | clear | 3.9 x 3.9 x 8.2 | 0.05 ml | the top face (it shows) | LED light pipe |
 
-Resin: about **93 ml** in all.
+Resin: about **85 ml** in all.
 
 Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
 down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;

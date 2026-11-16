@@ -56,14 +56,17 @@ NAME = "CLAMP DUO"
 MODULES = ["A", "B"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# --- gears: dial pinion K drives the rack (the stop) and, through the idler I, the pot gear P (a follower) ---
+# --- gears: the dial carries two gears. Its small pinion KR (low, beside the PCB's edge) drives the rack (the stop);
+# its gear K (in the gear layer) drives, through the idler I, the pot gear P (a follower) ---
 M = 0.8
 Z_P, Z_I, Z_K = 14, 10, 14
+Z_KR = 10                                                   # the rack pinion: smaller than K, so the rack travels less
 R_K = M * Z_K / 2
+R_KR = M * Z_KR / 2
 BACKLASH_CD = 0.10
 POT_CD_EXTRA = 0.05                                         # the pot gear runs in a bearing in the lid
 FACE = 5.0
-KNOB_XY = (30.0, 1.5)                                       # the dial, in front of the pot (board frame)
+KNOB_XY = (26.0, -0.5)                                      # the dial, in front of the pot (board frame)
 
 
 def _idler_xy():
@@ -84,7 +87,7 @@ def _idler_xy():
 IDLER_XY = _idler_xy()
 
 # --- travel, scale, clicks ---
-T_TRAVEL = R_K * radians(POT_DEG * Z_P / Z_K)               # rack travel for the pot's full turn
+T_TRAVEL = R_KR * radians(POT_DEG * Z_P / Z_K)              # rack travel for the pot's full turn
 US_PER_MM = 1000.0 / T_TRAVEL
 STEP_US = 25
 TOOTH_P = STEP_US / US_PER_MM
@@ -102,14 +105,15 @@ def xw_of_us(us):
 
 
 # --- rack (shuttle), board frame: pitch line below the dial, teeth up ---
-RACK_PITCH_Y = KNOB_XY[1] - R_K - BACKLASH_CD              # -4.2
+RACK_PITCH_Y = KNOB_XY[1] - R_KR - BACKLASH_CD
 RACK_TIP_Y = RACK_PITCH_Y + M
 RACK_ROOT_Y = RACK_PITCH_Y - 1.30 * M
-RACK_BACK = 2.8
+RACK_BACK = 4.0
+RISER = 2.2                                                 # the rack's back rises to the arm here (behind gear K)
 RACK_FRONT_Y = RACK_ROOT_Y - RACK_BACK                      # front face of the shuttle
 RACK_E = 2.5
 RACK_LEN = T_TRAVEL + 2 * RACK_E
-LANE_Y_B = -12.5                                            # board y of the lane's centre line
+LANE_Y_B = -14.2                                            # board y of the lane's centre line
 FIN_X, FIN_Y = 5.0, 1.8
 
 # --- sliders (as Clamp Duo v1) ---
@@ -129,7 +133,8 @@ Z_FLOOR_TOP = -PCB_T - POST_H
 Z_BOT = Z_FLOOR_TOP - FLOOR_T                               # the table
 Z_G0 = POT_TOP + 1.5                                        # gear layer
 Z_G1 = Z_G0 + FACE
-Z_R0, Z_R1 = Z_G0 - 0.2, Z_G1 + 0.2                         # rack
+Z_KR0, Z_KR1 = Z_G0 - 0.6 - FACE, Z_G0 - 0.6                 # the rack pinion's layer, under the gear layer
+Z_R0, Z_R1 = Z_KR0 - 0.2, Z_KR1 + 0.2                       # rack
 Z_CEIL = Z_G1 + 1.0                                         # underside of the top
 TOP_T = 2.0
 Z_TOP = Z_CEIL + TOP_T
@@ -146,10 +151,11 @@ POCKET = 0.35                                               # play round the PCB
 
 # --- layout in the world ---
 TX = 30.0                                                   # the dials sit on X = 0
-MOD_PITCH = 45.5                                            # tester A's module above B's
+MOD_PITCH = 47.2                                            # tester A's module above B's
 TY = [MOD_PITCH, 0.0]                                       # A above B
 WALL = 2.2
-HEAD_X = (TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5 - WALL, TX - OUT_TIP_X + 0.6)
+HEAD_X = (min(TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5, TX - (KNOB_XY[0] + LANE_HALF)) - WALL,
+          TX - OUT_TIP_X + 0.6)
 NUM_OFF = 3.0                                               # scale numbers: centre this far past the slot's edge
 HEAD_Y = (TY[1] - (PCB_W + POCKET + 1.2 + 0.5) - WALL,
           TY[0] - LANE_Y_B + max(CH_W / 2 + 1.0 + WALL, SLOT_W / 2 + NUM_OFF + 0.9 + FILLET_TOP + 0.3))
@@ -160,7 +166,7 @@ SIDE = 3.0                                                  # the bay's two side
 BAY_W = BATT_W + 1.8
 BAY_L = BATT_L + 1.5
 END_T, TOP_END_T = 2.2, 2.2                                 # the bay's bottom wall (the latch) and top wall
-NECK = TRX_POCKET[1] + 0.5                                  # the TRX plugs, partly under the bay's stop
+NECK = TRX_POCKET[1] + 0.5                                  # the TRX plugs, at the bottom end, under the stop
 BAY_X = (HEAD_X[0] + WALL - SIDE - BAY_W, HEAD_X[0] + WALL - SIDE)
 SLAB_X = (BAY_X[0] - SIDE, HEAD_X[1])
 _slab_h = END_T + BAY_L + NECK + TOP_END_T
