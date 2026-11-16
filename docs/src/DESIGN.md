@@ -96,10 +96,13 @@ Our requirements and decisions, in the order they were made. Keep them unless we
 - **The door** runs in grooves in the strip's two side walls and sits 0.5 mm up from the table. It is flush with the
   body and follows its rounded corner. A flexible tab near its bottom end carries a hook that clicks in behind the end
   wall; a fingernail in the slot over the tab lifts it.
-- **The TRX plugs** (v5): the battery's female plug and the male plug lie across the neck, the female on the left with
-  {{TRX_ROOM}} mm beside it for the pack's lead to turn up. The male plug reaches through a {{OPENING}} mm opening in the
-  strip's right wall into the testers' corner and lies on a pad on the tray; its two 20 AWG wires go along a floor
-  channel to tester B's IN pads. Free room around the plugs: {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm (they are drawn
+- **The TRX plugs and their wires** (v5 to v7): the battery's female plug and the male plug lie across the bottom of the
+  neck, the female on the left. Above them an **8 mm gap** under the pack's end: the pack's lead (two 2.5 mm wires) comes
+  out of the middle of the pack's end, runs left in the gap and turns down into the female plug's end, {{TRX_ROOM}} mm
+  from the strip's wall. The male plug reaches through a {{OPENING}} mm opening in the strip's right wall into a
+  **12 mm wire lane** left of the testers and lies on a pad; its solder joints and heat-shrink (8 mm, drawn stiff) end
+  in the lane, then its two 20 AWG wires go along a floor channel to tester B's IN pads. The lead, the joints and the
+  wires are drawn and checked like every other part. Free room around the plugs: {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm (they are drawn
   {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm: the length measured by us, the width and height **assumed**). The bolt that
   used to sit in that corner moved up, beside tester B.
 - **Why the corners are {{CORNER}} mm**: with 12 mm corners, the neck broke through the curved wall at the bottom left and
@@ -173,7 +176,8 @@ lead length; how firmly the pot gear grips the knurl; how well the LEDs show thr
 | v5, [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) | The opening into the testers' corner, the pad for the male plug, the 20 AWG channel, the bolt moved; a connector check | The printed v4 |
 | v5, [`7de6ddc`](https://github.com/Pepper0niii/Dune-Hauler/commit/7de6ddc) | The docs say "M3 bolts into nuts" everywhere | Our rule: M3 hardware only, nothing threaded into plastic |
 | v5, [`64aaa84`](https://github.com/Pepper0niii/Dune-Hauler/commit/64aaa84) | Renamed **Analog Servo Tester** (was Clamp Duo); its own branch `Analog-Servo-Tester`; these docs | We asked for a clearer name and full documentation |
-| **v6** | The pack 90 mm long (was the listed 86), the joined TRX plugs 40 mm (was 36 assumed): the strip and slab 4 mm longer, the plugs shifted, the bolt in that corner moved up beside tester B, the body parts turned 90° on the plates | Our measurements |
+| **v7** | A 12 mm wire lane between the strip and the testers, an 8 mm gap above the plugs for the pack's lead; the lead, the solder joints and the wires drawn and checked | We: the wires would press against the plugs (v6 had room for the plugs' bodies only) |
+| v6, [`573ca2a`](https://github.com/Pepper0niii/Dune-Hauler/commit/573ca2a) | The pack 90 mm long (was the listed 86), the joined TRX plugs 40 mm (was 36 assumed): the strip and slab 4 mm longer, the plugs shifted, the bolt in that corner moved up beside tester B, the body parts turned 90° on the plates | Our measurements |
 
 ## 9. Working on the CAD
 

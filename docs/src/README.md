@@ -12,8 +12,10 @@ resin and held together with M3 bolts and nuts.
 
 > **Status: {{VERSION}} is designed and checked in CAD, and not printed yet.** We printed the version before it
 > (v4, the Compact slab): the battery fits, but the TRX plugs had no room. v5 added the room and an opening for them;
-> {{VERSION}} is sized to our measurements: the pack **90 mm** long, the two plugs **40 mm** pushed together.
-> Still worth measuring: the plugs' width and height (see [Open items](#open-items)).
+> v6 used our measurements (pack **90 mm**, plugs **40 mm** pushed together); {{VERSION}} also makes room for the
+> **wires**: an 8 mm gap where the pack's lead (2.5 mm wires, out of the middle of its end) turns into its plug, and a
+> 12 mm wire lane beside the testers for the male plug's solder joints and wires. Still worth measuring: the plugs'
+> width and height (see [Open items](#open-items)).
 
 | I want to | Go to |
 |---|---|
@@ -104,7 +106,8 @@ the CAD is rebuilt.
 | v3 | 2026-11-16 | The Slab | no | [`9c08e97`](https://github.com/Pepper0niii/Dune-Hauler/commit/9c08e97) |
 | v4 | 2026-11-16 | The Compact slab, then: no clear parts, flush door, {{CORNER}} mm corners | **yes, once**: the battery fits, no room for the TRX plugs | [`8aa13e3`](https://github.com/Pepper0niii/Dune-Hauler/commit/8aa13e3) to [`8ba05c5`](https://github.com/Pepper0niii/Dune-Hauler/commit/8ba05c5) |
 | v5 | 2026-11-16 | v4 with room and an opening for the TRX plugs; renamed Analog Servo Tester | no | [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) to [`64aaa84`](https://github.com/Pepper0niii/Dune-Hauler/commit/64aaa84) |
-| **{{VERSION}}** | 2026-11-16 | Sized to our measurements: pack 90 mm, TRX plugs 40 mm; slab 4 mm longer; the body parts lie turned on the plates | **not yet** | after `64aaa84` |
+| v6 | 2026-11-16 | Sized to our measurements: pack 90 mm, TRX plugs 40 mm; slab 4 mm longer; the body parts lie turned on the plates | no | [`573ca2a`](https://github.com/Pepper0niii/Dune-Hauler/commit/573ca2a) |
+| **{{VERSION}}** | 2026-11-16 | Room for the wires, not only the plugs: 12 mm wider (a wire lane), 8 mm longer (the lead's gap) | **not yet** | after `573ca2a` |
 
 What changed in each, and why: [design notes, history](docs/DESIGN.md#8-history).
 

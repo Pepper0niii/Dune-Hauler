@@ -148,7 +148,7 @@ STOP_Z0 = P.Z_DOOR_TOP + 12.0                   # the stop over the TRX plugs: i
 # The mated TRX plugs lie across the neck, the battery's female on the left (room beside it for the pack's lead to
 # turn up), the male on the right: it reaches through an opening in the strip's wall into the testers' corner, where
 # it lies on a pad and its two wires leave for tester B along a floor channel.
-TRX_X0 = BAY_X0 + 8.5                              # 9.5 mm beside it for the pack's lead
+TRX_X0 = BAY_X0 - 1.0 + 7.5                        # the pack's lead turns down into it beside the strip's wall
 TRX_X1 = TRX_X0 + P.TRX_POCKET[0]
 TRX_Y = (NECK_Y0 + 0.25, NECK_Y0 + 0.25 + P.TRX_POCKET[1])
 TRX_Z0 = P.Z_DOOR_TOP + 0.9                      # just over the door's latch hook
@@ -733,7 +733,7 @@ def wire_channels():
         x0 = JUMP_X + sx * g if sx > 0 else JUMP_X - g - w
         ch.append((x0, x0 + w, yB - 2.5, yA + 2.5, JUMP_CH_H))
     g = POW_GAP / 2                                     # B's power wires: from the male TRX plug's end, then up to B
-    py, xs = CONN_YC, TRX_X1 + 2.5
+    py, xs = CONN_YC, TRX_X1 + P.TRX_STUB + 1.0
     yin = P.TY[1] - P.IN_ROWS_Y[0] + 1.5                # they go in under the PCB above this
     ch.append((POW_X - g - w, POW_X - g, py + g, yin + 1.0, POW_CH_H))       # open at the turn toward the plug
     ch.append((POW_X + g, POW_X + g + w, py - g - w, P.TY[1] - P.IN_ROWS_Y[1] - 1.5, POW_CH_H))
@@ -765,20 +765,33 @@ def wiring():
     w["jumper_plugs"] = union(jp)
     w["jumper_wire"] = union(jw)
     # tester B's two power wires (20 AWG): from under its IN pads, out past the PCB's IN edge into the channel, down it,
-    # along it to the male TRX plug's end and up into the plug
+    # along it toward the male TRX plug, up to the solder joints (heat-shrunk, straight) on the plug's end
     pw = []
     r = POW_WD / 2
+    zm = TRX_Z0 + P.TRX_POCKET[2] / 2
+    xj = TRX_X1 + P.TRX_STUB                                            # the end of the stiff joints
     for k, yy in enumerate((P.IN_ROWS_Y[0], P.IN_ROWS_Y[1])):
         x, y = W(1, P.IN_PAD_X, yy)
         zc = P.Z_FLOOR_TOP + 0.1 + r + (POW_WD + 0.1) * k                # in the channel, one over the other
         zp = -P.PCB_T - 0.15 - r                                        # under the PCB, to its pad
-        ze = TRX_Z0 + P.TRX_POCKET[2] / 2 + (k - 0.5) * (POW_WD + 0.1)  # out of the plug's end
+        ze = zm + (k - 0.5) * (POW_WD + 0.1)                            # out of the joints
         pw.append(box(POW_X - r, x + r, y - r, y + r, zp - r, zp + r))
         pw.append(box(POW_X - r, POW_X + r, y - r, y + r, min(zc, zp) - r, max(zc, zp) + r))
         pw.append(box(POW_X - r, POW_X + r, CONN_YC - r, y + r, zc - r, zc + r))
-        pw.append(box(TRX_X1 + 0.6, POW_X + r, CONN_YC - r, CONN_YC + r, zc - r, zc + r))
-        pw.append(box(TRX_X1 + 0.6, TRX_X1 + 0.6 + POW_WD, CONN_YC - r, CONN_YC + r, zc - r, ze + r))
-        pw.append(box(TRX_X1 + 0.05, TRX_X1 + 0.6 + POW_WD, CONN_YC - r, CONN_YC + r, ze - r, ze + r))
+        pw.append(box(xj, POW_X + r, CONN_YC - r, CONN_YC + r, zc - r, zc + r))
+        pw.append(box(xj, xj + POW_WD, CONN_YC - r, CONN_YC + r, zc - r, ze + r))
+        pw.append(box(xj - 0.05, xj + POW_WD, CONN_YC - r, CONN_YC + r, ze - r, ze + r))
+    pw.append(box(TRX_X1 + 0.05, xj, CONN_YC - 2.5, CONN_YC + 2.5, zm - 2.5, zm + 2.5))   # the joints, heat-shrunk
+    # the pack's lead (two wires side by side, one over the other): out of the middle of the pack's end into the gap,
+    # left along it, down beside the plugs and into the female plug's end
+    lr = P.LEAD_D / 2
+    xc = BAY_X0 + 0.05 + P.BATT_W / 2
+    yg = BAY_Y0 - P.LEAD_GAP / 2
+    xl = TRX_X0 - lr - 2.5
+    lz = (zm - P.LEAD_D, zm + P.LEAD_D)
+    lead = [box(xc - lr, xc + lr, yg - lr, BAY_Y0, *lz), box(xl - lr, xc + lr, yg - lr, yg + lr, *lz),
+            box(xl - lr, xl + lr, CONN_YC - lr, yg + lr, *lz), box(xl - lr, TRX_X0 - 0.05, CONN_YC - lr, CONN_YC + lr, *lz)]
+    w["battery_lead"] = union(lead)
     w["power_wires"] = union(pw)
     return w
 

@@ -55,7 +55,7 @@ TRX_POCKET = (40.0, 17.0, 10.5)                             # the battery's fema
                                                             # width and height assumed
 
 # ======================================================================================================= DESIGN
-VERSION = "v6"                                              # bump for every change we will print
+VERSION = "v7"                                              # bump for every change we will print
 NAME = "ANALOG SERVO TESTER"
 NAME_LINES = ("ANALOG", "SERVO TESTER")                  # engraved on the battery strip, two lines
 MODULES = ["A", "B"]
@@ -159,7 +159,8 @@ TX = 30.0                                                   # the dials sit on X
 MOD_PITCH = 47.2                                            # tester A's module above B's
 TY = [MOD_PITCH, 0.0]                                       # A above B
 WALL = 2.2
-HEAD_X = (min(TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5, TX - (KNOB_XY[0] + LANE_HALF)) - WALL,
+WIRE_LANE = 12.0                                            # free lane left of the testers: the TRX plugs' wires (v7)
+HEAD_X = (min(TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5, TX - (KNOB_XY[0] + LANE_HALF)) - WALL - WIRE_LANE,
           TX - OUT_TIP_X + 0.6)
 NUM_OFF = 3.0                                               # scale numbers: centre this far past the slot's edge
 HEAD_Y = (TY[1] - (PCB_W + POCKET + 1.2 + 0.5) - WALL,
@@ -173,7 +174,11 @@ SIDE = 3.0                                                  # the bay's two side
 BAY_W = BATT_W + 1.8
 BAY_L = BATT_L + 1.5
 END_T, TOP_END_T = 2.2, 2.2                                 # the bay's bottom wall (the latch) and top wall
-NECK = TRX_POCKET[1] + 0.5                                  # the TRX plugs, at the bottom end, under the stop
+LEAD_D = 2.6                                                # the pack's lead: two wires, each about 2.5 mm (team)
+LEAD_GAP = 8.0                                              # between the pack's end and the plugs: the lead leaves the
+                                                            # middle of the pack's end (team) and turns here
+TRX_STUB = 8.0                                              # the male plug's solder joints and heat-shrink, straight
+NECK = TRX_POCKET[1] + 0.5 + LEAD_GAP                       # the TRX plugs at the bottom end, the lead's gap above them
 BAY_X = (HEAD_X[0] + WALL - SIDE - BAY_W, HEAD_X[0] + WALL - SIDE)
 SLAB_X = (BAY_X[0] - SIDE, HEAD_X[1])
 _slab_h = END_T + BAY_L + NECK + TOP_END_T

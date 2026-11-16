@@ -6,7 +6,7 @@ and how to check it the first time. Back to the [README](../README.md); the reas
 [design notes](DESIGN.md).
 
 > **{{VERSION}} is not printed yet.** v4 was printed once: the battery fitted, the TRX plugs did not. {{VERSION}} is sized
-> to the measured pack (90 mm) and plugs (40 mm long); check their width and height ([step 1.4](#14-measure-before-you-print)). If anything does not fit, note what and
+> to the measured pack (90 mm) and plugs (40 mm long), with room for their wires; check the plugs' width and height ([step 1.4](#14-measure-before-you-print)). If anything does not fit, note what and
 > by how much, and report it: that is how the next version gets made.
 
 ![Exploded: tray, testers, gears and racks, lid, dials](img/exploded.jpg)
@@ -33,7 +33,7 @@ file to print.
 | **M3 x 8 countersunk bolt** (same kind) | 2 | each knob onto its dial shaft |
 | **M3 hex nut** (ISO 4032 / DIN 934: 5.5 mm across flats, 2.4 mm thick) | 8 | 6 in the lid's slots, 1 in each dial shaft |
 | **Male TRX connector** (Traxxas high-current, the kind an ESC has; for example Traxxas 3070X, a pack of two) | 1 | the battery's plug is the female one |
-| 20 AWG silicone wire, red and black | about 6 cm each | tester B's IN pads to the male TRX connector |
+| 20 AWG silicone wire, red and black | about 7 cm each | tester B's IN pads to the male TRX connector |
 | 2-wire female-female jumper (2.54 mm, "Dupont") | 1, about 8 cm | joins tester A's IN `-` and `+` to tester B's |
 | Heat-shrink tube | a few cm | over the TRX solder joints |
 
@@ -103,7 +103,7 @@ servos then take their power from each tester's OUT header.
 
 1. **Find the polarity of your male TRX first**: plug it into the pack and touch a multimeter to its two terminals.
    Mark the `+` one.
-2. Solder the **red** 20 AWG wire to the male TRX's `+`, the **black** to its `-`, about **6 cm** each (lay them along
+2. Solder the **red** 20 AWG wire to the male TRX's `+`, the **black** to its `-`, about **7 cm** each (lay them along
    the floor channel on the tray to check the length before you cut). Heat-shrink both joints.
 3. On tester **B**, solder the other ends **from underneath** to the IN pads: on the input header the pads from the
    label edge are `-`, `+`, `S`, so **black to the first (`-`), red to the second (`+`)**. Check the marks on your board.

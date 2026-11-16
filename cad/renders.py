@@ -23,7 +23,7 @@ COLOURS = [("tray", BODY), ("lid", BODY), ("door", DOOR), ("knob", YELLOW), ("sl
            ("idler", "#b9c3cf"), ("pot_gear", GEAR), ("shuttle", DARK), ("pointer", RED), ("plunger", RED), ("cap", RED),
            ("board_pcb", "#c8742e"), ("board_pot", "#e9e3d2"), ("board_button", "#1b1d21"),
            ("board_leds", "#f3f6f8"), ("board_out", "#1b1d21"), ("board_in", "#1b1d21"), ("plug", "#3a3a3a"),
-           ("battery", "#2b5fb4"), ("trx", "#1b1d21"), ("jumper_plugs", "#1b1d21"), ("jumper_wire", "#e0a020"),
+           ("battery_lead", "#1b1d21"), ("battery", "#2b5fb4"), ("trx", "#1b1d21"), ("jumper_plugs", "#1b1d21"), ("jumper_wire", "#e0a020"),
            ("power_wires", "#d23a2a")]
 EXPLODE = {"door": -14, "battery": -7, "trx": -7, "tray": 0, "board": 6, "plug": 6, "jumper": 6, "power": 6,
            "pot_gear": 18, "idler": 24, "dial": 24, "shuttle": 18, "pointer": 18, "slider": 34, "lid": 46,

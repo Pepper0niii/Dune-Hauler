@@ -66,7 +66,7 @@ def main():
         for k in D.board_local():
             boards[f"board_{k}_{m}"] = load(f"board_{k}_{m}")
         boards[f"plug_{m}"] = load(f"plug_{m}")
-    wires = {k: load(k) for k in ("battery", "trx", "jumper_plugs", "jumper_wire", "power_wires")}
+    wires = {k: load(k) for k in ("battery", "battery_lead", "trx", "jumper_plugs", "jumper_wire", "power_wires")}
 
     # 1. print files: one closed shell, no islands in the printing pose
     kit = {}
