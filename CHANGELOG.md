@@ -2,6 +2,14 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.4.0 (2026-11-16) - D-pad up / down change the speed
+
+Team: the up and down buttons should change the speed of the controls.
+- **D-pad up = faster, D-pad down = slower** (slow / normal / fast, the same levels as R1 / L1, which still work).
+  One press = one level with a short buzz; already at the fastest / slowest = a longer buzz. No auto-repeat.
+- The lift no longer steps with D-pad up / down (left stick still drives it); D-pad left / right still step the grip.
+- Board profile backed up before the update and untouched by it. Tests: 7 new checks in `dev/test_pad.py`.
+
 ## 3.3.0 (2026-11-16) - reversed joints keep the same speed all the way
 
 Team: "when the servo is near the min or the max it gets slower - turn this off and put the option in the app".

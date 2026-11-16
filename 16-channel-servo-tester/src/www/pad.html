@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <div class="card"><h2>Driving</h2>
 <div class="row"><label>Sticks move the joint by</label><div class="seg"><button data-mode="spd">Speed</button><button data-mode="pos">Position</button></div></div>
 <p class="mu" style="margin:0 0 6px">Speed: push further = faster, let go = it stays. Position: stick = place between neutral and the end, let go = back to neutral. OPTIONS switches it on the controller.</p>
-<div class="row"><label>Speed (L1 / R1)</label><div class="seg"><button data-lvl="0">Slow</button><button data-lvl="1">Normal</button><button data-lvl="2">Fast</button></div></div>
+<div class="row"><label>Speed (L1 / R1 or D-pad &darr; / &uarr;)</label><div class="seg"><button data-lvl="0">Slow</button><button data-lvl="1">Normal</button><button data-lvl="2">Fast</button></div></div>
 <div class="row"><label>Dead zone (%)</label><input type="number" id="dz" min="0" max="50" step="1"></div>
 <div class="row"><label>D-pad step (&micro;s)</label><input type="number" id="st" min="1" max="100" step="1"></div>
 <div class="row"><label>&#x2715; HOME speed (seconds for a full min&ndash;max travel)</label><input type="number" id="hs" min="1" max="20" step="1"></div>
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 </div>
 
 <div class="card"><h2>Which joint</h2>
-<div class="row"><label>Left stick &uarr;&darr; (+ D-pad &uarr;&darr;)</label><select id="ls"></select><span class="chk"><input type="checkbox" id="lsi">invert</span></div>
+<div class="row"><label>Left stick &uarr;&darr;</label><select id="ls"></select><span class="chk"><input type="checkbox" id="lsi">invert</span></div>
 <div class="row"><label>L2 &minus; / R2 + (+ D-pad &larr;&rarr;)</label><select id="tr"></select><span class="chk"><input type="checkbox" id="tri">invert</span></div>
 <div class="row"><label>Right stick &uarr;&darr;</label><select id="rs"></select><span class="chk"><input type="checkbox" id="rsi">invert</span></div>
 <p class="mu" style="margin:6px 0 0">If a joint goes the wrong way, use <b>Reverse direction</b> in its calibration instead - that fixes the app, the Clamp page and the controller together.</p>
@@ -62,8 +62,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <tr><td>&#x2715; Cross</td><td>HOME - the mapped joints glide to neutral (speed above); moving a stick takes that joint back</td></tr>
 <tr><td>Rumble</td><td>While you push a joint into its min or max - it keeps rumbling until you let go</td></tr>
 <tr><td>OPTIONS</td><td>Speed &harr; Position mode</td></tr>
-<tr><td>L1 / R1</td><td>Slower / faster</td></tr>
-<tr><td>D-pad</td><td>One step per press; holding repeats</td></tr>
+<tr><td>L1 / R1, D-pad &darr; / &uarr;</td><td>Slower / faster (slow / normal / fast); a longer buzz when already at the end</td></tr>
+<tr><td>D-pad &larr; / &rarr;</td><td>Grip one step per press; holding repeats</td></tr>
 <tr><td>Light bar</td><td>green = speed &middot; blue = position &middot; orange = joints off &middot; purple = calibrating &middot; red = E-STOP</td></tr>
 <tr><td>Safety</td><td>Controller lost (out of range, battery, no signal for 1 s) = E-STOP. While a joint is being calibrated the controller can only E-STOP.</td></tr>
 </table></div>

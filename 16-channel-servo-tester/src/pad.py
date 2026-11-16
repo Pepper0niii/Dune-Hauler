@@ -6,7 +6,7 @@
 #
 # Buttons (PS4 names; Bluepad32 reports them with Xbox names: Cross = A, Circle = B, Square = X, Triangle = Y):
 #   Left stick up/down   joint 'ls' (default CH2 lift)        L2 / R2   joint 'tr' (default CH3 grip): L2 -, R2 +
-#   Right stick up/down  joint 'rs' (default none)            D-pad     one step: up/down = 'ls', right/left = 'tr'
+#   Right stick up/down  joint 'rs' (default none)            D-pad     up/down = faster/slower (v3.4), right/left = 'tr' step
 #   Cross   HOME (mapped joints)      Options  Speed <-> Position mode      L1 / R1  slower / faster
 #   Share held 1 s   joints ON (+ OUTPUT on) / joints OFF     PS        E-STOP (all outputs off)
 # Speed mode: stick = speed, let go = stays.  Position mode: stick = position around neutral, let go = back to neutral.
@@ -170,12 +170,11 @@ class PadMixin:
         if m & M_OPTIONS and not pm & M_OPTIONS:
             self.pad_set({'mode': 'pos' if p['mode'] == 'spd' else 'spd'})
             self.pad_rumble(60, 90)
-        if b & B_L1 and not pb & B_L1 and p['lvl'] > 0:
-            self.pad_set({'lvl': p['lvl'] - 1})
-            self.pad_rumble(50, 70)
-        if b & B_R1 and not pb & B_R1 and p['lvl'] < 2:
-            self.pad_set({'lvl': p['lvl'] + 1})
-            self.pad_rumble(50, 70)
+        # speed level: L1 / R1, and v3.4 D-pad down / up (team). One press = one level; at the end a longer buzz.
+        if (b & B_L1 and not pb & B_L1) or (d & D_DOWN and not pdd & D_DOWN):
+            self.pad_level(-1)
+        if (b & B_R1 and not pb & B_R1) or (d & D_UP and not pdd & D_UP):
+            self.pad_level(1)
         moved = False
         home = k['home']
         if b & B_CROSS and not pb & B_CROSS:               # HOME: glide to neutral at the 'hs' speed (see pad_home)
@@ -185,7 +184,7 @@ class PadMixin:
             k['held'] = {}
         if d and (d != pdd or ticks_diff(now, k['trep']) >= k['rep']):     # D-pad: one step, repeats while held
             k['trep'], k['rep'] = now, (400 if d != pdd else REPEAT_MS)       # first repeat a bit later
-            for bit, key, sgn in ((D_UP, 'ls', 1), (D_DOWN, 'ls', -1), (D_RIGHT, 'tr', 1), (D_LEFT, 'tr', -1)):
+            for bit, key, sgn in ((D_RIGHT, 'tr', 1), (D_LEFT, 'tr', -1)):
                 i = p[key]
                 if d & bit and self.pad_ok(i):
                     home.pop(i, None)                      # touching a joint takes it back from HOME
@@ -207,6 +206,14 @@ class PadMixin:
             self.last_act = now
             self.hub.emit('val')
         self.pad_color()
+
+    def pad_level(self, step):
+        lv = self.pad['lvl'] + step
+        if 0 <= lv <= 2:
+            self.pad_set({'lvl': lv})
+            self.pad_rumble(50, 70)
+        else:
+            self.pad_rumble(250, 120)                      # already slowest / fastest
 
     def pad_ok(self, i):
         return 0 <= i < len(self.ch) and self.ch[i]['en'] and self.eng.master and self.ch[i]['m'] != 'dig'
