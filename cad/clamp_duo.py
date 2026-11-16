@@ -233,9 +233,13 @@ def tray():
         for c in cut:
             t -= LOC(i) * c
     t &= box(MX0, HX1 + 5, HY0 - 5, HY1 + 5, P.Z_BOT - 1, P.Z_CEIL)      # nothing of the tray inside the bay's wall
+    # wire channels on the floor (they show through the windows): the jumper wires from A to B, B's power wires to
+    # the battery strip
+    for (x0, x1, y0, y1, h) in wire_channels():
+        t += box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + h)
     # the jumper wires pass under tester B's rail and lane floor
-    t -= box(JUMP_X - 1.6, JUMP_X + 1.6, P.TY[1] - RAIL_Y[1] - 1.0, P.TY[1] - (LANE_YIN[0] - CH_WALL) + 1.0,
-             P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + 2.6)
+    t -= box(JUMP_X - CHAN_GAP / 2, JUMP_X + CHAN_GAP / 2, P.TY[1] - RAIL_Y[1] - 1.0,
+             P.TY[1] - (LANE_YIN[0] - CH_WALL) + 1.0, P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + JUMP_CH_H)
     for (x, y) in SCREWS:
         t += cyl(x, y, P.Z_FLOOR_TOP - 0.1, P.Z_SPLIT, 5.6)
         t -= cyl(x, y, P.Z_BOT - 1, P.Z_SPLIT + 1, P.M3_HOLE)
@@ -312,7 +316,8 @@ def lid_module(i):
     return add, cut
 
 
-def lid():
+def lid_full():
+    """The whole top part, before it is split into the opaque frame and the clear windows."""
     body = body_solid()
     l = body - tray_region()
     l -= cavity_head()
@@ -345,13 +350,64 @@ def lid():
     return l
 
 
+# ====================================================================================================== WINDOWS
+# Clear inserts: one over the battery strip, one over each tester's gears (its dial sits on it). Each sits in an opening
+# in the opaque frame from above, its flange on a ledge, and is glued in. The gear window carries the dial's journal,
+# the idler's pin and the pot gear's bearing.
+FLANGE, LEDGE_D, WIN_GAP = 1.5, 1.0, 0.1
+GWIN_X, GWIN_Y = (-10.0, 18.5), (-18.5, 8.0)            # gear window, module frame (Y measured from TY)
+
+
+def gear_window_face(i, grow=0.0):
+    x0, x1 = GWIN_X
+    y0, y1 = P.TY[i] + GWIN_Y[0], P.TY[i] + GWIN_Y[1]
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2) * RectangleRounded(x1 - x0 + 2 * grow, y1 - y0 + 2 * grow, 4.0 + grow)
+
+
+def bay_window_face(grow=0.0):
+    return Pos(BAY_XC, (NECK_Y0 + BAY_Y1) / 2) * RectangleRounded(P.BAY_W + 2 * grow, BAY_Y1 - NECK_Y0 + 2 * grow,
+                                                                  2.0 + grow)
+
+
+def prism(face, z0, z1):
+    return Pos(0, 0, z0) * extrude(face, z1 - z0)
+
+
+def window_cuts():
+    """(name, face function, lowest z of what the insert takes) for the three windows."""
+    return [("win_gear_" + P.MODULES[i], (lambda g, i=i: gear_window_face(i, g)), P.Z_G0 - 1.0) for i in range(2)] + \
+        [("win_bay", bay_window_face, P.Z_CEIL - 0.02)]
+
+
+_LID = {}
+
+
+def lid_parts():
+    """{'lid': the opaque frame, 'win_gear_A', 'win_gear_B', 'win_bay': the clear windows}, built once."""
+    if _LID:
+        return _LID
+    full = lid_full()
+    frame = full
+    for name, face, z_low in window_cuts():
+        top = P.Z_TOP - LEDGE_D
+        ins = full & (prism(face(0.0), z_low, top + 0.01) + prism(face(FLANGE), top, P.Z_TOP + 5))
+        frame = frame - (prism(face(WIN_GAP), z_low - 0.01, top + 0.01) + prism(face(FLANGE + WIN_GAP), top, P.Z_TOP + 5))
+        _LID[name] = ins
+    _LID["lid"] = frame
+    return _LID
+
+
+def lid():
+    return lid_parts()["lid"]
+
+
 # ========================================================================================================== BAY
 def bay_insides():
     """Hanging from the bay's ceiling: the stop the pack sits on (over the TRX plugs), two leaf springs on the right
     wall pushing it left, one at the top pushing it down. Built for a pack against BAY_Y1, then mirrored."""
     zc = P.Z_CEIL + 0.01
     parts = []
-    parts.append(box(BAY_X0 + 4.0, BAY_X1 - 4.0, BAY_Y1, BAY_Y1 + 1.6, STOP_Z0, zc))
+    parts.append(box(BAY_X0 - 1.01, BAY_X1 + 1.01, BAY_Y1, BAY_Y1 + 1.6, STOP_Z0, zc))
     for yy in (BAY_Y1 - 20.0, BAY_Y0 + 22.0):
         parts.append(side_spring(BAY_X1, yy, P.Z_DOOR_TOP + 1.0))
     parts.append(end_spring(BAY_Y0, BAY_XC, P.Z_DOOR_TOP + 1.0))
@@ -445,7 +501,7 @@ def top_marks():
     for i in range(2):
         ty = P.TY[i]
         ly = ty - P.LANE_Y_B
-        cut.append(text_cut(P.MODULES[i], 9.0, -19.5, ty - 17.5, zt, depth=0.6))
+        cut.append(text_cut(P.MODULES[i], 8.0, 30.0, ty - 21.5, zt, depth=0.6))
         for k, (name, (lx, lyy)) in enumerate(zip(P.LED_NAMES, P.LED_XY)):
             x, y = W(i, lx, lyy)
             cut.append(text_cut(name, 1.6, x, y + 3.2, zt))                             # one row, on the board side
@@ -696,6 +752,28 @@ JUMP_ZE = P.IN_PIN_BASE[1] + P.PLUG_L * sin(_JA)
 JUMP_X = P.TX - JUMP_XE - 0.7                           # world X of the wires' run from B to A
 
 
+CHAN_GAP, CHAN_WALL = 1.7, 1.0                          # wire channels: the slot the wires lie in, its walls
+JUMP_CH_H, POW_CH_H = 3.2, 4.8                          # channel heights above the floor (two wires, one over the other)
+POW_X = P.TX - (P.PCB_L + 2.5)                          # world X of B's power wires' run down to the battery strip
+
+
+def wire_channels():
+    """Walls of the floor channels as (x0, x1, y0, y1, height)."""
+    g, w = CHAN_GAP / 2, CHAN_WALL
+    yA, yB = P.TY[0] - P.IN_ROWS_Y[0], P.TY[1] - P.IN_ROWS_Y[1]
+    py = (WIRE_PASS[0] + WIRE_PASS[1]) / 2
+    ch = []
+    for sx in (-1, 1):                                  # the jumper channel, beside the testers
+        x0 = JUMP_X + sx * g if sx > 0 else JUMP_X - g - w
+        ch.append((x0, x0 + w, yB - 2.5, yA + 2.5, JUMP_CH_H))
+    yin = P.TY[1] - P.IN_ROWS_Y[0] + 1.5                # B's power wires enter from under the PCB above this
+    ch.append((POW_X - g - w, POW_X - g, py + g, yin + 1.0, POW_CH_H))       # open at the turn toward the strip
+    ch.append((POW_X + g, POW_X + g + w, py - g - w, P.TY[1] - P.IN_ROWS_Y[1] - 1.5, POW_CH_H))
+    ch.append((MX0, POW_X + g + w, py - g - w, py - g, POW_CH_H))
+    ch.append((MX0, POW_X - g, py + g, py + g + w, POW_CH_H))
+    return ch
+
+
 def wiring():
     """Battery, its TRX plugs, the power wires from tester B, the jumper from B's IN pins to A's (for the checks)."""
     w = {}
@@ -720,19 +798,18 @@ def wiring():
     jw.append(box(WX - 0.7, WX + 0.7, yB - 0.7, yA + 0.7, WIRE_Z - 0.7, WIRE_Z + 0.7))
     w["jumper_plugs"] = union(jp)
     w["jumper_wire"] = union(jw)
-    # tester B's two power wires: from under its IN pads, out past the PCB's IN edge, down to the floor, along it
-    # toward the bottom, through the hole in the bay's wall to the TRX plug in the neck
+    # tester B's two power wires: from under its IN pads, out past the PCB's IN edge into the channel, along it toward
+    # the bottom, through the hole in the bay's wall to the TRX plug in the neck
     pw = []
+    yt = (WIRE_PASS[0] + WIRE_PASS[1]) / 2
     for k, yy in enumerate((P.IN_ROWS_Y[0], P.IN_ROWS_Y[1])):
         x, y = W(1, P.IN_PAD_X, yy)
-        xo = P.TX - (P.PCB_L + 2.5) - 1.6 * k
         z0 = GROOVE[1] + 0.45 + 1.6 * k                                   # the two wires one above the other
         z1 = z0 + 1.4
-        yt = (WIRE_PASS[0] + WIRE_PASS[1]) / 2 + 1.6 * (1 - 2 * k)
-        pw.append(box(xo - 0.7, x + 0.7, y - 0.7, y + 0.7, -P.PCB_T - 1.6, -P.PCB_T - 0.2))
-        pw.append(box(xo - 0.7, xo + 0.7, y - 0.7, y + 0.7, min(z0, -P.PCB_T - 1.6), max(z1, -P.PCB_T - 0.2)))
-        pw.append(box(xo - 0.7, xo + 0.7, yt - 0.7, y + 0.7, z0, z1))
-        pw.append(box(BAY_XC + P.TRX_POCKET[0] / 2 + 0.05, xo + 0.7, yt - 0.7, yt + 0.7, z0, z1))
+        pw.append(box(POW_X - 0.7, x + 0.7, y - 0.7, y + 0.7, -P.PCB_T - 1.6, -P.PCB_T - 0.2))
+        pw.append(box(POW_X - 0.7, POW_X + 0.7, y - 0.7, y + 0.7, min(z0, -P.PCB_T - 1.6), max(z1, -P.PCB_T - 0.2)))
+        pw.append(box(POW_X - 0.7, POW_X + 0.7, yt - 0.7, y + 0.7, z0, z1))
+        pw.append(box(BAY_XC + P.TRX_POCKET[0] / 2 + 0.05, POW_X + 0.7, yt - 0.7, yt + 0.7, z0, z1))
     w["power_wires"] = union(pw)
     return w
 
@@ -755,8 +832,11 @@ def print_orient(name, shape):
 
 KIT_PARTS = {
     "tray": (lambda: tray(), 1, "body colour", "the testers' floor: PCB rests, rack rails, lane floors, servo windows"),
-    "lid": (lambda: lid(), 1, "body colour", "the top and the battery bay: lanes, scales, labels, journals, bearings"),
+    "lid": (lambda: lid(), 1, "body colour", "the frame: walls, lanes and scales, labels, the battery bay's springs"),
     "door": (lambda: door(), 1, "tough", "battery door with the latch tab"),
+    "window_gear": (lambda: Pos(0, -P.TY[1], 0) * lid_parts()["win_gear_B"], 2, "CLEAR",
+                    "window over a tester's gears: the dial's journal, the idler's pin, the pot gear's bearing"),
+    "window_battery": (lambda: lid_parts()["win_bay"], 1, "CLEAR", "window over the battery and its TRX plug"),
     "dial": (lambda: dial_local(), 2, "tough", "dial pinion and shaft (14 teeth)"),
     "knob": (lambda: knob_local(), 2, "accent colour", "the knob you turn"),
     "idler": (lambda: idler_local(), 2, "tough", "idler (10 teeth)"),
@@ -803,6 +883,8 @@ CRITICAL = {                                    # faces that must not get suppor
     "tray": "rails, lane floors, PCB rests (all face up; supports only under the floor)",
     "lid": "lane teeth, journals, bearing, nut slots, door grooves (all face up)",
     "door": "tongues, latch hook (face up)",
+    "window_gear": "the top (it shows); the journal and bearing bores, the idler pin's sides",
+    "window_battery": "the top (it shows)",
     "dial": "pinion teeth, D-flat, nut slot",
     "knob": "D-bore, countersink",
     "idler": "teeth, bore",
@@ -816,7 +898,8 @@ CRITICAL = {                                    # faces that must not get suppor
     "cap": "-",
     "light_pipe": "the top face (it shows)",
 }
-PLATES = {k: 1 if k in ("tray", "lid", "door") else 2 for k in CRITICAL}     # body parts / small parts
+PLATES = {k: 1 if k in ("tray", "lid", "door") else 3 if k.startswith("window") or k == "light_pipe" else 2
+          for k in CRITICAL}                     # body parts / small parts / clear resin
 
 
 def write_print_list(info):
@@ -832,7 +915,9 @@ def write_print_list(info):
 closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of 109.8 mm), so the kit takes **two plates**: plate 1 = `lid` + `tray` + `door`, plate 2 = all the small parts.
+**+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of
+109.8 mm), so the kit takes three prints: plate 1 = `lid` + `tray` + `door` (body colour), plate 2 = the small parts,
+plate 3 = the clear parts in **clear resin** (`window_gear` x 2, `window_battery`, the light pipes).
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
@@ -843,16 +928,18 @@ Resin: about **{total:.0f} ml** in all.
 Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
 down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;
 `plunger` top end down; `plunger_cap` top down;
-`light_pipe` collar down; `dial`, `idler`, `cap` as modelled.
+`light_pipe` collar down; `dial`, `idler`, `cap` as modelled; the windows top up (their supports land on the
+inside, where they do not show).
 
 After washing: clear the bores, the pot gear's lands, the slider and lane teeth and the nut slots with a pick; cure.
-Bought: 5 x M3 x 14 countersunk + 5 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
+Glue each window into its opening in the lid (a thin bead of clear CA on the ledge, from below).
+Bought: 6 x M3 x 14 countersunk + 6 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
 """
     (KIT / "PRINT_LIST.md").write_text(text)
 
 
 def make_all():
-    return {"tray": tray(), "lid": lid(), "door": door()}
+    return {"tray": tray(), **lid_parts(), "door": door()}
 
 
 if __name__ == "__main__":
@@ -862,7 +949,8 @@ if __name__ == "__main__":
     big = make_all()
     print("body parts", round(time.time() - t0, 1), "s", flush=True)
     for k, v in big.items():
-        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02, angular_tolerance=0.2)
+        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02 if not k.startswith("win") else 0.01,
+                   angular_tolerance=0.2)
     for i in range(2):
         m = P.MODULES[i]
         for k, v in {**moving(i), **fixed_small(i)}.items():

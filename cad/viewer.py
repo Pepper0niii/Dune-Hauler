@@ -40,7 +40,7 @@ def motion(name):
     return dict(kind="fixed", mod=m)
 
 
-GROUP = [("board_", "board"), ("plug", "plug"), ("lid", "lid"), ("tray", "tray"), ("door", "door"),
+GROUP = [("board_", "board"), ("plug", "plug"), ("lid", "lid"), ("win", "lid"), ("tray", "tray"), ("door", "door"),
          ("battery", "power"), ("trx", "power"), ("jumper", "power"), ("power", "power"),
          ("knob", "top"), ("cap", "top"), ("slider", "top"), ("plunger", "top"), ("pipe", "top"), ("", "mech")]
 
@@ -61,6 +61,7 @@ def build():
         q = np.clip(np.round((m.vertices - origin) / scale), 0, 65535).astype(np.uint16)
         assert len(m.vertices) < 65536, p["name"]
         parts.append(dict(name=p["name"], color=p["color"], explode=p["explode"][2], motion=motion(p["name"]),
+                          opacity=p.get("opacity", 1.0),
                           group=next(g for k, g in GROUP if p["name"].startswith(k)),
                           pos=b64(q), idx=b64(m.faces.astype(np.uint16))))
     mods = [dict(name=P.MODULES[i], pot=list(C.W(i, *P.POT_XY)), idler=list(C.W(i, *P.IDLER_XY)),
@@ -72,7 +73,8 @@ def build():
         usPerMm=P.US_PER_MM, rPot=P.R_K, idlerRatio=P.Z_K / P.Z_I, potRatio=P.Z_K / P.Z_P, step=P.STEP_US,
         ref=list(C.DEFAULT_LIMITS), potDeg=P.POT_DEG, centre=[cx, cy, 6.0],
         blurb="Two CCPM servo testers in a flat slab with the battery along one edge. Each dial turns its "
-              "tester's pot through gears; two sliders on top stop the dial at the pulse widths you set.",
+              "tester's pot through gears; two sliders on top stop the dial at the pulse widths you set. Clear "
+              "windows over the gears and the battery let you watch them turn.",
         note=f"One click of a limit slider is {P.STEP_US} µs. The scale assumes the pot turns {P.POT_DEG:.0f}° for "
              "1000 to 2000 µs; the README says how to check yours. Neutral and Auto modes ignore the knob, so the "
              "stops only hold in Man mode.",

@@ -12,11 +12,17 @@ that tester cannot be driven past it. The **Select** buttons and the **MAN / NEU
 on top, with their names engraved. A strip along the left edge holds the **Duratrax 7.2 V NiMH pack**, behind a
 sliding door underneath that clicks shut (no screws).
 
+**Clear windows**: the body is opaque, with three inserts you print in clear resin: one over the battery strip and one
+over each tester's gears, with that tester's dial on it. You watch the gears, the rack and the pot turn as you turn the
+dial. The wires inside run in channels moulded into the floor, so what you see through the glass is tidy.
+
+![Tester B's gears through its clear window](docs/img/glass.jpg)
+
 | | |
 |---|---|
 | Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 3 body parts + 30 small parts, about **85 ml** of resin, on **two plates** (see [Print](#print)) |
+| Printed parts | 3 body parts, 3 clear windows, 30 small parts: about **85 ml** of resin in three prints (see [Print](#print)) |
 | Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
@@ -121,11 +127,13 @@ the shaft 0.6 mm lower or 0.4 mm higher than measured.
 ## Print
 
 Every file in [`print_kit/`](print_kit) is in its printing pose, flat. On the Saturn 4 Ultra 16K (plate 211.68 x
-118.37 mm) the kit takes two plates. The lid, the tray and the door each use 109.4 of the plate's 109.8 mm depth, side by
-side; the strip left beside them is too narrow for the small parts.
+118.37 mm) the kit takes three prints. The lid, the tray and the door each use 109.4 of the plate's 109.8 mm depth, side by
+side; the strip left beside them is too narrow for the small parts. The windows need clear resin.
 
-- **Plate 1**: `lid` + `tray` + `door`.
-- **Plate 2**: all the small parts.
+- **Plate 1** (body colour): `lid` (the frame) + `tray` + `door`.
+- **Plate 2** (tough, yellow, red): all the small parts.
+- **Plate 3** (**clear**): `window_gear` x 2, `window_battery`, the six light pipes. Print the windows top up, so
+  their supports land on the inside where they do not show.
 
 Lift 5 mm on supports, Light preset, **+Platform** (supports only from the plate). Keep supports off the critical
 faces listed in [`print_kit/PRINT_LIST.md`](print_kit/PRINT_LIST.md) (gear teeth, the pot gear's bore, the slider teeth,
@@ -133,7 +141,9 @@ the dial's D-flat, the door's tongues and hook).
 
 ## Assemble
 
-You build it **upside down, into the lid**, so nothing has to be held in place.
+You build it **upside down, into the lid**, so nothing has to be held in place. First **glue the three windows** into the
+lid: drop each into its opening from above (the gear windows with the dial collar up), check that its flange sits flat
+on the ledge all round, and run a thin bead of clear CA along the ledge from below.
 
 1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **B**'s IN pads from
    underneath (`-` and `+`, the two pads nearest the label edge) and run them out past the IN edge; put the TRX pigtail
@@ -149,9 +159,10 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 5. **Testers in**: lay each tester upside down into the lid (components down): the pot gear's hub drops into its
    bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each **rack** (shuttle) in front of
    its dial pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot (the
-   arm passes under the edge of the lane's wall). Lay the jumper wires (A to B) straight down the left of the testers,
-   in line with the two notches at the bottom of the tray's rail and lane floor (they pass under tester B's rack there),
-   and B's power wires to the hole low in the battery strip's wall and through it to the TRX plug.
+   arm passes under the edge of the lane's wall). Lay the jumper wires (A to B) straight down the left of the testers
+   and B's power wires toward the hole low in the battery strip's wall and through it to the TRX plug; when the tray
+   goes on (next step) they drop into its floor channels: the jumper channel runs under tester B's rack and lane, the
+   power channel turns into the hole.
 6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** through the tray into the nuts.
 7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
    1500 µs), screw it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
@@ -162,10 +173,10 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 
 Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`](docs/checks.json).
 
-- **One solid each**: all 15 print files are single closed solids. Regions that start in
-  mid-air in the printing pose: 33 on the lid, 7 on the door (letter centres and edges on the faces that point at the plate). A support
+- **One solid each**: all 17 print files are single closed solids. Regions that start in
+  mid-air in the printing pose: 1 on the lid, 7 on the door, 2 on the window_gear (letter centres and edges, and the ends of the gear window's pins, on the faces that point at the plate). A support
   from the plate reaches every one of them.
-- **Nothing overlaps** in the assembled slab except the intended fits: the pot gear's six lands on the knurl
+- **Nothing overlaps** in the assembled slab (the three windows in the frame included, 0.1 mm gap all round) except the intended fits: the pot gear's six lands on the knurl
   (0.08 mm a side), the slider springs' 0.2 mm preload on the lane floor, the battery against the bay's three
   leaf springs (1 mm preload), the OUT pins inside the servo plugs and the IN pins inside the jumper housings.
 - **Dial sweep**: 81 positions per tester from 1000 to 2000 µs, with the sliders at the
@@ -188,7 +199,9 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
   theirs, slider springs at 1.0 % strain when fully pressed.
 
 **Could not check**: real fits on a print; the strength of anything (fin, teeth, springs: hand estimates only); the PCB
-thickness, the battery's real size and the pot's real range and direction; how firmly the pot gear grips the knurl.
+thickness, the battery's real size and the pot's real range and direction; how firmly the pot gear grips the knurl;
+the glued windows (the dial's journal is in its window, so at a stop the window carries the dial's side load into
+the frame through the glue and its 0.1 mm gap).
 
 ## Files
 

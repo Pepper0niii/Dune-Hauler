@@ -4,7 +4,7 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 25.19,
+   "volume_ml": 25.82,
    "size_mm": [
     55.1,
     109.4,
@@ -13,13 +13,13 @@
   },
   "lid": {
    "watertight": true,
-   "islands": 33,
+   "islands": 1,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 42.83,
+   "volume_ml": 31.82,
    "size_mm": [
     96.9,
     109.4,
-    24.4
+    22.9
    ]
   },
   "door": {
@@ -31,6 +31,28 @@
     38.4,
     109.3,
     3.1
+   ]
+  },
+  "window_gear": {
+   "watertight": true,
+   "islands": 2,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.59,
+   "size_mm": [
+    31.5,
+    29.5,
+    9.8
+   ]
+  },
+  "window_battery": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 7.75,
+   "size_mm": [
+    38.8,
+    107.9,
+    2.0
    ]
   },
   "dial": {
@@ -85,7 +107,7 @@
    "size_mm": [
     23.8,
     13.5,
-    11.3
+    11.2
    ]
   },
   "slider_min": {

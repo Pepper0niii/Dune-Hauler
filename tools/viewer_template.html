@@ -231,8 +231,8 @@ for (const [k, label, on] of D.toggles) {
 function applyView() {
   for (const { p, mesh } of parts) {
     const g = p.group;
-    let vis = true, op = 1;
-    if (g === 'lid') { vis = groups.lid !== 'off'; op = groups.lid === 'glass' ? 0.2 : 1; }
+    let vis = true, op = p.opacity ?? 1;
+    if (g === 'lid') { vis = groups.lid !== 'off'; op = groups.lid === 'glass' ? Math.min(op, 0.2) : op; }
     else if (g in groups) vis = groups[g];
     mesh.visible = vis;
     mesh.material.transparent = op < 1; mesh.material.opacity = op; mesh.material.depthWrite = op >= 1;

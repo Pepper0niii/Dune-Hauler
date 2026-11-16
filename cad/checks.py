@@ -53,7 +53,7 @@ def unreachable(mk, isl):
 
 def main():
     res = {}
-    M = {k: load(k) for k in ("tray", "lid", "door")}
+    M = {k: load(k) for k in ("tray", "lid", "door", "win_gear_A", "win_gear_B", "win_bay")}
     static, mov0, boards = dict(M), {}, {}
     for i in range(2):
         m = P.MODULES[i]

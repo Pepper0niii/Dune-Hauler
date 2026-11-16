@@ -105,7 +105,7 @@ def xw_of_us(us):
 
 
 # --- rack (shuttle), board frame: pitch line below the dial, teeth up ---
-RACK_PITCH_Y = KNOB_XY[1] - R_KR - BACKLASH_CD
+RACK_PITCH_Y = KNOB_XY[1] - R_KR - BACKLASH_CD - 0.05       # +0.05: the dial's journal is in a glued-in window
 RACK_TIP_Y = RACK_PITCH_Y + M
 RACK_ROOT_Y = RACK_PITCH_Y - 1.30 * M
 RACK_BACK = 4.0
