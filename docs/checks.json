@@ -4,10 +4,10 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 30.98,
+   "volume_ml": 30.83,
    "size_mm": [
-    68.8,
-    98.8,
+    66.6,
+    109.4,
     16.1
    ]
   },
@@ -15,21 +15,21 @@
    "watertight": true,
    "islands": 37,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 45.95,
+   "volume_ml": 46.23,
    "size_mm": [
-    68.8,
-    207.5,
-    24.9
+    108.4,
+    109.4,
+    24.4
    ]
   },
   "door": {
    "watertight": true,
    "islands": 7,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 7.89,
+   "volume_ml": 7.78,
    "size_mm": [
     38.4,
-    112.4,
+    110.9,
     3.1
    ]
   },
@@ -37,22 +37,22 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 0.77,
+   "volume_ml": 0.71,
    "size_mm": [
     12.5,
     12.7,
-    12.5
+    11.5
    ]
   },
   "knob": {
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 1.8,
+   "volume_ml": 1.09,
    "size_mm": [
-    20.0,
-    20.0,
-    8.0
+    18.0,
+    18.0,
+    6.5
    ]
   },
   "idler": {
@@ -147,11 +147,11 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 0.05,
+   "volume_ml": 0.03,
    "size_mm": [
     6.7,
     6.6,
-    1.5
+    1.0
    ]
   },
   "light_pipe": {
@@ -285,7 +285,7 @@
  ],
  "door": {
   "slides_out_free": true,
-  "positions": 58,
+  "positions": 57,
   "closed_with_hook_free": true,
   "tab_strain_pct": 0.62
  },
@@ -320,18 +320,18 @@
  },
  "numbers": {
   "size_mm": [
-   68.8,
-   207.5,
+   108.4,
+   109.4,
    22.9
   ],
-  "height_with_knobs": 31.1,
-  "handle_width": 41.8,
+  "height_with_knobs": 29.6,
+  "bay_width": 35.8,
   "rack_travel_mm": 26.39,
   "us_per_mm": 37.89,
   "click_us": 25,
   "click_mm": 0.66,
   "dial_turn_deg_1000_2000": 270.0,
-  "screws": 5,
+  "screws": 6,
   "screw_tip_above_nut_top": 1.4,
   "knob_screw_tip_below_nut": 0.3,
   "slider_spring_strain_pct": 1.0

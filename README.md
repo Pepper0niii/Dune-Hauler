@@ -1,36 +1,37 @@
-# Clamp Duo: two servo testers with adjustable hard stops, in one hand
+# Clamp Duo: two servo testers with adjustable hard stops, in one flat slab
 
 **Status: designed and checked in CAD, built from your caliper measurements and photos. Not printed or tested yet.**
 
 ![Clamp Duo](docs/img/hero.jpg)
 
-Clamp Duo is a flat paddle for two **CCPM Servo Consistency Master** testers (the red "HW-141 V2.0" boards, blue
-sleeve and black knob removed). You hold it by the handle in one hand; it also lies flat and steady on a table. Each
-tester gets a **dial** on top. The dial turns the tester's pot through gears, and it can only turn between two
-**limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on that tester cannot be driven
-past it. The **Select** buttons and the **MAN / NEUTRAL / AUTO** LEDs of both testers are on top, with their names
-engraved. The handle holds the **Duratrax 7.2 V NiMH pack**, behind a sliding door underneath that clicks shut (no
-screws).
+Clamp Duo is a flat slab for two **CCPM Servo Consistency Master** testers (the red "HW-141 V2.0" boards, blue sleeve
+and black knob removed). You hold it in one hand from below with your thumb on the dials, or lay it on the table, where
+its flat bottom keeps it still. Each tester gets a **dial** on top. The dial turns the tester's pot through gears, and
+it can only turn between two **limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on
+that tester cannot be driven past it. The **Select** buttons and the **MAN / NEUTRAL / AUTO** LEDs of both testers are
+on top, with their names engraved. A strip along the left edge holds the **Duratrax 7.2 V NiMH pack**, behind a
+sliding door underneath that clicks shut (no screws).
 
 | | |
 |---|---|
-| Outside | **68.8 x 207.5 mm**, 22.9 mm thick (31.1 mm at the dials); handle 41.8 mm wide |
+| Outside | **108.4 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 3 body parts + 30 small parts, about **95 ml** of resin, on **two plates** (see [Print](#print)) |
-| Bought parts | **5 x M3 x 14** countersunk screws + 5 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
+| Printed parts | 3 body parts + 30 small parts, about **93 ml** of resin, on **two plates** (see [Print](#print)) |
+| Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
 **Open the 3D viewer**: turn the dials and watch them stop at the
-sliders, move the limits, see through the lid, open the door, pull it apart. (Private link: it opens for us and
-people we shares it with. The same page is [`viewer/clamp_duo.html`](viewer/clamp_duo.html).)
+sliders, move the limits, see through the lid, take the door off, pull it apart. (Private link: it opens for us
+and people we shares it with. The same page is [`viewer/clamp_duo.html`](viewer/clamp_duo.html).) The shape
+was chosen from [four drafts](docs/drafts/shapes.html).
 
-On this page **up** is the far end of the head, **down** is the handle. Tester **A** is at the top, **B** next to the
-handle. Servo plugs go in on the **right** side.
+On this page tester **A** is at the top, **B** at the bottom, the battery strip on the **left**, and the servo plugs go
+in on the **right** side.
 
 > **Power: please read.** The tester is rated **4.2 to 6.0 V**. The pack is 7.2 V nominal and about **8.4 V** fresh off
 > the charger, and the tester passes its input straight to the servos. You chose to wire the pack straight to the
 > testers. That can damage the testers and any servo that is not rated for 8.4 V ("HV" servos are). A 6 V BEC (switching
-> regulator) between the pack and tester B's input would fix it; say so and I add a pocket for one.
+> regulator) between the pack and the testers would fix it; say so and I add a pocket for one.
 
 ## How the stop works
 
@@ -57,16 +58,16 @@ Everything of one tester lies at the height of its pot shaft; nothing is stacked
 
 ## Using it
 
-1. **Battery**: press the tab at the end of the door, slide the door out toward the end of the handle, put the pack in
-   with its lead toward the head, plug it into the TRX plug in the neck, slide the door back until it clicks.
+1. **Battery**: turn the slab over, press the tab at the bottom end of the door, slide the door out, lay the pack in
+   with its lead toward the top, plug it into the TRX plug at the top of the strip, slide the door back until it clicks.
 2. **Servos**: up to three per tester into `OUT A` / `OUT B` on the right side, stacked. All three get the same signal.
-   The pin order is engraved next to each window (`-` nearest the far end of the head, `S` nearest the handle). That
-   order is taken from the shop's photos; check it against your tester before plugging in a servo.
+   The pin order is engraved next to each window (`-` toward the top, `S` toward the bottom). That order is taken from
+   the shop's photos; check it against your tester before plugging in a servo.
 3. **Limits**: press a slider down, slide it, let go. Its point shows the pulse width where the dial will stop.
 4. **Select** until **MAN** lights, then turn the dial. It stops at the sliders. (Neutral and Auto ignore the knob, so
    the stops only hold in Man mode.)
 
-| Underside: the battery door | Door off: the pack, the TRX plug in the neck |
+| Underside: the battery door | Door off: the pack and the TRX plug |
 |---|---|
 | ![Underside](docs/img/under.jpg) | ![Door off](docs/img/open.jpg) |
 
@@ -116,11 +117,11 @@ the shaft 0.6 mm lower or 0.4 mm higher than measured.
 
 ## Print
 
-Every file in [`print_kit/`](print_kit) is in its printing pose, flat. The paddle is 207.5 mm long, which fits the
-Saturn 4 Ultra 16K's 211.68 mm plate with room for the support feet, but the parts together are bigger than one plate:
+Every file in [`print_kit/`](print_kit) is in its printing pose, flat. On the Saturn 4 Ultra 16K (plate 211.68 x
+118.37 mm) the kit takes two plates:
 
-- **Plate 1**: `lid` + `door` + all small parts.
-- **Plate 2**: `tray`.
+- **Plate 1**: `lid` + `tray` + all small parts.
+- **Plate 2**: `door`.
 
 Lift 5 mm on supports, Light preset, **+Platform** (supports only from the plate). Keep supports off the critical
 faces listed in [`print_kit/PRINT_LIST.md`](print_kit/PRINT_LIST.md) (gear teeth, the pot gear's bore, the slider teeth,
@@ -130,7 +131,7 @@ the dial's D-flat, the door's tongues and hook).
 
 You build it **upside down, into the lid**, so nothing has to be held in place.
 
-1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **B**'s IN pads from
+1. **Testers**: pull off the black knob, the blue sleeve and the foam. Solder two wires to tester **A**'s IN pads from
    underneath (`-` and `+`, the two pads nearest the label edge) and run them out past the IN edge; put the TRX pigtail
    on their other end. Push female jumper housings onto the `-` and `+` IN pins of both testers and join A to B (`-` to
    `-`, `+` to `+`).
@@ -138,19 +139,19 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 3. **Sliders**: hold the lid the right way up. Push each slider into its lane from below (stem up through the slot;
    `slider_min` on the left, `slider_max` on the right) and press a **pad** onto the stem from above with a drop of
    glue, pointing toward the middle of the lane. The pads now hold the sliders in.
-4. **Lid upside down** on a towel. Put in: an M3 nut in each of the five nut slots; the **dial pinions** into their
-   journals (shaft first); the **idlers** onto their pins; the **Select plungers** into their guides (tip up).
+4. **Lid upside down** on a towel. Put in: an M3 nut in each of the six nut slots; an M3 nut into the cross slot of each
+   **dial pinion**'s shaft, then the pinions into their journals (shaft first); the **idlers** onto their pins; the
+   **Select plungers** into their guides (tip up).
 5. **Testers in**: lay each tester upside down into the lid (components down): the pot gear's hub drops into its
    bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each **rack** (shuttle) in front of
    its dial pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot (the
-   arm passes under the edge of the lane's wall). Run the jumper wires along
-   the passage by the left wall and the power wires out toward the handle.
-6. **Tray** onto it, floor up: it closes over the testers and the racks. Five **M3 x 14** through the tray into the nuts.
+   arm passes under the edge of the lane's wall). Run the jumper wires and the power wires along the passage by the
+   battery strip's wall, and the power wires through the hole in that wall into the top of the battery strip.
+6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** through the tray into the nuts.
 7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
-   1500 µs), screw it with an M3 x 8 into the nut in the shaft (slide the nut into the shaft's cross slot first) and
-   press the red cap into the counterbore. Press the red **Select caps** onto the plungers (a drop of glue) and the six
-   **light pipes** into their holes, collar up.
-8. **Battery**: lay the pack in the handle, plug it into the TRX in the neck, slide the door in until it clicks.
+   1500 µs), screw it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
+   **Select caps** onto the plungers (a drop of glue) and the six **light pipes** into their holes, collar up.
+8. **Battery**: lay the pack in the strip, plug it into the TRX, slide the door in until it clicks.
 
 ## Checks
 
@@ -159,7 +160,7 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
 - **One solid each**: all 15 print files are single closed solids. Regions that start in
   mid-air in the printing pose: 37 on the lid, 7 on the door, 2 on the shuttle (letter centres and edges on the faces that point at the plate). A support
   from the plate reaches every one of them.
-- **Nothing overlaps** in the assembled paddle except the intended fits: the pot gear's six lands on the knurl
+- **Nothing overlaps** in the assembled slab except the intended fits: the pot gear's six lands on the knurl
   (0.08 mm a side), the slider springs' 0.2 mm preload on the lane floor, the battery against the bay's three
   leaf springs (1 mm preload), the OUT pins inside the servo plugs and the IN pins inside the jumper housings.
 - **Dial sweep**: 81 positions per tester from 1000 to 2000 µs, with the sliders at the
@@ -168,11 +169,11 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
   at its limit and is blocked 10 µs past it (the dial turns 94.5° each way from the centre).
 - **Slider lock**: a locked slider sits free and is blocked if pushed half a click either way; pressed down it slides
   (tested at 1000, 1500, 1550 and 2000 µs).
-- **Door**: slides all the way out without touching (58 positions); closed, the hook sits in its notch;
+- **Door**: slides all the way out without touching (57 positions); closed, the hook sits in its notch;
   the latch tab bends 0.62 % when it clicks.
 - **Battery**: a pack 2 mm smaller than listed lies loose; a pack 1.5 mm bigger touches only the leaf springs. Bay
   height 18.4 mm for the 17 mm pack.
-- **Servo plugs**: three plugs on each OUT header clear the paddle (0 mm³).
+- **Servo plugs**: three plugs on each OUT header clear the slab (0 mm³).
 - **Pot gear**: with the shaft 0.6 mm lower or 0.4 mm higher than measured, the gear clears everything over the whole
   sweep and its hub is still 1.5 mm into the bearing (0.15 mm
   a side).
@@ -188,11 +189,12 @@ thickness, the battery's real size and the pot's real range and direction; how f
 
 | Path | What |
 |---|---|
-| [`cad/params.py`](cad/params.py) | every number: the tester as measured, the paddle, gears, scale, fits |
+| [`cad/params.py`](cad/params.py) | every number: the tester as measured, the slab, gears, scale, fits |
 | [`cad/clamp_duo.py`](cad/clamp_duo.py) | builds every part, writes `print_kit/` and `out/parts/` |
 | [`cad/gears.py`](cad/gears.py), [`cad/cadlib.py`](cad/cadlib.py) | gear and rack outlines; small solid and mesh helpers |
 | [`cad/checks.py`](cad/checks.py) | the checks above |
 | [`cad/renders.py`](cad/renders.py), [`cad/viewer.py`](cad/viewer.py) | the pictures and the 3D viewer |
+| [`cad/drafts.py`](cad/drafts.py), [`docs/drafts/`](docs/drafts) | the four shape drafts the slab was chosen from |
 | `tools/` | headless three.js renderer and the viewer template |
 | [`print_kit/`](print_kit) | the STL files and the print list (generated) |
 | `docs/img/`, `docs/checks.json`, `viewer/` | generated pictures, check results and viewer |
@@ -202,10 +204,9 @@ Rebuild (from the root of this branch):
 ```bash
 pip install -r cad/requirements.txt
 (cd tools && npm install)        # three.js for the pictures; needs Playwright's Chromium
-python cad/clamp_duo.py          # parts and print_kit/ (about 4 min)
+python cad/clamp_duo.py          # parts and print_kit/ (about 5 min)
 python cad/checks.py             # docs/checks.json (about 8 min)
 python cad/renders.py && python cad/viewer.py
 ```
 
-The first version of this project, a 45 mm tall box with the gears stacked above the testers, is in this branch's
-history (commit `cdaa11e`).
+Earlier versions of this project (a 45 mm tall box, then a 207 mm paddle) are in this branch's history.

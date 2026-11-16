@@ -4,16 +4,15 @@
 closed solid, already in its printing pose: lay it on the plate **as exported** (flat; the first-named face down).
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). The paddle is longer than half the plate is wide, so it takes
-**two plates**: plate 1 = `lid` + `door` + all small parts, plate 2 = `tray`.
+**+Platform** (supports grow only from the plate). The lid, the tray and the door together are wider than the plate, so the kit takes **two plates**: plate 1 = `lid` + `tray` + all small parts, plate 2 = `door`.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `tray.stl` | 1 | 2 | body colour | 68.8 x 98.8 x 16.1 | 30.98 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the head's bottom: PCB rests, rack rails, lane floors, servo windows |
-| 2 | `lid.stl` | 1 | 1 | body colour | 68.8 x 207.5 x 24.9 | 45.96 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | top of the head and the whole handle: lanes, scales, labels, journals |
-| 3 | `door.stl` | 1 | 1 | tough | 38.4 x 112.5 x 3.1 | 7.89 ml | tongues, latch hook (face up) | battery door with the latch tab |
-| 4 | `dial.stl` | 2 | 1 | tough | 12.5 x 12.7 x 12.5 | 0.78 ml | pinion teeth, D-flat, nut slot | dial pinion and shaft (14 teeth) |
-| 5 | `knob.stl` | 2 | 1 | accent colour | 20.0 x 20.0 x 8.0 | 1.8 ml | D-bore, countersink | the knob you turn |
+| 1 | `tray.stl` | 1 | 1 | body colour | 66.6 x 109.4 x 16.1 | 30.84 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the testers' floor: PCB rests, rack rails, lane floors, servo windows |
+| 2 | `lid.stl` | 1 | 1 | body colour | 108.4 x 109.4 x 24.4 | 46.24 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | the top and the battery bay: lanes, scales, labels, journals, bearings |
+| 3 | `door.stl` | 1 | 2 | tough | 38.4 x 111.0 x 3.1 | 7.78 ml | tongues, latch hook (face up) | battery door with the latch tab |
+| 4 | `dial.stl` | 2 | 1 | tough | 12.5 x 12.7 x 11.5 | 0.71 ml | pinion teeth, D-flat, nut slot | dial pinion and shaft (14 teeth) |
+| 5 | `knob.stl` | 2 | 1 | accent colour | 18.0 x 18.0 x 6.5 | 1.09 ml | D-bore, countersink | the knob you turn |
 | 6 | `idler.stl` | 2 | 1 | tough | 9.4 x 9.5 x 5.0 | 0.18 ml | teeth, bore | idler (10 teeth) |
 | 7 | `pot_gear.stl` | 2 | 1 | tough | 12.7 x 12.5 x 7.7 | 0.47 ml | teeth, bore and its lands (hub end down) | pot gear (14 teeth): pressed onto the pot shaft |
 | 8 | `shuttle.stl` | 2 | 1 | tough, dark | 31.4 x 7.9 x 10.0 | 0.66 ml | rack teeth, rail groove | rack, arm and stop fin (paint the fin's tip red) |
@@ -22,10 +21,10 @@ Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on sup
 | 11 | `slider_pad.stl` | 4 | 1 | accent colour | 12.5 x 5.8 x 2.7 | 0.13 ml | the socket | finger pad: press onto a slider's stem (turn it to point inward) |
 | 12 | `plunger.stl` | 2 | 1 | red | 6.0 x 6.0 x 15.2 | 0.2 ml | - | Select plunger (from inside the lid) |
 | 13 | `plunger_cap.stl` | 2 | 1 | red | 6.4 x 6.4 x 1.6 | 0.04 ml | the socket | Select button cap: press onto the plunger from outside |
-| 14 | `cap.stl` | 2 | 1 | red | 6.7 x 6.7 x 1.5 | 0.05 ml | - | cap over the knob's screw (press in) |
+| 14 | `cap.stl` | 2 | 1 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's screw (press in) |
 | 15 | `light_pipe.stl` | 6 | 1 | clear | 3.9 x 3.9 x 8.2 | 0.05 ml | the top face (it shows) | LED light pipe |
 
-Resin: about **95 ml** in all.
+Resin: about **93 ml** in all.
 
 Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
 down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;

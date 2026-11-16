@@ -63,19 +63,20 @@ def shoot(sj, views, w=1500, h=1000):
 
 if __name__ == "__main__":
     sj = scene()
-    cx = (P.HEAD_X[0] + P.HEAD_X[1]) / 2
-    cy = (P.HANDLE_Y[0] + P.HEAD_Y[1]) / 2
+    cx = (P.SLAB_X[0] + P.SLAB_X[1]) / 2
+    cy = (P.SLAB_Y[0] + P.SLAB_Y[1]) / 2
     hy = (P.HEAD_Y[0] + P.HEAD_Y[1]) / 2
+    hx = (P.HEAD_X[0] + P.HEAD_X[1]) / 2
     inside = ["lid", "knob", "slider", "plunger", "pipe"]
     views = [
-        dict(name="hero", dir=[-0.55, -1.0, 1.15], zoom=1.25, target=[cx, cy + 10, 0], bg=LIGHT, hide=["plug"]),
+        dict(name="hero", dir=[-0.55, -1.0, 1.15], zoom=1.2, target=[cx, cy, 0], bg=LIGHT, hide=["plug"]),
         dict(name="top", dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.05, target=[cx, cy, 0], bg="#ffffff",
              hide=["plug"], key=[-0.4, 0.9, 0.5], keyI=3.0, hemiI=1.0),
-        dict(name="head", dir=[-0.35, -0.9, 1.25], zoom=2.0, target=[cx, hy, 8], bg=LIGHT),
-        dict(name="side", dir=[1.0, -0.55, 0.35], zoom=1.25, target=[cx, cy + 10, 0], bg=LIGHT),
+        dict(name="head", dir=[-0.35, -0.9, 1.25], zoom=2.0, target=[hx, hy, 8], bg=LIGHT),
+        dict(name="side", dir=[1.0, -0.55, 0.35], zoom=1.2, target=[cx, cy, 0], bg=LIGHT),
         dict(name="under", dir=[-0.5, -0.8, -1.1], zoom=1.25, target=[cx, cy, 0], bg=LIGHT),
         dict(name="open", dir=[-0.5, -0.8, -1.1], zoom=1.25, target=[cx, cy, 0], bg=LIGHT, hide=["door"]),
-        dict(name="inside", dir=[-0.4, -0.75, 1.3], zoom=1.9, target=[cx, hy, 4], bg=LIGHT, hide=inside),
+        dict(name="inside", dir=[-0.4, -0.75, 1.3], zoom=1.9, target=[hx, hy, 4], bg=LIGHT, hide=inside),
         dict(name="lane", dir=[-0.25, -1.0, 1.0], zoom=3.4, target=[0, P.TY[1] - P.LANE_Y_B, 12], bg=LIGHT,
              ghost=["lid"], ghostOpacity=0.2, hide=["knob", "plug"]),
         dict(name="exploded", dir=[-0.9, -1.1, 0.55], zoom=0.95, target=[cx, cy, 25], bg=LIGHT, explode=1.0,

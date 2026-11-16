@@ -146,30 +146,32 @@ POCKET = 0.35                                               # play round the PCB
 
 # --- layout in the world ---
 TX = 30.0                                                   # the dials sit on X = 0
-MOD_PITCH = 45.5                                            # the printer's plate sets the length
+MOD_PITCH = 45.5                                            # tester A's module above B's
 TY = [MOD_PITCH, 0.0]                                       # A above B
 WALL = 2.2
 HEAD_X = (TX - (KNOB_XY[0] + T_TRAVEL / 2 + RACK_LEN / 2) - 0.5 - WALL, TX - OUT_TIP_X + 0.6)
 NUM_OFF = 3.0                                               # scale numbers: centre this far past the slot's edge
 HEAD_Y = (TY[1] - (PCB_W + POCKET + 1.2 + 0.5) - WALL,
           TY[0] - LANE_Y_B + max(CH_W / 2 + 1.0 + WALL, SLOT_W / 2 + NUM_OFF + 0.9 + FILLET_TOP + 0.3))
-CORNER = 9.0                                                # plan-view corner radius of the head
-
-# handle: the battery lies along Y; the TRX plugs lie across it at the head end
-HANDLE_SIDE = 3.0                                          # the door runs in grooves in these
+# The slab: the two modules on the right (HEAD_X), the battery bay as a strip along the left edge. The pack lies
+# along Y; the TRX plugs lie across the bay above it (the "neck"); the door slides out at the bottom edge.
+CORNER = 12.0                                               # plan-view corner radius
+SIDE = 3.0                                                  # the bay's two side walls (the door runs in grooves in them)
 BAY_W = BATT_W + 1.8
 BAY_L = BATT_L + 1.5
-HANDLE_W = BAY_W + 2 * HANDLE_SIDE
-HANDLE_XC = (HEAD_X[0] + HEAD_X[1]) / 2
-HANDLE_END_T = 2.2
-NECK = TRX_POCKET[1] + 2.0                                  # from the head's bottom wall to the battery bay
-HANDLE_Y = (HEAD_Y[0] - NECK - BAY_L - HANDLE_END_T, HEAD_Y[0] + WALL)
-WAIST_R = 14.0
+END_T, TOP_END_T = 2.2, 2.2                                 # the bay's bottom wall (the latch) and top wall
+NECK = TRX_POCKET[1] + 0.5                                  # the TRX plugs, partly under the bay's stop
+BAY_X = (HEAD_X[0] + WALL - SIDE - BAY_W, HEAD_X[0] + WALL - SIDE)
+SLAB_X = (BAY_X[0] - SIDE, HEAD_X[1])
+_slab_h = END_T + BAY_L + NECK + TOP_END_T
+SLAB_Y = ((HEAD_Y[0] + HEAD_Y[1] - _slab_h) / 2, (HEAD_Y[0] + HEAD_Y[1] + _slab_h) / 2)
 DOOR_T = 2.0
 Z_DOOR_BOT = Z_BOT + 0.5                                    # the door sits 0.5 mm up from the table
 Z_DOOR_TOP = Z_DOOR_BOT + DOOR_T
 BAY_H = Z_CEIL - Z_DOOR_TOP                                 # the pack lies on the door
 
 # --- dial ---
-KNOB_D, KNOB_H = 20.0, 8.0
+KNOB_D, KNOB_H = 18.0, 6.5                                  # low: 6.5 leaves room for the M3 screw that holds it
+COLLAR_H = 1.5                                              # the dial's journal stands this far above the top
+CAP_T = 1.0                                                 # the cap over the dial's screw
 K_SHAFT_D = 9.0
