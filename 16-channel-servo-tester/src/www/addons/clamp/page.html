@@ -115,12 +115,17 @@ function card(i){
 card(1);card(2);
 
 // ---- press and hold: one step per tap, the same step every 120 ms while the finger is down; nothing is sent once it lifts ----
+// v3.3: with Reverse on, a step is REAL us (setting "same speed all the way"), so the joint does not slow down near
+// the end that is close to home. Same mirror as the board (engine.flip / engine.move_by).
+function flip(c,v){const lo=c.mn,h=c.c,hi=c.mx;if(lo<h&&h<hi)return v>=h?h-(v-h)*(h-lo)/(hi-h):h+(h-v)*(hi-h)/(h-lo);return lo+hi-v}
+const clv=(c,v)=>Math.max(c.mn,Math.min(c.mx,v));
+function mv(c,v,d){if(!c.rv||S.even===false)return clv(c,v+d);return Math.round(flip(c,clv(c,flip(c,clv(c,v))-d))*10)/10}
 function step(){
  if(!hold)return;
  const i=hold.i,c=S.c[i];
  if(why(i)){stop(false);return}
  const st=ST[i]||5;
- hold.tg=Math.max(c.mn,Math.min(c.mx,hold.tg+hold.d*st));
+ hold.tg=mv(c,hold.tg,hold.d*st);
  tx({t:'set',i,v:hold.tg});
 }
 function start(b){
@@ -184,12 +189,12 @@ function render(){
 // ---- connection ----
 function onMsg(m){switch(m.t){
  case'cpart':m.c.forEach((c,k)=>S.c[m.o+k]=c);break;
- case'full':S.master=m.master;S.drv=m.drv||S.drv;if(m.cur)S.cur=m.cur;if(m.c)S.c=m.c;break;
+ case'full':if(m.s)S.even=m.s.rveven!==false;S.master=m.master;S.drv=m.drv||S.drv;if(m.cur)S.cur=m.cur;if(m.c)S.c=m.c;break;
  case'live':S.cur=m.c;draw();return;
  case'ch':S.c[m.i]=m.c;break;
  case'ens':m.e.forEach((e,i)=>{if(S.c[i])S.c[i].en=!!e});break;
  case'master':S.master=m.on;break;
- case's':S.drv=m.drv||S.drv;break;
+ case's':if(m.s)S.even=m.s.rveven!==false;S.drv=m.drv||S.drv;break;
  case'pstat':S.ps=m;break;
  case'toast':toast(m.m,m.k);break;
  default:return}

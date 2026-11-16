@@ -72,6 +72,7 @@ async def main():
     a.eng.set_value(2, 1500)
 
     a.pad_set({'arm': False})                            # the original 3.0 checks: joints stay OFF on connect
+    a.s['rveven'] = False                                # ...and speeds in value-us (v3.3 checks are further down)
     # --- no controller yet ---
     ds4.start()
     run(a, 0.2)
@@ -393,6 +394,7 @@ async def main():
     e.eng.set_value(1, 1500)
     e.eng.set_value(2, 1800)
     e.eng.set_en([1, 2], False)                          # boot profile: joints come up OFF (profiles store no "on")
+    e.s['rveven'] = False                                # 3.2 checks measure value-us (v3.3 checks below)
     check('v3.2: auto-arm is on by default', e.pad['arm'] is True and e.pad['hs'] == 3)
     ds4.start()
     ds4.connect()
@@ -487,6 +489,74 @@ async def main():
     check('v3.2: auto-arm can be switched off (and junk rejected)', e.pad['arm'] is False)
     f = make_app()
     check('v3.2: HOME speed + auto-arm saved across a restart', f.pad['hs'] == 5 and f.pad['arm'] is False, f.pad)
+    ds4.reset()
+
+    # ===== v3.3: no slow-down near the end close to home (Reverse), our NEW profile 2026-11-16 =====
+    shutil.rmtree(DATA, ignore_errors=True)
+    ds4.reset()
+    g = make_app()
+    okl, el = g.change_limits(1, {'fmn': 1245, 'mn': 1250, 'c': 1777, 'mx': 1951, 'fmx': 1956}, True)
+    okg, eg = g.change_limits(2, {'fmn': 735, 'mn': 1241, 'c': 1773, 'mx': 1835, 'fmx': 2256}, True)
+    g.eng.cfg(1, {'rv': True})
+    g.eng.cfg(2, {'rv': True})
+    check('v3.3 setup: new profile limits accepted', okl and okg, (el, eg))
+    L = g.ch[1]
+    check('v3.3: "same speed all the way" is on by default', g.s['rveven'] is True)
+    ds4.start()
+    ds4.connect()
+    run(g, 0.1)
+    g.pad_set({'lvl': 1})                                # normal: full range in 2 s = 350.5 real us/s
+
+    def real_speed(start, secs, ly):
+        g.eng.set_value(1, start)
+        p0 = g.eng.phys(1, L['v'])
+        ds4.set(ly=ly)
+        run(g, secs)
+        ds4.set(ly=0)
+        run(g, 0.04)
+        return abs(g.eng.phys(1, L['v']) - p0) / secs
+    want = (1951 - 1250) / 2.0
+    fast_side = real_speed(1777, 0.4, -512)             # value up = real pulse DOWN (long side 1250..1777)
+    slow_side = real_speed(1777, 0.4, 511)              # value down = real pulse UP (short side 1777..1951)
+    check('v3.3: long side of home: normal real speed', abs(fast_side - want) < want * 0.08, (fast_side, want))
+    check('v3.3: short side (near max 1951): SAME real speed, no slow-down', abs(slow_side - want) < want * 0.08, (slow_side, want))
+    g.m_drv(Cl(), {'t': 'drv', 'd': {'rveven': False}})
+    check('v3.3: setting can be switched off', g.s['rveven'] is False)
+    slow_old = real_speed(1777, 0.4, 511)
+    check('v3.3: switched off = the old behaviour (3x slower near max)', slow_old < want * 0.45, (slow_old, want))
+    g.m_drv(Cl(), {'t': 'drv', 'd': {'rveven': True}})
+    # D-pad: 5 us steps are 5 REAL us on both sides
+    g.eng.set_value(1, 1777)
+    ds4.set(d=ds4.DOWN)
+    run(g, 0.02)
+    ds4.set(d=0)
+    run(g, 0.04)
+    check('v3.3: D-pad step on the short side = 5 real us', abs(g.eng.phys(1, L['v']) - 1782) < 0.6, g.eng.phys(1, L['v']))
+    # limits still exact, rumble still works
+    g.eng.set_value(1, 1777)
+    ds4.LOG[:] = []
+    ds4.set(ly=511)
+    run(g, 1.5)
+    ds4.set(ly=0)
+    check('v3.3: still stops exactly at the end (real 1951)', g.eng.phys(1, L['v']) == 1951 and L['v'] == L['mn'], (L['v'], g.eng.phys(1, L['v'])))
+    check('v3.3: still rumbles at the end', len([x for x in ds4.LOG if x[0] == 'rumble']) >= 3)
+    # HOME glide at real speed: from the near end (174 real us) at 3 s per 701 us = ~0.75 s, not 2.2 s
+    ds4.set(b=ds4.CROSS)
+    run(g, 0.04)
+    ds4.set(b=0)
+    run(g, 0.9)
+    check('v3.3: HOME from the near end at real speed (~0.75 s)', L['v'] == L['c'], L['v'])
+    # a timed scene move: both joints arrive together
+    g.eng.set_value(1, 1777)
+    g.eng.set_value(2, 1773)
+    g.eng.cur[1], g.eng.cur[2] = 1777.0, 1773.0
+    g.eng.apply_scene({'1': [1, 1250], '2': [1, 1835]}, 1.0)
+    v1, v2 = g.eng.vel[1], g.eng.vel[2]
+    check('v3.3: timed scene: speeds in REAL us (174 and 532 us in 1 s)', abs(v1 - 174) < 1 and abs(v2 - 532) < 1, (v1, v2))
+    cur = 1777.0
+    for _ in range(40):                                  # what the engine loop does: 1 s in 25 ms steps
+        cur = g.eng.move_by(1, cur, -v1 * 0.025)
+    check('v3.3: timed scene: joint arrives at the end in the set time', abs(g.eng.phys(1, cur) - 1951) < 1.5, g.eng.phys(1, cur))
     ds4.reset()
 
     # --- with Bluetooth running the board takes 2 phones, not 3 (RAM) ---

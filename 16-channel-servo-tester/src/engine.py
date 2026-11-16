@@ -22,7 +22,7 @@ DEFAULT_SETTINGS = {
     'boot': 'off', 'bootp': '', 'fs': 0, 'master': True,
     'pw': 'servotester', 'pwok': False, 'wch': 6, 'hide': False,
     'theme': 'dark', 'acc': 175, 'units': 'us', 'act': '', 'led': True, 'ledp': 2,
-    'btn': 0, 'idle': 0,
+    'btn': 0, 'idle': 0, 'rveven': True,
 }
 SETTINGS_SCHEMA = {
     'freq': ('f', 24, 1526), 'osc': ('f', 0.8, 1.2), 'addr': ('i', 0x08, 0x77), 'sda': ('i', 0, 39),
@@ -34,6 +34,7 @@ SETTINGS_SCHEMA = {
     'led': ('b',), 'ledp': ('i', 0, 39),    # status LED on/off and its GPIO (D2 = GPIO2 on most ESP32 dev boards)
     'btn': ('i', -1, 39),                   # GPIO of a button that works as a hardware E-STOP (0 = BOOT button, -1 = none)
     'idle': ('i', 0, 720),                  # minutes without any change before all outputs switch off (0 = never)
+    'rveven': ('b',),                       # v3.3: reversed joints move at the same real speed on both sides of home
     'act': ('s', 24),          # name of the profile that is currently loaded ('' = none)
 }
 # Channel keys that make up a channel's saved setup (live state en / v / sw is not part of a profile's identity)
@@ -140,6 +141,16 @@ class Engine:
         c = self.ch[i]
         v = clamp(self.cur[i] if v is None else v, c['mn'], c['mx'])
         return flip(c, v) if c['rv'] else v
+
+    def move_by(self, i, v, d):
+        """Value v moved by d (sign = the direction of the value). v3.3: with Reverse on, the mirror is scaled per side
+        of home, so on the short side one value-us is less than one real us and the joint slowed down near that end.
+        With the 'rveven' setting (default on) d is REAL travel instead: the same speed all the way."""
+        c = self.ch[i]
+        if not c['rv'] or not self.s.get('rveven', True):
+            return v + d
+        lo, hi = c['mn'], c['mx']
+        return flip(c, clamp(flip(c, clamp(v, lo, hi)) - d, lo, hi))   # reversed: value up = real pulse down
 
     def keep_still(self, i, change):
         """Run change() (it may change limits or reverse) without the joint moving: the real output stays where it
@@ -253,12 +264,10 @@ class Engine:
                 rng = c['mx'] - c['mn']
                 sp = self.vel[i] or (rng / c['tt'] if c['tt'] > 0 and rng > 0 else 0)
                 if sp > 0:
-                    st = sp * dt
-                    if abs(tgt - cur) <= st:
+                    nv = self.move_by(i, cur, sp * dt if tgt > cur else -sp * dt)    # real speed (v3.3)
+                    if (nv >= tgt) if tgt > cur else (nv <= tgt):
                         nv = tgt
                         self.vel[i] = 0.0
-                    else:
-                        nv = cur + st if tgt > cur else cur - st
                 else:
                     nv = tgt
             if nv != cur:
@@ -427,7 +436,9 @@ class Engine:
             c = self.ch[i]
             v = self.clampv(i, v)
             if trans > 0 and c['en'] and en and c['m'] != 'dig':
-                dist = abs(v - self.cur[i])
+                # real distance when move_by works in real us (Reverse + rveven), so every joint still arrives on time
+                ev = c['rv'] and self.s.get('rveven', True)
+                dist = abs(self.phys(i, v) - self.phys(i)) if ev else abs(v - self.cur[i])
                 self.vel[i] = dist / trans if dist > 0 else 0.0
             else:
                 self.vel[i] = 0.0

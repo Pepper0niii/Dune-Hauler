@@ -2,6 +2,21 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.3.0 (2026-11-16) - reversed joints keep the same speed all the way
+
+Team: "when the servo is near the min or the max it gets slower - turn this off and put the option in the app".
+Cause: Reverse mirrors a joint around its home and scales each side to fit, so on the side between home and the
+closer end one value-us was less than one real us. With our new profile (Lift home 1777 in 1250..1951, Grip
+home 1773 in 1241..1835) the joint moved 3x (Lift) and 8.6x (Grip) slower there.
+- New setting **Settings > Movement > Reversed joints: same speed all the way** (`rveven`, default ON): steps and
+  speeds are real us on both sides of home - controller sticks, D-pad, HOME glide, position-mode glide, the Clamp
+  page's hold buttons, and timed moves (scene transitions use the real distance so every joint still arrives on time).
+  Limits, home and positions are unchanged; OFF gives the 3.2 behaviour.
+- The board's new profile was backed up before the update and is not changed by it; the Clamp add-on's built-in
+  profile now has the same numbers (Lift 1245 / 1250 / 1777 / 1951 / 1956, Grip 735 / 1241 / 1773 / 1835 / 2256).
+- Tests: 12 new checks in `dev/test_pad.py` with those numbers (real speed both sides, setting off = old behaviour,
+  D-pad, end stop + rumble, HOME, scene timing).
+
 ## 3.2.0 (2026-11-15) - controller-only driving, rumble at the limits, slow HOME, Set HOME in calibration
 
 Team requests after using 3.1 with the real arm and a DualShock 4 (the board's calibration was backed up first and is

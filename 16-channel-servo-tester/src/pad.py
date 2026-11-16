@@ -189,7 +189,7 @@ class PadMixin:
                 i = p[key]
                 if d & bit and self.pad_ok(i):
                     home.pop(i, None)                      # touching a joint takes it back from HOME
-                    moved |= self.pad_move(i, self.ch[i]['v'] + sgn * p['st'])
+                    moved |= self.pad_move(i, self.eng.move_by(i, self.ch[i]['v'], sgn * p['st']))
         dz = p['dz'] / 100.0
         for key, raw in (('ls', -r[5] / 512.0), ('rs', -r[7] / 512.0), ('tr', (r[9] - r[8]) / 1023.0)):
             i = p[key]
@@ -215,7 +215,7 @@ class PadMixin:
         c, held = self.ch[i], self.pk['held']
         rate = (c['mx'] - c['mn']) / SECS[self.pad['lvl']] * dt          # us this step at full deflection
         if self.pad['mode'] == 'spd':
-            return v != 0.0 and self.pad_move(i, c['v'] + v * rate)
+            return v != 0.0 and self.pad_move(i, self.eng.move_by(i, c['v'], v * rate))
         if v != 0.0:                                       # position: stick = place between neutral and an end
             held[i] = True
             tgt = c['c'] + v * ((c['mx'] - c['c']) if v > 0 else (c['c'] - c['mn']))
@@ -224,7 +224,7 @@ class PadMixin:
         else:
             return False
         cur = c['v']
-        nv = tgt if abs(tgt - cur) <= rate * 2 else cur + (rate * 2 if tgt > cur else -rate * 2)
+        nv = self.pad_toward(i, cur, tgt, rate * 2)
         if nv == c['c'] and v == 0.0:
             held.pop(i, None)
         if nv == cur:                                      # holding the stick at an end: keep rumbling
@@ -261,14 +261,20 @@ class PadMixin:
             home.pop(i, None)
             return False
         cur, tgt = c['v'], c['c']
-        st = (c['mx'] - c['mn']) / self.pad['hs'] * dt
-        nv = tgt if abs(tgt - cur) <= st else (cur + st if tgt > cur else cur - st)
+        nv = self.pad_toward(i, cur, tgt, (c['mx'] - c['mn']) / self.pad['hs'] * dt)
         if nv == tgt:
             home.pop(i, None)
         if nv == cur:
             return False
         self.eng.set_value(i, nv)
         return True
+
+    def pad_toward(self, i, cur, tgt, st):
+        # one step of st REAL us from cur toward tgt (values), never past it (see engine.move_by)
+        if tgt == cur:
+            return cur
+        nv = self.eng.move_by(i, cur, st if tgt > cur else -st)
+        return min(nv, tgt) if tgt > cur else max(nv, tgt)
 
     def pad_arm(self, force_on=False):
         p, ids = self.pad, [i for i in (self.pad['ls'], self.pad['tr'], self.pad['rs']) if 0 <= i < len(self.ch)]
