@@ -2,6 +2,11 @@
 
 Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
 
+## 3.7.0 (2026-11-16) - blinking red when something is wrong
+
+- Light bar **blinks red / off** (~1.7 per second) while the servo driver board (PCA9685) is not found or the board is
+  in safe mode; it wins over every other colour. Solid red is still "very fast". 3 lines in `pad_color`, no new loop.
+
 ## 3.6.0 (2026-11-16) - light bar shows the speed
 
 - Controller light bar = speed level: blue very slow, cyan slow, green normal, yellow fast, **red very fast**.

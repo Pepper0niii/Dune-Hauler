@@ -637,6 +637,27 @@ async def main():
     check('v3.5: an edited time drives the stick speed (very fast 0.3 s)', abs(h3.ch[1]['v'] - want) < 4, (h3.ch[1]['v'], want))
     ds4.reset()
 
+    # ===== v3.7: something wrong (servo driver not found) = blinking red =====
+    ds4.reset()
+    ds4.start()
+    ds4.connect()
+    run(h3, 0.1)
+    h3.drv.present = False
+    ds4.LOG[:] = []
+    run(h3, 1.2)
+    cols = [x[1] for x in ds4.LOG if x[0] == 'color']
+    check('v3.7: driver missing: light blinks red / off', cols.count((255, 0, 0)) >= 2 and cols.count((0, 0, 0)) >= 2, cols)
+    check('v3.7: ...about 3 changes a second, not a flood', 3 <= len(cols) <= 6, len(cols))
+    h3.drv.present = True
+    run(h3, 0.1)
+    check('v3.7: driver back: normal speed colour again', ds4.last('color')[1] == padmod.COLORS[h3.pad['lvl']], ds4.last('color'))
+    h3.safe = True
+    ds4.LOG[:] = []
+    run(h3, 1.2)
+    check('v3.7: safe mode also blinks red', (255, 0, 0) in [x[1] for x in ds4.LOG if x[0] == 'color'])
+    h3.safe = False
+    ds4.reset()
+
     # --- with Bluetooth running the board takes 2 phones, not 3 (RAM) ---
     d = make_app()
     t = asyncio.create_task(d.pad_loop())

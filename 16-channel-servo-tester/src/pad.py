@@ -45,7 +45,7 @@ PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')
               'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20), 'sp': ('l', 5, 1, 600)}
 # v3.6 light bar = speed level 0..4 (blue, cyan, green, yellow, RED = fastest); joints off dim white, E-STOP white
 COLORS = {0: (0, 0, 255), 1: (0, 160, 200), 2: (0, 200, 0), 3: (255, 160, 0), 4: (255, 0, 0),
-          'off': (40, 40, 40), 'cal': (130, 0, 130), 'stop': (255, 255, 255)}
+          'off': (40, 40, 40), 'cal': (130, 0, 130), 'stop': (255, 255, 255), 'err': (255, 0, 0), 'dark': (0, 0, 0)}
 
 
 def pad_clean(d):
@@ -331,7 +331,9 @@ class PadMixin:
 
     def pad_color(self):
         k = self.pk
-        if k['stopped']:
+        if not self.drv.present or self.safe:              # v3.7: something wrong (no PCA9685 / safe mode): blink red
+            want = 'err' if (k.get('now') or 0) // 300 % 2 else 'dark'
+        elif k['stopped']:
             want = 'stop'
         elif self.cal:
             want = 'cal'
