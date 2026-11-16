@@ -23,7 +23,7 @@ every part is opaque.
 | 11 | `slider_pad.stl` | 4 | 2 | accent colour | 12.5 x 5.8 x 2.7 | 0.13 ml | the socket | finger pad: press onto a slider's stem (turn it to point inward) |
 | 12 | `plunger.stl` | 2 | 2 | red | 6.0 x 6.0 x 15.2 | 0.2 ml | - | Select plunger (from inside the lid) |
 | 13 | `plunger_cap.stl` | 2 | 2 | red | 6.4 x 6.4 x 1.6 | 0.04 ml | the socket | Select button cap: press onto the plunger from outside |
-| 14 | `cap.stl` | 2 | 2 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's screw (press in) |
+| 14 | `cap.stl` | 2 | 2 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's bolt head (press in) |
 
 Resin: about **86 ml** in all.
 
@@ -33,4 +33,6 @@ down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on 
 `dial`, `idler`, `cap` as modelled.
 
 After washing: clear the bores, the pot gear's lands, the slider and lane teeth and the nut slots with a pick; cure.
-Bought: 6 x M3 x 14 countersunk + 6 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
+Hardware, M3 only: every bolt goes into an M3 nut held in a slot; nothing threads into the plastic (no tapped holes,
+no inserts, no self-tapping screws). 6 x M3 x 14 countersunk bolts + 6 M3 nuts (body), 2 x M3 x 8 countersunk
+bolts + 2 M3 nuts (dials).

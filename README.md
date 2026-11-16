@@ -11,7 +11,7 @@ its flat bottom keeps it still. Each tester gets a **dial** on top. The dial tur
 it can only turn between two **limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on
 that tester cannot be driven past it. The **Select** buttons and the **MAN / NEUTRAL / AUTO** LEDs of both testers are
 on top, with their names engraved. A strip along the left edge holds the **Duratrax 7.2 V NiMH pack**, behind a
-sliding door underneath that sits flush with the body and clicks shut (no screws).
+sliding door underneath that sits flush with the body and clicks shut (no hardware).
 
 Every part is opaque (no clear resin), and the lid, the tray and the door are each a single piece. The LEDs show
 through open holes in the top, and the wires inside run in channels moulded into the floor.
@@ -21,7 +21,7 @@ through open holes in the top, and the wires inside run in channels moulded into
 | Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
 | Printed parts | 3 body parts + 24 small parts, about **86 ml** of resin, on **two plates** (see [Print](#print)) |
-| Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials), a **male TRX** (Traxxas) connector and about 20 cm of red and black **20 AWG** silicone wire |
+| Bought parts | **M3 bolts and nuts only**, nothing threads into the plastic: **6 x M3 x 14** countersunk bolts + 6 M3 nuts (body), **2 x M3 x 8** countersunk bolts + 2 M3 nuts (dials); a **male TRX** (Traxxas) connector and about 20 cm of red and black **20 AWG** silicone wire |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
 **Open the 3D viewer**: turn the dials and watch them stop at the
@@ -83,7 +83,7 @@ pinion, it only travels 18.85 mm for the whole range, and that is what makes thi
 
 ![The TRX plugs, lid off: the pack's female plug on the left, the male plug through the opening into the testers' corner, its wires in the floor channel to tester B](docs/img/plug.jpg)
 
-The space for the plugs is 48.7 mm long (from the strip's left wall to the screw boss in the testers' corner),
+The space for the plugs is 48.7 mm long (from the strip's left wall to the bolt boss in the testers' corner),
 17.5 mm deep and 11.1 mm high under the pack's stop. The joined plugs are drawn 36 x 17 x
 10.5 mm (an assumption: measure yours), which leaves 10.2 mm beside the pack's plug for its lead to turn.
 
@@ -167,9 +167,9 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
    left of the testers; lay the male TRX plug in that corner, its end in the opening. When the tray goes on (next
    step) the wires drop into its floor channels (the jumper channel runs under tester B's rack and lane, the power
    channel turns toward the opening) and the plug onto its pad.
-6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** through the tray into the nuts.
+6. **Tray** onto it, floor up: it closes over the testers and the racks. Six **M3 x 14** bolts through the tray into the nuts.
 7. **Turn it over** and put the dials on straight away: push each knob onto its D-shaft (pointer toward the lane at
-   1500 µs), screw it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
+   1500 µs), bolt it with an M3 x 8 into the nut in the shaft and press the red cap into the counterbore. Press the red
    **Select caps** onto the plungers (a drop of glue).
 8. **Battery**: plug the pack into the male TRX plug in the opening, lay the plugs and the pack in (see Using it),
    slide the door in until it clicks.
@@ -207,7 +207,7 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
   a side).
 - **Select plunger**: its head stands 1.3 mm over the top, so it still reaches a switch
   1.0 mm lower than measured; it can rise 1.2 mm.
-- **Numbers**: body screws 1.4 mm through their nuts, dial screws all the way through
+- **Numbers**: body bolts 1.4 mm through their nuts, dial bolts all the way through
   theirs, slider springs at 1.0 % strain when fully pressed.
 
 **Could not check**: real fits on a print; the strength of anything (fin, teeth, springs: hand estimates only); the PCB

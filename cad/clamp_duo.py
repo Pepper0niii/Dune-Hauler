@@ -546,7 +546,7 @@ CAP_D = P.M3_CSK + 0.4 - 0.05                          # snug in the counterbore
 
 
 def cap_local():
-    """Press-in cap over the knob's screw."""
+    """Press-in cap over the knob's bolt head."""
     kx, ky = P.KNOB_XY
     return Pos(kx, ky, 0) * cyl(0, 0, GRIP_TOP - CAP_T, GRIP_TOP, CAP_D)
 
@@ -811,7 +811,7 @@ KIT_PARTS = {
     "slider_pad": (lambda: pad_local("min"), 4, "accent colour", "finger pad: press onto a slider's stem (turn it to point inward)"),
     "plunger": (lambda: plunger_local(), 2, "red", "Select plunger (from inside the lid)"),
     "plunger_cap": (lambda: plunger_cap_local(), 2, "red", "Select button cap: press onto the plunger from outside"),
-    "cap": (lambda: cap_local(), 2, "red", "cap over the knob's screw (press in)"),
+    "cap": (lambda: cap_local(), 2, "red", "cap over the knob's bolt head (press in)"),
 }
 
 
@@ -890,7 +890,9 @@ down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on 
 `dial`, `idler`, `cap` as modelled.
 
 After washing: clear the bores, the pot gear's lands, the slider and lane teeth and the nut slots with a pick; cure.
-Bought: 6 x M3 x 14 countersunk + 6 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
+Hardware, M3 only: every bolt goes into an M3 nut held in a slot; nothing threads into the plastic (no tapped holes,
+no inserts, no self-tapping screws). 6 x M3 x 14 countersunk bolts + 6 M3 nuts (body), 2 x M3 x 8 countersunk
+bolts + 2 M3 nuts (dials).
 """
     (KIT / "PRINT_LIST.md").write_text(text)
 
