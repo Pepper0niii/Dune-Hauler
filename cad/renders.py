@@ -1,6 +1,6 @@
-"""Pictures of Clamp Duo into docs/img/*.jpg (needs: cd tools && npm install; Playwright's Chromium).
+"""Pictures of the Analog Servo Tester into docs/img/*.jpg (needs: cd tools && npm install; Playwright's Chromium).
 
-    python cad/renders.py [view ...]     uses out/parts (run clamp_duo.py first); also writes out/scene for viewer.py
+    python cad/renders.py [view ...]     uses out/parts (run servo_tester.py first); also writes out/scene for viewer.py
 """
 import json
 import shutil
@@ -49,6 +49,66 @@ def scene():
     return sc / "scene.json"
 
 
+PLATE = (211.68, 118.37)                          # Saturn 4 Ultra 16K build plate
+MAT_COLOUR = {"body colour": BODY, "tough": GEAR, "tough, dark": DARK, "accent colour": YELLOW, "red": RED}
+
+
+def plates_scene():
+    """The print kit laid out on our two plates, in printing pose (one way that fits), for docs/img/plate*.jpg."""
+    import trimesh
+    kit = json.loads((ROOT / "out" / "kit.json").read_text())
+    sc = ROOT / "out" / "plates"
+    if sc.exists():
+        shutil.rmtree(sc)
+    sc.mkdir(parents=True)
+    pw, ph = PLATE
+    parts = []
+
+    def put(tag, name, x, y):
+        m = trimesh.load(str(ROOT / "print_kit" / f"{name}.stl"))
+        b = m.bounds
+        m.apply_translation([x - b[0][0], y - b[0][1], -b[0][2]])
+        fn = f"{tag}.stl"
+        m.export(str(sc / fn))
+        parts.append(dict(name=tag, file=fn, color=MAT_COLOUR.get(kit[name]["material"], "#999999"), explode=[0, 0, 0]))
+
+    for k, y0 in ((1, 0.0), (2, -150.0)):
+        bed = trimesh.creation.box([pw, ph, 0.4])
+        bed.apply_translation([pw / 2, y0 + ph / 2, -0.7])
+        bed.export(str(sc / f"p{k}_bed.stl"))
+        parts.append(dict(name=f"p{k}_bed", file=f"p{k}_bed.stl", color="#8f99a6", explode=[0, 0, 0]))
+    body = ["lid", "tray", "door"]
+    gap = 2.5
+    xs = (pw - sum(kit[n]["size_mm"][0] for n in body) - gap * (len(body) - 1)) / 2
+    for n in body:
+        sx, sy, _ = kit[n]["size_mm"]
+        put(f"p1_{n}", n, xs, (ph - sy) / 2)
+        xs += sx + gap
+    small = [(n, i) for n, v in kit.items() if n not in body for i in range(v["count"])]
+    small.sort(key=lambda t: -kit[t[0]]["size_mm"][1])
+    rows, row, width = [], [], 0.0                      # rows across the plate, tallest first, then centred
+    for n, i in small:
+        sx = kit[n]["size_mm"][0]
+        if row and width + sx > pw - 24.0:
+            rows.append(row)
+            row, width = [], 0.0
+        row.append((n, i))
+        width += sx + 6.0
+    rows.append(row)
+    heights = [max(kit[n]["size_mm"][1] for n, _ in r) for r in rows]
+    y = (ph - sum(heights) - 8.0 * (len(rows) - 1)) / 2
+    for r, rh in zip(rows, heights):
+        w = sum(kit[n]["size_mm"][0] for n, _ in r) + 6.0 * (len(r) - 1)
+        x = (pw - w) / 2
+        for n, i in r:
+            sx, sy, _ = kit[n]["size_mm"]
+            put(f"p2_{n}_{i}", n, x, -150.0 + y + (rh - sy) / 2)
+            x += sx + 6.0
+        y += rh + 8.0
+    (sc / "scene.json").write_text(json.dumps(dict(parts=parts)))
+    return sc / "scene.json", pw, ph
+
+
 def shoot(sj, views, w=1500, h=1000):
     tmp = ROOT / "out" / "renders"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -84,7 +144,20 @@ if __name__ == "__main__":
         dict(name="exploded", dir=[-0.9, -1.1, 0.55], zoom=0.95, target=[cx, cy, 25], bg=LIGHT, explode=1.0,
              hide=["plug"]),
     ]
+    # assembly, built upside down into the lid (seen from above, the lid lying on its top)
+    lidup = dict(dir=[-0.35, -0.7, -1.25], up=[0, 0, -1], zoom=1.25, target=[cx, cy, 6], bg=LIGHT)
+    step1 = ["lid", "slider", "dial", "idler", "plunger_A", "plunger_B"]
+    step2 = step1 + ["board", "pot_gear", "shuttle", "pointer", "jumper", "power", "trx"]
+    views += [dict(name="asm_lid", only=step1, **lidup), dict(name="asm_testers", only=step2, **lidup),
+              dict(name="asm_tray", only=step2 + ["tray"], **lidup)]
     only = sys.argv[1:]
     if only:
         views = [v for v in views if v["name"] in only]
-    shoot(sj, views)
+    if views:
+        shoot(sj, views)
+    if not only or "plates" in only:
+        pj, pw, ph = plates_scene()
+        top = dict(dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.85, bg="#ffffff", key=[-0.4, 0.9, 0.5], keyI=3.0,
+                   hemiI=1.1)
+        shoot(pj, [dict(name="plate1", only=["p1_"], target=[pw / 2, ph / 2, 0], **top),
+                   dict(name="plate2", only=["p2_"], target=[pw / 2, -150 + ph / 2, 0], **top)], w=1500, h=860)

@@ -1,4 +1,4 @@
-"""Shape drafts for Clamp Duo (stage 1: pick a shape). Massing models only: the outline, the thickness and where the
+"""Shape drafts for the Analog Servo Tester, then called Clamp Duo (stage 1: pick a shape). Massing models only: the
 dials, sliders, LEDs, Select buttons, servo windows and the battery door go. Every draft is laid out round the real
 parts (the measured testers, the 86 x 34 x 17 mm pack with its TRX plug, the dial-rack-slider mechanism), so the one
 you pick can be built.

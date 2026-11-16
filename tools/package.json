@@ -1,6 +1,6 @@
 {
-  "name": "clamp-duo-render",
+  "name": "analog-servo-tester-render",
   "private": true,
-  "description": "Renders Clamp Duo STL scenes to PNG with three.js in headless Chromium (Playwright must be installed).",
+  "description": "Renders the Analog Servo Tester's STL scenes to PNG with three.js in headless Chromium (Playwright must be installed).",
   "dependencies": { "three": "0.170.0" }
 }

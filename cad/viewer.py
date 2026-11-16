@@ -1,4 +1,4 @@
-"""Build the interactive 3D viewer: viewer/clamp_duo.html (one self-contained page; three.js from a CDN).
+"""Build the interactive 3D viewer: viewer/analog_servo_tester.html (one self-contained page; three.js from a CDN).
 
     python cad/viewer.py        needs out/scene (python cad/renders.py writes it)
 """
@@ -11,11 +11,11 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import clamp_duo as C  # noqa: E402
+import servo_tester as C  # noqa: E402
 import params as P  # noqa: E402
 
 TEMPLATE = C.ROOT / "tools" / "viewer_template.html"
-OUTFILE = C.ROOT / "viewer" / "clamp_duo.html"
+OUTFILE = C.ROOT / "viewer" / "analog_servo_tester.html"
 
 
 def b64(a):

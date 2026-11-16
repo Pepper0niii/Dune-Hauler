@@ -1,6 +1,6 @@
-"""Checks for Clamp Duo. Writes out/checks.json and docs/checks.json, prints them.
+"""Checks for the Analog Servo Tester. Writes out/checks.json and docs/checks.json, prints them.
 
-    python cad/checks.py        (run clamp_duo.py first: it reads out/parts and print_kit)
+    python cad/checks.py        (run servo_tester.py first: it reads out/parts and print_kit)
 """
 import json
 import sys
@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import clamp_duo as D  # noqa: E402
+import servo_tester as D  # noqa: E402
 import params as P  # noqa: E402
 import gears as G  # noqa: E402
 from cadlib import mesh, overlap, islands, rotz, shift, TOL  # noqa: E402
@@ -21,7 +21,7 @@ PARTS = D.OUT / "parts"
 
 
 def load(name):
-    """A part as clamp_duo.py exported it (out/parts), seams merged so manifold3d accepts it."""
+    """A part as servo_tester.py exported it (out/parts), seams merged so manifold3d accepts it."""
     m = trimesh.load(str(PARTS / f"{name}.stl"))
     m.merge_vertices(digits_vertex=4)
     m.remove_unreferenced_vertices()

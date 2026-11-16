@@ -1,4 +1,4 @@
-"""Clamp Duo: every number in one place (mm, degrees).
+"""Analog Servo Tester (working name "Clamp Duo"): every number in one place (mm, degrees).
 
 A one-hand paddle: a slim handle that holds the 7.2 V NiMH pack (door underneath) and a flat head with the two testers,
 one above the other. Nothing is stacked: the dial, the gears, the rack and the limit sliders of each tester sit at the
@@ -53,7 +53,9 @@ TRX_POCKET = (36.0, 17.0, 10.5)                             # the battery's fema
                                                             # to the testers: length, width, height (assumed, not measured)
 
 # ======================================================================================================= DESIGN
-NAME = "CLAMP DUO"
+VERSION = "v5"                                              # bump for every change we will print
+NAME = "ANALOG SERVO TESTER"
+NAME_LINES = ("ANALOG", "SERVO TESTER")                  # engraved on the battery strip, two lines
 MODULES = ["A", "B"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -117,7 +119,7 @@ RACK_LEN = T_TRAVEL + 2 * RACK_E
 LANE_Y_B = -14.2                                            # board y of the lane's centre line
 FIN_X, FIN_Y = 5.0, 1.8
 
-# --- sliders (as Clamp Duo v1) ---
+# --- sliders (as in the first version, the box) ---
 SL_L, SL_W, CH_W, SLOT_W = 10.0, 5.8, 6.0, 2.4
 STEM_X, STEM_Y = 6.0, 1.8
 PAD_X, PAD_Y, PAD_T = 10.0, 5.8, 2.2

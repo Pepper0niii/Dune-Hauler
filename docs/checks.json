@@ -13,9 +13,9 @@
   },
   "lid": {
    "watertight": true,
-   "islands": 33,
+   "islands": 35,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 43.59,
+   "volume_ml": 43.52,
    "size_mm": [
     96.9,
     109.4,
