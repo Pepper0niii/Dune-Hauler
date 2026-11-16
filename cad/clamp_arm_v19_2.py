@@ -30,6 +30,9 @@ from clamp_arm import smooth  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
 
 V19, V16, Y = V191.V19, V191.V16, V191.Y
+V17, V18, Z, W = V191.V17, V191.V18, V191.Z, V191.W
+PA, PB, GEAR_T, LA = V191.PA, V191.PB, V191.GEAR_T, V191.LA                      # for cad/check_assembly_v19_2.py
+stop_post, stop_pins, CRAB_STOP, SIL_STOP = V191.stop_post, V191.stop_pins, V191.CRAB_STOP, V191.SIL_STOP
 Y.OUT = os.path.join(Y.ROOT, "out_v19.2")
 Y.CHECK_DIR = os.path.join(Y.OUT, "_check_parts")
 
@@ -84,7 +87,7 @@ def involute_gear(m, z, cx, cy, phase_deg, backlash=GEAR_BL, pa_deg=20.0, x=None
 V19.involute_gear = involute_gear
 V191.involute_gear = involute_gear
 V19.GEAR_BL = GEAR_BL
-V191.W.GEAR_BL = GEAR_BL
+W.GEAR_BL = GEAR_BL
 
 
 def mesh_numbers(bl=GEAR_BL, x=None, step=2.5):
