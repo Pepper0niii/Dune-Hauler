@@ -168,7 +168,7 @@ def main():
                          pressed_slides=all(overlap(shift(pressed, d), lidm) < TOL for d in dirs)))
     res["slider_lock"] = rows
 
-    # 6. the door slides out along -Y without touching; the latch hook sits in its notch
+    # 6. the door slides out along -Y without touching; closed, the latch hook sits behind the end wall
     door_nohook = mesh(D.door(hook=False))
     travel = np.arange(0, D.BAY_Y1 - D.HAY0 + 6, 2.0)
     slide = [overlap(shift(door_nohook, 0, -t), lidm) for t in travel] + [overlap(shift(door_nohook, 0, -t), M["tray"]) for t in travel]
@@ -218,6 +218,36 @@ def main():
     res["plunger"] = dict(head_gap_mm=D.PL_HEAD_GAP, reaches_lower_switch_mm=round(D.PL_HEAD_GAP - 0.3, 2),
                           can_rise_mm=round(D.PL_GUIDE_Z0 - D.PL_FLANGE[1], 2),
                           lifted_1mm_free=overlap(shift(pl, 0, 0, 1.0), lid_m) < TOL)
+
+    # 9c. the outer skin is closed: points 0.6 mm inside the outline, between the rounded top and bottom edges, are all
+    #     in the lid, the tray or the door, except in the servo windows and the door's fingernail slot; the battery and
+    #     the TRX plugs stay SKIN_MIN inside the outline
+    from shapely.geometry import box as sbox
+    r = P.CORNER
+    ring = sbox(D.HX0 + r, D.HY0 + r, D.HX1 - r, D.HY1 - r).buffer(r - 0.6, resolution=64).exterior
+    xy = np.array([[p.x, p.y] for p in (ring.interpolate(s) for s in np.arange(0, ring.length, 0.5))])
+    allowed = [D.LOC(i) * D.box(P.OUT_TIP_X - 3.0, D.OUT_CUT_X1, P.OUT_ROWS_Y[1] - D.OUT_WIN[2],
+                                P.OUT_ROWS_Y[1] + D.OUT_WIN[2], D.OUT_WIN[0], D.OUT_WIN[1]) for i in range(2)]
+    nw, nd, nh = D.LATCH["nail"]
+    allowed.append(D.box(D.BAY_XC - nw / 2, D.BAY_XC + nw / 2, D.HAY0 - 1, D.HAY0 + nd, D.GROOVE[1] - 0.01,
+                         D.GROOVE[1] + nh))
+    boxes = [(b.min.X, b.max.X, b.min.Y, b.max.Y, b.min.Z, b.max.Z) for b in (a.bounding_box() for a in allowed)]
+    open_pts = []
+    for z in np.arange(P.Z_BOT + 3.05, P.Z_TOP - 3.0, 0.5):
+        q = np.c_[xy, np.full(len(xy), z)]
+        ins = M["lid"].contains(q) | M["tray"].contains(q) | M["door"].contains(q)
+        for x, y, zz in q[~ins]:
+            if not any(b[0] - 0.01 <= x <= b[1] + 0.01 and b[2] - 0.01 <= y <= b[3] + 0.01 and b[4] - 0.01 <= zz <= b[5] + 0.01
+                       for b in boxes):
+                open_pts.append([round(float(x), 1), round(float(y), 1), round(float(zz), 2)])
+    from build123d import Pos, extrude
+    shell = mesh(D.box(D.HX0 - 5, D.HX1 + 5, D.HY0 - 5, D.HY1 + 5, P.Z_BOT - 5, P.Z_TOP + 5) -
+                 Pos(0, 0, P.Z_BOT - 6) * extrude(D.outline_face(P.SKIN_MIN), P.Z_TOP - P.Z_BOT + 12))
+    res["skin"] = dict(samples=int(len(xy) * len(np.arange(P.Z_BOT + 3.05, P.Z_TOP - 3.0, 0.5))),
+                       unexpected_openings=open_pts[:20], n_unexpected=len(open_pts),
+                       battery_within_wall=overlap(wires["battery"], shell) < TOL,
+                       trx_within_wall=overlap(wires["trx"], shell) < TOL, wall_min_mm=P.SKIN_MIN,
+                       corner_radius_mm=P.CORNER)
 
     # 10. numbers
     res["numbers"] = dict(

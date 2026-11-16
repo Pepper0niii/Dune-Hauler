@@ -10,7 +10,7 @@ its flat bottom keeps it still. Each tester gets a **dial** on top. The dial tur
 it can only turn between two **limit sliders** that you set on the top. The dial stops hard at a limit, so a servo on
 that tester cannot be driven past it. The **Select** buttons and the **MAN / NEUTRAL / AUTO** LEDs of both testers are
 on top, with their names engraved. A strip along the left edge holds the **Duratrax 7.2 V NiMH pack**, behind a
-sliding door underneath that clicks shut (no screws).
+sliding door underneath that sits flush with the body and clicks shut (no screws).
 
 Every part is opaque (no clear resin), and the lid, the tray and the door are each a single piece. The LEDs show
 through open holes in the top, and the wires inside run in channels moulded into the floor.
@@ -19,7 +19,7 @@ through open holes in the top, and the wires inside run in channels moulded into
 |---|---|
 | Outside | **96.9 x 109.4 mm**, 22.9 mm thick (29.6 mm at the dials) |
 | Limits | two sliders per tester, **25 µs a click**, scale 1000 to 2000 µs |
-| Printed parts | 3 body parts + 24 small parts, about **85 ml** of resin, on **two plates** (see [Print](#print)) |
+| Printed parts | 3 body parts + 24 small parts, about **87 ml** of resin, on **two plates** (see [Print](#print)) |
 | Bought parts | **6 x M3 x 14** countersunk screws + 6 M3 nuts (body), **2 x M3 x 8** countersunk + 2 nuts (dials) |
 | Battery | Duratrax DTX 1600 (DTXC2192): 7.2 V, 1600 mAh NiMH, TRX plug, listed 86 x 34 x 17 mm |
 
@@ -63,9 +63,9 @@ pinion, it only travels 18.85 mm for the whole range, and that is what makes thi
 
 ## Using it
 
-1. **Battery**: turn the slab over, press the tab at the bottom end of the door, slide the door out, plug the pack into
-   the TRX plug at the bottom of the strip, lay it in with its lead toward the bottom, slide the door back until it
-   clicks.
+1. **Battery**: turn the slab over. At the bottom end of the door there is a small slot between the door's tab and
+   the wall: put a fingernail in it, lift the tab about 1 mm and slide the door out. Plug the pack into the TRX plug at
+   the bottom of the strip, lay it in with its lead toward the bottom, slide the door back until it clicks.
 2. **Servos**: up to three per tester into `OUT A` / `OUT B` on the right side, stacked. All three get the same signal.
    The pin order is engraved next to each window (`-` toward the top, `S` toward the bottom). That order is taken from
    the shop's photos; check it against your tester before plugging in a servo.
@@ -124,7 +124,7 @@ the shaft 0.6 mm lower or 0.4 mm higher than measured.
 ## Print
 
 Every file in [`print_kit/`](print_kit) is in its printing pose, flat. On the Saturn 4 Ultra 16K (plate 211.68 x
-118.37 mm) the kit takes two plates. The lid, the tray and the door each use 109.4 of the plate's 109.8 mm depth, side by
+118.37 mm) the kit takes two plates. The lid and the tray each use 109.4 of the plate's 109.8 mm depth, side by
 side; the strip left beside them is too narrow for the small parts.
 
 - **Plate 1**: `lid` + `tray` + `door`, each one piece.
@@ -167,7 +167,7 @@ You build it **upside down, into the lid**, so nothing has to be held in place.
 Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`](docs/checks.json).
 
 - **One solid each**: all 14 print files are single closed solids. Regions that start in
-  mid-air in the printing pose: 33 on the lid, 7 on the door (letter centres and edges on the faces that point at the plate). A support
+  mid-air in the printing pose: 33 on the lid (letter centres and edges on the faces that point at the plate). A support
   from the plate reaches every one of them.
 - **Nothing overlaps** in the assembled slab except the intended fits: the pot gear's six lands on the knurl
   (0.08 mm a side), the slider springs' 0.2 mm preload on the lane floor, the battery against the bay's three
@@ -178,11 +178,14 @@ Run by [`cad/checks.py`](cad/checks.py); every number is in [`docs/checks.json`]
   at its limit and is blocked 10 µs past it (the dial turns 94.5° each way from the centre).
 - **Slider lock**: a locked slider sits free and is blocked if pushed half a click either way; pressed down it slides
   (tested at 1000, 1500, 1550 and 2000 µs).
-- **Door**: slides all the way out without touching (57 positions); closed, the hook sits in its notch;
+- **Door**: slides all the way out without touching (57 positions); closed, the hook sits behind the end wall and the door is flush with the body;
   the latch tab bends 0.62 % when it clicks.
 - **Battery**: a pack 2 mm smaller than listed lies loose; a pack 1.5 mm bigger touches only the leaf springs. Bay
   height 18.4 mm for the 17 mm pack.
 - **Servo plugs**: three plugs on each OUT header clear the slab (0 mm³).
+- **Closed skin**: 27132 points just inside the outline, all round and up the sides, are all in the lid, the
+  tray or the door except in the two servo windows and the door's fingernail slot. The battery and the TRX plugs stay
+  at least 1.2 mm inside the outline (corner radius 6 mm).
 - **Pot gear**: with the shaft 0.6 mm lower or 0.4 mm higher than measured, the gear clears everything over the whole
   sweep and its hub is still 1.5 mm into the bearing (0.15 mm
   a side).

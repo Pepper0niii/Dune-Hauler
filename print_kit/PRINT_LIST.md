@@ -10,9 +10,9 @@ every part is opaque.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `tray.stl` | 1 | 1 | body colour | 55.1 x 109.4 x 16.1 | 25.82 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the testers' floor: PCB rests, rack rails, lane floors, servo windows |
-| 2 | `lid.stl` | 1 | 1 | body colour | 96.9 x 109.4 x 24.4 | 42.98 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | the top: walls, lanes and scales, labels, the battery bay's springs |
-| 3 | `door.stl` | 1 | 1 | tough | 38.4 x 109.4 x 3.1 | 7.75 ml | tongues, latch hook (face up) | battery door with the latch tab |
+| 1 | `tray.stl` | 1 | 1 | body colour | 55.1 x 109.4 x 16.1 | 25.99 ml | rails, lane floors, PCB rests (all face up; supports only under the floor) | the testers' floor: PCB rests, rack rails, lane floors, servo windows |
+| 2 | `lid.stl` | 1 | 1 | body colour | 96.9 x 109.4 x 24.4 | 44.11 ml | lane teeth, journals, bearing, nut slots, door grooves (all face up) | the top: walls, lanes and scales, labels, the battery bay's springs |
+| 3 | `door.stl` | 1 | 1 | tough | 38.4 x 106.7 x 2.8 | 7.67 ml | tongues, latch hook (face up) | battery door with the latch tab |
 | 4 | `dial.stl` | 2 | 2 | tough | 12.5 x 12.7 x 17.1 | 0.96 ml | pinion teeth, D-flat, nut slot | dial pinion and shaft (14 teeth) |
 | 5 | `knob.stl` | 2 | 2 | accent colour | 18.0 x 18.0 x 6.5 | 1.09 ml | D-bore, countersink | the knob you turn |
 | 6 | `idler.stl` | 2 | 2 | tough | 9.5 x 9.4 x 5.0 | 0.18 ml | teeth, bore | idler (10 teeth) |
@@ -25,7 +25,7 @@ every part is opaque.
 | 13 | `plunger_cap.stl` | 2 | 2 | red | 6.4 x 6.4 x 1.6 | 0.04 ml | the socket | Select button cap: press onto the plunger from outside |
 | 14 | `cap.stl` | 2 | 2 | red | 6.7 x 6.7 x 1.0 | 0.03 ml | - | cap over the knob's screw (press in) |
 
-Resin: about **85 ml** in all.
+Resin: about **87 ml** in all.
 
 Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
 down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;

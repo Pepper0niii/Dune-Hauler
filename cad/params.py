@@ -161,7 +161,9 @@ HEAD_Y = (TY[1] - (PCB_W + POCKET + 1.2 + 0.5) - WALL,
           TY[0] - LANE_Y_B + max(CH_W / 2 + 1.0 + WALL, SLOT_W / 2 + NUM_OFF + 0.9 + FILLET_TOP + 0.3))
 # The slab: the two modules on the right (HEAD_X), the battery bay as a strip along the left edge. The pack lies
 # along Y; the TRX plugs lie across the bay above it (the "neck"); the door slides out at the bottom edge.
-CORNER = 12.0                                               # plan-view corner radius
+CORNER = 6.0                                                # plan-view corner radius: at 12 the battery strip's
+                                                            # corners (the TRX plugs, the pack) broke through the wall
+SKIN_MIN = 1.2                                              # the thinnest wall left where a cavity meets a corner
 SIDE = 3.0                                                  # the bay's two side walls (the door runs in grooves in them)
 BAY_W = BATT_W + 1.8
 BAY_L = BATT_L + 1.5

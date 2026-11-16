@@ -4,7 +4,7 @@
    "watertight": true,
    "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 25.82,
+   "volume_ml": 25.98,
    "size_mm": [
     55.1,
     109.4,
@@ -15,7 +15,7 @@
    "watertight": true,
    "islands": 33,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 42.97,
+   "volume_ml": 44.1,
    "size_mm": [
     96.9,
     109.4,
@@ -24,13 +24,13 @@
   },
   "door": {
    "watertight": true,
-   "islands": 7,
+   "islands": 0,
    "islands_not_reachable_from_plate": [],
-   "volume_ml": 7.75,
+   "volume_ml": 7.67,
    "size_mm": [
     38.4,
-    109.3,
-    3.1
+    106.7,
+    2.8
    ]
   },
   "dial": {
@@ -306,6 +306,15 @@
   "reaches_lower_switch_mm": 1.0,
   "can_rise_mm": 1.2,
   "lifted_1mm_free": true
+ },
+ "skin": {
+  "samples": 27132,
+  "unexpected_openings": [],
+  "n_unexpected": 0,
+  "battery_within_wall": true,
+  "trx_within_wall": true,
+  "wall_min_mm": 1.2,
+  "corner_radius_mm": 6.0
  },
  "numbers": {
   "size_mm": [

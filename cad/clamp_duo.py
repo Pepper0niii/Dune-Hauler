@@ -142,7 +142,8 @@ BAY_Y0 = NECK_Y0 + P.NECK                       # the stop: the pack sits on it 
 BAY_Y1 = BAY_Y0 + P.BAY_L                       # ... and a leaf spring at the top pushes it down
 PACK_Y = (BAY_Y0, BAY_Y0 + P.BATT_L)
 GROOVE = (P.Z_DOOR_TOP - 1.3 - 0.15, P.Z_DOOR_TOP + 0.15, 1.5)
-LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(2.6, 0.8), hook_h=0.8, lip=2.4, ramp=1.0)
+LATCH = dict(len=20.0, w=12.0, slot=1.0, t=1.4, hook_y=(P.END_T + 1.7, P.END_T + 0.1), hook_h=0.8, ramp=1.0,
+             nail=(10.0, 1.0, 1.6))                # the fingernail slot over the tab's end: width, depth, height
 STOP_Z0 = P.Z_DOOR_TOP + 12.0                   # the stop over the TRX plugs: it holds the pack by its upper part
 WIRE_PASS = (NECK_Y0 + 6.0, NECK_Y0 + 13.0)     # Y of the power wires' hole from the testers into the neck
 
@@ -176,15 +177,27 @@ def tray_region():
 def cavity_bay():
     """Battery bay and neck: open at the bottom (the door), up to the top's underside. Above the door's grooves the neck
     is 1 mm wider each side: the mated TRX plugs lie across it. A hole low in the wall lets the power wires in."""
-    return box(BAY_X0, BAY_X1, NECK_Y0, BAY_Y1, P.Z_BOT - 1, P.Z_CEIL) + \
-        box(BAY_X0 - 1.0, BAY_X1 + 1.0, NECK_Y0, BAY_Y0, GROOVE[1] + 0.3, P.Z_CEIL) + \
-        box(BAY_X1 - 0.1, MX0 + 0.1, WIRE_PASS[0], WIRE_PASS[1], GROOVE[1] + 0.3, P.Z_FLOOR_TOP + 5.0)
+    c = box(BAY_X0, BAY_X1, NECK_Y0, BAY_Y1, P.Z_BOT - 1, P.Z_CEIL) + \
+        box(BAY_X0 - 1.0, BAY_X1 + 1.0, NECK_Y0, BAY_Y0, GROOVE[1] + 0.3, P.Z_CEIL)
+    c &= Pos(0, 0, P.Z_BOT - 2) * extrude(outline_face(P.SKIN_MIN), P.Z_TOP - P.Z_BOT + 4)   # keep the corners closed
+    return c + box(BAY_X1 - 0.1, MX0 + 0.1, WIRE_PASS[0], WIRE_PASS[1], GROOVE[1] + 0.3, P.Z_FLOOR_TOP + 5.0)
 
 
 # ====================================================================================================== SCREWS
 SCREWS = [(24.0, 69.0), (32.5, 13.0), (-8.0, 30.0), (-13.5, -31.0), (22.0, -31.9), (-13.0, 69.2)]
 SCREW_L = 14                                            # M3 x 14 countersunk, from under the tray into a nut in the lid
 NUT_Z = P.Z_SPLIT + 0.3
+
+
+def nut_slot(x, y, ang):
+    """An M3 nut's slot from the side: its flats against the slot's sides, so its back is the nut's own hexagon (a corner
+    points backward); open toward ang (degrees), where the nut goes in."""
+    from shapely.geometry import Polygon as SPoly, box as sbox
+    rc = P.NUT_AF / 3 ** 0.5                                    # the hexagon's corner radius
+    hexa = SPoly([(rc * cos(radians(a)), rc * sin(radians(a))) for a in range(0, 360, 60)])
+    shp = hexa.union(sbox(0, -P.NUT_AF / 2, 6.0, P.NUT_AF / 2))
+    shp = affinity.translate(affinity.rotate(shp, ang, origin=(0, 0)), x, y)
+    return poly_solid(shp, NUT_Z, NUT_Z + P.NUT_T)
 
 
 # ========================================================================================================= TRAY
@@ -339,7 +352,7 @@ def lid():
         l -= cyl(x, y, P.Z_SPLIT - 1, P.Z_CEIL - 1.0, P.M3_HOLE)
         cx, cy = (MX0 + HX1) / 2, (HY0 + HY1) / 2
         ang = degrees(atan2(cy - y, cx - x))
-        l -= Pos(x, y, NUT_Z) * Rot(0, 0, ang) * box(-P.NUT_AF / 2, 6.0, -P.NUT_AF / 2, P.NUT_AF / 2, 0, P.NUT_T)
+        l -= nut_slot(x, y, ang)
     # the right side: pin order over each servo window, and the module letter
     for i in range(2):
         for ch, yy in zip(("-", "+", "S"), P.OUT_ROWS_Y):
@@ -392,17 +405,15 @@ def end_spring(y_wall, xc, z0):
 
 
 def door_track():
-    """Grooves in the handle's side walls, the slot through the end wall, the latch's notch."""
+    """Grooves in the strip's side walls, the slot through the end wall, the fingernail slot over the latch tab."""
     g0, g1, gd = GROOVE
     c = None
     for (x0, x1) in ((BAY_X0 - gd, BAY_X0), (BAY_X1, BAY_X1 + gd)):
         g = box(x0, x1, HAY0 - 5, BAY_Y1 + 0.01, g0, g1)
         c = g if c is None else c + g
     c += box(BAY_X0 - gd, BAY_X1 + gd, HAY0 - 5, BAY_Y0 + 0.1, P.Z_BOT - 1, g1)
-    h0, h1 = LATCH["hook_y"]
-    yc = BAY_XC
-    c += box(yc - LATCH["w"] / 2 - 0.4, yc + LATCH["w"] / 2 + 0.4, HAY0 + h1 - 0.25, HAY0 + h0 + 0.25,
-             g1 - 0.2, P.Z_DOOR_TOP + LATCH["hook_h"] + 0.25)
+    nw, nd, nh = LATCH["nail"]                  # the hook catches the end wall's inner face; this slot is in its outer face
+    c += box(BAY_XC - nw / 2, BAY_XC + nw / 2, HAY0 - 1, HAY0 + nd, g1 - 0.01, g1 + nh)
     return c
 
 
@@ -416,8 +427,8 @@ def hook_solid(pts_yz, x0, x1):
 
 
 def door(hook=True):
-    """Sliding battery door: tongues in the handle's grooves; a hook on a flexible tab clicks into the notch under the
-    end wall. To open: press the pull lip (sticking out at the end) toward the table... (see README), slide it out."""
+    """Sliding battery door, flush with the body: tongues in the strip's grooves; a hook on a flexible tab clicks in
+    behind the end wall. To open: a fingernail in the slot over the tab's end lifts the tab, then slide it out."""
     z0, z1 = P.Z_DOOR_BOT, P.Z_DOOR_TOP
     c = 0.2
     yb, yt = HAY0, BAY_Y1 - 0.25
@@ -432,8 +443,7 @@ def door(hook=True):
     if hook:
         pts = [(yb + h0 + Lt["ramp"], z1 - 0.01), (yb + h0, z1 + Lt["hook_h"]), (yb + h1, z1 + Lt["hook_h"]), (yb + h1, z1 - 0.01)]
         d += hook_solid(pts, xc - w / 2 + 1.0, xc + w / 2 - 1.0)
-    d += box(xc - w / 2, xc + w / 2, yb - Lt["lip"], yb + 0.01, z1 - Lt["t"], z1)
-    d += box(xc - w / 2, xc + w / 2, yb - Lt["lip"], yb - Lt["lip"] + 1.4, z1 - Lt["t"] - 0.9, z1 - Lt["t"] + 0.01)
+    d &= Pos(0, 0, z0 - 1) * extrude(outline_face(0.25), z1 - z0 + 3)      # its end follows the body's rounded corner
     # outside: a battery outline, the pack's name, how to open
     yc = (yb + yt) / 2 + 6
     bw, bh = 16.0, 46.0
@@ -442,7 +452,7 @@ def door(hook=True):
     o += box(xc - 4, xc + 4, yc + bh / 2, yc + bh / 2 + 2.5, z0 - 1, z0 + 0.5)
     d -= o
     d -= bottom_text("7.2V NiMH", 3.4, xc, yc, z0, rot=90)
-    d -= bottom_text("PRESS TAB, SLIDE OUT", 2.6, xc, yb + 30.0, z0, rot=90)
+    d -= bottom_text("LIFT TAB, SLIDE OUT", 2.6, xc, yb + 30.0, z0, rot=90)
     return d
 
 
