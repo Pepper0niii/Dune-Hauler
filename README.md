@@ -47,7 +47,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 
 - **1,030 part pairs** across the arm's travel, both grippers, both builds: **0 unexpected collisions**; 13 overlaps, all deliberate, the same 13 as v19.1 (12 one step past a printed stop, 1 the silicone pads squeezing).
 - **62 screw paths: 0 blocked.** All 16 disc screws 3.7 mm into the disc.
-- **Assembly** (`cad/check_assembly_v19_2.py`): running at the time of this commit; result in the next commit.
+- **Assembly** (`cad/check_assembly_v19_2.py`): 9 of 9 fitting steps possible (the re-cut teeth still let jaw_left mesh as it slides in), 27 of 27 screwdriver paths clear, 4 of 4 claw stops engaging.
 - **Link joints** (`cad/check_interface.py clamp_arm_v19_2`): LINK INTERFACE OK, 24 of 24 measurements.
 - **Gear mesh** (2D, every 2.5° from -60° to +20°): play 1.48-1.53°, no overlap. From the built claws: teeth complete from -59.5° to +19.5°.
 - **Crab-claw grip:** 31 of 31 sizes pass; every bottle from 44 to 66 mm is held with at least 3° to spare (unchanged). The firmware's grip table and fingertip point match the CAD.
