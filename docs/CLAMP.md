@@ -1,83 +1,92 @@
 # Project Clamp v19 add-on
 
-The 16 Channel Servo Tester (v2.0.0) ships with one add-on: a simple control page for the **Project Clamp v19** arm,
-**Design B** (no swivel): a lift servo and a grip servo with the **crab (toothed) claws**. Open it from the banner on
-the Channels tab, or go to `http://192.168.4.1/a/clamp`.
+A control page for the **Project Clamp v19** arm, **Design B**: a lift servo and a grip servo with the **crab
+(toothed) claws**. Open it from the banner on the Channels tab, or `http://192.168.4.1/a/clamp`. Everything on the page
+acts on the real board. With the PS4 controller you can drive the same arm without a phone: [CONTROLLER.md](CONTROLLER.md).
 
-Everything on the page acts on the real board. There is no simulator or demo mode in it.
+<p align="center">
+  <img src="img/clamp-phone.png" width="24%" alt="Clamp page on a phone">
+  <img src="img/clamp-phone-controls.png" width="24%" alt="Clamp page buttons">
+  <img src="img/calibrate.png" width="24%" alt="Calibration with Set HOME">
+</p>
 
 ## Wiring
 
-| Board channel | Joint | Servo |
-|---|---|---|
-| CH1 | not used (it was the swivel on Design A) | - |
-| CH2 | Lift (arm) | RDS3225, 270 deg |
-| CH3 | Grip (crab claws) | RDS3225, 270 deg |
+| Board channel | Joint | Servo | Controller |
+|---|---|---|---|
+| CH1 | not used (the swivel of Design A) | - | - |
+| CH2 | Lift (arm) | RDS3225, 270 deg | left stick |
+| CH3 | Grip (crab claws) | RDS3225, 270 deg | L2 / R2, D-pad &larr; &rarr; |
 
-## The built-in profile "Project Clamp v19"
+## The profile "Project Clamp v19" - current calibration
 
-Installed once, the first time the board starts with the add-on. Load it with the button on the Clamp page (or from
-the Profiles tab). Loading a profile always switches every output OFF first.
+Calibrated on the real arm by us (state of the board on 2026-11-16, kept through every update since). Both
+servos are mounted so that they turn the other way, so both have **Reverse** on.
 
-| Joint | Min | Home | Max | Travel |
-|---|---|---|---|---|
-| Lift (CH2) | 1300 us | 1500 us (arm level) | 1700 us | about +/-27 deg |
-| Grip (CH3) | 1402 us | 1500 us (middle of the claw travel) | 1625 us | about -13 / +17 deg |
+| Joint | Factory limits | Min | Home | Max | Notes |
+|---|---|---|---|---|---|
+| Lift (CH2) | 1245 - 1956 &micro;s | **1250** | **1777** | **1951** | reversed; home is near the max end |
+| Grip (CH3) | 735 - 2256 &micro;s | **1241** | **1773** | **1835** | reversed; factory limits widened with *Unlock* |
 
-The **factory limits are the same numbers**. Nothing (typing, presets, calibration) can set a limit outside them -
-except a calibration with **Unlock factory limits** (see the user guide), which moves them to where you mark the ends.
+```mermaid
+flowchart LR
+    subgraph Lift["Lift CH2 (us)"]
+        direction LR
+        L1["1245<br/>factory"] --- L2["1250<br/>min"] --- L3["1777<br/>HOME"] --- L4["1951<br/>max"] --- L5["1956<br/>factory"]
+    end
+    subgraph Grip["Grip CH3 (us)"]
+        direction LR
+        G1["735<br/>factory"] --- G2["1241<br/>min"] --- G3["1773<br/>HOME"] --- G4["1835<br/>max"] --- G5["2256<br/>factory"]
+    end
+```
 
-**Speed: full speed in normal use, slow in calibration.** Both joints have travel time **0** (the servo's own top
-speed); the UP / DOWN / OPEN / CLOSE hold buttons then cover the whole range in about half a second and stop the
-moment you let go. Calibration ignores the travel time and always moves slowly: 80 us per second to neutral, then
-1 or 5 us per tap. Each joint on the page has **Step** buttons (1 / 2 / 5 / 10 / 20 / 50 us, default 5) for how far
-one tap goes; holding repeats that step every 120 ms. To slow normal use down again, set *Travel time full range* in the joint's Settings (e.g. 1.0 s)
-and *Save changes* on the Profiles tab. (The app never changes a servo's torque: that comes from the servo and its
-supply voltage, 6.0-6.8 V for the RDS3225.)
+Because both homes sit close to the max end, the joints used to move slower on that short side; since 3.3 they keep
+the same real speed on both sides of home (Driver tab > Movement).
 
-How the numbers were chosen (from `cad/clamp_arm_v19.py` and `firmware/clamp_arm_v19/clamp_arm_v19.ino` on the CAD
-branch; 2000 us / 270 deg = 7.41 us per degree):
+The add-on's built-in copy of the profile has the same numbers. It is installed only once (the first time a board
+starts with the add-on) and never overwrites a profile already on the board, so updating the app keeps your own
+calibration.
 
-- Lift: v19 allows -31..+27 deg and the printed stops are at -33.25 and +29 deg. The lift range is kept symmetric
-  (+/-27 deg, +/-200 us) so that it stays at least 2 deg inside the printed stops **even if the servo turns the other
-  way** from what the design assumes. Cost: the arm only goes down to -27 deg (the v19 pick pose is -28.6 deg).
-- Grip: the servos were assembled at 1500 us with the claws in the middle of their designed travel. "Middle" can mean
-  the middle of the firmware range (-30..+3.83 deg) or of the printed stops (-38..+4.63 deg), 3.6 deg apart. The
-  limits are the range that is safe under both readings and both turning directions: always at least 0.8 deg inside
-  a printed stop. Cost: about 4 deg less opening, or 3.6 deg less closing, depending on which reading is true. Bottles
-  from about 46 to 66 mm still fit.
+### How the numbers evolved
 
-**The turning direction is not confirmed on the real arm.** The page assumes "+ us = lift up" and "+ us = claws close"
-(the v19 design). Before normal use, run the guided calibration for each joint (Calibrate buttons): the joint goes
-slowly to its neutral (home, 1500 us), you nudge it with **+1 / +5 us** buttons (tap, or hold to repeat) until it is at
-its end and tap **This is the MAX**, then the same with **-1 / -5 us** for the MIN. Each limit is saved 5 us back toward
-neutral, neutral itself never changes, and it can never go outside the factory limits above. A big STOP bar is always
-visible and Cancel puts the old limits back. You see the direction and find the real ends without touching the arm.
-If a joint goes the wrong way (DOWN on UP, CLOSE on OPEN), tap **Reverse direction** on the calibration page first:
-the joint does not move, the buttons just swap direction. It is saved with the limits and in the profile.
+| When | Lift min / home / max | Grip min / home / max | How |
+|---|---|---|---|
+| 2.0.0 (design) | 1300 / 1500 / 1700 | 1402 / 1500 / 1625 | from the CAD: safe under both turning directions |
+| 3.0.0 (2026-11-15) | 1305 / 1500 / 1915 | 1002 / 1500 / 1872 | first guided calibration on the arm, Reverse on |
+| 2026-11-16 (before 3.3.0) | 1250 / 1777 / 1951 | 1241 / 1773 / 1835 | recalibrated by us, new homes |
+
+## Calibrating again
+
+Whenever the arm changes, open **Calibrate** for the joint (`/cal?i=1` lift, `/cal?i=2` grip):
+
+1. **Start**: the joint moves slowly to its home.
+2. Nudge with **+1 / +5 &micro;s** to the end, tap **This is the MAX** (saved 5 &micro;s back); the same with
+   **-1 / -5** for the MIN.
+3. Optional: move the joint to where it should rest and tap **Set HOME here**. To change only the home, tap
+   **Save the new HOME** (min and max are kept).
+4. **Save**. The channel **and the loaded profile** are updated, so a reboot keeps it. **Cancel** puts everything back.
+
+Wrong direction (DOWN on UP)? Tap **Reverse direction** during the calibration: the joint does not move, the buttons
+swap. Need to go past the factory limits? **Unlock factory limits** (double confirmation). Full walk-through:
+[User guide](USER-GUIDE.md#calibrate-a-joint).
 
 ## The page
 
-- **Live view:** a side drawing of the arm at the position the board is **commanding** (there are no sensors, so it
-  is not a measurement).
-- **Lift UP / DOWN, Grip OPEN / CLOSE:** big press-and-hold buttons. While your finger is down the page sends a small
-  step (the joint's **Step** setting, 1-50 us) every 120 ms; when you let go it tells the board to stop
-  where the arm is. If the phone or the Wi-Fi drops, the steps stop arriving and the arm stops within one step.
-- **HOME:** both joints go back to their home position (1500 us).
-- **ON/OFF switch per joint** and the **OUTPUT** switch in the header.
-- **E-STOP:** the big red bar at the bottom, always visible. It switches every output OFF.
-- **Calibrate:** opens the guided calibration for that joint (`/cal?i=1` lift, `/cal?i=2` grip).
+- **Live view:** a side drawing of the arm at the position the board is **commanding** (no sensors).
+- **Lift UP / DOWN, Grip OPEN / CLOSE:** press-and-hold. While your finger is down the page sends one **Step**
+  (1 / 2 / 5 / 10 / 20 / 50 &micro;s, remembered per phone) every 120 ms; let go and it stops where the arm is. If the
+  phone or Wi-Fi drops, the steps stop and the arm stops within one step.
+- **HOME:** both joints go to home. **ON/OFF per joint**, **OUTPUT** in the header, **E-STOP** bar always visible.
+- **Calibrate:** opens the guided calibration for that joint. A link at the top opens the controller page.
 
 ## Safety behaviour
 
-- The move buttons are disabled, with the reason shown at the top, when: the page is not connected, the PCA9685 driver
-  is missing, OUTPUT is off, or that joint is OFF.
-- A move in progress ends at once on E-STOP, when its joint is switched off, when OUTPUT goes off, or when the
-  connection drops.
-- The board clips every pulse to the joint's min..max (trim included), so a bad command cannot drive past a limit.
-- Everything powers up OFF.
+- The move buttons are disabled, with the reason shown, when: not connected, the PCA9685 is missing, OUTPUT is off,
+  or that joint is off.
+- A move in progress ends at once on E-STOP, joint off, OUTPUT off, or a dropped connection.
+- The board clips every pulse to the joint's min..max (trim included); everything powers up off.
 
 ## Older profile
 
-Boards that ran v1.x may still have the "Project Clamp v18" profile. It is not used by this page; delete it on the
-Profiles tab if you do not need it.
+Boards that ran v1.x may still have "Project Clamp v18". This page does not use it; delete it on the Profiles tab if
+you do not need it.

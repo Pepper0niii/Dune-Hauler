@@ -1,11 +1,31 @@
 # Changelog
 
-Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`.
+Versions follow the `VERSION` constant in `16-channel-servo-tester/src/app.py`. Newest first. A timeline, the firmware
+each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Features by area: [docs/FEATURES.md](docs/FEATURES.md).
+
+| Version | Date | Headline | Firmware |
+|---|---|---|---|
+| [3.7.0](#370-2026-11-16---blinking-red-when-something-is-wrong) | 2026-11-16 | blinking red when something is wrong | - |
+| [3.6.0](#360-2026-11-16---light-bar-shows-the-speed) | 2026-11-16 | light bar shows the speed | - |
+| [3.5.0](#350-2026-11-16---five-speed-levels-times-set-in-the-app) | 2026-11-16 | five speed levels, times set in the app | - |
+| [3.4.0](#340-2026-11-16---d-pad-up--down-change-the-speed) | 2026-11-16 | D-pad up / down change the speed | - |
+| [3.3.0](#330-2026-11-16---reversed-joints-keep-the-same-speed-all-the-way) | 2026-11-16 | reversed joints keep the same speed all the way | - |
+| [3.2.0](#320-2026-11-15---controller-only-driving-rumble-at-the-limits-slow-home-set-home-in-calibration) | 2026-11-15 | controller-only driving, rumble, slow HOME, Set HOME | - |
+| [3.1.0](#310-2026-11-15---wi-fi-that-stays-up-with-bluetooth-on) | 2026-11-15 | Wi-Fi that stays up with Bluetooth on | **rebuilt** |
+| [3.0.0](#300-2026-11-15---ps4-controller) | 2026-11-15 | PS4 controller | **new (PAD)** |
+| [2.0.1](#201-2026-11-13---calibration-really-saves-reverse-in-calibration-finer-clamp-buttons) | 2026-11-13 | calibration really saves, Reverse in calibration | - |
+| [2.0.0](#200-2026-11-11---one-app-values-that-never-change-by-accident) | 2026-11-11 | one app, values that never change by accident | **new (ROMFS)** |
+| [1.1.0](#110---add-ons-project-clamp-friend-ready-docs) | 2026-11-08 | add-ons, Project Clamp, friend-ready docs | - |
+| [1.0.0](#100---16-channel-servo-tester) | 2026-11-08 | 16 Channel Servo Tester | stock |
 
 ## 3.7.0 (2026-11-16) - blinking red when something is wrong
 
 - Light bar **blinks red / off** (~1.7 per second) while the servo driver board (PCA9685) is not found or the board is
   in safe mode; it wins over every other colour. Solid red is still "very fast". 3 lines in `pad_color`, no new loop.
+- Docs (same version, no code change): new front page with an audience guide, [OVERVIEW](docs/OVERVIEW.md) for
+  colleagues, [FEATURES](docs/FEATURES.md), [VERSIONS](docs/VERSIONS.md), [ARCHITECTURE](docs/ARCHITECTURE.md)
+  (Mermaid diagrams), [STATS](docs/STATS.md) with charts from the new `tools/stats.py`, `tools/README.md`; controller,
+  Clamp, user, troubleshooting, getting-started and developer guides updated to 3.7; screenshots regenerated.
 
 ## 3.6.0 (2026-11-16) - light bar shows the speed
 

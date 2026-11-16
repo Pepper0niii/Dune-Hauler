@@ -23,6 +23,8 @@
 4. The first page asks you to **choose your own Wi-Fi password** (10+ characters, not `servotester`). Save it, rejoin
    the Wi-Fi with the new password, open the address again. Nothing can be switched on before this step.
 5. Everything starts **OFF**. The red **E-STOP** is on every page.
+6. Optional: pair a **PS4 controller** on the controller page (gamepad icon in the header). From then on, power the
+   board and press **PS** - the joints switch on and you can drive without a phone ([CONTROLLER.md](CONTROLLER.md)).
 
 Forgot the password? Switch the board on and **hold BOOT for 5 seconds** within the first 10 seconds: the password goes
 back to `servotester` and the setup page comes back.
@@ -143,17 +145,22 @@ You only ever flash MicroPython once per board. After that, `deploy.ps1` is all 
 6. Everything starts **OFF**. Open the **Driver** tab and check that the status shows the PCA9685 on address `0x40`
    (use **I2C scan** if it does not).
 7. Back on **Channels**, tap the ON toggle of channel 0, switch **OUTPUT** on in the header, and move the slider.
+8. For a real joint (an arm, a gripper), run the **guided calibration** before driving it fast: it finds the real ends
+   with buttons and lets you set the home ([User guide](USER-GUIDE.md#calibrate-a-joint)).
 
 Do the first move with a servo that is not attached to anything. Then read the [User guide](USER-GUIDE.md).
 
 You can change the Wi-Fi password later in **Driver > Wi-Fi** (same rules: 10+ characters, not the default). The
-hotspot is always WPA2 protected, takes at most 3 phones at a time, and never joins your home network.
+hotspot is always WPA2 protected, takes at most 3 phones at a time (2 while the controller's Bluetooth runs), and
+never joins your home network. A phone that saved an old password keeps failing to join: *forget* the network on the
+phone and join again.
 
 ## 6. Updating later
 
 If the code on GitHub changes, download the new ZIP (or `git pull`) and run `deploy.ps1` again. Your channels,
-profiles, scenes and settings live in the board's `/data` folder and are kept. Re-flashing MicroPython (`flash.ps1`)
-erases them.
+profiles, scenes and settings live in the board's `/data` folder and are kept. Only some versions also need new
+firmware (3.0 and 3.1 did): [VERSIONS.md](VERSIONS.md) says which; then run `flash.ps1 -SkipErase -ManualBoot` first,
+which keeps `/data`. `flash.ps1` **without** `-SkipErase` erases everything (download a backup first, Driver tab).
 
 ## 7. macOS / Linux (untested)
 

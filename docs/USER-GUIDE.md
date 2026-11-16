@@ -1,11 +1,13 @@
 # User guide
 
-For version **2.0.0** of the 16 Channel Servo Tester. Everything the web app can do, tab by tab. Open it at **http://192.168.4.1/** after joining the board's Wi-Fi
+For version **3.7.0** of the 16 Channel Servo Tester. Everything the web app can do, tab by tab (the PS4 controller
+has its own page: [CONTROLLER.md](CONTROLLER.md)). Open it at **http://192.168.4.1/** after joining the board's Wi-Fi
 (see [Getting started](GETTING-STARTED.md)). It works on a phone, tablet or computer.
 
 Contents: [The basics](#the-basics) - [Channels](#channels-tab) - [Calibrate a joint](#calibrate-a-joint) -
 [Sync](#sync-tab) - [Scenes](#scenes-tab) - [Profiles](#profiles-tab) - [Driver](#driver-tab) -
-[Project Clamp v19](#project-clamp-v19-page) - [Safe first steps](#safe-first-steps) - [Glossary](#glossary)
+[Project Clamp v19](#project-clamp-v19-page) - [PS4 controller](#ps4-controller) - [Safe first steps](#safe-first-steps) -
+[Glossary](#glossary)
 
 ## First setup: choose your Wi-Fi password
 
@@ -94,12 +96,19 @@ Finds a joint's real min and max without you holding or pushing the mechanism. B
 **Calibrate** button in a channel's Settings (or on the Project Clamp page). The joint must be ON, OUTPUT on and the
 PCA9685 found; the page says so if not and offers a button to switch the joint on.
 
+![Calibration](img/calibrate.png)
+
 1. **Start**: the joint moves slowly to its **neutral** (its Home value).
 2. **MAX side**: tap **+1 us** (the smallest step) or **+5 us**, or hold them to repeat, until the joint is at the end
    you want. Tap **This is the MAX**. It is saved 5 us back toward neutral, so the servo never presses on its stop.
    The joint goes back to neutral by itself.
 3. **MIN side**: the same with **-1 us / -5 us**, then **This is the MIN**.
-4. **Save min and max**. Neutral (Home) is never changed by calibration. *Redo MAX / Redo MIN* if one looks wrong.
+4. **Save min and max**. *Redo MAX / Redo MIN* if one looks wrong.
+
+**Set HOME here (v3.2).** Home (neutral) only changes when you ask: nudge the joint to where it should rest and tap
+**Set HOME here**. The joint does not move; the new home is saved together with min and max (and into the loaded
+profile). To change only the home, tap **Save the new HOME (keep min and max)** - no need to mark the ends again.
+A home outside min..max is refused; **Cancel** keeps the old home.
 
 - The big red **STOP** bar is always at the bottom: it stops the joint where it is. **E-STOP** is next to it.
 - **Cancel** at any time keeps the old limits. Pressing E-STOP, switching the joint or OUTPUT off, closing the page or
@@ -196,6 +205,9 @@ The chip and the board itself.
 - **Wi-Fi**: network name is fixed to the project name; set the **password** (10+ characters, not the default),
   **channel**, or make it **hidden**. Changes apply after a reboot. The hotspot is always WPA2 protected (there is no
   open, no-password option) and the board never joins another Wi-Fi network
+- **Movement** (v3.3): *Reversed joints: same speed all the way* (on by default). Reverse mirrors a joint around its
+  home; when home is not in the middle, the short side used to move slower. On = the same real speed on both sides
+  (controller, Clamp page buttons, timed moves). Off = the old behaviour
 - **Display**: theme, units (µs / ° / %), accent colour
 - **System info**: free memory and storage, version, uptime
 - **Reboot** and **Factory reset** (erases everything saved on the board: settings, profiles, scenes and sequences, then reboots. Download a backup first. Add-on *pages* are program files, not saved data, so they stay installed)
@@ -205,8 +217,14 @@ The chip and the board itself.
 The add-on at **/a/clamp** (Open it from the Channels banner or Profiles > Add-ons) controls the Project Clamp v19 arm,
 Design B with the crab claws: a live drawing of the commanded position, big press-and-hold **Lift UP / DOWN** and
 **Grip OPEN / CLOSE** buttons, **HOME**, a per-joint ON switch, E-STOP, a button to load the built-in
-**Project Clamp v19** profile (lift 1300 / 1500 / 1700 us, grip 1402 / 1500 / 1625 us) and **Calibrate** buttons.
-There is no simulator or demo mode any more. Details: [CLAMP.md](CLAMP.md).
+**Project Clamp v19** profile and **Calibrate** buttons. The current calibration (lift 1250 / 1777 / 1951 us, grip
+1241 / 1773 / 1835 us, both reversed) and how to redo it: [CLAMP.md](CLAMP.md).
+
+## PS4 controller
+
+The gamepad icon in the header opens the controller page (`/pad`): pairing, the 5 speeds and their times, HOME speed,
+*joints ON at power-up*, dead zone and which joint each stick drives. Buttons, light colours and rumble:
+[CONTROLLER.md](CONTROLLER.md).
 
 ## Safe first steps
 

@@ -6,6 +6,7 @@ Find your symptom. Items are ordered from most to least likely.
 - [Copying the app (deploy)](#copying-the-app-deploy)
 - [Wi-Fi and the web page](#wi-fi-and-the-web-page)
 - [PCA9685 and servos](#pca9685-and-servos)
+- [PS4 controller](#ps4-controller)
 - [Starting over](#starting-over)
 
 ## Installing and flashing
@@ -99,6 +100,16 @@ Open `tools\repl.ps1` and press Ctrl+C then Ctrl+D to see the error message the 
 - Some phones only show 2.4 GHz networks when the 5 GHz toggle or "Wi-Fi 6" setting is off; the ESP32 is 2.4 GHz only.
 - You may have changed the name or made it *hidden* in the Driver tab. Re-flashing (see "Starting over") restores defaults.
 
+**Wi-Fi keeps dropping and coming back, or will not connect (fixed in 3.1)**
+- Make sure the board has 3.1 or newer (Driver > System shows the version) **and** the 3.1 firmware
+  (`tools\flash.ps1 -SkipErase -ManualBoot`, then `tools\deploy.ps1`). Version 3.0 had two causes: the controller
+  search ran all the time and took the radio, and the hotspot re-keyed its WPA2 security every ~60 s with an 8 s
+  outage each time. Both are fixed; measured: 0 drops in a 2-phone test.
+- **"Does not connect" after a password change:** the phone remembers the old password. *Forget* the network
+  "16 Channel Servo Tester" on the phone and join again with the current password.
+- While **Pair a new controller** is counting down, Wi-Fi is slow on purpose (Bluetooth is searching). It stops by
+  itself after 60 s or when a controller connects.
+
 **It asks for a password and `servotester` does not work**
 You (or someone) already did the first setup and chose a new password. Forgot it? Switch the board off and on, then
 **hold the BOOT button for 5 seconds** within the first 10 seconds after power-up. The password goes back to
@@ -110,7 +121,8 @@ The board is locked until a new Wi-Fi password is chosen (10 to 63 plain charact
 BOOT-button password reset. Backup export / import are refused while locked.
 
 **"Too many phones connected (max 3)" / the page will not connect on a 4th device**
-The board serves at most 3 phones at once. Close the page on another phone. A phone that went to sleep is dropped
+The board serves at most 3 phones at once - **2 when Bluetooth (the controller) is running**, to keep memory for
+Wi-Fi. Close the page on another phone. A phone that went to sleep is dropped
 after about 20 seconds without a sign of life when someone else needs its place.
 
 **"Too many commands - slow down"**
@@ -170,6 +182,40 @@ current value. Set *Home* and use **travel time** so the move is slow, and set t
 **Angles in degrees look wrong**
 They come from each channel's *Angle calibration* (`a0`, `a1`, `sa`). Measure the two pulse widths for two known angles
 and enter them; or work in µs.
+
+## PS4 controller
+
+**The light bar blinks red**
+Something is wrong on the board: the **PCA9685 driver board is not found** (power, SDA / SCL wires, address) or the
+board started in **safe mode** after crashing three times. Open the app: the Driver tab shows the driver status and
+the event log says what happened. The light goes back to the speed colour as soon as the driver answers again.
+
+**The controller does not connect**
+- A controller paired before: press **PS** once and wait a few seconds.
+- A new controller (or after *Forget*): tap **Pair a new controller** on the controller page, then hold
+  **SHARE + PS** until the light bar flashes fast, within the window (60 s).
+- The page says "no Bluetooth firmware": flash the controller firmware (`tools\flash.ps1 -SkipErase -ManualBoot`).
+- *Controller on* must be **On** on the controller page.
+
+**The controller is connected but nothing moves**
+- Light bar **dim white**: the joints are off. Hold **SHARE** for 1 second.
+- Light bar **white**: E-STOP was pressed (PS, a page, or the BOOT button). Hold SHARE for 1 second.
+- Light bar **purple**: a calibration is running; the controller can only E-STOP until it ends.
+- Check *Which joint* on the controller page (left stick = CH2 and L2 / R2 = CH3 for Project Clamp).
+
+**It moves too fast or too slow**
+Press D-pad **&uarr;** / **&darr;** (or R1 / L1): five levels, shown on the light bar from blue (very slow) to red (very
+fast). Change the five times on the controller page.
+
+**The joint slows down near one end**
+Turn on Driver tab > **Movement > Reversed joints: same speed all the way** (on by default since 3.3).
+
+**HOME (&#x2715;) is too fast or too slow**
+Change *HOME speed* on the controller page (seconds for a full min-max travel, default 3).
+
+**Everything switched off by itself**
+The controller was lost (out of range, flat battery, no signal for 1 s): that is an E-STOP on purpose. Reconnect and
+hold SHARE for 1 second.
 
 ## Starting over
 

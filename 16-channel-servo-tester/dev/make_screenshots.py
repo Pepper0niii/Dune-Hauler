@@ -116,7 +116,7 @@ async def main():
         await shot(pd, 'clamp-desktop.png')
         await pd.close()
         # guided calibration: started at neutral, nudged up; then with the factory limits unlocked
-        a2.eng.set_value(1, 1500, False)
+        a2.eng.set_value(1, a2.ch[1]['c'], False)        # start at home, so calibration is ready at once
         await asyncio.sleep(0.3)
         pk = await phone.new_page()
         await pk.goto('http://127.0.0.1:%d/cal?i=1' % PORT_CLAMP)
@@ -131,7 +131,7 @@ async def main():
         await pk.click('#bUnl')
         await pk.wait_for_timeout(800)
         await shot(pk, 'calibrate-unlock.png')
-        await pk.click('#bCancel')
+        await pk.evaluate("tx({t:'cal_cancel'})")   # (the button is disabled if the calibration already ended)
         # v3: the PS4 controller page with a (simulated) controller connected
         import ds4
         for old in (pc, pk):                      # the board allows 2 phones at a time with Bluetooth

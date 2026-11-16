@@ -1,7 +1,9 @@
 # Developer notes
 
 For contributors, for us coming back months later, and for anyone picking the project up later.
-Read this first, then the code. Last updated for version 2.0.0 (the `VERSION` constant in `app.py`).
+Read this first, then the code. Last updated for version **3.7.0** (the `VERSION` constant in `app.py`).
+Diagrams of everything below: [ARCHITECTURE.md](ARCHITECTURE.md). Line counts per file: [STATS.md](STATS.md#code-map).
+Feature list: [FEATURES.md](FEATURES.md). Releases and firmware per release: [VERSIONS.md](VERSIONS.md).
 
 ## One-paragraph summary
 
@@ -9,7 +11,9 @@ An ESP32 running **MicroPython** creates a Wi-Fi access point (`192.168.4.1`), r
 WebSocket server** and a **captive-portal DNS**, and drives a **PCA9685** over I2C. A **20 ms engine loop** computes
 each channel's output (slew limits, sweeps, scenes, sync groups) and writes only changed channels. The UI is **one
 self-contained HTML file**. Settings live as JSON in the board's `/data`. The same Python files also run under
-**CPython** on a PC (the simulator), which is how almost everything is tested without hardware.
+**CPython** on a PC (the simulator), which is how almost everything is tested without hardware. Since v3 the
+firmware also carries **Bluepad32** as a small C module (`ds4`), and `pad.py` turns a **PS4 DualShock 4** into the same
+calls a phone makes.
 
 ## Repository map
 
@@ -18,8 +22,10 @@ README.md                      landing page (keep it short; details live in docs
 CHANGELOG.md                   user-visible changes per version
 requirements.txt               esptool, mpremote, mpy-cross 1.29.0.post2 (what a user needs)
 requirements-dev.txt           + websockets, playwright (simulator, tests, screenshots)
-tools/                         Windows PowerShell scripts: start (the one command) install setup flash deploy repl ports sim test (+ _common.ps1)
-docs/                          guides; docs/img holds screenshots (generated) and wiring.svg (hand-drawn)
+tools/                         Windows PowerShell scripts: start (the one command) install setup flash deploy repl ports sim test (+ _common.ps1);
+                               stats.py draws the charts and writes docs/STATS.md (see tools/README.md)
+docs/                          guides (index: docs/README.md); docs/img: screenshots (generated), stats-*.svg (stats.py), wiring.svg (hand-drawn)
+firmware/                      flashable images, board definitions, MicroPython + BTstack patches, usermod/ds4 (controller), BUILD.md
 16-channel-servo-tester/
   README.md                    project-level readme (short; links to ../docs)
   src/                         what is copied to the board (deploy.ps1 compiles every .py except main.py to .mpy)
@@ -34,17 +40,20 @@ docs/                          guides; docs/img holds screenshots (generated) an
     hub.py                     the event hub (emit / on / merged flush)
     profiles.py                ProfileMixin: active profile (`act`), prof_status/pstat, load/unload/save/revert
     led.py                     LedMixin: status-LED pattern for D2 (GPIO2) from Wi-Fi / page / driver / output state
+    pad.py                     PadMixin (v3): PS4 controller - pad_loop 50/s, sticks, buttons, 5 speeds, rumble, light bar
     engine.py                  real-time model: channels, slew, sweeps, groups, counts calculation, presets
     pca9685.py                 driver for the chip (registers, prescale, all-off, sleep, reset)
     server.py                  HTTP routes, WebSocket framing, static files, /a/<id> add-on pages
     store.py                   atomic JSON persistence in /data, debounced writes
     util.py                    helpers that differ between MicroPython and CPython
     www/index.html             the whole web app (HTML + CSS + JS in one file)
-    www/cal.html               guided calibration page (/cal?i=N)
+    www/cal.html               guided calibration page (/cal?i=N), incl. Set HOME here
+    www/pad.html               PS4 controller page (/pad): status, pairing window, speeds, mapping
     www/setup.html             first-setup password page (served for every page while the board is locked)
     www/addons/<id>/           add-ons: addon.json + page.html (clamp = Project Clamp v19)
   dev/
     sim.py                     CPython host: fake I2C/PCA9685, serves the app on http://localhost:8080
+    ds4.py                     fake 'ds4' module (the firmware's controller API) for the simulator and test_pad.py
     selftest.py                end-to-end test of the engine/protocol through the simulator
     test_addons.py             tests add-on seeding / serving / deleting on a copy of www
     test_profiles.py           tests active profile, modified detection, unload modes, persistence
@@ -53,6 +62,9 @@ docs/                          guides; docs/img holds screenshots (generated) an
     test_limits.py             v2 limits: max alone, every field alone, invalid input, power loss mid-save, .bak restore
     test_calib.py              guided calibration: neutral start, nudges, marks, save, cancel/abort restore, dead-man
     test_security.py           setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT reset
+    test_pad.py                PS4 controller with the fake ds4: every button, speeds, rumble, light bar, auto-arm, safety
+    test_web31.py              gzip pages, one reused send buffer, live-stream pause on low network memory
+    board_soak.py              load test that runs ON the board (3 fake phones over 127.0.0.1)
     make_screenshots.py        builds a demo setup and writes docs/img/*.png (Playwright + Chrome)
     board_check.py             runs ON the ESP via mpremote: import, add-on scan, limits on real flash, free RAM/flash
 ```
@@ -81,8 +93,10 @@ It must end with `RESULT  : OK`. It prints MicroPython version, add-ons found, p
 the limits checks on the real flash (one channel is changed, checked and put back exactly as it was).
 `tools\start.ps1 -Port COM5` runs deploy + board_check in one go (it never flashes/erases unless given `-Flash`).
 
-**Firmware:** the board runs the project firmware `firmware/ESP32_SERVO_TESTER-v1.29.0-romfs.bin` (MicroPython 1.29.0
-+ ROMFS + an 80 KB starting Python heap; recipe in `firmware/BUILD.md`, board files in `firmware/board/`). Flash it with
+**Firmware:** the board runs the project firmware `firmware/ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin` (v3:
+MicroPython 1.29.0 + ROMFS + Bluepad32 `ds4` module; 80 KB starting Python heap that may only grow while 16 KB stay
+free for Wi-Fi / Bluetooth; hotspot pinned to WPA2-AES without group re-keying; recipe in `firmware/BUILD.md`). The v2
+image without Bluetooth is `ESP32_SERVO_TESTER-v1.29.0-romfs.bin` (`flash.ps1 -NoPad`). Flash it with
 `tools\flash.ps1` (`-SkipErase` keeps `/data`; `-ManualBoot` for this board: hold BOOT, tap EN, release BOOT). If a
 flash keeps stopping part-way ("No more data to read from the serial port"), the board is resetting during the write:
 unplug servo power, use a short cable without a hub. Python changes never need a new firmware.
@@ -125,7 +139,7 @@ costs the board TWO sockets, so it is harsher than real phones.)
   `server.route` asks `page_for(path)` first (`setup.html` while locked, `/cal`). The simulator and tests skip the
   lock via `SimHw.locked = False` (run `dev/sim.py --lock` to see it); on the board `Hw` has no `locked`, so it applies.
 - **Persistence:** `store.py` writes JSON files under `/data` (`settings.json`, `channels.json`, `scenes.json`, `seqs.json`,
-  `profiles.json`, `presets.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
+  `profiles.json`, `presets.json`, `pad.json` (controller, v3), `undo.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
   `mark(name)` then let it flush, or `save_now(name)` for things that must survive an immediate power cut.
 - **Memory (measured on our board, v2.0.0 final: project firmware + ROMFS + 80 KB heap + GC every 12 KB):**
   normal cold boot, idle with the hotspot up: Python heap **82 KB free**, Wi-Fi / network (ESP-IDF) memory **83 KB
@@ -134,11 +148,38 @@ costs the board TWO sockets, so it is harsher than real phones.)
   load test ran it out of memory. Under the harsh `board_soak.py` load the Python heap never fell below 35 KB free;
   the network-memory guard dropped a phone at 5-7 KB instead of failing (that test's own set-up uses ~60 KB of
   network memory, so it reads much lower than the real app).
+- **Memory in v3 (Bluetooth on, measured 2026-11-15):** network (ESP-IDF) memory free: 99 KB at boot without the app,
+  62 KB with the hotspot, 32 KB with Bluetooth. Under a 2-phone load the app's Python live data is 67-69 KB in an
+  80-86 KB heap, network free 17-24 KB. Heap start and the network reserve are NVS settings (`heapkb`, `netreskb`,
+  `btstackkb`, see `firmware/BUILD.md`). Keep new features small: settings in an existing JSON file, no new module
+  unless it is unavoidable (the five controller speed times cost 20 bytes).
 - **Memory rules learned the hard way:** never let the board compile the app (ship .mpy in ROMFS; `main.py` is two
   lines); do not use the docs' `gc.threshold(mem_free//4 + mem_alloc)` formula (it let ~70 KB of garbage pile up, and
   a full heap grows by taking a big block of Wi-Fi memory for good); build big replies lazily (`Client.later`).
 
-## Verified / not verified (handoff, 2026-11-11, v2.0.0 incl. the memory work)
+## Verified / not verified (v3.7.0, 2026-11-16)
+
+Verified:
+- `tools\test.ps1`: all 10 suites pass (415 checks), after every change.
+- Real board (COM5, CH340, project firmware with Bluetooth): every version 3.0-3.7 deployed, `board_check.py` ends
+  `RESULT : OK`, and the saved profiles were byte-identical before and after each update.
+- Wi-Fi on the real board, measured with a second (USB) Wi-Fi card on the laptop as two phones: 3.0 lost most
+  traffic while the controller search ran and had an 8 s outage every ~60 s (Windows log: WPA2 "security stopped /
+  started"); 3.1 final: 0 WebSocket drops, 233 / 233 pings, 20 / 20 pages in 240 s with Bluetooth on. Tools in the
+  our `backup\` folder (not in git): `run_probe.ps1`, `probe.py`, `rekey_test.ps1`, `wifitool.py`.
+- We drive the Project Clamp v19 arm with the DualShock 4 and reported 3.2 working by hand ("the app is
+  perfect"). The 3.3-3.7 controller features (even speed, D-pad speed, 5 speeds, colours, blinking red) are covered by
+  `test_pad.py` and deployed with `board_check.py` OK, but not yet confirmed by hand.
+- Backup download (`/api/export`) complete and valid JSON on the board (3.2).
+
+Not verified:
+- A long (hours) soak with real phones; a 3.3+ Wi-Fi load test (the USB Wi-Fi card was unplugged; 3.3-3.7 changed only
+  the app, not the network code).
+- macOS / Linux flashing and deploy.
+- Calibration nudges on a reversed joint still step in value units, not real microseconds (unlike the controller
+  since 3.3): on a joint whose home is far from the middle, "+1 us" moves more or less than 1 real us.
+
+### Earlier handoff (2026-11-11, v2.0.0 incl. the memory work)
 
 Verified:
 - `tools\test.ps1`: all 8 test files pass (limits a-d, selftest, add-ons, profiles, LED, hub, calibration, security).
@@ -167,7 +208,8 @@ Current messages (see `def m_` in `app.py`, `chmsg.py`, `profiles.py`, `calib.py
 | session | `hello`, `ping`, `sys` |
 | channels | `set`, `setp`, `en`, `center`, `cfg`, `cfgm` (no limits), `reset_ch`, `sweep`, `esccal` |
 | limits | `lim` `{i, d: {mn / c / mx: int}, q}` -> reply `limr` `{q, i, ok, e, v: {fmn, mn, c, mx, fmx}}` |
-| calibration | `cal_start {i}`, `cal_nudge {d: -5..5, not 0}`, `cal_mark`, `cal_save`, `cal_cancel`, `cal_stop`, `cal_home`, `cal_side {s}`, `cal_hold`, `cal_q`; status broadcast `cal` `{i, phase, lo, hi, v, ...}` |
+| calibration | `cal_start {i}`, `cal_nudge {d: -5..5, not 0}`, `cal_mark`, `cal_sethome` (v3.2), `cal_save` (also saves a new home alone), `cal_cancel`, `cal_stop`, `cal_home`, `cal_side {s}`, `cal_rev`, `cal_unlock {ok}`, `cal_hold`, `cal_q`; status broadcast `cal` `{i, phase, lo, hi, home, v, ...}` |
+| controller (v3) | `pad_q`, `pad_cfg {d: {on, mode, lvl 0-4, sp [5 x 1-600 tenths of s], dz, st, hs, arm, pwin, ls/tr/rs, lsi/tri/rsi}}`, `pad_pair {on}`, `pad_forget`; broadcast `pad` `{con, name, bat, fw, pair (s left), p: settings}` |
 | security | `setpw {pw, pw2}` -> `setpw {ok, e}` then reboot |
 | safety | `master`, `estop` |
 | driver | `drv`, `sleep`, `swrst`, `reinit`, `scan`, `reboot`, `factory` |
@@ -245,6 +287,8 @@ board), test with the simulator (`dev/test_addons.py` shows how). Keep the page'
 | `dev/test_limits.py` | v2 limits: the reported bug, each field alone on every channel, 22 invalid inputs, power loss mid-save, read-back mismatch, `.bak` restore |
 | `dev/test_calib.py` | calibration: neutral start, +-1/+-5 nudges, marks (5 us back), save keeps home, cancel / E-STOP / joint off / phone leaving restore, dead-man |
 | `dev/test_security.py` | setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT-hold reset |
+| `dev/test_pad.py` | PS4 controller (fake `ds4`): connect / lost / E-STOP, every button, speed + position mode, 5 speeds and editable times, rumble at limits, HOME glide, auto-arm, light bar incl. blinking red, even speed with Reverse, settings validation and migration |
+| `dev/test_web31.py` | gzip pages, reused send buffer, concurrent page loads, live-stream pause |
 | `dev/board_check.py` | on hardware: import, add-on scan, seeding, limits on real flash, memory |
 
 `tools\test.ps1` runs all of them except `board_check.py`. Each test uses its own port and `dev/testdata*` folder.

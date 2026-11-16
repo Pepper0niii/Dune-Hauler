@@ -1,66 +1,114 @@
-# PS4 controller (v3)
+# PS4 controller
 
-Version 3 of the 16 Channel Servo Tester drives the joints with a **PS4 DualShock 4** over Bluetooth. Phones keep
-working at the same time. Every rule from v2 still applies: the joints never leave their saved min..max, Reverse and
-calibration are respected, and E-STOP works from the controller, the app and the BOOT button.
+Drive the joints with a **PS4 DualShock 4** over Bluetooth, next to (or instead of) the phone app. Every limit, Reverse
+and calibration still applies: the controller moves the joints exactly like the buttons in the app. Version 3.7.0.
 
-<p><img src="img/controller.png" width="300" alt="Controller page, connected"> <img src="img/controller-settings.png" width="300" alt="Controller settings"></p>
+<p align="center">
+  <img src="img/controller.png" width="32%" alt="Controller page: status and pairing">
+  <img src="img/controller-settings.png" width="32%" alt="Controller page: speeds and settings">
+</p>
 
-## Pairing
+Needs the project firmware with Bluetooth (`ESP32_SERVO_TESTER_PAD-...bin`, the default of `tools\flash.ps1`). The
+settings are on the controller page: the gamepad icon in the app's header, or `http://192.168.4.1/pad`.
 
-1. Open the app, tap the controller icon at the top (or go to `http://192.168.4.1/pad`) and tap **Pair a new
-   controller**. A 60-second pairing window opens.
-2. On the controller hold **SHARE + PS** until the light bar flashes fast. After a few seconds it turns orange: paired.
-   The window closes by itself as soon as it connects.
-3. Next time just press **PS** - no pairing window needed.
-4. *Forget paired controllers* clears the list (pair again with the button + SHARE + PS).
+## Day to day: no phone needed
 
-Why a window (v3.1): searching for new controllers uses the same radio as the Wi-Fi. Measured on the board, with the
-search always on only 2 of 47 pings got through. Outside the window the board only listens for controllers it knows,
-which costs the Wi-Fi almost nothing.
+1. Power the board (the boot profile loads; joints come up **off**).
+2. Press **PS** on the controller. It connects and the joints switch **on** by themselves (first connection after
+   power-up only; setting *Joints ON when the controller connects after power-up*).
+3. Drive. The light bar shows the speed.
+
+After an **E-STOP** or a **lost controller**, the joints stay off until you hold **SHARE** for 1 second.
+
+## Pairing a new controller (once)
+
+1. On the controller page tap **Pair a new controller**. A window opens for 60 s (setting 15-300 s).
+2. On the controller hold **SHARE + PS** until the light bar flashes fast.
+3. The window closes by itself when the controller connects. From then on, **PS** alone reconnects it.
+
+While the window is open the Wi-Fi is slow (Bluetooth searches on the same radio), which is why the search no longer
+runs all the time (3.1). *Forget paired controllers* removes every pairing.
 
 ## Buttons
 
-| Button | What it does |
+| Control | Does |
 |---|---|
-| **PS** | **E-STOP**: every output off. Works always, also during a calibration. |
-| **SHARE** held 1 s | Joints **ON** (and OUTPUT on) - or joints OFF. After an E-STOP or a lost controller this is how you start again. |
-| Left stick up / down | Lift (CH2) |
-| **L2 / R2** | Grip (CH3): L2 opens, R2 closes. Press deeper = faster (speed mode) or further (position mode). |
-| Right stick up / down | not used (choose a joint in the app if you want) |
-| D-pad up / down | Lift one step (5 us, set in the app); hold to repeat |
-| D-pad left / right | Grip one step |
-| **Cross** | HOME: the joints go to neutral |
-| **OPTIONS** | Speed <-> Position mode |
-| **L1 / R1** | Slower / faster (full range in 4 s / 2 s / 1 s) |
+| **Left stick** &uarr; &darr; | Lift (joint set on the page, default CH2) |
+| **L2 / R2** | Grip open / close (default CH3); both together = no move |
+| **Right stick** &uarr; &darr; | any channel you choose (default none) |
+| **D-pad &uarr; / &darr;** | **faster / slower** (one level per press) |
+| **D-pad &larr; / &rarr;** | grip one step (D-pad step, default 5 &micro;s); holding repeats |
+| **R1 / L1** | faster / slower (same as D-pad &uarr; / &darr;) |
+| **&#x2715; Cross** | glide to HOME (speed: *HOME speed*); moving a stick takes that joint back |
+| **OPTIONS** | speed mode &harr; position mode |
+| **SHARE** held 1 s | joints ON (and OUTPUT) / joints OFF |
+| **PS** | **E-STOP** - every output off; works always, also during calibration |
 
-**Speed mode** (green light): stick = speed, let go = the joint stays where it is.
-**Position mode** (blue light): stick = position between neutral and the end, let go = the joint glides back to neutral.
+**Speed mode** (default): push further = faster, let go = the joint stays. **Position mode**: the stick is the place
+between home and the end, let go = back to home.
 
-Light bar: green = speed, blue = position, orange = joints off, purple = a calibration is running, red = E-STOP.
-A short buzz means a joint reached its limit.
+## The five speeds
+
+| Level | Light bar | Full sweep (default) |
+|---|---|---|
+| 0 very slow | blue | 8 s |
+| 1 slow | cyan | 4 s |
+| 2 normal | green | 2 s |
+| 3 fast | yellow | 1 s |
+| 4 very fast | **red** | 0.5 s |
+
+"Full sweep" = from min to max with the stick pushed all the way. Change the five times on the controller page
+(0.1-60 s each). At the slowest / fastest level another press gives a longer buzz instead of a step.
+
+## Light bar
+
+```mermaid
+flowchart LR
+    E["blinking RED<br/>something is wrong"] --- S["white<br/>E-STOP"] --- C["purple<br/>calibrating"] --- O["dim white<br/>joints off"] --- L["blue to red<br/>speed level"]
+```
+
+Left wins over right. **Blinking red** = the servo driver board (PCA9685) is not found or the board is in safe mode:
+open the app (Driver tab and event log) or see [Troubleshooting](TROUBLESHOOTING.md). Solid red is only the fastest
+speed.
+
+## Rumble
+
+| When | Feel |
+|---|---|
+| Controller connects | short buzz |
+| Pushing a joint into its min or max | **keeps rumbling** as long as you push (also if it was already there); stops within 0.25 s of letting go |
+| Speed level changed | short tick; at the end of the scale a longer buzz |
+| OPTIONS (mode) | short buzz |
+| SHARE: joints on / off | long / medium buzz |
+| PS (E-STOP) | strong buzz |
+
+## Settings on the controller page
+
+| Setting | Default | |
+|---|---|---|
+| Controller on | on | off = ignored, as if disconnected |
+| Sticks move the joint by | Speed | or Position |
+| Speed level | normal | also with D-pad &uarr;&darr; / R1 / L1 |
+| Full sweep time per level | 8 / 4 / 2 / 1 / 0.5 s | 0.1-60 s each, stored in 20 bytes |
+| Dead zone | 10 % | stick movement ignored around the centre |
+| D-pad step | 5 &micro;s | grip step per press |
+| &#x2715; HOME speed | 3 s | seconds for a full min-max travel |
+| Joints ON when the controller connects after power-up | on | off = SHARE 1 s every time |
+| Which joint (left stick, L2/R2, right stick) + invert | CH2, CH3, none | |
+
+Reversed joints move at the same real speed on both sides of home (Driver tab > Movement, on by default).
 
 ## Safety
 
-- **Controller lost = E-STOP.** Bluetooth gone, battery flat, out of range or no report for 1 second: all outputs off.
-  When it comes back, nothing moves until you hold SHARE for 1 s.
-- Connecting never switches anything on, and a button that is already held while connecting does nothing.
-- During a calibration the controller only watches (purple light); PS still stops everything.
-- A live controller counts as a phone for the "failsafe" setting, so you can drive with the phone app closed.
-
-## Settings (app page `/pad`)
-
-Controller on/off, pairing, speed / position, speed level, dead zone (%), D-pad step (us), and which joint each stick
-and the L2/R2 pair drives (with an *invert* box). Settings are saved on the board (`pad.json`). If a joint moves the
-wrong way, use **Reverse direction** in its calibration instead of *invert*: that fixes the app, the Clamp page and the
-controller together.
+- Controller **lost** (out of range, flat battery, or no new report for 1 s) = **every output off**, like an E-STOP.
+- After that, or after PS, nothing moves until SHARE is held 1 s (or a phone switches the joints on).
+- While a joint is being calibrated the controller can only E-STOP.
+- Buttons already held at the moment of connecting do nothing.
+- With Bluetooth on the board takes at most 2 phones (memory).
 
 ## How it works (for developers)
 
-    PS4 --Bluetooth Classic--> Bluepad32 (C, core 0) --> ds4 module: latest report only
-        --> pad.py pad_step() (Python, 50 times a second) --> eng.set_value() --> PCA9685
-
-MicroPython itself only does Bluetooth Low Energy, and a DualShock 4 is Bluetooth Classic, so v3 needs the project
-firmware with Bluepad32 built in (`firmware/ESP32_SERVO_TESTER_PAD-v1.29.0-romfs-ps4.bin`, see `firmware/BUILD.md`).
-On the v2 firmware the app runs as before and the controller page says the firmware has no controller support.
-Tests: `dev/test_pad.py` plays a fake controller (`dev/ds4.py`) against the real app.
+`firmware/usermod/ds4/ds4.c` runs Bluepad32 in its own task and keeps only the **latest** report. `pad.py` reads it
+50 times a second (`pad_step`), turns sticks and buttons into `engine.move_by()` / `set_value()` calls (the same path
+as a phone), and sends rumble and colour back. Diagrams: [Architecture](ARCHITECTURE.md#4-the-ps4-controller-path).
+Tests with a simulated controller: `dev/test_pad.py` (`dev/ds4.py` is the fake module).

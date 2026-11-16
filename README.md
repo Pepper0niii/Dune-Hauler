@@ -1,67 +1,113 @@
 # 16 Channel Servo Tester
 
-**Control a PCA9685 16-channel servo / PWM driver from your phone. The ESP32 makes its own Wi-Fi - no app, no
+**Drive up to 16 servos from your phone or a PS4 controller. An ESP32 makes its own Wi-Fi - no app to install, no
 internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
 **Project Clamp** robot arm.
 
-![Version](https://img.shields.io/badge/version-3.0.0-2ea44f)
-![MicroPython](https://img.shields.io/badge/MicroPython-1.29%20%2B%20ROMFS-2b2728)
-![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685-0a7bbb)
-![Tests](https://img.shields.io/badge/tests-8%20suites%20%2B%20on--board%20check-6f42c1)
+![Version](https://img.shields.io/badge/version-3.7.0-2ea44f)
+![Firmware](https://img.shields.io/badge/firmware-MicroPython%201.29%20%2B%20ROMFS%20%2B%20Bluepad32-2b2728)
+![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685%20%2B%20DualShock%204-0a7bbb)
+![Checks](https://img.shields.io/badge/checks-415%20automated%20%2B%20on--board-6f42c1)
+![Wi-Fi test](https://img.shields.io/badge/Wi--Fi%20load%20test-0%20drops-2ea44f)
 
-> This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): only the ESP32
-> software. The 3D-printed arm is on [`Clamp-Arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm), the
-> voice robot on [`AI-Robot`](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot), and the overview on
+> This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): the ESP32
+> software only. The 3D-printed arm is on [`Clamp-Arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm), the
+> voice robot on [`AI-Robot`](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot), and the project overview on
 > [`main`](https://github.com/Pepper0niii/Dune-Hauler).
 
 <p align="center">
   <img src="docs/img/app-channels.png" width="19%" alt="All 16 channels">
-  <img src="docs/img/app-channel-settings.png" width="19%" alt="Channel limits and settings">
-  <img src="docs/img/calibrate.png" width="19%" alt="Guided calibration">
+  <img src="docs/img/calibrate.png" width="19%" alt="Guided calibration with Set HOME">
   <img src="docs/img/clamp-phone.png" width="19%" alt="Project Clamp v19 page">
-  <img src="docs/img/setup.png" width="19%" alt="First setup: your own Wi-Fi password">
+  <img src="docs/img/controller.png" width="19%" alt="PS4 controller page">
+  <img src="docs/img/controller-settings.png" width="19%" alt="Controller speeds and settings">
 </p>
-<p align="center"><sub>Channels &middot; limits &middot; guided calibration &middot; Project Clamp v19 &middot; first setup</sub></p>
+<p align="center"><sub>Channels &middot; guided calibration &middot; Project Clamp v19 &middot; PS4 controller &middot; five speeds</sub></p>
 
-## Why it is safe to point at real hardware
+## Start here
 
-- **Everything starts OFF.** Nothing moves until you switch a channel ON *and* the master OUTPUT on. **E-STOP** is on
-  every page, and the board's BOOT button can be a hardware E-STOP.
-- **Limits that never change by accident.** Min / Home / Max are whole numbers, changed by name, checked as one set
-  (`factory min <= min <= home <= max <= factory max`) and saved all-or-nothing. A bad value is refused with a reason;
-  the page only shows what the board confirmed. Every pulse is clipped to the limits, trim included.
-- **Guided calibration, buttons only.** The joint goes slowly to neutral, you nudge it 1 or 5 &micro;s at a time to each
-  end and tap *This is the MAX / MIN* (saved 5 &micro;s inside, so the servo never presses on its stop). The factory
-  limits can be **unlocked** in the same tool, with a double confirmation. Cancel restores everything.
-- **Safe storage.** Every save is written to a temporary file, read back and compared, then swapped in; a damaged file
-  is restored from its backup copy automatically.
-- **Your own Wi-Fi password** at first setup (WPA2 only, 10+ characters), at most 3 phones, rate-limited commands,
-  every input checked on the board. A watchdog, a crash counter with safe mode and memory guards keep it running.
+| You are... | Read | Time |
+|---|---|---|
+| **New user** - you have a board and want servos moving | [Getting started](docs/GETTING-STARTED.md), then the [User guide](docs/USER-GUIDE.md) | 15 min |
+| **Driving with the PS4 controller** | [PS4 controller](docs/CONTROLLER.md) (buttons, speeds, light colours) | 5 min |
+| **A colleague** - you want to know what this is and where it stands | [One-page overview](docs/OVERVIEW.md) | 3 min |
+| **A developer** - you will change the code | [Developer notes](docs/DEVELOPER.md) and [Architecture](docs/ARCHITECTURE.md) (diagrams) | 30 min |
+| **Looking for a feature or a version** | [Feature list](docs/FEATURES.md), [Versions](docs/VERSIONS.md), [Changelog](CHANGELOG.md) | - |
+| **Something is wrong** | [Troubleshooting](docs/TROUBLESHOOTING.md) - a blinking red controller light means "look here" | - |
 
-## Features
+All documents: [docs/README.md](docs/README.md).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    P["Phone browser<br/>(up to 2 with Bluetooth on)"] -- "Wi-Fi hotspot, WPA2<br/>http://192.168.4.1" --> E
+    C["PS4 DualShock 4"] -- "Bluetooth Classic" --> E
+    subgraph E["ESP32 (MicroPython 1.29 + ROMFS + Bluepad32)"]
+        W["Web server + WebSocket"] --> A["App: limits, calibration,<br/>profiles, controller"]
+        A --> G["Engine (20 ms loop)"]
+    end
+    G -- "I2C 400 kHz" --> D["PCA9685<br/>16 channels"]
+    D --> S["Servos<br/>(own 6 V supply)"]
+```
+
+Everything a phone or the controller does goes through the same checks: every value is clipped to the joint's
+min..max, and nothing moves until the joint and the master OUTPUT are on. More diagrams:
+[Architecture](docs/ARCHITECTURE.md).
+
+## What it does
+
+| Area | In short | Details |
+|---|---|---|
+| **Safety** | Everything starts OFF; E-STOP on every page, the PS button and the board's BOOT button; controller lost = all off; failsafe and idle auto-off | [Features](docs/FEATURES.md#safety) |
+| **Channels** | 16 channels: servo (&micro;s), PWM %, raw counts or on/off; sliders, fine steps, trim, travel time, angle units, presets | [User guide](docs/USER-GUIDE.md#channels-tab) |
+| **Limits + calibration** | Min / Home / Max checked as one set and saved all-or-nothing; guided calibration with **Set HOME here**, Reverse and factory-limit unlock | [User guide](docs/USER-GUIDE.md#calibrate-a-joint) |
+| **Motion** | Sync groups, mirrored moves, sweeps, scenes and sequences; reversed joints keep the **same speed on both sides of home** | [Features](docs/FEATURES.md#motion) |
+| **Profiles** | Whole setups saved on the board; one loads at power-up | [User guide](docs/USER-GUIDE.md#profiles-tab) |
+| **PS4 controller** | Sticks, triggers, D-pad; **5 speeds** (times set in the app), rumble at the limits, glide-to-HOME, light bar = speed, **blinking red = problem**; ready to drive without a phone | [Controller](docs/CONTROLLER.md) |
+| **Wi-Fi** | Own hotspot with your password, captive portal, compressed pages, memory guard; 0 drops in the 2-phone load test | [Features](docs/FEATURES.md#wi-fi-and-web-app) |
+| **Project Clamp** | Add-on page for the v19 arm with its calibrated profile | [Clamp page](docs/CLAMP.md) |
+
+## The PS4 controller at a glance
+
+| Control | Does | | Light bar | Means |
+|---|---|---|---|---|
+| Left stick &uarr;&darr; | Lift | | blue / cyan / green / yellow / **red** | speed: very slow ... **very fast** |
+| L2 / R2, D-pad &larr; &rarr; | Grip open / close | | dim white | joints off (hold SHARE 1 s) |
+| D-pad &uarr; &darr;, R1 / L1 | faster / slower (5 levels) | | purple | calibrating |
+| &#x2715; | glide to HOME | | white | E-STOP |
+| SHARE 1 s | joints ON / OFF | | **blinking red** | **problem**: driver board missing or safe mode |
+| PS | E-STOP | | | |
+
+## In numbers
 
 | | |
 |---|---|
-| **Channels** | 16 channels: servo (&micro;s), PWM %, raw counts or on/off. Live gauge, slider, fine steps, exact entry, name, reverse, trim, travel time (speed), angle calibration, presets (SG90, MG996R, 333 Hz digital, ESC, LED, relay ... and your own) |
-| **Sync** | Channels move together by percentage of travel, with mirroring, wave sweeps and auto-sweep |
-| **Scenes** | Save poses and play them back as sequences with transition and hold times |
-| **Profiles** | Whole setups saved on the board; one can load at power-up; shows what you changed since loading |
-| **Driver** | PWM 24-1526 Hz, oscillator calibration, output stage, sleep, I2C scan, failsafe, idle auto-off, event log |
-| **PS4 controller** | v3: a DualShock 4 over Bluetooth drives the joints next to the phone app - sticks in speed or position mode, L2/R2 grip, D-pad steps, PS = E-STOP, light bar + buzz at limits ([docs/CONTROLLER.md](docs/CONTROLLER.md)) |
-| **Add-ons** | Separate, deletable pages. Built in: **Project Clamp v19** ([docs/CLAMP.md](docs/CLAMP.md)) - big hold-to-move Lift / Grip buttons, live drawing of the arm, its own safe profile |
+| Version | **3.7.0** - 12 releases since 1.0.0, 8 of them on 2026-11-15/16 ([Versions](docs/VERSIONS.md)) |
+| Code on the board | 17 Python files (3,695 lines) + 5 web pages (1,414 lines, 45 KB sent compressed) |
+| Automated checks | **415** in 10 test suites on the PC, plus `board_check.py` on the real board |
+| Wi-Fi load test (2 phones + Bluetooth, 4 min) | 0 drops, 233 / 233 pings, 20 / 20 page loads |
+| Memory | network memory free stays 17-24 KB under the 2-phone load; Python heap 80 KB, grows only while 16 KB stay free for Wi-Fi |
 
-## Project Clamp v19
+<p align="center">
+  <img src="docs/img/stats-wifi.svg" width="49%" alt="Wi-Fi load test by version">
+  <img src="docs/img/stats-tests.svg" width="49%" alt="Automated checks per suite">
+</p>
 
-The add-on controls the v19 arm (Design B: lift + crab claws). Since v3 its built-in profile holds the limits
-**calibrated on the real arm** (downloaded from the board on 2026-11-15); both servos turn the other way, so both have
-*Reverse* on:
+All charts and the code map: [docs/STATS.md](docs/STATS.md) (made by `python tools/stats.py`).
 
-| Joint | Factory limits | Min | Home | Max | |
-|---|---|---|---|---|---|
-| Lift (CH2) | 1300-1920 &micro;s | 1305 | 1500 (arm level) | 1915 | reversed, full speed |
-| Grip (CH3) | 997-1877 &micro;s | 1002 | 1500 (claws in the middle) | 1872 | reversed, full speed |
+## Versions
 
-Calibrate again whenever the arm changes: it always moves slowly, and saving also updates the loaded profile.
+```mermaid
+timeline
+    title 16 Channel Servo Tester
+    v1 (Nov 8) : 1.0.0 the servo tester : 1.1.0 add-ons, Project Clamp
+    v2 (Nov 11-13) : 2.0.0 limits that never change by accident : 2.0.1 calibration saves, Reverse in calibration
+    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems
+```
+
+Which firmware each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Every change in detail:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## What you need
 
@@ -70,6 +116,7 @@ Calibrate again whenever the arm changes: it always moves slowly, and saving als
 | ESP32 dev board | classic ESP32-WROOM-32 with USB, 4 MB flash (tested: CH340 USB chip) |
 | PCA9685 board | the common 16-channel I2C breakout (address 0x40) |
 | Servo power supply | sized for your servos (RDS3225: 6.0-6.8 V, 8 A or more). **Never** power servos from the ESP32 or USB |
+| PS4 DualShock 4 (optional) | pairs once, then just press PS |
 | 4 jumper wires + a USB **data** cable | 3V3, GND, SDA (GPIO21), SCL (GPIO22) - see [docs/WIRING.md](docs/WIRING.md) |
 
 ## Quick start (Windows)
@@ -92,47 +139,22 @@ own password. macOS / Linux and every detail: [docs/GETTING-STARTED.md](docs/GET
 No board yet? `tools\setup.ps1 -Dev`, then `tools\sim.ps1` and open http://localhost:8080 - the same app with a
 simulated driver.
 
-## Under the hood
-
-- **PS4 controller in one short path.** Bluepad32 (Bluetooth Classic) is built into the firmware as a small C module
-  that keeps only the latest report; `pad.py` reads it 50 times a second and calls the same `set_value()` as a phone.
-- **MicroPython 1.29 + ROMFS.** The project firmware ([firmware/BUILD.md](firmware/BUILD.md)) runs the app's compiled
-  code straight from a flash partition, and starts with an 80 KB Python heap. On the real board with the hotspot up:
-  **82 KB Python memory and 83 KB Wi-Fi memory free** (stock MicroPython: 44 KB / ~26 KB, which failed a 3-phone load test).
-- **Small messages, no polling.** An event hub announces changes; the 16 channels travel in four small messages;
-  page loads are built one message at a time; each phone's send queue is capped.
-- **One self-contained web page** per screen (no frameworks, no CDN), served by a hand-written async HTTP + WebSocket
-  server with a captive portal.
-
-## Documentation
-
-| | |
-|---|---|
-| [Getting started](docs/GETTING-STARTED.md) | flash, install, first connection (Windows, macOS, Linux) |
-| [Wiring](docs/WIRING.md) | diagram, power, safety |
-| [User guide](docs/USER-GUIDE.md) | every tab and setting, calibration, unlocking factory limits |
-| [PS4 controller](docs/CONTROLLER.md) | pairing, buttons, speed / position mode, safety |
-| [Project Clamp](docs/CLAMP.md) | the v19 arm page, its profile and how the numbers were chosen |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | flashing, Wi-Fi, PCA9685, power, memory |
-| [Developer notes](docs/DEVELOPER.md) | architecture, protocol, firmware, memory, tests, what is verified |
-| [Changelog](CHANGELOG.md) | what changed in each version |
-
 ## Repository layout
 
 ```
-16-channel-servo-tester/
-  src/          what runs on the ESP32: main.py (2 lines), start.py, app.py, limits.py, calib.py, sec.py, ...
-    www/        index.html (the app), cal.html (calibration), pad.html (PS4 controller), setup.html, addons/clamp/
-  dev/          simulator, tests, screenshots, board_check.py, board_soak.py (load test on the board)
-firmware/       project firmware (MicroPython 1.29 + ROMFS, v3 + Bluepad32 / ds4 module) and how to rebuild it
-tools/          start / flash / deploy / test / sim ... (PowerShell)
-docs/           guides and images
+16-channel-servo-tester/      the app
+  src/                        what runs on the ESP32 (17 Python modules - code map in docs/STATS.md)
+    www/                      index.html (app), cal.html (calibration), pad.html (controller), setup.html, addons/clamp/
+  dev/                        simulator, fake controller, test suites, screenshots, on-board check and load test
+firmware/                     ready-to-flash images + how to rebuild them (MicroPython patches, Bluepad32 module)
+tools/                        start / flash / deploy / test / sim (PowerShell) + stats.py - see tools/README.md
+docs/                         guides, diagrams, statistics, images
+CHANGELOG.md                  every change, newest first
 ```
 
 ## Status
 
-**Version 3.0.0** adds the PS4 controller: all 9 test suites pass on the PC, including 68 controller checks with a
-simulated DualShock 4 (`dev/test_pad.py`). See the changelog for what has been checked on the real board.
-**Version 2.0.0:** all 8 test suites passed on the PC (`tools\test.ps1`); `dev/board_check.py` passes on the real
-ESP32, and the board ran a 3-phone load test without a memory error. Not yet verified: real servo motion and turning
-direction on the arm, and use from a real phone over the hotspot. Details in [docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-handoff-2026-11-11-v200-incl-the-memory-work).
+**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** All 10 test suites pass on the
+PC and `board_check.py` passes on the real board after every change. The Wi-Fi drops of 3.0 were found and fixed in
+3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
+[docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-v370-2026-11-16).
