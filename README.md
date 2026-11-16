@@ -4,7 +4,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v19.1 (current):** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the square V and 18 mm flat fingertips, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
+- **v19.2 (current):** v19.1 with one change: the two claws' gears mesh properly (teeth cut for the real 24.3 mm axes, play 1.5° instead of 3.8°). Not printed or tested. Source `cad/clamp_arm_v19_2.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
+- **v19.1:** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the square V and 18 mm flat fingertips, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
 - **v19:** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
 - **v18:** v17 re-cut for the servos' own plastic discs and 2 × 7 mm self-tapping screws at every servo joint (left claw, arm, swivel). Kits in `print_kit/`, source `cad/clamp_arm_v18.py`, firmware `firmware/clamp_arm_v17/`.
@@ -16,6 +17,44 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v19.2: the claw gears mesh properly (not printed or tested)
+
+![Claw gears: v19.1 vs v19.2](docs/v19.2_gear_mesh.png)
+
+- Source: `cad/clamp_arm_v19_2.py`, built on v19.1. **One change: the claw gear teeth.** Firmware: `firmware/clamp_arm_v19_1/` (unchanged; the grip angles and fingertip point still match the CAD). Data: `out_v19.2/`. Print lists: `cad/make_print_kit_docs_v19_1.py v19.2`. Checks: `cad/check_assembly_v19_2.py`, `cad/check_interface.py clamp_arm_v19_2`. Picture: `cad/make_gear_figure_v19_2.py`.
+- **Nothing has been printed or tested at v19.2.** The numbers below are geometry checks.
+
+**The ask:** "the gearing of the two claws, there is so much empty space in them. I need to mesh properly."
+
+**Why there was room:** since v12 the teeth were cut for the nominal 24.0 mm between the claw axes (module 2 × 12 teeth), then **both** thinned 0.25 mm each **and** the axes set 0.3 mm further apart (24.3) so resin teeth would not bind (v9 bound with 0.24 mm). The two allowances added up: **0.80 mm of free play** at the pitch circle, **3.8°** of the claws (about 7 mm of wobble at the fingertips), and the tooth tips stood 0.80 mm off the other gear's roots.
+
+**What v19.2 does:** the axes stay at 24.3 mm (so the head, pivots, stop pins, grip angles and firmware are v19.1's) and the teeth are **cut for 24.3 mm**: an equal positive **profile shift (x = +0.077)** on both gears, solved from the centre distance, makes the teeth taller and thicker so they reach into each other's roots; then each is thinned only **0.15 mm** (v19.1: 0.25) for the resin.
+
+| Claw gears (module 2, 12 teeth, 25°, 16 mm, axes 24.3 mm) | v19.1 | v19.2 |
+|---|---|---|
+| Free play of the claws | 3.8° | **1.5°** |
+| Play at the pitch circle (total) | 0.80 mm | **0.32 mm** (still 1.3 × v9's 0.24 mm, which bound) |
+| Tip-to-root gap | 0.80 mm | **0.49 mm** (0.25 × module, the standard) |
+| Contact ratio (how much of the time two teeth carry load) | 1.19 | **1.28** |
+| Tip / root radius | 14.00 / 9.50 | 14.15 / 9.65 |
+| Teeth overlap anywhere from -60° to +20° | none | **none** |
+
+- **After a test print:** if the claws bind, raise `GEAR_BL` in `cad/clamp_arm_v19_2.py` (0.15 per gear; 0.20 gives 2.0° of play) and rebuild. If they are still loose, lower it (0.10 gives 1.0°).
+- Crab claws 19.44 + 20.75 cm³ (v19.1: 19.36 + 20.65); nothing else changed. In the print kits only the four claw STLs changed.
+
+### Checks
+
+- **1,030 part pairs** across the arm's travel, both grippers, both builds: **0 unexpected collisions**; 13 overlaps, all deliberate, the same 13 as v19.1 (12 one step past a printed stop, 1 the silicone pads squeezing).
+- **62 screw paths: 0 blocked.** All 16 disc screws 3.7 mm into the disc.
+- **Assembly** (`cad/check_assembly_v19_2.py`): running at the time of this commit; result in the next commit.
+- **Link joints** (`cad/check_interface.py clamp_arm_v19_2`): LINK INTERFACE OK, 24 of 24 measurements.
+- **Gear mesh** (2D, every 2.5° from -60° to +20°): play 1.48-1.53°, no overlap. From the built claws: teeth complete from -59.5° to +19.5°.
+- **Crab-claw grip:** 31 of 31 sizes pass; every bottle from 44 to 66 mm is held with at least 3° to spare (unchanged). The firmware's grip table and fingertip point match the CAD.
+- Every STL in both kits is watertight.
+- **Could not check:** strength, and whether 0.15 mm per tooth is the right amount for the TR300 (resin teeth print fat; that is a test print).
+
+---
 
 ## v19.1: v19 made stiffer (not printed or tested)
 
