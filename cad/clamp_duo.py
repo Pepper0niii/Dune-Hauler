@@ -9,6 +9,7 @@ Dial clockwise = pot clockwise = fin to the right = longer pulse. All numbers: p
 """
 import json
 import sys
+from functools import lru_cache
 from math import cos, sin, radians, degrees, atan2, hypot, pi
 from pathlib import Path
 
@@ -233,7 +234,7 @@ def tray():
         for c in cut:
             t -= LOC(i) * c
     t &= box(MX0, HX1 + 5, HY0 - 5, HY1 + 5, P.Z_BOT - 1, P.Z_CEIL)      # nothing of the tray inside the bay's wall
-    # wire channels on the floor (they show through the windows): the jumper wires from A to B, B's power wires to
+    # wire channels on the floor, to keep the wires tidy: the jumper wires from A to B, B's power wires to
     # the battery strip
     for (x0, x1, y0, y1, h) in wire_channels():
         t += box(x0, x1, y0, y1, P.Z_FLOOR_TOP - 0.1, P.Z_FLOOR_TOP + h)
@@ -248,8 +249,8 @@ def tray():
 
 
 # ========================================================================================================== LID
-LED_HOLE, PIPE_D, CB_PIPE = 3.0, 2.6, 4.2
-PIPE_GAP = 2.0
+LED_HOLE, LED_FLARE = 3.4, 4.2                         # open hole over each LED, widening to LED_FLARE at the top
+LED_GAP = 2.0                                          # from the LED's top to the bottom of its boss
 PLUNGER_D = 4.0
 HUB_D = 9.0                                             # the pot gear's hub: runs in a bearing through the top
 J_POT = HUB_D + 2 * 0.15
@@ -298,12 +299,13 @@ def lid_module(i):
     add.append(cyl(px, py, zc - 0.4, zc + 0.01, J_POT + 3.0))
     cut.append(cyl(px, py, zc - 1, zt + 1, J_POT))
     cut.append(cone(px, py, zc - 0.41, zc + 0.2, J_POT + 1.2, J_POT - 0.02))
-    # light pipes
+    # the LEDs show through open holes (no light pipes: we chose no clear parts)
     for (lx, lyy) in P.LED_XY:
         x, y = W(i, lx, lyy)
-        add.append(cyl(x, y, P.LED_TOP + PIPE_GAP + 1.0, zc + 0.01, LED_HOLE + 1.6))
-        cut.append(cyl(x, y, P.LED_TOP + PIPE_GAP - 1.0, zt + 1, LED_HOLE))
-        cut.append(cyl(x, y, zt - 1.0, zt + 1, CB_PIPE))
+        add.append(cyl(x, y, P.LED_TOP + LED_GAP + 1.0, zc + 0.01, LED_HOLE + 1.6))
+        cut.append(cyl(x, y, P.LED_TOP + LED_GAP - 1.0, zt + 1, LED_HOLE))
+        cut.append(cone(x, y, zt - 1.0, zt + 0.01, LED_HOLE - 0.02, LED_FLARE))
+        cut.append(cyl(x, y, zt, zt + 1, LED_FLARE))
     # Select plunger
     bx, by = W(i, *P.BTN_XY)
     add.append(cyl(bx, by, PL_GUIDE_Z0, zc + 0.01, PLUNGER_D + 3.0))
@@ -316,8 +318,9 @@ def lid_module(i):
     return add, cut
 
 
-def lid_full():
-    """The whole top part, before it is split into the opaque frame and the clear windows."""
+@lru_cache(maxsize=None)
+def lid():
+    """The top part, one piece: the top with its lanes, scales and labels, the walls, the battery strip's ceiling."""
     body = body_solid()
     l = body - tray_region()
     l -= cavity_head()
@@ -348,57 +351,6 @@ def lid_full():
     l -= door_track()
     l -= top_marks()
     return l
-
-
-# ====================================================================================================== WINDOWS
-# Clear inserts: one over the battery strip, one over each tester's gears (its dial sits on it). Each sits in an opening
-# in the opaque frame from above, its flange on a ledge, and is glued in. The gear window carries the dial's journal,
-# the idler's pin and the pot gear's bearing.
-FLANGE, LEDGE_D, WIN_GAP = 1.5, 1.0, 0.1
-GWIN_X, GWIN_Y = (-10.0, 18.5), (-18.5, 8.0)            # gear window, module frame (Y measured from TY)
-
-
-def gear_window_face(i, grow=0.0):
-    x0, x1 = GWIN_X
-    y0, y1 = P.TY[i] + GWIN_Y[0], P.TY[i] + GWIN_Y[1]
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2) * RectangleRounded(x1 - x0 + 2 * grow, y1 - y0 + 2 * grow, 4.0 + grow)
-
-
-def bay_window_face(grow=0.0):
-    return Pos(BAY_XC, (NECK_Y0 + BAY_Y1) / 2) * RectangleRounded(P.BAY_W + 2 * grow, BAY_Y1 - NECK_Y0 + 2 * grow,
-                                                                  2.0 + grow)
-
-
-def prism(face, z0, z1):
-    return Pos(0, 0, z0) * extrude(face, z1 - z0)
-
-
-def window_cuts():
-    """(name, face function, lowest z of what the insert takes) for the three windows."""
-    return [("win_gear_" + P.MODULES[i], (lambda g, i=i: gear_window_face(i, g)), P.Z_G0 - 1.0) for i in range(2)] + \
-        [("win_bay", bay_window_face, P.Z_CEIL - 0.02)]
-
-
-_LID = {}
-
-
-def lid_parts():
-    """{'lid': the opaque frame, 'win_gear_A', 'win_gear_B', 'win_bay': the clear windows}, built once."""
-    if _LID:
-        return _LID
-    full = lid_full()
-    frame = full
-    for name, face, z_low in window_cuts():
-        top = P.Z_TOP - LEDGE_D
-        ins = full & (prism(face(0.0), z_low, top + 0.01) + prism(face(FLANGE), top, P.Z_TOP + 5))
-        frame = frame - (prism(face(WIN_GAP), z_low - 0.01, top + 0.01) + prism(face(FLANGE + WIN_GAP), top, P.Z_TOP + 5))
-        _LID[name] = ins
-    _LID["lid"] = frame
-    return _LID
-
-
-def lid():
-    return lid_parts()["lid"]
 
 
 # ========================================================================================================== BAY
@@ -702,12 +654,6 @@ def plunger_cap_local():
     return Pos(bx, by, 0) * c
 
 
-def pipe_local(k):
-    lx, ly = P.LED_XY[k]
-    z0 = P.LED_TOP + PIPE_GAP
-    return Pos(lx, ly, 0) * (cyl(0, 0, z0, P.Z_TOP - 0.99, PIPE_D) + cyl(0, 0, P.Z_TOP - 1.0, P.Z_TOP, CB_PIPE - 0.3))
-
-
 DEFAULT_LIMITS = (1150, 1850)
 
 
@@ -731,10 +677,7 @@ def moving(i, us=1500, lim=DEFAULT_LIMITS, pressed=(False, False)):
 
 def fixed_small(i):
     L = LOC(i)
-    d = {"plunger": L * plunger_local(), "plunger_cap": L * plunger_cap_local()}
-    for k in range(3):
-        d[f"pipe{k}"] = L * pipe_local(k)
-    return d
+    return {"plunger": L * plunger_local(), "plunger_cap": L * plunger_cap_local()}
 
 
 def board(i):
@@ -815,7 +758,7 @@ def wiring():
 
 
 # ======================================================================================================= EXPORT
-FLIP = ("lid", "knob", "pot_gear", "plunger", "light_pipe", "slider_pad", "plunger_cap")             # top face down; the door prints outside down
+FLIP = ("lid", "knob", "pot_gear", "plunger", "slider_pad", "plunger_cap")             # top face down; the door prints outside down
 
 
 def print_orient(name, shape):
@@ -832,11 +775,8 @@ def print_orient(name, shape):
 
 KIT_PARTS = {
     "tray": (lambda: tray(), 1, "body colour", "the testers' floor: PCB rests, rack rails, lane floors, servo windows"),
-    "lid": (lambda: lid(), 1, "body colour", "the frame: walls, lanes and scales, labels, the battery bay's springs"),
+    "lid": (lambda: lid(), 1, "body colour", "the top: walls, lanes and scales, labels, the battery bay's springs"),
     "door": (lambda: door(), 1, "tough", "battery door with the latch tab"),
-    "window_gear": (lambda: Pos(0, -P.TY[1], 0) * lid_parts()["win_gear_B"], 2, "CLEAR",
-                    "window over a tester's gears: the dial's journal, the idler's pin, the pot gear's bearing"),
-    "window_battery": (lambda: lid_parts()["win_bay"], 1, "CLEAR", "window over the battery and its TRX plug"),
     "dial": (lambda: dial_local(), 2, "tough", "dial pinion and shaft (14 teeth)"),
     "knob": (lambda: knob_local(), 2, "accent colour", "the knob you turn"),
     "idler": (lambda: idler_local(), 2, "tough", "idler (10 teeth)"),
@@ -848,7 +788,6 @@ KIT_PARTS = {
     "plunger": (lambda: plunger_local(), 2, "red", "Select plunger (from inside the lid)"),
     "plunger_cap": (lambda: plunger_cap_local(), 2, "red", "Select button cap: press onto the plunger from outside"),
     "cap": (lambda: cap_local(), 2, "red", "cap over the knob's screw (press in)"),
-    "light_pipe": (lambda: pipe_local(0), 6, "clear", "LED light pipe"),
 }
 
 
@@ -883,8 +822,6 @@ CRITICAL = {                                    # faces that must not get suppor
     "tray": "rails, lane floors, PCB rests (all face up; supports only under the floor)",
     "lid": "lane teeth, journals, bearing, nut slots, door grooves (all face up)",
     "door": "tongues, latch hook (face up)",
-    "window_gear": "the top (it shows); the journal and bearing bores, the idler pin's sides",
-    "window_battery": "the top (it shows)",
     "dial": "pinion teeth, D-flat, nut slot",
     "knob": "D-bore, countersink",
     "idler": "teeth, bore",
@@ -896,10 +833,8 @@ CRITICAL = {                                    # faces that must not get suppor
     "plunger": "-",
     "plunger_cap": "the socket",
     "cap": "-",
-    "light_pipe": "the top face (it shows)",
 }
-PLATES = {k: 1 if k in ("tray", "lid", "door") else 3 if k.startswith("window") or k == "light_pipe" else 2
-          for k in CRITICAL}                     # body parts / small parts / clear resin
+PLATES = {k: 1 if k in ("tray", "lid", "door") else 2 for k in CRITICAL}     # body parts / small parts
 
 
 def write_print_list(info):
@@ -916,8 +851,8 @@ closed solid, already in its printing pose: lay it on the plate **as exported** 
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
 **+Platform** (supports grow only from the plate). The lid, the tray and the door fill one plate's depth (109.4 of
-109.8 mm), so the kit takes three prints: plate 1 = `lid` + `tray` + `door` (body colour), plate 2 = the small parts,
-plate 3 = the clear parts in **clear resin** (`window_gear` x 2, `window_battery`, the light pipes).
+109.8 mm), so the kit takes two plates: plate 1 = `lid` + `tray` + `door`, plate 2 = the small parts. No clear resin:
+every part is opaque.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
@@ -928,18 +863,16 @@ Resin: about **{total:.0f} ml** in all.
 Poses: `tray` floor down; `lid` top down (the dial collars stand on the supports); `door` outside down; `knob` top
 down; `pot_gear` hub end down; `shuttle` on its side, fin face down; sliders on their side; `slider_pad` top down;
 `plunger` top end down; `plunger_cap` top down;
-`light_pipe` collar down; `dial`, `idler`, `cap` as modelled; the windows top up (their supports land on the
-inside, where they do not show).
+`dial`, `idler`, `cap` as modelled.
 
 After washing: clear the bores, the pot gear's lands, the slider and lane teeth and the nut slots with a pick; cure.
-Glue each window into its opening in the lid (a thin bead of clear CA on the ledge, from below).
 Bought: 6 x M3 x 14 countersunk + 6 nuts (body), 2 x M3 x 8 countersunk + 2 nuts (dials).
 """
     (KIT / "PRINT_LIST.md").write_text(text)
 
 
 def make_all():
-    return {"tray": tray(), **lid_parts(), "door": door()}
+    return {"tray": tray(), "lid": lid(), "door": door()}
 
 
 if __name__ == "__main__":
@@ -949,7 +882,7 @@ if __name__ == "__main__":
     big = make_all()
     print("body parts", round(time.time() - t0, 1), "s", flush=True)
     for k, v in big.items():
-        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02 if not k.startswith("win") else 0.01,
+        export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02,
                    angular_tolerance=0.2)
     for i in range(2):
         m = P.MODULES[i]
