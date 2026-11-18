@@ -57,7 +57,7 @@ down, slide it, let go.** It clicks into place every 25 µs.
 | Size | 130 x 97 mm, 22.9 mm thick | 130 x 98 mm, 22.9 mm thick |
 
 My pick if you want the simplest print: **Pins**. Pick **Track** if you would rather never handle loose pins, or if
-you change limits often.
+you change limits often. A third design, drawn from scratch, is **[v10 "Kelvin"](../kelvin/README.md)**: it compares all three.
 
 ## At a glance
 

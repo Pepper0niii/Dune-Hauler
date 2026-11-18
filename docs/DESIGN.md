@@ -223,6 +223,28 @@ loose pins with two captive stops per knob that slide in a channel under a bolte
 - **Aligning the knob's bearing and then bolting it**. The pot would then share the stop load, against requirement 2.
 - **Stop rings locked by twisting a bezel**. The stop force would twist the bezel itself.
 
+**v10 "Kelvin"** (2026-11-18, in [`kelvin/`](../kelvin/README.md)): we asked for something invented from scratch,
+the simplest build with the most advanced way of working, the shape included. Kelvin applies v8's lesson (hold
+nothing twice) to every part:
+- **One-way stops**: one printed part each, a spring strut (pawl) on a sawtooth rail. It clicks toward the knob's arm
+  and jams like a strut when the arm pushes it, so a knock can only narrow the range. A tab on the pawl's tip lifts
+  it to widen the range.
+- **The top on a Kelvin clamp**: three balls under the deck in a cone, a V-groove and on a flat, with three bolts
+  through the balls (v8: tongues and five bolts).
+- **A 4° wedge**: thin at the front over the testers, tall at the back over the battery.
+- **No battery door**: the pack slides into a tunnel from the left side, and its plug docks in an open corner at the
+  back, where unplugging it is the power switch and the pack charges in place.
+
+Kept from v8: the knob's own bearing, the floating coupling, the testers' rests and guides, the wiring.
+Ideas weighed and dropped on the way:
+- **A knob with a built-in flexure coupling**. It would save two parts, but at the 0.6 mm misalignment it must take,
+  its blades would push the pot's shaft sideways with several newtons.
+- **One central bolt for the whole top**. A 2 mm resin plate bends under the bolt long before the three balls are
+  loaded, so each ball gets its own bolt.
+- **The battery drawer as the power switch** (pushing the drawer in mates the TRX plugs). Pulling the plugs apart
+  again needs a grip on the plug that its (unmeasured) shape may not offer, so the plug is unplugged by hand in the
+  dock instead.
+
 ## 9. Working on the CAD
 
 Everything is parametric Python ([build123d](https://github.com/gumyr/build123d)); the STLs, pictures, viewer and

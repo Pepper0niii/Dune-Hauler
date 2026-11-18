@@ -126,6 +126,10 @@ const scene = new THREE.Scene();
 const hemi = new THREE.HemisphereLight(0xffffff, 0x7a8796, 1.5); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-80, -120, 200); scene.add(key);
 const fill = new THREE.DirectionalLight(0xffffff, 0.7); fill.position.set(160, 140, 60); scene.add(fill);
+// the model's own frame: a design whose top leans (D.tilt, degrees about x) is drawn in that frame and turned here
+const model = new THREE.Group();
+model.rotation.x = THREE.MathUtils.degToRad(D.tilt || 0); model.position.z = D.z0 || 0;
+scene.add(model); model.updateMatrixWorld();
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 4000);
 camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -148,7 +152,7 @@ for (const p of D.parts) {
   if (m.kind === 'rot' || (D.stopRot && (m.kind === 'min' || m.kind === 'max'))) {
     const a = D.mods[m.mod].pot; pivot.userData.pivot = a; mesh.position.set(-a[0], -a[1], 0);
   }
-  pivot.add(mesh); scene.add(pivot);
+  pivot.add(mesh); model.add(pivot);
   mesh.userData.part = p; parts.push({ p, mesh, pivot });
 }
 document.getElementById('loading').remove();
@@ -275,12 +279,12 @@ for (const v of D.views) {
 // ---------------------------------------------------------------- dragging knobs and sliders in 3D
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let drag = null;
-function hitPlane(ev, z) {
+function hitPlane(ev, plane) {                              // -> the point in the model's own frame
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const pt = new THREE.Vector3();
-  return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -z), pt) ? pt : null;
+  return ray.ray.intersectPlane(plane, pt) ? model.worldToLocal(pt) : null;
 }
 renderer.domElement.addEventListener('pointerdown', ev => {
   const r = renderer.domElement.getBoundingClientRect();
@@ -289,7 +293,9 @@ renderer.domElement.addEventListener('pointerdown', ev => {
   const hit = ray.intersectObjects(parts.filter(o => o.mesh.visible && o.p.motion.kind === 'rot'
     && o.p.name.startsWith('knob_')).map(o => o.mesh))[0];
   if (!hit) return;
-  const p = hit.object.userData.part, i = p.motion.mod, z = hit.point.z;
+  const p = hit.object.userData.part, i = p.motion.mod;
+  const n = new THREE.Vector3(0, 0, 1).applyQuaternion(model.quaternion);
+  const z = new THREE.Plane().setFromNormalAndCoplanarPoint(n, hit.point);
   const start = hitPlane(ev, z); if (!start) return;
   controls.enabled = false;
   renderer.domElement.setPointerCapture(ev.pointerId);

@@ -1,0 +1,487 @@
+{
+ "print_files": {
+  "hull": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 46.99,
+   "size_mm": [
+    134.0,
+    95.7,
+    25.6
+   ],
+   "fits_plate": true
+  },
+  "deck": {
+   "watertight": true,
+   "islands": 5,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 25.61,
+   "size_mm": [
+    128.2,
+    89.3,
+    16.1
+   ],
+   "fits_plate": true
+  },
+  "knob": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 2.45,
+   "size_mm": [
+    24.0,
+    37.9,
+    15.4
+   ],
+   "fits_plate": true
+  },
+  "disc": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.36,
+   "size_mm": [
+    16.0,
+    16.0,
+    4.6
+   ],
+   "fits_plate": true
+  },
+  "driver": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.8,
+   "size_mm": [
+    16.0,
+    16.0,
+    11.9
+   ],
+   "fits_plate": true
+  },
+  "stop_min": {
+   "watertight": true,
+   "islands": 1,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.42,
+   "size_mm": [
+    11.5,
+    12.2,
+    9.3
+   ],
+   "fits_plate": true
+  },
+  "stop_max": {
+   "watertight": true,
+   "islands": 1,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.41,
+   "size_mm": [
+    11.5,
+    12.2,
+    9.3
+   ],
+   "fits_plate": true
+  }
+ },
+ "static_overlaps": [],
+ "intended_overlaps": [
+  [
+   "battery_lead",
+   "trx_female",
+   19.028,
+   "the lead goes into the female plug"
+  ],
+  [
+   "board_out_header_A",
+   "plug_A",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_out_header_B",
+   "plug_B",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_pcb_A",
+   "jumper_wires",
+   0.08,
+   "soldered to the IN pads"
+  ],
+  [
+   "board_pcb_B",
+   "jumper_wires",
+   0.08,
+   "soldered to the IN pads"
+  ],
+  [
+   "board_pcb_B",
+   "power_wires",
+   0.08,
+   "soldered to B's IN pads"
+  ],
+  [
+   "board_pot_A",
+   "driver_A",
+   1.562,
+   "the driver's 6 lands pressed onto the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "board_pot_B",
+   "driver_B",
+   1.562,
+   "the driver's 6 lands pressed onto the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "deck",
+   "stop_max_A",
+   0.305,
+   "the pawl's tip pressed 0.15 mm into a tooth's valley (its spring preload)"
+  ],
+  [
+   "deck",
+   "stop_max_B",
+   0.305,
+   "the pawl's tip pressed 0.15 mm into a tooth's valley (its spring preload)"
+  ],
+  [
+   "deck",
+   "stop_min_A",
+   0.351,
+   "the pawl's tip pressed 0.15 mm into a tooth's valley (its spring preload)"
+  ],
+  [
+   "deck",
+   "stop_min_B",
+   0.351,
+   "the pawl's tip pressed 0.15 mm into a tooth's valley (its spring preload)"
+  ],
+  [
+   "jumper_wires",
+   "power_wires",
+   29.411,
+   "both pairs soldered to B's IN pads"
+  ],
+  [
+   "power_wires",
+   "trx_male",
+   1.25,
+   "the male plug's solder joints"
+  ]
+ ],
+ "sweep": {
+  "steps_per_module": 41,
+  "stops_at": "1000 and 2000",
+  "collisions": {}
+ },
+ "coupling_float": {
+  "float_mm": 0.8,
+  "offsets": 8,
+  "steps": 9,
+  "collisions": {}
+ },
+ "stop": {
+  "ticks": 41,
+  "step_us": 25,
+  "arm_to_face_gap_max_mm": 0.0,
+  "arm_into_face_max_mm2": 0.0,
+  "three_d": [
+   {
+    "limits_us": [
+     1150,
+     1850
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   },
+   {
+    "limits_us": [
+     1000,
+     2000
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   },
+   {
+    "limits_us": [
+     1475,
+     1525
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   }
+  ]
+ },
+ "one_way": {
+  "cases": [
+   {
+    "kind": "min",
+    "us": 1150,
+    "seated_preload_mm3": 0.351,
+    "push_away_extra_mm3": 0.071,
+    "push_toward_extra_mm3": -0.057,
+    "locks": true,
+    "body_free": true,
+    "captive_up_0_1mm": true
+   },
+   {
+    "kind": "max",
+    "us": 1850,
+    "seated_preload_mm3": 0.305,
+    "push_away_extra_mm3": 0.091,
+    "push_toward_extra_mm3": -0.061,
+    "locks": true,
+    "body_free": true,
+    "captive_up_0_1mm": true
+   },
+   {
+    "kind": "min",
+    "us": 1500,
+    "seated_preload_mm3": 0.351,
+    "push_away_extra_mm3": 0.071,
+    "push_toward_extra_mm3": -0.057,
+    "locks": true,
+    "body_free": true,
+    "captive_up_0_1mm": true
+   },
+   {
+    "kind": "max",
+    "us": 1000,
+    "seated_preload_mm3": 0.305,
+    "push_away_extra_mm3": 0.091,
+    "push_toward_extra_mm3": -0.061,
+    "locks": true,
+    "body_free": true,
+    "captive_up_0_1mm": true
+   }
+  ],
+  "pawl_len_mm": 7.84,
+  "strut_angle_deg": 24.5,
+  "ramp_deg": 11.7,
+  "steep_face_deg": 90.0,
+  "click_strain_pct": 1.15,
+  "strut_buckles_at_N": 55.9,
+  "stop_force_at_0_3_Nm_N": 14.1,
+  "strut_force_N": 15.5,
+  "safety_factor": 3.61,
+  "tip_contact_stress_MPa": 14.1
+ },
+ "bayonet": {
+  "held_over_range": true,
+  "both_free_at_insert": true,
+  "insert_angle_outside_range": true,
+  "lug_under_bearing_mm": 1.6
+ },
+ "assembly_from_above": [
+  {
+   "part": "tester A",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "hull",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "tester B",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "hull",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "male TRX plug (straight down into the dock)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "deck (along its own axis onto the three seats)",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "hull",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob A (arm at the front)",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "deck (along its own axis onto the three seats)",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob A turned to 1500",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "disc A",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "knob A (arm at the front)",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "driver A",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  },
+  {
+   "part": "knob B (arm at the front)",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "deck (along its own axis onto the three seats)",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob B turned to 1500",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "disc B",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "knob B (arm at the front)",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "driver B",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  },
+  {
+   "part": "stop min A: lowered in the window, slid out and clicked along to 1150",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "the pawl rides the teeth: the saddle and jaws are checked against the deck"
+  },
+  {
+   "part": "stop max A: lowered in the window, slid out and clicked along to 1850",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "the pawl rides the teeth: the saddle and jaws are checked against the deck"
+  },
+  {
+   "part": "stop min B: lowered in the window, slid out and clicked along to 1150",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "the pawl rides the teeth: the saddle and jaws are checked against the deck"
+  },
+  {
+   "part": "stop max B: lowered in the window, slid out and clicked along to 1850",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "the pawl rides the teeth: the saddle and jaws are checked against the deck"
+  }
+ ],
+ "kelvin": {
+  "contacts": {
+   "cone": 3,
+   "vee": 2,
+   "flat": 1
+  },
+  "constrained_dof": 6,
+  "bolts": 3,
+  "deck_hull_overlap_mm3": 0.0001,
+  "nudged_touches_elsewhere_mm3": {
+   "down": 0.0,
+   "left": 0.0,
+   "right": 0.0,
+   "front": 0.0,
+   "back": 0.0
+  },
+  "ball_contact_height_over_seat_mm": 0.82,
+  "bolt_tip_below_nut_mm": 0.8
+ },
+ "battery": {
+  "slides_in_free_but_catch": true,
+  "catch_interference_mm": 0.6,
+  "held_by_catch": true,
+  "tunnel_inside_mm": [
+   90.0,
+   34.8
+  ],
+  "catch_strain_pct": 0.59
+ },
+ "dock": {
+  "female_pulls_out_backward_free": true,
+  "male_free": true,
+  "plugs_mm": [
+   40.0,
+   17.0,
+   10.5
+  ]
+ },
+ "servo_plugs": {
+  "A": 0.0,
+  "B": 0.0
+ },
+ "numbers": {
+  "size_mm": [
+   134.0,
+   95.7
+  ],
+  "height_front_back_mm": [
+   18.8,
+   25.5
+  ],
+  "tilt_deg": 4.0,
+  "knob_top_over_deck_mm": 10.0,
+  "dial_turn_deg_1000_2000": 270.0,
+  "step_us": 25,
+  "float_mm": 0.8,
+  "shaft_room_above_mm": 0.9,
+  "select_tongue_strain_pct": 0.76,
+  "bolts": 3,
+  "window_deg": [
+   258.75,
+   281.25
+  ]
+ }
+}
