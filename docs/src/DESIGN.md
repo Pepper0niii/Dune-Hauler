@@ -230,6 +230,32 @@ Ideas weighed and dropped on the way:
   walls.
 - **Pressing the knob to Select**: a press while turning would change mode by accident. A small post does it.
 
+**v12 "Kelvin" revised** (2026-11-18, in [`kelvin/`](../kelvin/README.md)): we picked Kelvin and asked for
+four changes: no screws at the front; a compartment at the back instead of a hole for the battery; without making the
+body more complicated; a more rugged MIN/MAX latch.
+- **No screws at the front**: the cone and the V-groove moved to the deck's back corners, each still with its bolt
+  straight through the ball into a nut. The flat moved to the front: a tongue under the deck's front edge rests on a
+  dome in a pocket in the front wall, and the pocket's roof, 0.15 mm above the tongue, catches the deck if anything
+  lifts it. Two bolts instead of three.
+- **The battery compartment**: a plain box behind the dials, closed by a cover that is the back of the top: a lip
+  under the deck's back edge, two snaps clicking into the back wall, a thumb notch to lift it. The male TRX plug comes
+  in through a notch in the compartment's front wall; unplugging there is still the power switch. The tunnel, its
+  catch, the open dock and the third seat are gone from the hull.
+- **The latch**: v10's pawl (a 0.8 mm strut with a small tip) was the weak part. Each stop is now one part, the same
+  for MIN and MAX, clamped round a band that has a notch every 25 us on both side faces: eight square teeth, locked
+  both ways, lips under the band so it cannot come off, two leaf springs inside that hold it up. Press it down to
+  slide it, let go to lock. The one-way behaviour (a knock could only narrow the range) is given up for strength: the
+  arm's push now meets eight teeth square on instead of one strut.
+
+Ideas weighed and dropped on the way:
+- **One bolt at the back, balls at the sides, the front held under the wall**: the deck would be a lever, and a 2 mm
+  resin plate twists long before the contacts are loaded (the same reason v10 gave each ball its own bolt).
+- **Spring tongues pressing the front balls down instead of bolts**: a resin spring that stays loaded creeps and
+  loses its force.
+- **A cover sliding in grooves along the side walls** (like Chrono's hatch): grooves in 2.4 mm walls would make the
+  body more complicated; a lip and two snaps need only one plain wall and two shallow grooves.
+- **Teeth on the band's underside**: they would leave a 0.6 mm overhang; notches in the band's sides keep it solid.
+
 ## 9. Working on the CAD
 
 Everything is parametric Python ([build123d](https://github.com/gumyr/build123d)); the STLs, pictures, viewer and

@@ -10,12 +10,12 @@ from build123d import Pos, Rot, export_stl
 import params as P
 from common import OUT, KIT, DECK, board, plugs, battery_parts, wiring
 from dial import knob_local, disc_local, driver_local, stop_local, moving, stops
-from body import hull, deck
+from body import hull, deck, cover
 
 
-def assembly(us=(1500, 1500), lim=None, off=((0.0, 0.0), (0.0, 0.0)), pack_dx=0.0):
+def assembly(us=(1500, 1500), lim=None, off=((0.0, 0.0), (0.0, 0.0))):
     """Every part in the world frame, as {name: solid}."""
-    a = {"hull": hull(), "deck": DECK * deck()}
+    a = {"hull": hull(), "deck": DECK * deck(), "cover": DECK * cover()}
     for i in range(2):
         m = P.MODULES[i]
         for k, v in moving(i, us[i], off[i]).items():
@@ -25,18 +25,12 @@ def assembly(us=(1500, 1500), lim=None, off=((0.0, 0.0), (0.0, 0.0)), pack_dx=0.
         for k, v in board(i).items():
             a[f"board_{k}_{m}"] = DECK * v
         a[f"plug_{m}"] = DECK * plugs(i)
-    a.update(battery_parts(pack_dx))
+    a.update(battery_parts())
     a.update(wiring())
     return a
 
 
 # ======================================================================================================= EXPORT
-def stop_pose(kind):
-    """Printed as it sits (jaws down): supports from the plate reach the jaws' feet, the saddle's underside and the
-    pawl's tip; the faces that matter (the arm face, the tip's locking face, the jaws' inner faces) stay clean."""
-    return stop_local(kind)
-
-
 POSES = {"driver": lambda s: Rot(180, 0, 0) * s}
 
 
@@ -47,26 +41,27 @@ def print_orient(name, shape):
 
 
 KIT_PARTS = {
-    "hull": (hull, 1, "body colour", "the body: floor, walls, the testers' rests and guides, the battery tunnel and its "
-             "catch, the TRX dock, the three Kelvin seats with nut slots, servo windows"),
+    "hull": (hull, 1, "body colour", "the body: floor, walls, the testers' rests and guides, the two Kelvin seats with "
+             "nut slots, the pocket and dome in the front wall, the battery compartment, servo windows"),
     "deck": (deck, 1, "body colour", "the top: two toothed rails and scales, the knobs' bearings, LED holes, the Select "
-             "flexures, the three balls under it"),
+             "flexures, two balls and the front tongue under it"),
+    "cover": (cover, 1, "body colour", "the battery compartment's cover: a lip at the front, two snaps at the back"),
     "knob": (knob_local, 2, "accent colour", "the knob: grip, arm (pointer and stop), bayonet lugs"),
     "disc": (disc_local, 2, "tough", "the coupling's middle disc ('TOP' up)"),
     "driver": (driver_local, 2, "tough", "pushed onto the pot's shaft; its flange shows in the knob"),
-    "stop_min": (lambda: stop_pose("min"), 3, "red", "MIN stop: saddle, spring pawl, tab (2 used, 1 spare)"),
-    "stop_max": (lambda: stop_pose("max"), 3, "red", "MAX stop: the mirror image (2 used, 1 spare)"),
+    "stop": (stop_local, 5, "red", "a stop (MIN or MAX: the same part): jaws with 8 teeth, lips, 2 leaf springs "
+             "(4 used, 1 spare)"),
 }
 CRITICAL = {
-    "hull": "the seats (cone, V, flat), guides, nut slots, the catch (all face up; supports only under the floor)",
-    "deck": "the rails' teeth and dovetails, the bearings (face up); supports only under it",
+    "hull": "the seats (cone, V), the dome, guides, nut slots (all face up; supports only under the floor)",
+    "deck": "the rails' notches and bands, the bearings (face up); supports only under it",
+    "cover": "its top and the snaps' bumps (face up and out); supports only under it",
     "knob": "the recess, its tongues, the spigot's outside, the arm's flat sides",
     "disc": "the slot, the tongues",
     "driver": "the bore and its lands, the flange's slot (flange down: they face up)",
-    "stop_min": "the arm face, the tip's locking face, the jaws' inner faces (printed as it sits)",
-    "stop_max": "as stop_min",
+    "stop": "its end faces and the teeth (printed as it sits: supports only under the lips and the leaves' feet)",
 }
-PLATES = {"hull": 2, "deck": 1, "knob": 2, "disc": 1, "driver": 2, "stop_min": 1, "stop_max": 1}
+PLATES = {"hull": 2, "deck": 1, "cover": 1, "knob": 2, "disc": 1, "driver": 2, "stop": 1}
 
 
 def clean_stl(f):
@@ -88,7 +83,7 @@ def export_kit(built=None):
     for name, (fn, n, mat, what) in KIT_PARTS.items():
         s = print_orient(name, built[name] if name in built else fn())
         f = KIT / f"{name}.stl"
-        big = name in ("hull", "deck")
+        big = name in ("hull", "deck", "cover")
         export_stl(s, str(f), tolerance=0.02 if big else 0.005, angular_tolerance=0.2 if big else 0.08)
         clean_stl(f)
         bb = s.bounding_box()
@@ -111,8 +106,8 @@ def write_print_list(info):
 solid, already in its printing pose: lay it on the plate **as exported**.
 
 Printer: Saturn 4 Ultra 16K (plate 211.68 x 118.37, Z 220), lift **5 mm** on supports, **Light** preset, mode
-**+Platform** (supports grow only from the plate). Plate 1 = `deck` + the discs and the stops, plate 2 = `hull` + the
-knobs and the drivers. No clear resin: every part is opaque.
+**+Platform** (supports grow only from the plate). Plate 1 = `deck`, `cover`, the discs and the stops; plate 2 =
+`hull`, the knobs and the drivers. No clear resin: every part is opaque.
 
 | # | File | Print | Plate | Resin | Size as printed | Volume each | No supports on | What it is |
 |---|---|---|---|---|---|---|---|---|
@@ -120,15 +115,16 @@ knobs and the drivers. No clear resin: every part is opaque.
 
 Resin: about **{total:.0f} ml** in all.
 
-Poses: `hull` floor down; `deck` top up (the rails' dovetails lean in by 18 degrees: they print without supports);
-`knob` as it sits; `disc` 'TOP' up; `driver` flange down; the stops as they sit (jaws down).
+Poses: `hull` floor down; `deck` and `cover` top up; `knob` as it sits; `disc` 'TOP' up; `driver` flange down; the
+stops as they sit (lips down, top up).
 
-**Tough resin for the stops** (their pawls are springs: 0.8 mm thick, they bend about 1 % when they click) and for the
-knob, disc and driver. After washing: clear the rails' teeth (a soft brush), the bearing and its notches, the driver's
-bore, the disc's slot, the nut slots and the slot round each pawl; cure.
+**Tough resin for the stops** (their two leaf springs are 0.45 mm thick and bend about 1.5 % when you press a stop)
+and for the knob, disc and driver. After washing: clear the rails' notches (a soft brush), the bearing and its
+notches, the driver's bore, the disc's slot, the nut slots, the gaps round the leaf springs inside each stop and the
+slots round the cover's snaps; cure.
 
-Hardware, M3 only: **3 x M3 x {P.BOLT_L} countersunk bolts** down through the deck's three balls into **3 M3 nuts** in
-the hull's seats. Nothing threads into the plastic.
+Hardware, M3 only: **2 x M3 x {P.BOLT_L} countersunk bolts** down through the deck's two back balls into **2 M3
+nuts** in the hull's seats. Nothing threads into the plastic, and there are no screws at the front.
 """
     (KIT / "PRINT_LIST.md").write_text(text)
 
@@ -140,7 +136,7 @@ if __name__ == "__main__":
         f.unlink()
     a = assembly()
     for k, v in a.items():
-        big = k in ("hull", "deck")
+        big = k in ("hull", "deck", "cover")
         export_stl(v, str(OUT / "parts" / f"{k}.stl"), tolerance=0.02 if big else 0.01,
                    angular_tolerance=0.2 if big else 0.12)
     print("assembly", round(time.time() - t0, 1), "s", flush=True)

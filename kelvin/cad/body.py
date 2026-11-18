@@ -1,9 +1,11 @@
-"""Kelvin: the hull (world frame) and the deck (deck frame).
+"""Kelvin: the hull (world frame), the deck and the cover (deck frame).
 
-The hull is one open tray: floor, walls rising to the deck's leaning top, the testers' rests and guides, the battery
-tunnel (open at the left face) with its catch, the TRX dock in the back-right corner, the three Kelvin seats with
-their nut slots, servo windows. The deck is one plate that floats inside the walls on the three balls under it: one
-sits in a cone, one in a V-groove aimed at the cone, one on a flat. Three M3 bolts through the balls hold it down.
+The hull is one open tray: floor, walls rising to the deck's leaning top, the testers' rests and guides, the two
+Kelvin seats at the back corners (a cone and a V-groove, each with a nut slot), the pocket in the front wall with its
+dome (the flat), the battery compartment at the back with a notch in its front wall for the male TRX plug, servo
+windows. The deck is one plate that sits on two balls (cone, V) at its back corners, bolted through, and on a tongue
+at its front resting on the dome. The cover closes the compartment: a lip under the deck's back edge, two snaps at the
+back.
 """
 from functools import lru_cache
 from math import cos, sin, radians, tan
@@ -98,29 +100,60 @@ def nut_slot_deck(x, y, ang):
     return s + pl * poly_solid(roof, 0, 9.0 + rc)
 
 
-SEAT_OPEN = {"cone": 90.0, "vee": 90.0, "flat": -90.0}      # which way each nut slot opens
+SEAT_OPEN = {"cone": -90.0, "vee": -90.0}                   # the nut slots open toward the front
 
 
 def seat(kind):
     """Deck frame: the Kelvin seat block for one ball, with its bolt hole and nut slot (cut at the floor later)."""
     x, y = P.KELVIN[kind]
     zc = P.BALL_ZC
-    if kind == "flat":
-        top = zc - P.BALL_R
-        s = cyl(x, y, -25.0, top, 7.2)
-    else:
-        top = P.SEAT_TOP
-        s = box(x - 4.0, x + 4.0, y - 4.0, y + 4.0, -25.0, top)
-        apex = zc - P.BALL_R * 2 ** 0.5
-        if kind == "cone":
-            s -= cone(x, y, apex, top + 0.01, 0.0, 2 * (top + 0.01 - apex))
-        else:                                                 # a 90 degree V along x (aimed at the cone)
-            hw = top + 0.01 - apex
-            v = SPoly([(-hw, top + 0.01), (hw, top + 0.01), (0, apex)])
-            s -= Plane(origin=(x - 5, y, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * poly_solid(v, 0, 10)
+    top = P.SEAT_TOP
+    xo = P.X_SIDE - P.WALL + 0.1 if x > 0 else -(P.X_SIDE - P.WALL + 0.1)        # merged into the side wall
+    s = box(min(x - 4.0, xo), max(x + 4.0, xo), y - 4.0, y + 4.0, -25.0, top)
+    apex = zc - P.BALL_R * 2 ** 0.5
+    if kind == "cone":
+        s -= cone(x, y, apex, top + 0.01, 0.0, 2 * (top + 0.01 - apex))
+    else:                                                     # a 90 degree V along x (aimed at the cone)
+        hw = top + 0.01 - apex
+        v = SPoly([(-hw, top + 0.01), (hw, top + 0.01), (0, apex)])
+        s -= Plane(origin=(x - 5, y, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * poly_solid(v, 0, 10)
     s -= cyl(x, y, P.NUT_Z - 3.0, top + 1, P.M3_HOLE)
     s -= nut_slot_deck(x, y, SEAT_OPEN[kind])
     return s
+
+
+FR = P.FRONT
+FRONT_FLOOR = FR["top"] - FR["t"] - FR["dome_h"]             # the pocket's floor (deck frame)
+FRONT_ROOF = FR["top"] + FR["roof_gap"]
+
+
+def front_dome():
+    """Deck frame: the dome on the pocket's floor that the deck's tongue rests on."""
+    r, h = FR["dome_d"] / 2, FR["dome_h"]
+    R = (r * r + h * h) / (2 * h)
+    zt = FRONT_FLOOR + h
+    return (Pos(0, FR["dome_y"], zt - R) * Rot(90, 0, 0) * Sphere(R)) & box(-r - 1, r + 1, FR["dome_y"] - r - 1, FR["dome_y"] + r + 1,
+                                                          FRONT_FLOOR - 0.01, zt + 1)
+
+
+def bay_wall_top():
+    return P.Z_DU - P.COVER["lip_gap"] - P.COVER["lip_t"]
+
+
+def ledge(z_top, y0, y1):
+    """Deck frame: the stepped ledge round the walls under the deck's (or the cover's) edges, between y0 and y1."""
+    ledge_in = to_deck_poly(inner_outline(), P.Z_DU)
+    out = []
+    for (w, z0, z1) in ((1.4, z_top - 0.5, z_top), (0.9, z_top - 1.0, z_top - 0.5 + 0.01),
+                        (0.4, z_top - 1.5, z_top - 1.0 + 0.01)):          # stepped: it prints without supports
+        ring_ = ledge_in.buffer(1.0, 32).difference(ledge_in.buffer(-w, 32)).intersection(sbox(X0 - 5, y0, X1 + 5, y1))
+        out.append(poly_solid_h(ring_, z0, z1))
+    return out
+
+
+def snap_bump_z():
+    zc = (P.Z_DU + P.T) / 2
+    return zc
 
 
 @lru_cache(None)
@@ -134,76 +167,77 @@ def hull():
         adds += [DECK * g for g in guides(i)]
     for k in P.KELVIN:
         adds.append(DECK * seat(k))
-    # the tunnel's front wall (up to just under the deck), the ledge round the walls under the deck's edge
-    ty0, ty1 = P.TUN_Y
-    tx0 = P.TRX_X[0]
-    fw = box(X0 + 1, tx0 - 0.2, ty0 - P.TUN_FRONT_WALL, ty0, 0.5, 40.0)
-    fw += box(tx0 - 1.8, tx0 - 0.2, P.TRX_Y[0] - 1.8, ty0, 0.5, 40.0)     # closes the dock off from the inside
-    adds.append(fw & below_deck(P.Z_DU - P.BACKSTOP))
-    ledge_in = to_deck_poly(inner_outline(), P.Z_DU)
-    zl = P.Z_DU - P.BACKSTOP
-    for (w, z0, z1) in ((1.4, zl - 0.5, zl), (0.9, zl - 1.0, zl - 0.5 + 0.01), (0.4, zl - 1.5, zl - 1.0 + 0.01)):
-        ring_ = ledge_in.buffer(1.0, 32).difference(ledge_in.buffer(-w, 32))     # stepped: it prints without supports
-        ring_ = ring_.difference(sbox(X0 - 5, Y0 - 5, X1 + 5, -12.0))          # none at the front: the testers pass
-        ring_ = ring_.difference(sbox(P.DOCK_X0 - 1.0, 0.0, X1 + 5, Y1 + 5))      # nor by the dock: the plug passes
-        adds.append(DECK * poly_solid_h(ring_, z0, z1))
-    # the male TRX plug's cradle in the dock: a low wall on its left, a stop in front with a slot for its wires
+    # the battery compartment's front wall: the cover's lip rests on it, under the deck's back edge
+    bw0, bw1 = P.BAY_WALL
+    adds.append(box(X0 + 1, X1 - 1, bw0, bw1, 0.5, 40.0) & below_deck(bay_wall_top()))
+    # the ledge: 0.3 mm under the deck's edges (it only meets the deck if pressed hard), flush under the cover's
+    for g in ledge(P.Z_DU - P.BACKSTOP, -12.0, P.SEAM_Y) + ledge(P.Z_DU, P.SEAM_Y, Y1 + 10):
+        adds.append(DECK * g)
+    # the boss under the front pocket (its floor reaches behind the wall's face, under the dome)
+    adds.append(DECK * box(-FR["w"] / 2 - 2.0, FR["w"] / 2 + 2.0, -32.0, FR["root"] + 0.3, -25.0, FRONT_FLOOR))
+    # the male TRX plug's front stop (it pushes against it when the battery's plug goes on)
     tx0, tx1 = P.TRX_X
     ty_0 = P.TRX_Y[0]
-    adds.append(box(tx0 - 1.8, tx0 - 0.2, ty_0 - 1.8, ty_0 + 16.0, 0.5, TRX_Z0 + 5.0))
-    adds.append(box(tx0 - 1.8, tx1 + 0.6, ty_0 - 1.8, ty_0 - 0.2, 0.5, TRX_Z0 + 8.0))
+    adds.append(box(tx0, tx1, ty_0 - 1.8, ty_0 - 0.2, 0.5, TRX_Z0 + 7.0))
     h = h + (union(adds) & above_floor(0.5) & poly_solid(outline(0.01), -1, 60))
     cuts = []
     # servo windows (along the deck's -y, the way the plugs go in)
     for i in range(2):
         xa, xb = window_x(i)
         cuts.append(DECK * box(xa, xb, Y0 - 10, Y0 + P.FRONT_WALL + 4, WIN_Z[0], WIN_Z[1]))
-    # the battery's mouth in the left face
-    cuts.append(box(X0 - 1, X0 + P.WALL + 2, ty0, ty1, P.FLOOR_T, P.FLOOR_T + P.BATT_H + 1.2))
-    cuts.append(box(X0 - 1, P.DOCK_X0 + 2, ty0, ty1, P.FLOOR_T, P.FLOOR_T + P.BATT_H + 1.2))
-    # the dock: the corner is open to the top, the back and the right
-    cuts.append(box(P.DOCK_X0, X1 + 1, P.DOCK_Y0, Y1 + 1, P.FLOOR_T, 60.0))
-    # the male's wires through its front stop
+    # the pocket in the front wall for the deck's tongue
+    cuts.append(DECK * box(-FR["w"] / 2 - FR["side"], FR["w"] / 2 + FR["side"], FR["tip"] - FR["end"], FR["root"] + 0.3,
+                           FRONT_FLOOR, FRONT_ROOF))
+    # the notch in the compartment's front wall for the male plug, and the slot for its wires in its front stop
+    cuts.append(box(tx0 - 0.3, tx1 + 0.3, bw0 - 1, bw1 + 1, P.FLOOR_T, 60.0))
     xm, zm = (tx0 + tx1) / 2, TRX_Z0 + P.TRX_H / 2
-    cuts.append(box(xm - 2.8, xm + 2.8, ty_0 - 3, ty_0 + 0.1, zm - 2.8, zm + 2.8))
-    # the battery catch: a tongue cut free in the tunnel's front wall, a bump on its tunnel side
-    c = P.CATCH
-    (cx0, cx1), (cz0, cz1) = c["x"], c["z"]
-    sl = c["slot"]
-    yb0, yb1 = ty0 - c["t"], ty0
-    cuts.append(box(cx0 - sl, cx1, ty0 - P.TUN_FRONT_WALL - 1, ty0 + 0.01, cz1, cz1 + sl))
-    cuts.append(box(cx0 - sl, cx1, ty0 - P.TUN_FRONT_WALL - 1, ty0 + 0.01, cz0 - sl, cz0))
-    cuts.append(box(cx0 - sl, cx0, ty0 - P.TUN_FRONT_WALL - 1, ty0 + 0.01, cz0 - sl, cz1 + sl))
-    cuts.append(box(cx0 - sl, cx1, ty0 - P.TUN_FRONT_WALL - 1, yb0, cz0, cz1))        # thinned to t
-    # lettering: on the front under the windows, and under the hull
+    cuts.append(box(xm - 2.8, xm + 2.8, ty_0 - 3, ty_0 + 0.1, zm - 2.8, 60.0))
+    # the thumb notch in the back wall (lift the cover there) and the grooves the cover's snaps click into
+    yb = P.BAY_Y[1]
+    _, _, zcov = P.to_world(0, yb, P.Z_DU)
+    cuts.append(Pos(0, yb - 2.5, zcov - 1.5 + P.COVER["thumb_w"] / 2) * Rot(-90, 0, 0) *
+                cyl(0, 0, 0, P.WALL + 4, P.COVER["thumb_w"]))
+    c = P.COVER
+    zc = snap_bump_z()
+    for sx in (1, -1):
+        xa, xb = sx * (c["snap_x"][0] + 0.3 - 0.5), sx * (c["snap_x"][0] + 0.3 + c["bump_x"] + 0.5)
+        yd = to_deck_poly(sbox(-1, yb - 0.001, 1, yb), zc).bounds[3]
+        cuts.append(DECK * box(min(xa, xb), max(xa, xb), yd - 0.3, yd + c["groove"], zc - 0.65, zc + 0.65))
+    # lettering on the front, under the windows
     for i in range(2):
         xa, xb = window_x(i)
-        _, yf, zf = P.to_world(0, Y0, WIN_Z[0] - 2.4)
         cuts.append(face_text(P.MODULES[i], 3.0, ((xa + xb) / 2, Y0, 2.6 + P.FLOOR_T), (1, 0, 0), (0, -1, 0), 0.4))
     h = h - union(cuts)
-    bump_x0, bump_x1 = c["bump"]
-    rise = c["rise"]
-    # the male plug's low cradle wall inside the dock (after the dock's cut)
-    h = h + box(tx0 - 1.6, tx0 - 0.2, P.DOCK_Y0 - 0.5, ty_0 + 16.0, 0.5, TRX_Z0 + 4.0)
-    yb = ty0 - 0.01
-    bump = SPoly([(bump_x0, yb), (bump_x0 + 0.6, yb + rise + 0.41), (bump_x1 - 0.6, yb + rise + 0.41), (bump_x1, yb)])
-    h = h + poly_solid(bump, cz0 + 1.0, cz1 - 1.0)
+    h = h + DECK * front_dome()
     return h
 
 
 # ===================================================================================================== DECK
+def top_outline():
+    """Deck frame: the hull's inner outline seen at the top's mid-height, less the gap all round."""
+    return to_deck_poly(inner_outline(), (P.Z_DU + P.T) / 2).buffer(-P.DECK_GAP, 32)
+
+
 def deck_outline():
-    """Deck frame: the plate's outline (the hull's inner outline seen at deck height, less the gap, less the dock)."""
-    o = to_deck_poly(inner_outline(), (P.Z_DU + P.T) / 2).buffer(-P.DECK_GAP, 32)
-    notch = sbox(P.DOCK_X0 - P.DECK_GAP, P.DOCK_Y0 - P.DECK_GAP, X1 + 5, Y1 + 10)
-    o = o.difference(notch)
-    return o
+    return top_outline().intersection(sbox(X0 - 5, Y0 - 5, X1 + 5, P.SEAM_Y - P.DECK_GAP / 2))
+
+
+def cover_outline():
+    return top_outline().intersection(sbox(X0 - 5, P.SEAM_Y + P.DECK_GAP / 2, X1 + 5, Y1 + 10))
+
+
+def front_tongue():
+    """Deck frame: the tongue under the deck's front edge that rests on the dome in the front wall."""
+    z0, z1 = FR["top"] - FR["t"], FR["top"]
+    w = FR["w"] / 2
+    edge = deck_outline().bounds[1]
+    return box(-w, w, FR["tip"], FR["root"], z0, z1) + box(-w, w, edge + 0.01, FR["root"], z1 - 0.01, P.Z_DU + 0.01)
 
 
 @lru_cache(None)
 def deck():
     d = poly_solid_h(deck_outline(), P.Z_DU, P.T)
-    adds, cuts = [], []
+    adds, cuts = [front_tongue()], []
     for i in range(2):
         a, c = deck_module(i)
         adds += a
@@ -214,7 +248,47 @@ def deck():
         cuts.append(cyl(x, y, P.BALL_ZC - 5, P.T + 1, P.M3_HOLE))
         cuts.append(cone(x, y, P.T - (P.M3_CSK - P.M3_HOLE) / 2 - 0.05, P.T + 0.01, P.M3_HOLE - 0.1, P.M3_CSK + 0.1))
     d = d + union(adds)
-    cuts.append(text_cut(P.NAME, 3.2, -8.0, 50.0, P.T, 0.5))
-    cuts.append(text_cut("PUSH A STOP IN: IT CLICKS.  PUSH ITS TAB OUT: IT SLIDES.", 1.7, -8.0, 44.6, P.T, 0.35))
     d = d - union(cuts)
     return d
+
+
+# ===================================================================================================== COVER
+def snap_parts():
+    """Deck frame: (cuts, adds) for the cover's two snaps: a strip along the back edge cut free on its front side and
+    its free end, with a bump on its back face that clicks into the groove in the back wall."""
+    c = P.COVER
+    yb = cover_outline().bounds[3]
+    zc = snap_bump_z()
+    xa, xb = c["snap_x"]
+    w, sl, bp = c["snap_w"], c["slot"], c["bump"]
+    cuts, adds = [], []
+    for sx in (1, -1):
+        def bx(x0, x1, y0, y1, z0, z1):
+            return box(min(sx * x0, sx * x1), max(sx * x0, sx * x1), y0, y1, z0, z1)
+        cuts.append(bx(xa - sl, xb, yb - w - sl, yb - w, P.Z_DU - 1, P.T + 1))        # along its front side
+        cuts.append(bx(xa - sl, xa, yb - w - sl, yb + 1, P.Z_DU - 1, P.T + 1))         # at its free end
+        prof = SPoly([(0, zc - 0.2 - bp - 0.05), (bp, zc - 0.2), (bp, zc + 0.2), (0, zc + 0.2 + bp + 0.05)])
+        x0 = xa + 0.3
+        pl = Plane(origin=(min(sx * x0, sx * (x0 + c["bump_x"])), yb - 0.01, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+        adds.append(pl * poly_solid(prof, 0, c["bump_x"]))
+    return cuts, adds
+
+
+@lru_cache(None)
+def cover(bumps=True):
+    c = P.COVER
+    cv = poly_solid_h(cover_outline(), P.Z_DU, P.T)
+    y_front = cover_outline().bounds[1]
+    zt = P.Z_DU - c["lip_gap"]
+    lx = c["lip_x"]
+    lip = box(-lx, lx, y_front - c["lip_reach"], y_front + 0.75, zt - c["lip_t"], zt)
+    lip += box(-lx, lx, y_front, y_front + 0.75, zt - 0.01, P.Z_DU + 0.01)
+    cuts, adds = snap_parts()
+    cv = cv + lip
+    if bumps:
+        cv = cv + union(adds)
+    cuts.append(text_cut(P.NAME, 3.2, 0.0, 55.0, P.T, 0.5))
+    cuts.append(text_cut("PRESS A STOP DOWN TO SLIDE IT.  LET GO: IT LOCKS.", 1.7, 0.0, 49.4, P.T, 0.35))
+    cuts.append(text_cut("POWER: LIFT THE COVER AND UNPLUG", 1.5, 0.0, 44.6, P.T, 0.3))
+    cv = cv - union(cuts)
+    return cv

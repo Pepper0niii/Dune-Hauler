@@ -38,7 +38,7 @@ def motion(name):
     return dict(kind="fixed", mod=m)
 
 
-GROUP = [("board_", "board"), ("plug", "plug"), ("deck", "lid"), ("hull", "base"),
+GROUP = [("board_", "board"), ("plug", "plug"), ("deck", "lid"), ("cover", "cover"), ("hull", "base"),
          ("battery", "power"), ("trx", "power"), ("jumper", "power"), ("power", "power"),
          ("knob", "top"), ("stop", "top"), ("", "mech")]
 
@@ -69,20 +69,22 @@ def build():
         tilt=P.TILT, z0=P.Z0,
         usDeg=P.US_DEG, delta=0, hole0=1000, holes=[], step=P.STEP_US,
         ref=list(Dl.DEFAULT_LIMITS), centre=[0.0, cy, 12.0],
-        status=f"{P.VERSION} Kelvin: drawn from scratch, checked in CAD, not printed",
-        blurb="A wedge leaning toward you with a dial on each tester's pot. The red stops are one-way: pushed toward "
-              "the knob they click along, pushed by the knob's arm they lock. Only pushing a stop's tab moves it "
-              "away from the arm.",
-        note=f"The stops click every {P.STEP_US} µs. The deck sits on three balls (cone, V-groove, flat) and three M3 "
-             f"bolts. The scale assumes the pot turns {P.POT_DEG:.0f}° for 1000 to 2000 µs. Neutral and Auto ignore "
-             "the knob, so the stops only hold in Man mode.",
-        toggles=[["base", "Hull", True], ["board", "Testers", True], ["power", "Battery and wires", True],
-                 ["plug", "Servo plugs", False]],
-        views=[dict(id="hero", label="Wedge", dir=[-0.55, -1.0, 0.9], dist=280),
-               dict(id="top", label="Top", dir=[0, -0.12, 1], dist=260, target=[0, cy, 12]),
-               dict(id="back", label="Dock", dir=[0.7, 1.0, 0.8], dist=260),
+        status=f"{P.VERSION} Kelvin: checked in CAD, not printed",
+        blurb="A wedge leaning toward you with a dial on each tester's pot. Each red stop sits on a notched band round "
+              "the knob: its eight teeth lock it both ways. Press a stop down and it slides; let go and it locks on the "
+              "next click. The battery lies under the cover at the back.",
+        note=f"The stops click every {P.STEP_US} µs. The deck sits on a Kelvin clamp: two balls at its back corners "
+             "(a cone and a V-groove), each with an M3 bolt, and a tongue on a dome in the front wall. No screws at "
+             f"the front. The scale assumes the pot turns {P.POT_DEG:.0f}° for 1000 to 2000 µs. Neutral and Auto "
+             "ignore the knob, so the stops only hold in Man mode.",
+        toggles=[["base", "Hull", True], ["cover", "Battery cover", True], ["board", "Testers", True],
+                 ["power", "Battery and wires", True], ["plug", "Servo plugs", False]],
+        views=[dict(id="hero", label="Wedge", dir=[-0.55, -1.0, 0.9], dist=280, show={"cover": True}),
+               dict(id="top", label="Top", dir=[0, -0.12, 1], dist=260, target=[0, cy, 12], show={"cover": True}),
+               dict(id="bay", label="Battery", dir=[0.25, 0.8, 1.2], dist=230, target=[0, P.BAY_Y[0] + 12, 10],
+                    show={"cover": False}),
                dict(id="mech", label="Stops", dir=[-0.5, -1.0, 0.9], dist=150, lid="solid",
-                    target=[P.XP[0], -2, 26])],
+                    target=[P.XP[0], -2, 26], show={"cover": True})],
     )
     html = TEMPLATE.read_text().replace("/*DATA*/null", json.dumps(cfg, separators=(",", ":")))
     html = html.replace("<title>Analog Servo Tester</title>", "<title>Analog Servo Tester Kelvin</title>", 1)

@@ -202,12 +202,13 @@ def pad_world(i, k):
     return P.to_world(x, y, -P.PCB_T - RW)
 
 
-def battery_parts(pack_dx=0.0):
-    """World frame: the pack (optionally slid pack_dx along x), the mated TRX plugs, the pack's lead."""
+def battery_parts():
+    """World frame: the pack in its compartment, the mated TRX plugs (the male through the compartment's front wall),
+    the pack's lead."""
     w = {}
     x0, x1 = P.PACK_X
-    y0 = P.TUN_Y[0] + 0.4
-    w["battery"] = box(x0 + pack_dx, x1 + pack_dx, y0, y0 + P.BATT_W, P.FLOOR_T + 0.2, P.FLOOR_T + 0.2 + P.BATT_H)
+    y0 = P.BAY_Y[0] + 0.4
+    w["battery"] = box(x0, x1, y0, y0 + P.BATT_W, P.FLOOR_T + 0.2, P.FLOOR_T + 0.2 + P.BATT_H)
     tx0, tx1 = P.TRX_X
     ty0, ty1 = P.TRX_Y
     w["trx_male"] = box(tx0, tx1, ty0, ty1 - P.TRX_FEMALE, TRX_Z0, TRX_Z0 + P.TRX_H)
@@ -215,8 +216,8 @@ def battery_parts(pack_dx=0.0):
     lr = P.LEAD_D / 2
     xm, zm = (tx0 + tx1) / 2, TRX_Z0 + P.TRX_H / 2
     ym = y0 + P.BATT_W / 2
-    xg = x1 + 11.5
-    yb = P.TUN_Y[1] - lr - 0.1                                # behind the female plug, just inside the back wall
+    xg = x1 + 5.0
+    yb = P.BAY_Y[1] - lr - 0.1                                # behind the female plug, just inside the back wall
     lead = []
     for dz in (-lr, lr):
         z = zm + dz
@@ -234,7 +235,7 @@ def wiring():
     zf = P.FLOOR_T + RW + 0.02
     pw = [box(xm - 2.5, xm + 2.5, ty0 - P.TRX_STUB, ty0 + 0.05, zm - 2.5, zm + 2.5)]
     yj = ty0 - P.TRX_STUB
-    for (dx, k) in ((-1.0, 1), (1.0, 0)):
+    for (dx, k) in ((-0.3, 1), (1.7, 0)):                  # clear of B's corner guide
         px, py, pz = pad_world(1, k)
         x = xm + dx
         py_g = POW_Y + 0.3                                    # through the gap in B's guide (deck y 8.4..10.7)

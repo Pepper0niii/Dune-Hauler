@@ -281,6 +281,14 @@ const views = {};
 for (const v of D.views) {
   views[v.id] = () => {
     if (v.lid) document.querySelector(`[data-lid="${v.lid}"]`).click();
+    if (v.show) {                                           // optional: set some toggles for this view
+      for (const [k, on] of Object.entries(v.show)) {
+        groups[k] = on;
+        const c = document.getElementById('show-' + k);
+        if (c) c.checked = on;
+      }
+      applyView();
+    }
     cam(v.dir, v.dist, v.target ? new THREE.Vector3(...v.target) : null);
   };
   const b = document.createElement('button');

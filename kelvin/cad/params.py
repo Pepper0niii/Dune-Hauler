@@ -1,18 +1,17 @@
-"""Analog Servo Tester v10 "Kelvin": every number in one place (mm, degrees, microseconds).
+"""Analog Servo Tester v12 "Kelvin": every number in one place (mm, degrees, microseconds).
 
 Kelvin is the third design to choose from, drawn from scratch. One idea runs through all of it: exact constraint.
 Every part is held in exactly the ways it needs, never twice, so nothing is forced and nothing has to be aligned by hand
 (v7 jammed because the pot's shaft was held twice).
 
-  * The deck (the whole top) sits on a Kelvin clamp: one ball in a cone, one in a V-groove, one on a flat. Three M3
-    bolts go straight through the three balls. It can only land in one place.
+  * The deck (the whole top) sits on a Kelvin clamp: one ball in a cone and one in a V-groove at its back corners,
+    each with an M3 bolt through it, and a tongue on a dome in the front wall (the flat). No screws at the front.
   * The knob turns in the deck's bearing and drives the pot through the floating (Oldham) coupling of v8.
-  * One-way stops: each stop is ONE printed part with a built-in spring pawl that rides a toothed rail round the knob.
-    Pushed toward the knob's arm it clicks along freely; pushed away (what the arm does when it hits it) the pawl
-    jams like a strut. So a knock can only narrow the range, never widen it. To widen it, push the stop's tab.
-  * A wedge, 4 degrees toward you: the deck faces your eyes and hands. The battery slides into a tunnel from the left
-    side; its TRX plug docks in an open corner at the back right, so unplugging it there is the power switch, and the
-    pack charges in place. No battery door, no turning it over.
+  * Press-to-slide stops: each stop is ONE printed part (the same for MIN and MAX) clamped round a toothed band on the
+    deck. Two leaf springs inside hold its eight teeth in the band's notches: it is locked both ways. Press it down
+    and it slides; let go and it locks on the next click.
+  * A wedge, 4 degrees toward you: the deck faces your eyes and hands. The battery lies in a compartment at the back
+    under a cover that clicks on; the TRX plugs are in there too, so unplugging them is the power switch.
 
 Frames
   deck frame   x to the right, y away from you, z up along the deck's normal, z = 0 on the top of the PCBs. This is the
@@ -65,7 +64,7 @@ LEAD_D = 2.6                                                # each of the pack's
 TRX_STUB = 8.0                                              # the male plug's solder joints and heat-shrink
 
 # ======================================================================================================= DESIGN
-VERSION = "v10"
+VERSION = "v12"
 NAME = "ANALOG SERVO TESTER"
 MODULES = ["A", "B"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -93,56 +92,60 @@ Z_DU = T - DECK_T                                           # the deck's undersi
 POST_H = 2.5                                                # PCB rests (their tops at -PCB_T)
 FLOOR_T = 1.6                                               # the hull's floor (world z 0 .. 1.6)
 
-# --- the rail (one per dial, part of the deck): a dovetail ring, toothed on top in two tracks ---
-RAIL_H = 3.0
-R_IN_B, R_OUT_B = 19.6, 24.4                                # at the deck
-R_IN_T, R_OUT_T = 18.6, 25.4                                # at the top: the dovetail the stops hook under
-R_MID = 22.0                                                # inner track (MIN stops) | outer track (MAX stops)
-Z_RT = T + RAIL_H                                           # the rail's top (the teeth's tips)
-TOOTH_H = 0.5                                               # the teeth: one steep face, one ramp, every P_DEG
-
-# --- the knob's arm (flat sides aimed at the axis) and the stops ---
+# --- the knob's arm: flat sides aimed at the axis ---
 ARM_HALF = 5.0                                              # the arm's half-angle (deg)
-ARM_R = R_OUT_T + 0.5
-ARM_Z = (Z_RT + 0.7, Z_RT + 3.4)
-STOP_DEG = 27.0                                             # a stop's length along the rail (deg)
-STOP_H = 4.6                                                # the saddle's top over the rail's top
-STOP_GAP = 0.25                                             # the stop's jaws to the rail
-JAW_R = (R_IN_T - 1.4, R_OUT_T + 1.4)                       # the saddle's inner and outer faces
-JAW_Z0 = T + 0.5                                            # the jaws' bottom
-SADDLE_Z0 = Z_RT + 0.3                                      # the saddle's underside over the teeth
-# the pawl: a spring strut in a slot through the saddle; root near the arm's face, tip pointing away from it
-PAWL_ROOT_DEG = 2.0                                         # where it leaves the saddle
-PAWL_TIP_DEG = 22.0                                         # the tip's locking face (a radial plane)
-PAWL_T = 0.8                                                # thickness (it bends this way when it clicks)
-PAWL_W = 2.0                                                # width (radial)
-PAWL_ROOT_Z = Z_RT + 2.6                                    # its centreline at the root
-PAWL_PRELOAD = 0.15                                         # printed this far lower than seated: it presses down
-TIP_LEN_DEG = 1.8
-TAB = dict(deg=(17.0, 21.0), top=Z_RT + STOP_H + 2.2, w=1.4)   # the tab you push to widen, on the pawl's tip
-SLOT_PAD = 0.3                                              # slot through the saddle round the pawl, radially
-BRIDGE_DEG = 2.5                                            # the saddle's far end, beyond the slot
+ARM_R = 26.6
+
+# --- the rail (one per dial, part of the deck): a neck with a band on top. Notches in both side faces of the band,
+# one every click. The stops clamp round the band. ---
+NECK = (20.0, 24.0)                                         # radii
+BAND = (19.0, 25.0)                                         # 1 mm wider than the neck each side
+NOTCH_D = 0.6                                               # the notches' depth (radial)
+NOTCH_A = 1.5                                               # their half-angle (deg), the same on both faces
+TOOTH_A = 1.25                                              # the stop's teeth: 0.25 deg narrower each side
+PLAY = NOTCH_A - TOOTH_A
+TOOTH_H = 0.45                                              # the teeth's height, from the lips' tops up
+TOOTH_REACH = 0.45                                          # into the notches (0.15 short of their bottoms)
+PRESS_D = TOOTH_H + 0.2                                     # pressed this far, the teeth are 0.2 below the band
+PRESS_MAX = PRESS_D + 0.15                                  # pressed this far, the lips rest on the deck
+Z_L0 = T + PRESS_MAX                                        # the lips' underside (locked)
+Z_B0 = Z_L0 + 1.2                                           # the band's underside: the lips' tops bear on it
+Z_B1 = Z_B0 + 1.2                                           # the band's top
+Z_RT = Z_B1
+
+# --- the stops: ONE part for MIN and MAX. A slider clamped round the band: two jaws with four teeth each, lips under
+# the band, two leaf springs inside that push it up so its teeth sit in the notches. Press it down: the teeth drop
+# below the band and it slides. Let go: it locks, both ways. The arm's push goes arm -> stop -> 8 teeth -> band.
+STOP_DEG = 24.25                                            # 5 clicks less 9.5 deg: see NOTCH0
+STOP_TEETH = [1.75, 8.5, 15.25, 22.0]                       # the teeth's centres from the stop's clockwise end (deg)
+STOP_R = (17.6, 26.4)                                       # its inside and outside faces
+JAW_FACE = (BAND[0] - 0.15, BAND[1] + 0.15)                 # the jaws' faces toward the band
+LIP_REACH = 0.8                                             # the lips reach this far under the band
+END_WALL = 2.0                                              # deg: the solid ends the arm meets
+LEAF = dict(t=0.45, gap=0.4, tip_gap=1.2, foot=3.0, preload=0.2)   # two leaf springs (gap: to the jaws and each other)
+Z_EW0 = Z_B1 + PRESS_MAX + 0.2                              # the end walls' and the leaves' underside
+SADDLE_Z0 = Z_EW0 + LEAF["t"] + PRESS_MAX + LEAF["preload"] + 0.2
+STOP_TOP = SADDLE_Z0 + 1.6
+ARM_Z = (Z_EW0 + 0.2, SADDLE_Z0 + 1.2)
+# MIN locks with its clockwise end on the arm's anticlockwise side, MAX with its anticlockwise end on the arm's
+# clockwise side; each is pushed by the arm against the far walls of its notches. For one notch grid to serve both,
+# STOP_DEG + 2 ARM_HALF - 2 PLAY is a whole number of clicks.
+NOTCH0 = ang_of_us(1500) + ARM_HALF + STOP_TEETH[0] - PLAY  # a notch centre (deg); one every P_DEG
+# the window at the front: no band, only the neck. A stop is lowered onto the neck there, pressed and slid out.
+WINDOW = (ang_of_us(1000) + ARM_HALF + STOP_DEG + 1.5, 360.0 + ang_of_us(2000) - ARM_HALF - STOP_DEG - 1.5)
 
 
-def track_r(kind):
-    """The pawl's track: MIN stops ride the inner half of the rail's top, MAX stops the outer half."""
-    return (R_IN_T, R_MID) if kind == "min" else (R_MID, R_OUT_T)
+def notch_angles():
+    """Centres (deg, -90..270) of the band's notches: all outside the window."""
+    out, a = [], NOTCH0
+    while a - P_DEG > WINDOW[1] - 360.0:
+        a -= P_DEG
+    while a + NOTCH_A < WINDOW[0] - 0.5:
+        if a - NOTCH_A > WINDOW[1] - 360.0 + 0.5:
+            out.append(a)
+        a += P_DEG
+    return out
 
-
-def tooth_ang(kind, us):
-    """Angle of the steep face a stop's pawl locks against so the arm stops the pointer exactly on `us`.
-    MIN: the face is PAWL_TIP_DEG + ARM_HALF counter-clockwise of the pointer; MAX: the mirror image."""
-    s = 1.0 if kind == "min" else -1.0
-    return ang_of_us(us) + s * (PAWL_TIP_DEG + ARM_HALF)
-
-
-JAW_DEG0 = 8.0                                              # the jaws run from here to STOP_DEG (the near end has none)
-MIN_TEETH = [us for us in range(1000 - STEP_US, 2001, STEP_US)]     # 975's ramp is the way on; it has no steep face
-MAX_TEETH = [us for us in range(1000, 2001 + STEP_US, STEP_US)]
-# the window at the front: the rail is a full ring, but here its sides are straight and its top is low, so a stop is
-# lowered onto it from above and slid out of the window toward the arm (the way it clicks). Out of the window, the
-# dovetail holds it. MIN stops leave it clockwise, MAX stops counter-clockwise.
-WINDOW = (ang_of_us(975) + ARM_HALF + PAWL_TIP_DEG, 360.0 + ang_of_us(2025) - ARM_HALF - PAWL_TIP_DEG)
 
 # --- the knob (one piece) and the floating coupling: v8's, re-heighted. Heights relative to T unless "abs". ---
 FLOAT = 0.8
@@ -167,34 +170,42 @@ DRV_Z0 = 9.5                                                # abs: the driver's 
 DRV_BORE_TOP = 15.0                                         # abs
 LANDS, LAND_INT = 6, 0.08
 
-# --- layout (deck frame) ---
+# --- layout (deck frame; the hull's walls are vertical in the world) ---
 PITCH = 65.0
 XP = (-PITCH / 2, PITCH / 2)
 X_SIDE = 67.0                                               # 134 wide
-Y_FRONT = -30.5                                             # the front face (the rails' ends need the room)
+Y_FRONT = -30.5
 WALL = 2.4
 FRONT_WALL = 3.2
-CORNER = 8.0
-DECK_GAP = 0.5                                              # the deck floats this far inside the walls
-TUN_Y = (28.0, 28.0 + BATT_W + 0.8)                         # the battery tunnel, inside (y)
-Y_BACK = TUN_Y[1] + WALL
-TUN_FRONT_WALL = 2.4
-PACK_X = (-61.5, -61.5 + BATT_L)                            # the pack in the tunnel; its lead leaves its right end
-BACKSTOP = 0.3                                              # walls under the deck that it only meets when pressed hard
-# the TRX dock: the back-right corner is open (top, back and right); the plugs lie in it along y
-DOCK_X0, DOCK_Y0 = 46.2, 26.4                               # the deck's notch (over the dock's walls)
-TRX_X = (47.4, 47.4 + TRX_W)
-TRX_Y = (20.5, 20.5 + TRX_L)                                # male 20.5..38.5 (its front under the deck), female after
-CATCH = dict(x=(-63.6, -47.0), bump=(-63.6, -61.8), t=1.8, z=(4.0, 14.0), rise=0.6, slot=0.8)
+CORNER = 6.0
+DECK_GAP = 0.5                                              # the deck and the cover float this far inside the walls
+SEAM_Y = 33.0                                               # the deck ends here and the cover begins (0.5 mm seam)
+# the battery compartment, behind the dials, under the cover. The TRX plugs lie in it too: the male one comes through
+# a notch in the compartment's front wall. Lift the cover and unplug: that is the power switch.
+BAY_WALL = (32.0, 34.4)                                     # its front wall (world y)
+BAY_Y = (BAY_WALL[1], BAY_WALL[1] + BATT_W + 0.8 + 1.4)     # inside: + 1.4 so the pack passes the cover's ledge
+Y_BACK = BAY_Y[1] + WALL
+PACK_X = (-62.3, -62.3 + BATT_L)                            # clear of the rounded back-left corner
+TRX_X = (38.5, 38.5 + TRX_W)
+TRX_Y = (BAY_Y[0] - 11.6, BAY_Y[0] - 11.6 + TRX_L)          # the male 6.4 mm into the bay, the female behind it
+BACKSTOP = 0.3                                              # a ledge under the deck's edges, only met if pressed hard
+# the cover: a lip along its front edge goes under the deck's back edge and rests on the compartment's wall; two
+# snaps at its back edge click into grooves in the back wall; lift it at the thumb notch in the back wall.
+COVER = dict(lip_x=52.0, lip_reach=3.4, lip_t=1.2, lip_gap=0.4, snap_x=(10.0, 22.0), snap_w=1.6, slot=0.8,
+             bump=0.75, bump_x=4.0, groove=0.5, thumb_w=16.0, thumb_d=4.5)
 
-# --- the Kelvin clamp: deck-frame (x, y) of the cone, the V-groove (axis toward the cone) and the flat ---
-KELVIN = {"cone": (-60.0, -19.0), "vee": (60.0, -19.0), "flat": (0.0, 22.0)}
+# --- the Kelvin clamp. The deck sits on two balls at its back corners (one in a cone, one in a V-groove aimed at the
+# cone), each with an M3 bolt through it into a nut, and at the front on a tongue resting on a dome in a pocket in the
+# front wall (the flat: it only holds the deck up). Over the tongue, the pocket's roof catches the deck if it is lifted.
+KELVIN = {"cone": (-60.3, 26.0), "vee": (60.3, 26.0)}
 BALL_R = 3.0
 BALL_ZC = Z_DU + 0.5                                        # the balls' centre (they hang under the deck)
 SEAT_TOP = Z_DU - 0.8                                       # the seats' tops (0.8 under the deck)
 M3_HOLE, M3_CSK, NUT_AF, NUT_T = 3.4, 6.3, 5.7, 2.6
-BOLT_L = 12                                                 # one length for all three
+BOLT_L = 12
 NUT_Z = T - BOLT_L + 0.8                                    # the nut's bottom: the bolt's tip 0.8 below it
+FRONT = dict(w=14.0, tip=-28.0, root=-24.0, top=Z_DU - 0.45, t=1.6, roof_gap=0.15, dome_d=4.0, dome_h=0.6,
+             dome_y=-27.2, side=0.5, end=0.45)
 
 # --- the Select button: a flexure in the deck (v8's) ---
 SEL_LEN, SEL_W, SEL_T = 14.2, 4.0, 1.2
@@ -225,7 +236,10 @@ def to_deck(x, y, z):
 
 
 # ----------------------------------------------------------------------------------------------- sanity checks
-assert WINDOW[1] - WINDOW[0] >= STOP_DEG - JAW_DEG0 + 3.0, WINDOW                # a stop's jaws fit in the window
+assert WINDOW[1] - WINDOW[0] >= STOP_DEG + 4.0, WINDOW                         # a stop fits in the window
 assert abs((WINDOW[0] + WINDOW[1]) / 2 - INSERT_ANG) < 1e-6
-assert PAWL_TIP_DEG + TIP_LEN_DEG / 2 < STOP_DEG - BRIDGE_DEG
-assert to_world(0, -POT_XY[0], -PCB_T - POST_H)[2] >= FLOOR_T - 1e-6          # the PCB rests reach the floor
+assert abs(((STOP_DEG + 2 * ARM_HALF - 2 * PLAY) / P_DEG) % 1.0) < 1e-9          # one notch grid for MIN and MAX
+assert all(abs(b - a - P_DEG) < 1e-9 for a, b in zip(STOP_TEETH, STOP_TEETH[1:]))
+assert STOP_TEETH[-1] + TOOTH_A < STOP_DEG - 0.5 and STOP_TEETH[0] - TOOTH_A > 0.3
+assert JAW_FACE[0] + TOOTH_REACH + 0.15 > BAND[0] and BAND[0] + LIP_REACH < NECK[0] - 0.15
+assert to_world(0, -POT_XY[0], -PCB_T - POST_H)[2] >= FLOOR_T - 1e-6

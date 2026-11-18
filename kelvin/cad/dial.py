@@ -1,61 +1,39 @@
 """Kelvin: everything round one dial, in the deck frame. The rail (part of the deck), the knob, the coupling's disc and
-driver (v8's), and the two one-way stops.
+driver (v8's), and the stops.
 
-A stop is one printed part: a saddle that hooks under the rail's dovetail, and a spring strut (the pawl) in a slot
-through the saddle whose tip rests in the rail's sawtooth. The tip points away from the knob's arm. Push the stop
-toward the arm and the tip trails up the gentle ramps: it clicks along. When the arm pushes the stop the other way,
-the strut is loaded end-on and its tip is driven into the steep face: it cannot move. To move it away from the arm,
-push its tab (on the tip): that lifts the tip out first and the saddle follows.
+The rail is a neck with a band on top; both side faces of the band have a notch every click. A stop is one printed
+part, the same for MIN and MAX: a slider clamped round the band. Its two jaws carry four teeth each, its lips reach
+under the band so it cannot come off, and two leaf springs inside push it up so its teeth sit in the notches. Pressed
+down, the teeth drop below the band and it slides; let go, it locks both ways. When the knob's arm hits it, the force
+goes into eight teeth at once, square on, so it cannot ride out.
 """
 from functools import lru_cache
-from math import cos, sin, radians, degrees, atan2, hypot
+from math import cos, sin, radians, degrees
 
-from build123d import Axis, Plane, Pos, Rot, Box, fillet, mirror
+from build123d import Axis, Pos, Rot, fillet
 from shapely.geometry import box as sbox
 
 import params as P
 from cadlib import box, cyl, cone, poly_solid
-from common import (DIAL, psi, union, text_cut, sector, disc2, poly_solid_h, ring, polyhedron, revolved, wedge_notch,
-                    sel_xy, led_xy, W)
+from common import DIAL, psi, union, text_cut, sector, disc2, poly_solid_h, ring, revolved, sel_xy, led_xy, W
 
 T = P.T
-STOP_LIFT = P.STOP_GAP * P.RAIL_H / (P.R_IN_B - P.R_IN_T) - 0.15   # the pawl's spring lifts the stop till its jaws
-                                                                    # bear; drawn 0.15 lower (0.05 mm clear)
-
-
-def flank_in(z):
-    return P.R_IN_B + (P.R_IN_T - P.R_IN_B) * (z - T) / P.RAIL_H
-
-
-def flank_out(z):
-    return P.R_OUT_B + (P.R_OUT_T - P.R_OUT_B) * (z - T) / P.RAIL_H
+MID = (P.NECK[0] + P.NECK[1]) / 2
 
 
 # ========================================================================================================= RAIL
 @lru_cache(None)
 def rail_local():
-    """The toothed dovetail rail round the origin (deck frame, the pot at the origin): a full ring, with the window at
-    the front where the stops go on."""
-    prof = [(P.R_IN_B, T - 0.01), (P.R_OUT_B, T - 0.01), (P.R_OUT_T, P.Z_RT), (P.R_IN_T, P.Z_RT)]
-    r = revolved(prof, 0, 360)
-    cuts = []
-    for us in P.MIN_TEETH:
-        f = P.tooth_ang("min", us)
-        cuts.append(wedge_notch(P.R_IN_T - 0.6, P.R_MID - 0.15, f - P.P_DEG, f, P.Z_RT + 0.01, P.TOOTH_H + 0.01))
-    for us in P.MAX_TEETH:
-        g = P.tooth_ang("max", us)
-        cuts.append(wedge_notch(P.R_MID + 0.15, P.R_OUT_T + 0.6, g + P.P_DEG, g, P.Z_RT + 0.01, P.TOOTH_H + 0.01))
+    """The rail round the origin (deck frame, the pot at the origin): the neck all round, the band (with its notches)
+    everywhere but the window at the front."""
     w0, w1 = P.WINDOW
-    zl = P.Z_RT - P.TOOTH_H
-    cuts.append(revolved([(P.R_IN_T - 1, zl), (P.R_OUT_T + 1, zl), (P.R_OUT_T + 1, P.Z_RT + 1),
-                          (P.R_IN_T - 1, P.Z_RT + 1)], w0, w1))
-    cuts.append(revolved([(P.R_IN_T - 1, T - 0.5), (P.R_IN_B, T - 0.5), (P.R_IN_B, P.Z_RT + 1),
-                          (P.R_IN_T - 1, P.Z_RT + 1)], w0, w1))
-    cuts.append(revolved([(P.R_OUT_B, T - 0.5), (P.R_OUT_T + 1, T - 0.5), (P.R_OUT_T + 1, P.Z_RT + 1),
-                          (P.R_OUT_B, P.Z_RT + 1)], w0, w1))
+    r = revolved([(P.NECK[0], T - 0.01), (P.NECK[1], T - 0.01), (P.NECK[1], P.Z_B1), (P.NECK[0], P.Z_B1)], 0, 360)
+    r += revolved([(P.BAND[0], P.Z_B0), (P.BAND[1], P.Z_B0), (P.BAND[1], P.Z_B1), (P.BAND[0], P.Z_B1)], w1 - 360.0, w0)
+    cuts = []
+    for a in P.notch_angles():
+        for (r0, r1) in ((P.BAND[0] - 0.2, P.BAND[0] + P.NOTCH_D), (P.BAND[1] - P.NOTCH_D, P.BAND[1] + 0.2)):
+            cuts.append(poly_solid(sector(r0, r1, a - P.NOTCH_A, a + P.NOTCH_A), P.Z_B0 - 0.01, P.Z_B1 + 0.01))
     r = r - union(cuts)
-    ring_v = (P.R_OUT_T - P.R_IN_T + P.R_OUT_B - P.R_IN_B) / 2 * P.RAIL_H * 2 * 3.14159 * P.R_MID
-    assert 0.85 * ring_v < r.volume < ring_v, (r.volume, ring_v)
     return r
 
 
@@ -69,7 +47,7 @@ def scale_cuts(i):
         w = 0.45 if us % 100 == 0 else 0.3
         cuts.append(Pos(px + 27.6 * cos(a), py + 27.6 * sin(a), T - 0.4) * Rot(0, 0, degrees(a)) *
                     box(0, r1 - 27.6, -w / 2, w / 2, 0, 1))
-    for us, r in ((1500, 32.4),):
+    for us, r in ((1500, 31.2),):
         a = radians(P.ang_of_us(us))
         cuts.append(text_cut(str(us), 2.2, px + r * cos(a), py + r * sin(a), T, 0.4, 0.0))
     return cuts
@@ -148,89 +126,61 @@ def driver_local():
 
 
 # ========================================================================================================= STOPS
-def pawl_r(kind):
-    lo, hi = P.track_r(kind)
-    return hi - P.SLOT_PAD - 0.15 - P.PAWL_W / 2
+def leaf_spans():
+    """The two leaf springs, in the stop's own frame: (r0, r1, root angle, tip angle, foot r0, foot r1). The inner one
+    is rooted in the clockwise end wall and points anticlockwise, the outer one the other way."""
+    e, a1, L = P.END_WALL, P.STOP_DEG, P.LEAF
+    ji, jo = P.JAW_FACE
+    return [(ji + L["gap"], MID - L["gap"] / 2, e, a1 - e - L["tip_gap"], P.NECK[0] + 0.3, MID - L["gap"] / 2),
+            (MID + L["gap"] / 2, jo - L["gap"], a1 - e, e + L["tip_gap"], MID + L["gap"] / 2, P.NECK[1] - 0.3)]
 
 
-def pawl_points(kind):
-    """The pawl's centreline (in the stop's own frame, MIN orientation, as printed): root and tip, (x, y, z)."""
-    rp = pawl_r(kind)
-    tip_z = P.Z_RT - P.TOOTH_H - P.PAWL_PRELOAD - STOP_LIFT        # its tip's bottom, as printed
-    a_r, a_t = P.PAWL_ROOT_DEG - 0.9, P.PAWL_TIP_DEG - P.TIP_LEN_DEG / 2
-    root = (rp * cos(radians(a_r)), rp * sin(radians(a_r)), P.PAWL_ROOT_Z)
-    tip = (rp * cos(radians(a_t)), rp * sin(radians(a_t)), tip_z + 0.6)
-    return root, tip, tip_z
-
-
-def hexa(r0, r1, a0, a1, zb0, zb1, zt0, zt1):
-    """A block between radii r0..r1 and angles a0..a1 whose bottom is zb0 at a0, zb1 at a1 (top likewise)."""
-    def p(r, a, z):
-        return (r * cos(radians(a)), r * sin(radians(a)), z)
-    v = [p(r0, a0, zb0), p(r1, a0, zb0), p(r1, a1, zb1), p(r0, a1, zb1),
-         p(r0, a0, zt0), p(r1, a0, zt0), p(r1, a1, zt1), p(r0, a1, zt1)]
-    tri = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
-           (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
-    s = polyhedron(v, tri)
-    if s.volume < 0:
-        s = polyhedron(v, [t[::-1] for t in tri])
-    return s
+def leaf(k):
+    r0, r1, ar, at, f0, f1 = leaf_spans()[k]
+    L = P.LEAF
+    s = 1 if at > ar else -1
+    beam = poly_solid(sector(r0, r1, min(ar - s, at), max(ar - s, at)), P.Z_EW0, P.Z_EW0 + L["t"])
+    foot = poly_solid(sector(f0, f1, min(at, at - s * L["foot"]), max(at, at - s * L["foot"])),
+                      P.Z_B1 - L["preload"], P.Z_EW0 + 0.01)
+    return beam + foot
 
 
 @lru_cache(None)
-def stop_local(kind, pawl=True):
-    """A stop with its arm face on the radial plane at angle 0 of the pot's axis. MIN: the body runs counter-clockwise
-    from there (away from the arm); MAX is the mirror image with its pawl on the outer track."""
+def stop_local(leaves=True):
+    """A stop in its own frame: its clockwise end face on the radial plane at angle 0, its body running anticlockwise
+    to STOP_DEG; locked height (lips' tops on the band's underside). The same part serves as MIN and MAX."""
     a1 = P.STOP_DEG
-    zt = P.Z_RT + P.STOP_H
-    g = P.STOP_GAP
-    saddle = revolved([(P.JAW_R[0], P.SADDLE_Z0), (P.JAW_R[1], P.SADDLE_Z0), (P.JAW_R[1], zt), (P.JAW_R[0], zt)], 0, a1)
-    zs = P.SADDLE_Z0 + 0.01
-    j0 = P.JAW_DEG0
-    jaw_in = revolved([(P.JAW_R[0], P.JAW_Z0), (flank_in(P.JAW_Z0) - g, P.JAW_Z0), (flank_in(P.Z_RT) - g, P.Z_RT),
-                       (flank_in(P.Z_RT) - g, zs), (P.JAW_R[0], zs)], j0, a1)
-    jaw_out = revolved([(flank_out(P.JAW_Z0) + g, P.JAW_Z0), (P.JAW_R[1], P.JAW_Z0), (P.JAW_R[1], zs),
-                        (flank_out(P.Z_RT) + g, zs), (flank_out(P.Z_RT) + g, P.Z_RT)], j0, a1)
-    s = saddle + jaw_in + jaw_out
-    lo, hi = P.track_r(kind)
-    slot_a0 = P.PAWL_ROOT_DEG - 0.5
-    slot = poly_solid(sector(lo + P.SLOT_PAD, hi - P.SLOT_PAD, slot_a0, a1 - P.BRIDGE_DEG), P.SADDLE_Z0 - 1, zt + 1)
-    s -= slot
-    # the pawl: a straight strut from the root (in the saddle's near end) down to the tip
-    rp = pawl_r(kind)
-    (x0, y0, z0), (x1, y1, z1), tip_z = pawl_points(kind)
-    L = hypot(hypot(x1 - x0, y1 - y0), z1 - z0)
-    d = ((x1 - x0) / L, (y1 - y0) / L, (z1 - z0) / L)
-    am = radians((P.PAWL_ROOT_DEG - 0.9 + P.PAWL_TIP_DEG - P.TIP_LEN_DEG / 2) / 2)
-    er = (cos(am), sin(am), 0.0)
-    L2 = L + 0.6                                              # runs on into the tip; its root end is in the bridge
-    mid = (x0 + d[0] * L2 / 2, y0 + d[1] * L2 / 2, z0 + d[2] * L2 / 2)
-    beam = Plane(origin=mid, x_dir=d, z_dir=er) * Box(L2, P.PAWL_T, P.PAWL_W)
-    # the tip: its locking face is the radial plane at PAWL_TIP_DEG; its underside rises behind it
-    at = P.PAWL_TIP_DEG
-    tip = hexa(rp - P.PAWL_W / 2, rp + P.PAWL_W / 2, at, at - P.TIP_LEN_DEG, tip_z, tip_z + 0.3, tip_z + 1.3,
-               tip_z + 1.4)
-    ta0, ta1 = P.TAB["deg"]
-    tab_z0 = tip_z + 1.1
-    tab = poly_solid(sector(rp - P.TAB["w"] / 2, rp + P.TAB["w"] / 2, ta0, ta1), tab_z0, P.TAB["top"])
-    if pawl:
-        s += beam + tip + tab
-    if kind == "max":
-        s = mirror(s, Plane.XZ)
-    # its name on the saddle's solid half, reading along the rail
-    am = (P.STOP_DEG / 2) * (1 if kind == "min" else -1)
-    rc = P.JAW_R[1] - 2.3 if kind == "min" else P.JAW_R[0] + 2.3
-    s -= text_cut(kind.upper(), 1.7, rc * cos(radians(am)), rc * sin(radians(am)), zt, 0.35, am - 90)
+    ri, ro = P.STOP_R
+    ji, jo = P.JAW_FACE
+    li, lo = P.BAND[0] + P.LIP_REACH, P.BAND[1] - P.LIP_REACH
+    prof = [(ri, P.Z_L0), (li, P.Z_L0), (li, P.Z_B0), (ji, P.Z_B0), (ji, P.SADDLE_Z0), (jo, P.SADDLE_Z0),
+            (jo, P.Z_B0), (lo, P.Z_B0), (lo, P.Z_L0), (ro, P.Z_L0), (ro, P.STOP_TOP), (ri, P.STOP_TOP)]
+    s = revolved(prof, 0, a1)
+    adds = []
+    for (b0, b1) in ((0.0, P.END_WALL), (a1 - P.END_WALL, a1)):
+        adds.append(poly_solid(sector(ji - 0.01, jo + 0.01, b0, b1), P.Z_EW0, P.SADDLE_Z0 + 0.01))
+    for t in P.STOP_TEETH:
+        for (r0, r1) in ((ji - 0.01, P.BAND[0] + P.TOOTH_REACH), (P.BAND[1] - P.TOOTH_REACH, jo + 0.01)):
+            adds.append(poly_solid(sector(r0, r1, t - P.TOOTH_A, t + P.TOOTH_A), P.Z_B0 - 0.01, P.Z_B0 + P.TOOTH_H))
+    if leaves:
+        adds += [leaf(0), leaf(1)]
+    s = s + union(adds)
+    # three grooves across its top: press here
+    for a in (a1 * 0.3, a1 * 0.5, a1 * 0.7):
+        s -= poly_solid(sector(ri + 1.2, ro - 1.2, a - 0.7, a + 0.7), P.STOP_TOP - 0.35, P.STOP_TOP + 1)
     return s
 
 
 def stop_rot(kind, us):
-    """Rotation (deg) of a stop locked so that the arm stops the pointer on `us`."""
-    return P.tooth_ang(kind, us) - (P.PAWL_TIP_DEG if kind == "min" else -P.PAWL_TIP_DEG)
+    """Rotation (deg) of a stop locked so that the arm stops the pointer on `us`: MIN with its clockwise end on the
+    arm's anticlockwise side, MAX with its anticlockwise end on the arm's clockwise side."""
+    if kind == "min":
+        return P.ang_of_us(us) + P.ARM_HALF
+    return P.ang_of_us(us) - P.ARM_HALF - P.STOP_DEG
 
 
-def stop_at(i, kind, us, dz=STOP_LIFT):
-    return Pos(P.XP[i], 0, dz) * Rot(0, 0, stop_rot(kind, us)) * stop_local(kind)
+def stop_at(i, kind, us, dz=0.0):
+    return Pos(P.XP[i], 0, dz) * Rot(0, 0, stop_rot(kind, us)) * stop_local()
 
 
 # ===================================================================================================== ASSEMBLY
