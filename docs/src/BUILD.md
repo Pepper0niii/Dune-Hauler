@@ -5,14 +5,16 @@ Everything to go from the files to a working tester: what to buy, how to print, 
 and how to check it the first time. Back to the [README](../README.md); the reasons behind the design are in the
 [design notes](DESIGN.md).
 
-> **{{VERSION}} is not printed yet.** v4 was printed once: the battery fitted, the TRX plugs did not. {{VERSION}} is sized
-> to the measured pack (90 mm) and plugs (40 mm long), with room for their wires; check the plugs' width and height ([step 1.4](#14-measure-before-you-print)). If anything does not fit, note what and
-> by how much, and report it: that is how the next version gets made.
+> **{{VERSION}} is not printed yet.** It is a redesign from scratch after the printed v7 jammed. If anything does not fit,
+> note what and by how much, and report it: that is how the next version gets made.
 
-![Exploded: tray, testers, gears and racks, lid, dials](img/exploded.jpg)
+![Exploded, in the order it goes together: base, testers, lid, knobs, discs, drivers, pins](img/exploded.jpg)
 
-On every picture and in every step: tester **A** is at the top, **B** at the bottom, the battery strip on the **left**,
-the servo plugs go in on the **right**.
+On every picture and in every step: tester **A** is on the **left**, **B** on the **right**, the servo plugs go in at
+the **front**, the battery lies along the **back**.
+
+**The whole build is done the right way up.** Everything drops into the open base from above; the lid closes it; the
+knobs go on from the top. Nothing is held upside down and nothing has to be lined up between two halves.
 
 ## 1. What you need
 
@@ -28,153 +30,151 @@ file to print.
 | Part | How many | Notes |
 |---|---|---|
 | CCPM Servo Consistency Master servo tester (red "HW-141 V2.0" board) | 2 | the blue sleeve, the black knob and the foam come off |
-| Duratrax DTX 1600 NiMH pack (DTXC2192): 7.2 V, 1600 mAh, TRX plug | 1 | drawn {{BATT}} mm (90 mm long, measured); a pack up to 1.5 mm bigger still fits |
-| **M3 x 14 countersunk bolt** (ISO 10642 / DIN 7991, hex socket) | 6 | the body: from under the tray into nuts in the lid |
-| **M3 x 8 countersunk bolt** (same kind) | 2 | each knob onto its dial shaft |
-| **M3 hex nut** (ISO 4032 / DIN 934: 5.5 mm across flats, 2.4 mm thick) | 8 | 6 in the lid's slots, 1 in each dial shaft |
-| **Male TRX connector** (Traxxas high-current, the kind an ESC has; for example Traxxas 3070X, a pack of two) | 1 | the battery's plug is the female one |
-| 20 AWG silicone wire, red and black | about 7 cm each | tester B's IN pads to the male TRX connector |
-| 2-wire female-female jumper (2.54 mm, "Dupont") | 1, about 8 cm | joins tester A's IN `-` and `+` to tester B's |
+| Duratrax DTX 1600 NiMH pack (DTXC2192): 7.2 V, 1600 mAh, TRX plug | 1 | drawn {{BATT}} mm (90 mm long, measured) |
+| **M3 x {{BOLT_L}} countersunk bolt** (ISO 10642 / DIN 7991, hex socket) | {{N_BOLTS}} | from the top through the lid into the nuts in the base |
+| **M3 hex nut** (ISO 4032 / DIN 934: 5.5 mm across flats, 2.4 mm thick) | {{N_BOLTS}} | in the base's slots |
+| **Male TRX connector** (Traxxas high-current, the kind an ESC has; for example Traxxas 3070X) | 1 | the battery's plug is the female one |
+| 20 AWG silicone wire, red and black | about 15 cm each | A's IN pads to B's (about 10 cm), B's to the male TRX (about 5 cm) |
 | Heat-shrink tube | a few cm | over the TRX solder joints |
 
 **Hardware rule: M3 bolts and nuts only.** Every bolt goes into a nut held in a slot; nothing threads into the plastic
-(no tapped holes, no printed threads, no inserts, no self-tapping screws).
+(no tapped holes, no printed threads, no inserts, no self-tapping screws). There is no jumper and no glue in {{VERSION}}.
 
 ### 1.3 Tools and supplies
 
 Resin printer (the files are laid out for an ELEGOO Saturn 4 Ultra 16K: plate 211.68 x 118.37 mm), washing and curing
-station, flush cutters for supports, a pick or needle, 2 mm hex key, soldering iron and solder, small pliers or
-tweezers, a multimeter, a caliper, thin CA glue (a few drops).
+station, flush cutters for supports, a pick or needle, a 2.5 mm drill bit (by hand, to clear the pin holes), 2 mm hex
+key, soldering iron and solder, a multimeter, a small flat screwdriver or a coin, a caliper.
 
 ### 1.4 Measure before you print
 
-Measure these with the caliper. If one is different from the drawn size, send it and the CAD is rebuilt first.
-
-| What | Drawn as | Room in the design |
+| What | Drawn as | If yours is different |
 |---|---|---|
-| The two TRX plugs pushed together, without the wires: length x width x height | {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm (length measured, width and height assumed) | {{CONN_L}} x {{CONN_W}} x {{CONN_H}} mm, and {{TRX_ROOM}} mm beside the pack's plug for its lead to turn |
-| The battery: length x width x height, and which end the lead leaves | {{BATT}} mm (length measured, the rest listed), lead at the bottom end | a pack 2 mm smaller lies loose; 1.5 mm bigger still fits on the springs |
-| The tester's PCB thickness | 1.6 mm (assumed) | the board has {{POCKET}} mm of play in its pocket |
+| The two TRX plugs pushed together, without the wires: length x width x height | {{TRX_L}} x {{TRX_W}} x {{TRX_H}} mm (length measured, width and height assumed) | send the sizes; the bay's opening is {{OPENING}} mm |
+| The battery: length x width x height | {{BATT}} mm (length measured, the rest listed) | a pack 2 mm smaller lies loose; 1.5 mm bigger still fits on the springs |
+| The tester's PCB thickness | 1.6 mm (assumed) | the Select stem stops {{SEL_GAP}} mm over the switch: a thicker PCB brings it closer |
 
 ## 2. Print
 
-| Plate 1: `lid` + the {{N_SMALL}} small parts (about {{ML_P1}} ml) | Plate 2: `tray` + `door` (about {{ML_P2}} ml) |
+| Plate 1: `lid` + the {{N_SMALL}} small parts (about {{ML_P1}} ml) | Plate 2: `base` + `door` (about {{ML_P2}} ml) |
 |---|---|
 | ![Plate 1](img/plate1.jpg) | ![Plate 2](img/plate2.jpg) |
 
-The pictures show one layout that fits, from above, on the Saturn 4 Ultra 16K's plate (grey). The body is longer than
-the plate is deep (109.8 mm usable), so the lid, the tray and the door lie **turned 90°**, their long side along the
-plate's 211 mm width. Turning them on the plate does not change their pose (still the same face down).
+The pictures show one layout that fits, from above, on the Saturn 4 Ultra 16K's plate (grey).
 
-- **Pose**: print every file exactly as it is in `print_kit/` (flat, the first-named face down). Do not tilt the parts.
+- **Pose**: print every file exactly as it is in `print_kit/` (the first-named face down in the
+  [print list](../print_kit/PRINT_LIST.md)). Do not tilt the parts.
 - **Supports**: lift the parts **5 mm** on supports, Light preset, mode **+Platform** (supports grow only from the
-  plate, never from a part). The faces that must stay free of supports are listed per part in
-  [`PRINT_LIST.md`](../print_kit/PRINT_LIST.md): gear and rack teeth, the pot gear's bore, the slider and lane teeth, the
-  dial's D-flat, the nut slots, the door's tongues and hook.
-- **Resin**: the print list suggests a tough resin for the parts that take load (gears, racks, sliders, door); the
-  colours in it are only looks (the pictures use yellow for the knobs and pads, red for the caps and Select buttons).
-  Every part is opaque: there are no clear parts.
-- **After printing**: wash, snap the supports off from below, then **clear every hole, bore, slot and tooth row with a
-  pick** before curing (the nut slots, the bearing for the pot gear's hub, the dial journals, the lane teeth, the door
-  grooves). Cure as your resin says.
+  plate, never from a part). The faces that must stay free of supports are listed per part in the print list.
+- **Resin**: a tough resin for the knobs, discs, drivers, pins and the door; the colours are only looks (the pictures
+  use yellow knobs and red pins). Every part is opaque.
+- **After printing**: wash, snap the supports off from below, then **clear every hole, bore and slot** before curing:
+  the knobs' bearings and their two notches, the {{N_HOLES}} pin holes round each knob (a 2.5 mm drill turned by hand), the
+  drivers' bores, the discs' slots, the nut slots, the door's grooves. Cure as your resin says.
 
 ## 3. Check the prints before you assemble
 
 A few dry fits that catch most problems while the parts are still loose:
 
-1. An M3 nut slides into each of the six nut slots in the lid and into the cross slot of each `dial`.
-2. Each `slider_min` / `slider_max` drops into its lane from below and, pressed, slides along it; let go, it locks.
-3. The `door` slides into its grooves from the bottom end and clicks shut; a fingernail in the slot lifts the tab and
-   it slides out again.
-4. The `dial` turns freely in its journal in the lid, the `idler` on its pin.
-5. The pot gear's hub turns in its bearing in the lid.
-6. The battery lies in the strip and the door still closes over it.
+1. An M3 nut slides into each of the {{N_BOLTS}} slots in the base.
+2. Each knob drops into its bearing in the lid with its arm pointing to the front (the `IN` mark), and turns all the way
+   round once it is in. Turned away from the front, it does not lift out.
+3. A disc drops into a knob's recess ('TOP' up, its slot over the knob's two tongues) and slides a little to and fro;
+   a driver's flange sits on the disc (its slot over the disc's tongues) and slides a little the other way.
+4. A pin pushes into a hole with a click and stays when the lid is turned over; it pulls out with the fingers.
+5. The `door` slides into its grooves from the left and clicks shut; pushed up through the fingernail slot, the tab lets
+   it slide out again.
+6. The battery lies in the bay and the door still closes over it.
 
 ## 4. Wire it
 
 ```
- battery pack           male TRX            tester B (IN pads, underside)        tester A
-  red ──── female TRX ═══ + ── red 20 AWG ───► +  ─── IN + pin ─── jumper ─── IN + pin
-  black ─────────────── - ── black 20 AWG ─► -  ─── IN - pin ─── jumper ─── IN - pin
+ battery pack            male TRX            tester B (IN pads, underneath)        tester A (IN pads, underneath)
+  red ──── female TRX ═══ + ── red 20 AWG ───► +  ──────── red 20 AWG ──────────►  +
+  black ────────────────  - ── black 20 AWG ─► -  ──────── black 20 AWG ────────►  -
 ```
 
-The pack feeds tester B through its IN pads; a short jumper on the IN pins carries the same supply to tester A. The
-servos then take their power from each tester's OUT header.
+The pack feeds tester B through its IN pads; two more wires from B's pads carry the same supply to A's. The servos take
+their power from each tester's OUT header. All the joints are on the underside of the boards: nothing sticks up.
 
 1. **Find the polarity of your male TRX first**: plug it into the pack and touch a multimeter to its two terminals.
    Mark the `+` one.
-2. Solder the **red** 20 AWG wire to the male TRX's `+`, the **black** to its `-`, about **7 cm** each (lay them along
-   the floor channel on the tray to check the length before you cut). Heat-shrink both joints.
-3. On tester **B**, solder the other ends **from underneath** to the IN pads: on the input header the pads from the
+2. Solder a **red** 20 AWG wire to the male TRX's `+`, a **black** one to its `-`, about **5 cm** each. Heat-shrink both
+   joints.
+3. On tester **B**, solder their other ends **from underneath** to the IN pads: on the input header the pads from the
    label edge are `-`, `+`, `S`, so **black to the first (`-`), red to the second (`+`)**. Check the marks on your board.
-   Run the wires out past the board's IN edge.
-4. Push the jumper's female housings onto the `-` and `+` IN pins of both testers: **A's `-` to B's `-`, A's `+` to
-   B's `+`**. The IN pins are bent up at about 40°; the housings go on as they are.
+4. On the same two pads of B, solder a second red and black pair, about **10 cm** each, and solder their other ends to
+   tester **A**'s IN pads the same way: **black to `-`, red to `+`**.
 5. Before closing anything: plug in the pack. Both testers' LEDs light. Unplug it again.
+6. **Centre each pot**: turn the bare shaft all the way one way, all the way back, then to the middle. Do not touch it
+   again until the driver is on (the first power-up corrects it anyway).
 
 ## 5. Assemble
 
-You build it **upside down, into the lid**, so nothing has to be held in place.
+1. **Base** on the table, the right way up. Slide an M3 nut into each of the {{N_BOLTS}} slots, flats first.
+2. **Testers**: pull off the black knob, the blue sleeve and the foam. Lower each tester straight down into its corner
+   guides, OUT header toward the front: its pins drop into the notch in the front wall. A on the left, B on the right.
+   Lay the wires on the floor between the low ribs: the A-B pair behind the testers, B's pair to the right.
+3. **Male TRX plug**: lower it into the right end of the bay, its wires out through the opening in the bay's front wall
+   toward B, and slide it forward through the opening until its front end sits on the pad in front of the wall (about
+   9 mm through).
 
-1. **Testers**: pull off the black knob, the blue sleeve and the foam (if not done for the wiring).
-2. **Pot gears**: press one `pot_gear` onto each tester's pot shaft, hub up, until the end of the shaft meets the top
-   of the bore. Six lands grip the knurl.
-3. **Sliders**: hold the lid the right way up. Push each slider into its lane from below (stem up through the slot;
-   `slider_min` on the left, `slider_max` on the right) and press a `slider_pad` onto the stem from above with a drop
-   of glue, pointing toward the middle of the lane. The pads now hold the sliders in.
-4. **Lid upside down** on a towel. Put in: an M3 nut in each of the six nut slots; an M3 nut into the cross slot of
-   each `dial`'s shaft, then the dials into their journals (shaft first); the `idler`s onto their pins; the `plunger`s
-   into their guides (tip up).
+   ![Steps 1 to 3: the base with the testers, the wires and the male TRX plug](img/asm_1.jpg)
 
-   ![Step 4: the lid upside down with the sliders, dials, idlers and plungers in](img/asm_lid.jpg)
+4. **Lid**: hold it about 1 mm toward the back, lower it until it sits on the base (the pot shafts come up through the
+   knobs' bearings), then slide it **forward**: the three tongues at the back hook under the base's back wall and the
+   holes line up. {{N_BOLTS}} **M3 x {{BOLT_L}}** bolts from the top into the nuts. Tighten gently: they only hold plastic.
 
-5. **Testers in**: lay each tester upside down into the lid (components down): the pot gear's hub drops into its
-   bearing (the chamfer guides it) and the PCB rests on the lid's three pillars. Lay each `shuttle` (the rack) in front
-   of its dial's pinion, teeth toward the pinion, its fin in the lane between the two sliders with the tip in the slot
-   (the arm passes under the edge of the lane's wall). Lay the jumper (A to B) straight down the left of the testers,
-   and B's two power wires down beside tester B and across to the opening in the battery strip's wall at the bottom
-   left of the testers; lay the male TRX plug in that corner, its end in the opening.
+   ![Step 4: the lid on, five bolts](img/asm_2.jpg)
 
-   ![Step 5: testers, pot gears, racks and wires in the lid](img/asm_testers.jpg)
+5. **Knobs**: point the knob's arm at the front (the `IN` mark in front of the bearing), push it down into the bearing,
+   and turn it to **1500** (the arm straight back). It is now held: it only comes out pointing to the front.
+6. **Discs**: drop one into each knob's recess, 'TOP' up, its slot over the knob's two tongues.
+7. **Drivers**: flange up, turn it so the slot under the flange lies across the disc's two tongues, and push it straight
+   down onto the pot's shaft until it stops. Press firmly (the six lands grip the knurl) and hold the slab under that
+   tester while you do.
+8. **Pins**: push one pin in on each side of each arm, for a start at **1100** and **1900**: the hole just past each of
+   those ticks, away from the arm.
 
-6. **Tray** onto it, floor up: it closes over the testers and the racks. The wires drop into its floor channels (the
-   jumper channel runs under tester B's rack and lane, the power channel turns toward the opening) and the TRX plug
-   onto its pad. Six **M3 x 14** bolts through the tray into the nuts. Tighten gently: they only hold plastic.
+   ![Steps 5 to 8: knobs, discs, drivers and pins](img/asm_3.jpg)
 
-   ![Step 6: the tray on, six bolts](img/asm_tray.jpg)
+9. **Battery**: turn the slab over, push the latch tab up through the fingernail slot in the left end and slide the door
+   out to the left. Plug the pack into the male plug at the right end of the bay, lay the joined plugs across the bay
+   (the lead behind the female plug), lay the pack in with its lead toward the right, slide the door back until it
+   clicks.
 
-7. **Turn it over** and put the dials on straight away: push each `knob` onto its D-shaft (pointer toward the lane at
-   1500 µs), bolt it with an **M3 x 8** into the nut in the shaft and press the red `cap` into the counterbore. Press
-   the red `plunger_cap`s onto the plungers (a drop of glue).
-8. **Battery**: open the door, plug the pack into the male TRX plug in the opening, lay the joined plugs across the
-   bottom of the strip (the pack's plug on the left, its lead turning up to the pack), lay the pack in with its lead
-   toward the bottom, slide the door in until it clicks.
-
-   ![The TRX plugs, the lid see-through: the pack's plug on the left, the male plug through the opening, its wires in the channel to tester B](img/plug.jpg)
+   ![The TRX plugs, the lid see-through: the male plug through the opening, its wires to tester B](img/plug.jpg)
 
 ## 6. First power-up
 
-1. With no servo plugged in, put the pack in. Both testers' LEDs light. Press **Select** until **MAN** lights.
-2. **Direction of the scale**: plug a servo into `OUT B`, centre the dial (1500), and turn it clockwise. The servo should
-   move the way it does for longer pulses. If it moves the other way, the scale's numbers are mirrored: set
-   `SCALE_REVERSED = True` in [`cad/params.py`](../cad/params.py) and rebuild; only the engraved numbers change.
-3. **Span**: put both sliders at the ends of their lane and turn the dial to each end. If you feel the pot reach its own
-   end before the fin reaches the slider, the pot turns less than the {{POTDEG}}° the scale assumes: measure how far it
-   turns and set `POT_DEG`.
-4. **The stops**: set the sliders to, say, 1300 and 1700, turn the dial both ways: it stops hard at each slider and the
-   servo stops with it. Do the same on tester A.
+1. With no servo plugged in, put the pack in. Both testers' LEDs light. Press **Select** (the round pad in front of
+   each knob) until **M** (Man) lights.
+2. **Set the pointer to the pot**, on each tester: turn the knob to **1500**. Plug a servo into that tester. Press Select
+   to **N** (Neutral: the tester sends 1500 µs whatever the knob says) and note where the servo is. Press Select to
+   **M**. If the servo moves, pull the driver's flange up about 2 mm (a small screwdriver under its edge): its slot
+   leaves the disc and it now turns the pot on its own. Turn it with a coin in its slot until the servo is back where it
+   was in Neutral, and push it back down.
+3. **Direction of the scale**: turn the knob clockwise. The servo should move the way it does for longer pulses. If it
+   moves the other way, the scale's numbers are mirrored: set `SCALE_REVERSED = True` in
+   [`cad/params.py`](../cad/params.py) and rebuild; only the engraved numbers change.
+4. **Span**: move the pins to the ends of the ring (1000 and 2000) and turn the knob **gently** to each end. If you feel
+   the pot reach its own end before the arm reaches a pin, the pot turns less than the {{POTDEG}}° the scale assumes: stop
+   there, measure how far it turns and send it (`POT_DEG`).
+5. **The stops**: set the pins to, say, 1300 and 1700, turn the knob both ways: it stops hard at each pin and the servo
+   stops with it. Do the same on the other tester.
 
 ## 7. Using it
 
-1. **Limits**: press a slider down, slide it, let go: it locks every {{STEP_US}} µs ({{CLICK}} mm). Its point shows the
-   pulse width where the dial will stop.
-2. **Mode**: **Select** cycles MAN / NEUTRAL / AUTO; the LEDs show which (they sit about {{LED_DEPTH}} mm below the top,
-   in open holes: look from above). Only **MAN** follows the dial, so the stops only hold in MAN.
-3. **Servos**: up to three per tester in `OUT A` / `OUT B` on the right side; all three get the same signal. The pin
-   order is engraved next to each window (`-` toward the top, `S` toward the bottom); it is taken from the shop's
-   photos, so check it against your tester once.
-4. **Battery**: open the door with a fingernail in the slot, pull the plugs apart at the bottom of the strip, swap the
-   pack. Charge it outside the tester.
+1. **Limits**: turn the knob to where the servo should stop, push a pin into the first free hole beside the arm (on
+   the side it was turning toward). The arm now stops exactly on the tick it was on. Holes are every {{STEP_US}} µs, in two
+   rows. Pull a pin straight up to move it.
+2. **Mode**: **Select** cycles MAN / NEUTRAL / AUTO; the LEDs (**M**, **N**, **A**, to the left of each knob) show
+   which. They sit about {{LED_DEPTH}} mm below the top in open holes: look from above. Only **MAN** follows the knob, so the
+   stops only hold in MAN.
+3. **Servos**: up to three per tester at the front; all three get the same signal. The pin order is engraved under each
+   window (`S + -` from left to right); it is taken from the shop's photos, so check it against your tester once.
+4. **Battery**: open the door, pull the plugs apart at the right end of the bay, swap the pack. Charge it outside the
+   tester.
 
 ## 8. If something is wrong
 
@@ -182,17 +182,21 @@ These are the likely causes, not things that were seen on a print ({{VERSION}} i
 
 | What you notice | Look at |
 |---|---|
-| A dial is stiff or rough | Resin or support marks on the rack's or pinion's teeth; the rack not sitting in its rail; a pot gear pressed on crooked |
-| A dial turns but the servo does not follow | The pot gear slipping on the knurl: press it further on; a drop of CA on the knurl (keep glue away from the pot body) |
-| A slider does not lock, or does not slide | Resin in the lane's teeth or the slider's teeth; the slider's spring nubs flattened |
-| The door will not click shut | Resin in the latch area; the tab bent; the plugs lying on the latch hook (lay them flat) |
-| The door will not come out | The fingernail lifts the tab about 1 mm; slide while it is lifted |
-| No LEDs | The TRX polarity (step 4.1); the solder joints on B's pads; the jumper's housings on the pins |
-| Only B works | The jumper between A and B |
-| A servo buzzes at a stop | Normal at a hard limit if the slider sits beyond the servo's own end; move the slider in |
-| The plugs do not fit at the bottom of the strip | Measure them (1.4) and send the sizes |
+| A knob is stiff on its own (before the driver is on) | Resin or support marks in the bearing, its notches or on the thrust ring; the knob's spigot |
+| A knob turns freely alone but is stiff with the driver on | The driver not pushed down square (pull it up and push again); resin in the disc's slot or on the tongues: they must slide |
+| The knob turns but the servo does not follow | The driver slipping on the knurl: push it further on; a drop of CA on the knurl (keep glue away from the pot's body) |
+| The arm stops in the wrong place | The pin in the hole on the wrong side of the tick; the pointer not set to the pot (6.2) |
+| A pin falls out | Its split shank has closed up: open it a little with a blade, or use a spare pin |
+| Select does nothing | The tester sits low: the stem misses the switch; check the PCB rests and send the PCB thickness |
+| Select stays pressed (the LEDs cycle on their own) | The tester sits high, or a lid not slid fully forward |
+| The lid will not sit flat | It was not slid fully forward: the tongues at the back must be under the back wall |
+| The door will not click shut | Resin in the latch area; the tab bent; the plugs lying on the hook (lay them flat) |
+| No LEDs | The TRX polarity (step 4.1); the solder joints on B's pads |
+| Only B works | The A-B wires |
+| A servo buzzes at a stop | Normal at a hard limit if the pin sits beyond the servo's own end; move the pin in |
 
 ## 9. Taking it apart
 
-Battery out first. Pull the two red caps out of the knobs (a pick in the edge), undo the M3 x 8 and pull the knobs off.
-Turn it over, undo the six M3 x 14: the tray lifts off and everything is in the lid, in the order of section 5.
+Battery out first. Pull the pins. Pull each driver off its pot shaft (wiggle it up) and lift out the disc; turn the
+knob's arm to the front and lift the knob out. Undo the {{N_BOLTS}} bolts, slide the lid back about 1 mm and lift it off. The
+testers lift straight out.

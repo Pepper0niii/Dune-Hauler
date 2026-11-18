@@ -5,6 +5,7 @@
 import base64
 import json
 import sys
+from math import cos, sin, radians
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import servo_tester as C  # noqa: E402
 import params as P  # noqa: E402
+from cadlib import mesh  # noqa: E402
 
 TEMPLATE = C.ROOT / "tools" / "viewer_template.html"
 OUTFILE = C.ROOT / "viewer" / "analog_servo_tester.html"
@@ -23,34 +25,32 @@ def b64(a):
 
 
 def motion(name):
-    """How a part moves: rotate about the dial, idler or pot axis of its module; the rack slides; sliders slide."""
+    """How a part moves: the knob, disc and driver turn about their module's pot axis; the pins hop between holes."""
     m = 0 if name.endswith("_A") else 1 if name.endswith("_B") else None
-    if name.startswith("pot_gear"):
+    if name.startswith(("knob", "disc", "driver")):
         return dict(kind="rot", axis="pot", mod=m)
-    if name.startswith("idler"):
-        return dict(kind="rot", axis="idler", mod=m)
-    if name.startswith(("dial", "knob", "cap")):
-        return dict(kind="rot", axis="knob", mod=m)
-    if name.startswith(("shuttle", "pointer")):
-        return dict(kind="slide", mod=m)
-    if name.startswith("slider_min"):
+    if name.startswith("pin_min"):
         return dict(kind="min", mod=m)
-    if name.startswith("slider_max"):
+    if name.startswith("pin_max"):
         return dict(kind="max", mod=m)
     return dict(kind="fixed", mod=m)
 
 
-GROUP = [("board_", "board"), ("plug", "plug"), ("lid", "lid"), ("tray", "tray"), ("door", "door"),
+GROUP = [("board_", "board"), ("plug", "plug"), ("lid", "lid"), ("base", "base"), ("door", "door"),
          ("battery", "power"), ("trx", "power"), ("jumper", "power"), ("power", "power"),
-         ("knob", "top"), ("cap", "top"), ("slider", "top"), ("plunger", "top"), ("", "mech")]
+         ("knob", "top"), ("pin", "top"), ("", "mech")]
 
 
 def build():
     folder = C.OUT / "scene"
     sc = json.loads((folder / "scene.json").read_text())
     meshes = []
+    pin0 = mesh(C.pin_local(), 0.01)
     for p in sc["parts"]:
-        m = trimesh.load(str(folder / p["file"]))
+        if p["name"].startswith("pin_"):
+            m = pin0.copy()                                     # the pin at the origin: the page puts it in its hole
+        else:
+            m = trimesh.load(str(folder / p["file"]))
         m.merge_vertices()
         meshes.append((p, m))
     allv = np.vstack([m.vertices for _, m in meshes])
@@ -64,26 +64,29 @@ def build():
                           opacity=p.get("opacity", 1.0),
                           group=next(g for k, g in GROUP if p["name"].startswith(k)),
                           pos=b64(q), idx=b64(m.faces.astype(np.uint16))))
-    mods = [dict(name=P.MODULES[i], pot=list(C.W(i, *P.POT_XY)), idler=list(C.W(i, *P.IDLER_XY)),
-                 knob=list(C.W(i, *P.KNOB_XY))) for i in range(2)]
-    cx = (P.SLAB_X[0] + P.SLAB_X[1]) / 2
-    cy = (P.SLAB_Y[0] + P.SLAB_Y[1]) / 2
+    mods = [dict(name=P.MODULES[i], pot=list(P.pot_xy(i))) for i in range(2)]
+    holes = []
+    for k, us in enumerate(P.HOLE_US):
+        a, r = radians(P.ang_of_us(us)), P.hole_row(k)
+        holes.append([round(r * cos(a), 4), round(r * sin(a), 4)])
+    cy = (P.Y_FRONT + P.Y_BACK) / 2
     cfg = dict(
         origin=origin.round(4).tolist(), scale=scale, parts=parts, mods=mods,
-        usPerMm=P.US_PER_MM, rPot=P.R_K, idlerRatio=P.Z_K / P.Z_I, potRatio=P.Z_K / P.Z_P, step=P.STEP_US,
-        ref=list(C.DEFAULT_LIMITS), potDeg=P.POT_DEG, centre=[cx, cy, 6.0],
-        blurb="Two CCPM servo testers in a flat slab with the battery along one edge. Each dial turns its "
-              "tester's pot through gears; two sliders on top stop the dial at the pulse widths you set.",
-        note=f"One click of a limit slider is {P.STEP_US} µs. The scale assumes the pot turns {P.POT_DEG:.0f}° for "
-             "1000 to 2000 µs; the README says how to check yours. Neutral and Auto modes ignore the knob, so the "
-             "stops only hold in Man mode.",
-        toggles=[["tray", "Tray", True], ["door", "Door", True], ["board", "Testers", True],
+        usDeg=P.US_DEG, delta=P.DELTA_US, hole0=P.HOLE_US[0], holes=holes, step=P.STEP_US,
+        ref=list(C.DEFAULT_LIMITS), centre=[0.0, cy, 6.0],
+        status=f"{P.VERSION}: redesigned from scratch, checked in CAD, not printed yet",
+        blurb="Two CCPM servo testers side by side in a flat slab, the battery along the back. Each dial sits right "
+              "on its tester's pot; two red pins in the ring of holes stop its arm where you set them.",
+        note=f"The pins go in every {P.STEP_US} µs. The scale assumes the pot turns {P.POT_DEG:.0f}° for 1000 to "
+             "2000 µs; the build guide says how to check yours. Neutral and Auto ignore the knob, so the stops only "
+             "hold in Man mode.",
+        toggles=[["base", "Base", True], ["door", "Door", True], ["board", "Testers", True],
                  ["power", "Battery and wires", True], ["plug", "Servo plugs", False]],
-        views=[dict(id="hero", label="Slab", dir=[-0.55, -1.0, 1.15], dist=250),
-               dict(id="top", label="Top", dir=[0, -0.05, 1], dist=240, target=[cx, cy, 0]),
-               dict(id="under", label="Underside", dir=[-0.5, -0.8, -1.1], dist=250, lid="solid"),
-               dict(id="mech", label="Gears", dir=[-0.4, -0.9, 1.4], dist=170, lid="off",
-                    target=[(P.HEAD_X[0] + P.HEAD_X[1]) / 2, (P.HEAD_Y[0] + P.HEAD_Y[1]) / 2, 8])],
+        views=[dict(id="hero", label="Slab", dir=[-0.55, -1.0, 1.0], dist=280),
+               dict(id="top", label="Top", dir=[0, -0.05, 1], dist=260, target=[0, cy, 0]),
+               dict(id="under", label="Underside", dir=[-0.5, -0.8, -1.1], dist=280, lid="solid"),
+               dict(id="mech", label="Coupling", dir=[-0.4, -1.0, 0.8], dist=175, lid="glass",
+                    target=[P.XP[0], 0, 14])],
     )
     html = TEMPLATE.read_text().replace("/*DATA*/null", json.dumps(cfg, separators=(",", ":")))
     OUTFILE.parent.mkdir(exist_ok=True)

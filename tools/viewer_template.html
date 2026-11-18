@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: a bench instrument. The 3D paddle fills the stage; a control rail (two module cards, then view settings)
+/* Layout: a bench instrument. The 3D slab fills the stage; a control rail (two module cards, then view settings)
    sits to the right on wide screens and under the stage on phones. Colours are the printed paddle's own:
    slate body, knob yellow, pointer red. */
 :root {
@@ -77,13 +77,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--knob); outl
   <div class="stage" id="stage">
     <div class="loading" id="loading">Loading</div>
     <div class="cams" role="group" aria-label="Camera" id="cams"></div>
-    <div class="hint">Drag to orbit. Drag round a yellow knob to turn it; drag a yellow slider to move a limit.</div>
+    <div class="hint">Drag to orbit. Drag round a yellow knob to turn it; move the red pins with Min and Max.</div>
   </div>
   <aside class="rail">
     <header>
       <h1>Analog Servo Tester</h1>
       <p id="blurb"></p>
-      <span class="status">v7: designed and checked in CAD, not printed yet (v4 was printed)</span>
+      <span class="status" id="status"></span>
     </header>
     <div id="modules"></div>
     <section class="view">
@@ -112,7 +112,9 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 const D = /*DATA*/null;
 document.getElementById('blurb').textContent = D.blurb;
 document.getElementById('note').textContent = D.note;
-const xOfUs = us => (us - 1500) / D.usPerMm;           // fin shift from the 1500 us position
+document.getElementById('status').textContent = D.status;
+const angOfUs = us => -(us - 1500) * D.usDeg * Math.PI / 180;   // knob, disc, driver and pot turn (rad, about +z)
+const holeOf = (us, side) => Math.round(((side === 'min' ? us - D.delta : us + D.delta) - D.hole0) / D.step);
 const state = D.mods.map(() => ({ us: 1500, min: D.ref[0], max: D.ref[1] }));
 const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -143,7 +145,7 @@ for (const p of D.parts) {
   const mesh = new THREE.Mesh(g, mat);
   const pivot = new THREE.Group();
   const m = p.motion;
-  if (m.kind === 'rot') { const a = D.mods[m.mod][m.axis]; pivot.userData.pivot = a; mesh.position.set(-a[0], -a[1], 0); }
+  if (m.kind === 'rot') { const a = D.mods[m.mod].pot; pivot.userData.pivot = a; mesh.position.set(-a[0], -a[1], 0); }
   pivot.add(mesh); scene.add(pivot);
   mesh.userData.part = p; parts.push({ p, mesh, pivot });
 }
@@ -155,12 +157,12 @@ function update() {
     const m = p.motion, s = m.mod == null ? null : state[m.mod];
     let x = 0, y = 0, ang = 0;
     if (m.kind === 'rot') {
-      const a = -xOfUs(s.us) / D.rPot;                      // pot and knob angle (rad, about +z)
-      ang = m.axis === 'idler' ? -a * D.idlerRatio : m.axis === 'pot' ? a * (D.potRatio || 1) : a;
+      ang = angOfUs(s.us);
       [x, y] = pivot.userData.pivot;
-    } else if (m.kind === 'slide') x = xOfUs(s.us);
-    else if (m.kind === 'min') x = (s.min - D.ref[0]) / D.usPerMm;
-    else if (m.kind === 'max') x = (s.max - D.ref[1]) / D.usPerMm;
+    } else if (m.kind === 'min' || m.kind === 'max') {
+      const h = D.holes[holeOf(m.kind === 'min' ? s.min : s.max, m.kind)], pot = D.mods[m.mod].pot;
+      x = pot[0] + h[0]; y = pot[1] + h[1];
+    }
     pivot.position.set(x, y, p.explode * explode);
     pivot.rotation.set(0, 0, ang);
   }
@@ -191,7 +193,7 @@ D.mods.forEach((md, i) => {
   const card = {
     sync() {
       $('us').textContent = Math.round(s.us);
-      const a = (-xOfUs(s.us) / D.rPot) * 180 / Math.PI;
+      const a = angOfUs(s.us) * 180 / Math.PI;
       $('deg').textContent = Math.abs(a) < 0.5 ? 'knob centred' : 'knob ' + (a < 0 ? 'CW ' : 'CCW ') + Math.abs(a).toFixed(0) + '°';
       knob.value = s.us; mn.value = s.min; mx.value = s.max;
       $('knobo').textContent = Math.round(s.us); $('mino').textContent = s.min; $('maxo').textContent = s.max;
@@ -213,7 +215,7 @@ function setKnob(i, us) { const s = state[i]; s.us = Math.min(s.max, Math.max(s.
 function setLimit(i, which, v) {
   const s = state[i];
   v = Math.round(Math.min(2000, Math.max(1000, v)) / D.step) * D.step;
-  if (which === 'min') { s.min = Math.min(v, s.max); if (s.us < s.min) s.us = s.min; }   // the slider pushes the fin along
+  if (which === 'min') { s.min = Math.min(v, s.max); if (s.us < s.min) s.us = s.min; }   // a pin in the arm's way pushes it along
   else { s.max = Math.max(v, s.min); if (s.us > s.max) s.us = s.max; }
   update();
 }
@@ -278,17 +280,15 @@ renderer.domElement.addEventListener('pointerdown', ev => {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(parts.filter(o => o.mesh.visible && ['rot', 'min', 'max'].includes(o.p.motion.kind)
-    && ((o.p.name.startsWith('knob_') && !o.p.name.startsWith('knob_gear')) || o.p.name.startsWith('slider'))).map(o => o.mesh))[0];
+  const hit = ray.intersectObjects(parts.filter(o => o.mesh.visible && o.p.motion.kind === 'rot'
+    && o.p.name.startsWith('knob_')).map(o => o.mesh))[0];
   if (!hit) return;
   const p = hit.object.userData.part, i = p.motion.mod, z = hit.point.z;
   const start = hitPlane(ev, z); if (!start) return;
   controls.enabled = false;
   renderer.domElement.setPointerCapture(ev.pointerId);
-  if (p.motion.kind === 'rot') {
-    const k = D.mods[i].knob;
-    drag = { kind: 'knob', i, z, k, last: Math.atan2(start.y - k[1], start.x - k[0]) };
-  } else drag = { kind: p.motion.kind, i, z, x0: start.x, v0: state[i][p.motion.kind] };
+  const k = D.mods[i].pot;
+  drag = { kind: 'knob', i, z, k, last: Math.atan2(start.y - k[1], start.x - k[0]) };
 });
 renderer.domElement.addEventListener('pointermove', ev => {
   if (!drag) return;
@@ -298,8 +298,8 @@ renderer.domElement.addEventListener('pointermove', ev => {
     const a = Math.atan2(pt.y - drag.k[1], pt.x - drag.k[0]);
     let d = a - drag.last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
     drag.last = a;
-    setKnob(drag.i, s.us - d * D.rPot * D.usPerMm);
-  } else setLimit(drag.i, drag.kind, drag.v0 + (pt.x - drag.x0) * D.usPerMm);
+    setKnob(drag.i, s.us - d * 180 / Math.PI / D.usDeg);
+  }
 });
 const end = ev => { if (drag) { drag = null; controls.enabled = true; } };
 renderer.domElement.addEventListener('pointerup', end);

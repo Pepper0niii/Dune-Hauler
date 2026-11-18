@@ -1,10 +1,17 @@
-"""Checks for the Analog Servo Tester. Writes out/checks.json and docs/checks.json, prints them.
+"""Checks for the Analog Servo Tester v8. Writes out/checks.json and docs/checks.json, prints them.
 
     python cad/checks.py        (run servo_tester.py first: it reads out/parts and print_kit)
+
+What v8 must show, beyond "nothing overlaps":
+  * the pot is never forced: with the pot's axis up to FLOAT mm off the knob's in any direction, the knob, the disc
+    and the driver turn through 1000-2000 us without touching each other, the lid or the board;
+  * every hole stops the pointer exactly on its tick, from either side, in either row;
+  * it goes together from above, the right way up: each part is lowered straight into place, in the build guide's
+    order, without touching what is already there.
 """
 import json
 import sys
-from math import radians
+from math import radians, cos, sin, hypot
 from pathlib import Path
 
 import numpy as np
@@ -13,95 +20,100 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import servo_tester as D  # noqa: E402
 import params as P  # noqa: E402
-import gears as G  # noqa: E402
 from cadlib import mesh, overlap, islands, rotz, shift, TOL  # noqa: E402
 
-
 PARTS = D.OUT / "parts"
+PLATE = (211.68, 118.37, 220.0)
 
 
 def load(name):
-    """A part as servo_tester.py exported it (out/parts), seams merged so manifold3d accepts it."""
     m = trimesh.load(str(PARTS / f"{name}.stl"))
-    m.merge_vertices(digits_vertex=4)
+    m.merge_vertices()
+    if not m.is_watertight:
+        m = trimesh.load(str(PARTS / f"{name}.stl"))
+        m.merge_vertices(digits_vertex=4)
     m.remove_unreferenced_vertices()
     assert m.is_watertight, name
     return m
 
 
 def unreachable(mk, isl):
-    """Islands a support from the plate cannot reach (part material right under them). We print with the
-    part lifted on supports that only grow from the plate, so an island over open space is fine."""
-    import trimesh
+    """Islands a support from the plate cannot reach (part material right under them)."""
     bad = []
     for (z, area) in isl:
         sec = mk.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
         if sec is None:
             continue
-        p2, _ = sec.to_planar()
+        p2, tf = sec.to_planar()
         for poly in p2.polygons_full:
-            if abs(poly.area - area) > 0.02:
+            if abs(poly.area - area) > 0.005:
                 continue
             c = poly.representative_point()
-            # where is that point in 3D? cast a ray down from the island's level
-            pt3 = trimesh.transform_points([[c.x, c.y, 0]], _)[0]
+            pt3 = trimesh.transform_points([[c.x, c.y, 0]], tf)[0]
             hits = mk.ray.intersects_location([pt3 - [0, 0, 0.12]], [[0, 0, -1]])[0]
             if len(hits):
                 bad.append((z, area))
     return bad
 
 
+def place(m, i, deg):
+    """Turn a mesh about module i's pot axis."""
+    return rotz(m, P.XP[i], 0.0, deg)
+
+
 def main():
     res = {}
-    M = {k: load(k) for k in ("tray", "lid", "door")}
-    static, mov0, boards = dict(M), {}, {}
+    body = {k: load(k) for k in ("base", "lid", "door")}
+    boards, small, wires = {}, {}, {}
     for i in range(2):
         m = P.MODULES[i]
-        for k in ("dial", "knob", "cap", "idler", "pot_gear", "shuttle"):
-            mov0[f"{k}_{m}"] = load(f"{k}_{m}")
-        mov0[f"slider_min_{m}"] = mesh(D.slider("min", i, 1000))       # sliders at the ends of their lanes
-        mov0[f"slider_max_{m}"] = mesh(D.slider("max", i, 2000))
-        for k in D.fixed_small(i):
-            static[f"{k}_{m}"] = load(f"{k}_{m}")
         for k in D.board_local():
             boards[f"board_{k}_{m}"] = load(f"board_{k}_{m}")
         boards[f"plug_{m}"] = load(f"plug_{m}")
-    wires = {k: load(k) for k in ("battery", "battery_lead", "trx", "jumper_plugs", "jumper_wire", "power_wires")}
+        for k in ("knob", "disc", "driver", "pin_min", "pin_max"):
+            small[f"{k}_{m}"] = load(f"{k}_{m}")
+    for k in ("battery", "battery_lead", "trx", "power_wires", "jumper_wires"):
+        wires[k] = load(k)
 
-    # 1. print files: one closed shell, no islands in the printing pose
+    # 1. print files: one closed shell; islands in the printing pose a support from the plate reaches; fits the plate
     kit = {}
     for name in D.KIT_PARTS:
-        f = D.KIT / f"{name}.stl"
-        mk = trimesh.load(str(f))
+        mk = trimesh.load(str(D.KIT / f"{name}.stl"))
         isl = islands(mk)
+        ext = sorted(mk.extents[:2])
         kit[name] = dict(watertight=bool(mk.is_watertight and mk.body_count == 1), islands=len(isl),
                          islands_not_reachable_from_plate=unreachable(mk, isl), volume_ml=round(mk.volume / 1000, 2),
-                         size_mm=[round(float(v), 1) for v in mk.extents])
+                         size_mm=[round(float(v), 1) for v in mk.extents],
+                         fits_plate=bool(ext[1] <= PLATE[0] - 8 and ext[0] <= PLATE[1] - 8 and mk.extents[2] <= PLATE[2] - 10))
     res["print_files"] = kit
 
-    # 2. nothing overlaps at 1500 us (the intended press fits listed separately)
-    intended = {("pot_gear", "board_pot"): "the pot gear's six lands pressed onto the shaft (0.08 mm a side)",
-                ("plunger", "board_button"): "the Select plunger resting on the switch's cap (drawn touching)",
+    # 2. nothing overlaps at 1500 us with pins at the default limits (the intended fits listed separately)
+    intended = {("driver", "board_pot"): f"the driver's {P.LANDS} lands pressed onto the pot's knurl ({P.LAND_INT} mm a side)",
+                ("pin", "lid"): f"the pins' split shanks ({P.PIN_SHANK} mm free) squeezed in the {P.PIN_HOLE} mm holes",
                 ("board_out_header", "plug"): "the OUT pins inside the servo plugs",
-                ("slider", "tray"): f"slider springs pre-loaded {P.SPRING_PRE} mm on the lane floor (drawn undeflected)",
-                ("jumper_plugs", "board_in_header"): "the IN pins inside the female jumper plugs",
-                ("battery", "lid"): "the bay's three leaf springs, 1 mm pre-load on a pack of the listed size"}
+                ("battery", "base"): "the bay's two leaf springs, 1 mm preload on a pack of the listed size",
+                ("battery", "lid"): "the ceiling springs, 0.4 mm preload",
+                ("power_wires", "board_pcb"): "the wires soldered to B's IN pads (drawn touching)",
+                ("jumper_wires", "board_pcb"): "the wires soldered to the IN pads (drawn touching)",
+                ("power_wires", "board_in"): "the wires soldered to B's IN pads",
+                ("jumper_wires", "board_in"): "the wires soldered to the IN pads",
+                ("battery_lead", "trx"): "the lead goes into the female plug's end",
+                ("jumper_wires", "power_wires"): "both pairs soldered to B's IN pads",
+                ("power_wires", "trx"): "the male plug's solder joints"}
 
     def why(a, b):
         for (p, q), w in intended.items():
             if (a.startswith(p) and b.startswith(q)) or (b.startswith(p) and a.startswith(q)):
                 return w
         return None
-    allp = {**static, **mov0, **boards, **wires}
+    allp = {**body, **boards, **small, **wires}
     names = sorted(allp)
     hits, ok = [], []
     for ii, a in enumerate(names):
         for b in names[ii + 1:]:
             if a.startswith("board_") and b.startswith("board_"):
                 continue
-            if a[-2] == "_" and b[-2] == "_" and a[-1] != b[-1]:
-                continue
-            if {a, b} <= set(wires):
+            if a[-2] == "_" and b[-2] == "_" and a[-1] != b[-1] and a[-1] in "AB" and b[-1] in "AB":
                 continue
             v = overlap(allp[a], allp[b])
             if v > TOL:
@@ -110,176 +122,236 @@ def main():
     res["static_overlaps"] = hits
     res["intended_overlaps"] = ok
 
-    # 3. sweep 1000..2000 us, both modules, sliders at the ends of their lanes
-    collisions = {}
+    # 3. the dial's sweep, 1000..2000 us, pins at the ends; and the coupling with the pot's axis FLOAT mm off the
+    #    knob's (the board, the driver and the disc follow the pot; the knob stays in its bearing)
+    sweep = {}
+    float_hits = {}
+    knob0, disc0, drv0 = (mesh(f()) for f in (D.knob_local, D.disc_local, D.driver_local))
+    pot0 = mesh(D.board_local()["pot"])
+    lid = body["lid"]
     for i in range(2):
         m = P.MODULES[i]
-        fixed = {k: v for k, v in {**static, **boards, **wires}.items() if not k.endswith("_" + P.MODULES[1 - i])}
-        fixed[f"slider_min_{m}"], fixed[f"slider_max_{m}"] = mov0[f"slider_min_{m}"], mov0[f"slider_max_{m}"]
-        pot_board = fixed.pop(f"board_pot_{m}")
-        kx, ky = D.W(i, *P.KNOB_XY)
-        ix, iy = D.W(i, *P.IDLER_XY)
-        px, py = D.W(i, *P.POT_XY)
-        for us in np.arange(1000, 2000.1, 12.5):
-            a = D.angles(us)
-            movers = {"dial": rotz(mov0[f"dial_{m}"], kx, ky, a["knob"]), "knob": rotz(mov0[f"knob_{m}"], kx, ky, a["knob"]),
-                      "cap": rotz(mov0[f"cap_{m}"], kx, ky, a["knob"]),
-                      "idler": rotz(mov0[f"idler_{m}"], ix, iy, a["idler"]),
-                      "pot_gear": rotz(mov0[f"pot_gear_{m}"], px, py, a["pot"]),
-                      "shuttle": shift(mov0[f"shuttle_{m}"], -a["dx"])}
-            mk = list(movers)
-            for j, m1 in enumerate(mk):
+        pins = {"pin_1000": mesh(D.pin_at(i, D.pin_hole_for(1000, "min"))),
+                "pin_2000": mesh(D.pin_at(i, D.pin_hole_for(2000, "max")))}
+        fixed = {k: v for k, v in {**body, **boards, **wires}.items() if not k.endswith("_" + P.MODULES[1 - i])}
+        fixed.pop(f"board_pot_{m}")
+        fixed.update(pins)
+        for us in np.arange(1000, 2000.1, 25):
+            a = D.psi(us)
+            mv = {"knob": place(shift(knob0, P.XP[i]), i, a), "disc": place(shift(disc0, P.XP[i]), i, a),
+                  "driver": place(shift(drv0, P.XP[i]), i, a)}
+            for k1, v1 in mv.items():
                 for n, f in fixed.items():
-                    if n.startswith(("dial", "knob", "cap", "idler", "pot_gear", "shuttle")):
-                        continue
-                    v = overlap(movers[m1], f)
+                    v = overlap(v1, f)
                     if v > TOL:
-                        key = f"{m}: {m1} x {n}"
-                        collisions[key] = max(collisions.get(key, 0), round(v, 3))
-                for m2 in mk[j + 1:]:
-                    if {m1, m2} <= {"dial", "knob", "cap"}:
-                        continue
-                    v = overlap(movers[m1], movers[m2])
+                        key = f"{m}: {k1} x {n}"
+                        sweep[key] = max(sweep.get(key, 0), round(v, 3))
+        # float: the pot (with its shaft), the driver and the disc shifted as the coupling lets them
+        offs = [(P.FLOAT * cos(radians(a)), P.FLOAT * sin(radians(a))) for a in range(0, 360, 45)]
+        potw = mesh(D.LOC(i) * D.board_local()["pot"])
+        for (dx, dy) in offs:
+            for us in np.arange(1000, 2000.1, 125):
+                a = D.psi(us)
+                ca, sa = cos(radians(a)), sin(radians(a))
+                v_ = -dx * sa + dy * ca                       # the offset along the knob's y: the disc takes it
+                mv = {"knob": place(shift(knob0, P.XP[i]), i, a),
+                      "disc": shift(place(shift(disc0, P.XP[i]), i, a), -v_ * sa, v_ * ca),
+                      "driver": shift(place(shift(drv0, P.XP[i]), i, a), dx, dy),
+                      "pot": shift(potw, dx, dy)}
+                pairs = [("knob", "disc"), ("knob", "driver"), ("disc", "driver"), ("knob", "pot"), ("disc", "pot")]
+                for p1, p2 in pairs:
+                    v = overlap(mv[p1], mv[p2])
                     if v > TOL:
-                        key = f"{m}: {m1} x {m2}"
-                        collisions[key] = max(collisions.get(key, 0), round(v, 3))
-    res["sweep"] = dict(steps_per_module=81, collisions=collisions)
+                        key = f"{m}: {p1} x {p2}"
+                        float_hits[key] = max(float_hits.get(key, 0), round(v, 3))
+                for p1 in ("disc", "driver", "pot"):
+                    v = overlap(mv[p1], lid)
+                    if v > TOL:
+                        key = f"{m}: {p1} x lid"
+                        float_hits[key] = max(float_hits.get(key, 0), round(v, 3))
+    res["sweep"] = dict(steps_per_module=41, collisions=sweep)
+    res["coupling_float"] = dict(float_mm=P.FLOAT, offsets=8, steps=9, collisions=float_hits,
+                                 driver_in_knob_bore_mm=round((P.BORE_D - P.DRV_D) / 2, 2),
+                                 flange_in_recess_mm=round((P.RECESS_D - P.FLANGE_D) / 2, 2))
 
-    # 4. the stop
-    lo, hi = 1150, 1850
-    smin, smax = mesh(D.slider("min", 0, lo)), mesh(D.slider("max", 0, hi))
-    sh0 = mov0["shuttle_A"]
+    # 4. the stop, exactly, in 2D: for every hole and both sides, the arm's side is PIN_R from the pin's centre when the
+    #    pointer is on the tick the hole belongs to; and in 3D for four limits (both rows, both sides)
+    from shapely import affinity
+    from shapely.geometry import Point
+    arm = D.arm_shape()
+    worst = 0.0
+    for k, hu in enumerate(P.HOLE_US):
+        r = P.hole_row(k)
+        a = radians(P.ang_of_us(hu))
+        c = Point(r * cos(a), r * sin(a))
+        for side, us in (("max", hu - P.DELTA_US), ("min", hu + P.DELTA_US)):
+            arm_r = affinity.rotate(arm, D.psi(us), origin=(0, 0))
+            worst = max(worst, abs(arm_r.distance(c) - P.PIN_R))
+    stops = []
+    for lo, hi in ((1150, 1850), (1175, 1825)):
+        km = shift(knob0, P.XP[0])
+        pmin, pmax = mesh(D.pin_at(0, D.pin_hole_for(lo, "min"))), mesh(D.pin_at(0, D.pin_hole_for(hi, "max")))
+        rows = [P.hole_row(D.pin_hole_for(lo, "min")), P.hole_row(D.pin_hole_for(hi, "max"))]
 
-    def fin(us, s):
-        return overlap(shift(sh0, -D.angles(us)["dx"]), s)
-    res["stop"] = dict(limits_us=[lo, hi], at_min_free=fin(lo, smin) < TOL, past_min_blocked=fin(lo - 10, smin) > 0.05,
-                       at_max_free=fin(hi, smax) < TOL, past_max_blocked=fin(hi + 10, smax) > 0.05,
-                       dial_deg=[round(D.angles(lo)["knob"], 1), round(D.angles(hi)["knob"], 1)])
+        def hit(us, pm):
+            return overlap(place(km, 0, D.psi(us)), pm)
+        stops.append(dict(limits_us=[lo, hi], rows_mm=rows, at_min_free=hit(lo + 1, pmin) < TOL,
+                          past_min_blocked=hit(lo - 4, pmin) > 0.01, at_max_free=hit(hi - 1, pmax) < TOL,
+                          past_max_blocked=hit(hi + 4, pmax) > 0.01))
+    res["stop"] = dict(every_hole_exact_mm=round(worst, 4), holes=len(P.HOLE_US), step_us=P.STEP_US,
+                       delta_us=P.DELTA_US, three_d=stops)
 
-    # 5. slider lock
-    lidm = M["lid"]
-    half = P.TOOTH_P / 2
-    rows = []
-    for kind, us in (("min", 1000), ("min", 1500), ("max", 1550), ("max", 2000)):
-        locked, pressed = mesh(D.slider(kind, 0, us)), mesh(D.slider(kind, 0, us, pressed=True))
-        dirs = (half,) if (kind, us) == ("min", 1000) else (-half,) if (kind, us) == ("max", 2000) else (half, -half)
-        rows.append(dict(slider=kind, us=us, locked_free=overlap(locked, lidm) < TOL,
-                         half_click_blocked=overlap(shift(locked, half), lidm) > 0.01 and overlap(shift(locked, -half), lidm) > 0.01,
-                         pressed_slides=all(overlap(shift(pressed, d), lidm) < TOL for d in dirs)))
-    res["slider_lock"] = rows
+    # 5. the bayonet: over the whole range the knob cannot come out (a lug stays under the bearing); pointed at the
+    #    front it drops in
+    def free_lugs(knob_turn):
+        out = []
+        for (ac, aw) in P.LUGS:
+            c = (ac + knob_turn) % 360
+            for (nc, nw) in P.LUGS:
+                n = (nc + P.INSERT_ANG - 90.0) % 360
+                wn = nw + 2 * np.degrees(0.3 / P.LUG_R)
+                d = (c - n + 180) % 360 - 180
+                if abs(d) + aw / 2 <= wn / 2:
+                    out.append(ac)
+        return out
+    held = all(len(free_lugs(D.psi(us))) < len(P.LUGS) for us in np.arange(990, 2010.1, 1.0))
+    res["bayonet"] = dict(held_over_range=held, both_free_at_insert=len(free_lugs(P.INSERT_ANG - 90.0)) == len(P.LUGS),
+                          lug_under_bearing_mm=round(P.LUG_R - P.BEARING_D / 2, 2))
 
-    # 6. the door slides out along -Y without touching; closed, the latch hook sits behind the end wall
+    # 6. it goes together from above, the right way up: each step lowered straight down (the lid 0.9 mm back, then
+    #    slid forward under the back wall), checked against everything already in
+    steps = []
+    placed = {"base": body["base"]}
+
+    def drop(name, m, path, ignore=()):
+        worst, at = 0.0, None
+        for (dx, dy, dz) in path:
+            mm = shift(m, dx, dy, dz)
+            for n, f in placed.items():
+                if any(n.startswith(g) for g in ignore):
+                    continue
+                v = overlap(mm, f)
+                if v > worst:
+                    worst, at = v, [n, round(dx, 2), round(dy, 2), round(dz, 2)]
+        steps.append(dict(part=name, free=worst < TOL, worst=round(worst, 3), at=at))
+        placed[name] = m
+
+    down = [(0, 0, z) for z in np.arange(40.0, -0.01, -0.5)]
+    for i in range(2):
+        m = P.MODULES[i]
+        bd = boards[f"board_pcb_{m}"]
+        for k in D.board_local():
+            if k != "pcb":
+                bd = bd + boards[f"board_{k}_{m}"]
+        drop(f"tester {m}", bd, down)
+    trx_male = mesh(D.box(P.TRX_X[0], P.TRX_X[1], D.TRX_Y0, D.TRX_Y0 + 18.0, D.TRX_Z0, D.TRX_Z0 + P.TRX_POCKET[2]))
+    back = D.BAY_Y0 + 0.2 - D.TRX_Y0                         # lowered into the bay, then slid forward through the opening
+    drop("male TRX plug", trx_male, [(0, back, z) for z in np.arange(30.0, -0.01, -0.5)] +
+         [(0, y, 0) for y in np.arange(back, -0.01, -0.5)])
+    lid_path = [(0, P.LID_SLIDE, z) for z in np.arange(30.0, -0.01, -0.25)] + \
+               [(0, y, 0) for y in np.arange(P.LID_SLIDE, -0.01, -0.05)]
+    drop("lid", lid, lid_path)
+    for i in range(2):
+        m = P.MODULES[i]
+        kn = place(shift(knob0, P.XP[i]), i, P.INSERT_ANG - 90.0)
+        drop(f"knob {m} (pointer at the front)", kn, down)
+        # then turned to 1500 us (no pins yet): through the dead zone and the range
+        worst = 0.0
+        for deg in np.arange(P.INSERT_ANG - 90.0, -0.1, -5.0):
+            kk = place(shift(knob0, P.XP[i]), i, deg)
+            for n, f in placed.items():
+                if n.startswith("knob"):
+                    continue
+                worst = max(worst, overlap(kk, f))
+        steps.append(dict(part=f"knob {m} turned to 1500", free=worst < TOL, worst=round(worst, 3), at=None))
+        placed[f"knob {m} (pointer at the front)"] = shift(knob0, P.XP[i])
+        drop(f"disc {m}", small[f"disc_{m}"], down)
+        drop(f"driver {m}", small[f"driver_{m}"], down, ignore=(f"tester {m}",))
+        steps[-1]["note"] = "pressed onto the pot's knurl: the shaft itself is not counted"
+        for side in ("min", "max"):
+            drop(f"pin {side} {m}", small[f"pin_{side}_{m}"], [(0, 0, z) for z in np.arange(20.0, -0.01, -0.5)],
+                 ignore=("lid",))
+    res["assembly_from_above"] = steps
+
+    # 7. the door slides out to the left; closed, the hook sits behind the left wall
     door_nohook = mesh(D.door(hook=False))
-    travel = np.arange(0, D.BAY_Y1 - D.HAY0 + 6, 2.0)
-    slide = [overlap(shift(door_nohook, 0, -t), lidm) for t in travel] + [overlap(shift(door_nohook, 0, -t), M["tray"]) for t in travel]
-    res["door"] = dict(slides_out_free=max(slide) < TOL, positions=len(travel),
-                       closed_with_hook_free=overlap(M["door"], lidm) < TOL and overlap(M["door"], M["tray"]) < TOL,
+    travel = np.arange(0, P.DOOR_X1 - P.BAY_X0 + 6, 2.0)
+    slide = max(max(overlap(shift(door_nohook, -t), body["base"]), overlap(shift(door_nohook, -t), lid)) for t in travel)
+    dm = body["door"]
+    blocked = overlap(shift(dm, -0.8), body["base"]) > 0.01
+    res["door"] = dict(slides_out_free=slide < TOL, positions=len(travel),
+                       closed_free=overlap(dm, body["base"]) < TOL and overlap(dm, lid) < TOL,
+                       latched=blocked,
                        tab_strain_pct=round(100 * 1.5 * D.LATCH["t"] * (D.LATCH["hook_h"] + 0.15) / (D.LATCH["len"] - 2.0) ** 2, 2))
 
-    # 7. battery: a pack 2 mm smaller fits loose, a pack 1.5 mm bigger touches only the springs
-    springs = mesh(D.bay_insides())
-    small = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W - 2.0, D.PACK_Y[0] + 0.05, D.PACK_Y[1] - 2.0,
-                         P.Z_DOOR_TOP + 0.05, P.Z_DOOR_TOP + P.BATT_H - 1.0, 3.0))
-    bigp = mesh(D.rrect(D.BAY_X0 + 0.05, D.BAY_X0 + P.BATT_W + 1.5, D.PACK_Y[0] + 0.05, D.PACK_Y[1] + 1.5,
-                        P.Z_DOOR_TOP + 0.05, P.Z_DOOR_TOP + P.BATT_H + 0.5, 3.0))
-    stop = mesh(D.box(D.BAY_X0 + 4.0, D.BAY_X1 - 4.0, D.BAY_Y0 - 1.6, D.BAY_Y0, D.STOP_Z0, P.Z_CEIL + 0.01))
-    v_big = overlap(bigp, lidm)
-    v_spr = overlap(bigp, springs) - overlap(bigp, stop)
-    res["battery"] = dict(listed_mm=[P.BATT_L, P.BATT_W, P.BATT_H], two_mm_smaller_free=overlap(small, lidm) < TOL,
-                          bigger_touches_only_springs=abs(v_big - v_spr) < 0.01 * v_big + 0.1, bay_height_mm=round(P.BAY_H, 2))
+    # 8. battery: a pack 2 mm smaller lies loose; a pack 1.5 mm bigger touches only the springs
+    from cadlib import rrect
+    springs = mesh(D.union([D.spring_x(D.PACK_X[0], (D.BAY_Y0 + D.BAY_Y1) / 2)] +
+                           [D.spring_y(D.BAY_Y1, xs) for xs in (-40.0, 0.0)] +
+                           [D.top_spring(xs, (D.BAY_Y0 + D.BAY_Y1) / 2) for xs in (-45.0, -5.0)]))
+    px0, px1 = D.PACK_X
+    small_p = mesh(rrect(px0 + 2.0, px1 - 0.05, D.PACK_Y[0] + 0.05, D.PACK_Y[1] - 2.0, P.Z_DOOR_TOP + 0.05,
+                         P.Z_DOOR_TOP + P.BATT_H - 2.0, 3.0))
+    big_p = mesh(rrect(px0 - 1.4, px1 - 0.05, D.PACK_Y[0] + 0.05, D.PACK_Y[1] + 1.5, P.Z_DOOR_TOP + 0.05,
+                       P.Z_DOOR_TOP + P.BATT_H + 0.6, 3.0))
+    v_body = overlap(big_p, body["base"]) + overlap(big_p, lid)
+    v_spr = overlap(big_p, springs)
+    res["battery"] = dict(listed_mm=[P.BATT_L, P.BATT_W, P.BATT_H],
+                          two_mm_smaller_free=all(overlap(small_p, body[k]) < TOL for k in body),
+                          bigger_touches_only_springs=abs(v_body - v_spr) < 0.02 * max(v_body, 1) + 0.2,
+                          bay_inside_mm=[round(P.BAY_L, 1), round(D.BAY_Y1 - D.BAY_Y0, 1), round(P.Z_CEIL - P.Z_DOOR_TOP, 1)])
 
-    # 8. plugs
-    res["plugs"] = {m: round(max(overlap(boards[f"plug_{m}"], M["tray"]), overlap(boards[f"plug_{m}"], M["lid"])), 3)
+    # 9. servo plugs, TRX plugs
+    res["plugs"] = {m: round(max(overlap(boards[f"plug_{m}"], body["base"]), overlap(boards[f"plug_{m}"], lid)), 3)
                     for m in P.MODULES}
+    trx = wires["trx"]
+    res["connector"] = dict(plugs_mm=list(P.TRX_POCKET),
+                            plugs_free=all(overlap(trx, body[k]) < TOL for k in body) and overlap(trx, wires["battery"]) < TOL,
+                            room_behind_female_mm=P.TRX_ROOM_BACK,
+                            opening_mm=[round(D.PLUG_OPEN[1] - D.PLUG_OPEN[0], 1), round(D.PLUG_OPEN[3] - D.PLUG_OPEN[2], 1)])
 
-    # 9. the pot gear rides with the shaft: shaft 0.6 mm lower / 0.4 mm higher than drawn, gear still clear of all,
-    #    its hub still in the bearing; the board's play in its pocket (the bearing places it)
-    tolr = {}
-    lid_m = M["lid"]
-    for i in range(2):
-        m = P.MODULES[i]
-        px, py = D.W(i, *P.POT_XY)
-        fixed = {k: v for k, v in {**static, **wires}.items() if not k.endswith("_" + P.MODULES[1 - i])}
-        bp = D.board_local()["pot"] - D.cyl(*P.POT_XY, P.POT_TOP - 0.02, P.SHAFT_TOP + 1, P.SHAFT_D + 0.02)
-        fixed["pot body (no shaft)"] = mesh(D.LOC(i) * bp)
-        for dz in (-0.6, 0.4):
-            worst = 0.0
-            for us in np.arange(1000, 2000.1, 100):
-                pg = shift(rotz(mov0[f"pot_gear_{m}"], px, py, D.angles(us)["pot"]), 0, 0, dz)
-                for n, f in fixed.items():
-                    worst = max(worst, overlap(pg, f))
-            tolr[f"{m} shaft {dz:+.1f} mm: worst overlap"] = round(worst, 3)
-    hub_in = round(D.HUB_TOP - 0.6 - (P.Z_CEIL - 0.4), 2)
-    res["pot_bearing"] = dict(tolr, hub_engagement_mm_at_minus_0_6=hub_in, bearing_clearance_mm=round((D.J_POT - D.HUB_D) / 2, 2),
-                              pcb_play_mm=P.POCKET)
-
-    # 9b. Select plunger: reaches a switch 1 mm lower than drawn; a switch 1 mm higher only lifts it
-    pl = mov0.get("plunger_A") if "plunger_A" in mov0 else static["plunger_A"]
-    res["plunger"] = dict(head_gap_mm=D.PL_HEAD_GAP, reaches_lower_switch_mm=round(D.PL_HEAD_GAP - 0.3, 2),
-                          can_rise_mm=round(D.PL_GUIDE_Z0 - D.PL_FLANGE[1], 2),
-                          lifted_1mm_free=overlap(shift(pl, 0, 0, 1.0), lid_m) < TOL)
-
-    # 9c. the outer skin is closed: points 0.6 mm inside the outline, between the rounded top and bottom edges, are all
-    #     in the lid, the tray or the door, except in the servo windows and the door's fingernail slot; the battery and
-    #     the TRX plugs stay SKIN_MIN inside the outline
+    # 10. the outer skin is closed: points just inside the outline are in the base, the lid or the door, except in the
+    #     servo windows and the door's fingernail slot; the battery and the plugs stay SKIN_MIN inside the outline
     from shapely.geometry import box as sbox
     r = P.CORNER
-    ring = sbox(D.HX0 + r, D.HY0 + r, D.HX1 - r, D.HY1 - r).buffer(r - 0.6, resolution=64).exterior
-    xy = np.array([[p.x, p.y] for p in (ring.interpolate(s) for s in np.arange(0, ring.length, 0.5))])
-    allowed = [D.LOC(i) * D.box(P.OUT_TIP_X - 3.0, D.OUT_CUT_X1, P.OUT_ROWS_Y[1] - D.OUT_WIN[2],
-                                P.OUT_ROWS_Y[1] + D.OUT_WIN[2], D.OUT_WIN[0], D.OUT_WIN[1]) for i in range(2)]
+    ringl = sbox(D.X0 + r, D.Y0 + r, D.X1 - r, D.Y1 - r).buffer(r - 0.6, resolution=64).exterior
+    xy = np.array([[p.x, p.y] for p in (ringl.interpolate(s) for s in np.arange(0, ringl.length, 0.5))])
+    allowed = []
+    for i in range(2):
+        xa, xb = D.window_x(i)
+        allowed.append((xa, xb, D.Y0 - 1, D.IY0 + 1, D.WIN_Z[0], D.WIN_Z[1]))
     nw, nd, nh = D.LATCH["nail"]
-    allowed.append(D.box(D.BAY_XC - nw / 2, D.BAY_XC + nw / 2, D.HAY0 - 1, D.HAY0 + nd, D.GROOVE[1] - 0.01,
-                         D.GROOVE[1] + nh))
-    boxes = [(b.min.X, b.max.X, b.min.Y, b.max.Y, b.min.Z, b.max.Z) for b in (a.bounding_box() for a in allowed)]
+    yc = (D.BAY_Y0 + D.BAY_Y1) / 2
+    allowed.append((D.X0 - 1, D.X0 + nd + 0.1, yc - nw / 2, yc + nw / 2, D.GROOVE[1] - 0.01, D.GROOVE[1] + nh))
+    zs = np.arange(P.Z_BOT + 3.05, P.Z_TOP - 3.0, 0.5)
     open_pts = []
-    for z in np.arange(P.Z_BOT + 3.05, P.Z_TOP - 3.0, 0.5):
+    for z in zs:
         q = np.c_[xy, np.full(len(xy), z)]
-        ins = M["lid"].contains(q) | M["tray"].contains(q) | M["door"].contains(q)
+        ins = body["lid"].contains(q) | body["base"].contains(q) | body["door"].contains(q)
         for x, y, zz in q[~ins]:
-            if not any(b[0] - 0.01 <= x <= b[1] + 0.01 and b[2] - 0.01 <= y <= b[3] + 0.01 and b[4] - 0.01 <= zz <= b[5] + 0.01
-                       for b in boxes):
+            if not any(b[0] <= x <= b[1] and b[2] <= y <= b[3] and b[4] - 0.01 <= zz <= b[5] + 0.01 for b in allowed):
                 open_pts.append([round(float(x), 1), round(float(y), 1), round(float(zz), 2)])
-    from build123d import Pos, extrude
-    shell = mesh(D.box(D.HX0 - 5, D.HX1 + 5, D.HY0 - 5, D.HY1 + 5, P.Z_BOT - 5, P.Z_TOP + 5) -
-                 Pos(0, 0, P.Z_BOT - 6) * extrude(D.outline_face(P.SKIN_MIN), P.Z_TOP - P.Z_BOT + 12))
-    res["skin"] = dict(samples=int(len(xy) * len(np.arange(P.Z_BOT + 3.05, P.Z_TOP - 3.0, 0.5))),
-                       unexpected_openings=open_pts[:20], n_unexpected=len(open_pts),
+    shell = mesh(D.box(D.X0 - 5, D.X1 + 5, D.Y0 - 5, D.Y1 + 5, P.Z_BOT - 5, P.Z_TOP + 5) -
+                 D.outline(P.Z_BOT - 6, P.Z_TOP + 6, P.SKIN_MIN))
+    res["skin"] = dict(samples=int(len(xy) * len(zs)), unexpected_openings=open_pts[:20], n_unexpected=len(open_pts),
                        battery_within_wall=overlap(wires["battery"], shell) < TOL,
-                       trx_within_wall=overlap(wires["trx"], shell) < TOL, wall_min_mm=P.SKIN_MIN,
-                       corner_radius_mm=P.CORNER)
+                       trx_within_wall=overlap(trx, shell) < TOL, wall_min_mm=P.SKIN_MIN, corner_radius_mm=P.CORNER)
 
-    # 9d. the TRX plugs: the mated pair touches nothing; how much free room there is around it, as a box at its depth
-    #     and from its bottom up to the pack's stop, grown left and right until it would touch the lid, tray or door
-    def clear_box(x0, x1, y0=D.TRX_Y[0], y1=D.TRX_Y[1]):
-        b = mesh(D.box(x0, x1, y0, y1, D.TRX_Z0, D.STOP_Z0 - 0.05))
-        return all(overlap(b, M[k]) < TOL for k in ("lid", "tray", "door"))
-
-    def grow(lo, hi, ok):                               # the last value from lo toward hi that is still ok
-        for _ in range(14):
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
-        return lo
-    cx0 = grow(D.TRX_X0, D.BAY_X0 - 3.0, lambda x: clear_box(x, D.TRX_X1))
-    cx1 = grow(D.TRX_X1, D.HX1, lambda x: clear_box(D.TRX_X0, x))
-    trx = wires["trx"]
-    res["connector"] = dict(
-        plugs_mm=list(P.TRX_POCKET), plugs_free=all(overlap(trx, M[k]) < TOL for k in ("lid", "tray", "door")) and
-        overlap(trx, wires["battery"]) < TOL,
-        length_mm=round(cx1 - cx0, 1), room_left_mm=round(D.TRX_X0 - cx0, 1), room_right_mm=round(cx1 - D.TRX_X1, 1),
-        depth_mm=round(P.NECK, 1), full_depth_free=clear_box(D.TRX_X0, D.TRX_X1, D.NECK_Y0 + 0.02, D.BAY_Y0 - 0.02),
-        height_under_stop_mm=round(D.STOP_Z0 - D.TRX_Z0, 1),
-        opening_mm=[round(D.BAY_Y0 - D.NECK_Y0, 1), round(D.WINDOW_Z[1] - D.WINDOW_Z[0], 1)])
-
-    # 10. numbers
+    # 11. tolerances, strains and numbers
+    sel_def = P.SEL_GAP + 0.25 + 0.3                       # gap + the switch's travel + the board sitting 0.3 low
+    sel_L = P.SEL_LEN
+    pin_half = (P.PIN_SHANK - 0.7) / 2
     res["numbers"] = dict(
-        size_mm=[round(D.HX1 - D.HX0, 1), round(D.HY1 - D.HY0, 1), round(P.Z_TOP - P.Z_BOT, 1)],
-        height_with_knobs=round(D.GRIP_TOP - P.Z_BOT, 1), bay_width=round(P.BAY_W, 1),
-        rack_travel_mm=round(P.T_TRAVEL, 2), us_per_mm=round(P.US_PER_MM, 2), click_us=P.STEP_US, click_mm=round(P.TOOTH_P, 3),
-        dial_turn_deg_1000_2000=round(P.POT_DEG * P.Z_P / P.Z_K, 1),
-        screws=len(D.SCREWS), screw_tip_above_nut_top=round(P.Z_BOT + D.SCREW_L - (D.NUT_Z + P.NUT_T), 2),
-        knob_screw_tip_below_nut=round(D.KNUT_Z - D.KSCREW_TIP, 2),
-        slider_spring_strain_pct=round(100 * 1.5 * 0.6 * (P.SPRING_PRE + P.PRESS) / (P.SL_L - 1.8) ** 2, 2),
+        size_mm=[round(D.X1 - D.X0, 1), round(D.Y1 - D.Y0, 1), round(P.Z_TOP - P.Z_BOT, 1)],
+        height_with_knobs=round(P.Z_TOP + P.KNOB_H - P.Z_BOT, 1),
+        dial_turn_deg_1000_2000=P.POT_DEG, pin_step_us=P.STEP_US, holes_per_dial=len(P.HOLE_US), rows_mm=list(P.ROWS),
+        float_mm=P.FLOAT,
+        shaft_room_above_mm=round(P.DRV_BORE_TOP - P.SHAFT_TOP, 2),
+        knurl_grip_mm_shaft_0_6_low=round(P.SHAFT_TOP - 0.6 - P.DRV_Z0, 2),
+        select_gap_mm=P.SEL_GAP, select_tongue_strain_pct=round(100 * 1.5 * P.SEL_T * sel_def / sel_L ** 2, 2),
+        pin_shank_strain_pct=round(100 * 1.5 * pin_half * ((P.PIN_BULGE - P.PIN_HOLE) / 2) / 5.0 ** 2, 2),
+        bolts=len(P.BOLTS), bolt_tip_below_nut_mm=round(D.NUT_Z - (P.Z_TOP - P.BOLT_L), 2),
+        knob_lift_mm=0.2,
     )
     out = json.dumps(res, indent=1)
     (D.OUT / "checks.json").write_text(out)

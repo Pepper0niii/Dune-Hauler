@@ -18,24 +18,23 @@ PARTS = ROOT / "out" / "parts"
 IMG = ROOT / "docs" / "img"
 LIGHT = "#eceff3"
 
-BODY, DOOR, YELLOW, RED, GEAR, DARK = "#4a5562", "#5a6674", "#f4c430", "#e8443a", "#d8dee6", "#2c3036"
-COLOURS = [("tray", BODY), ("lid", BODY), ("door", DOOR), ("knob", YELLOW), ("slider", YELLOW), ("dial", GEAR),
-           ("idler", "#b9c3cf"), ("pot_gear", GEAR), ("shuttle", DARK), ("pointer", RED), ("plunger", RED), ("cap", RED),
-           ("board_pcb", "#c8742e"), ("board_pot", "#e9e3d2"), ("board_button", "#1b1d21"),
+BODY, DOOR, YELLOW, RED, GREY, DARK = "#4a5562", "#5a6674", "#f4c430", "#e8443a", "#d8dee6", "#2c3036"
+COLOURS = [("base", BODY), ("lid", BODY), ("door", DOOR), ("knob", YELLOW), ("disc", "#b9c3cf"), ("driver", GREY),
+           ("pin", RED), ("board_pcb", "#c8742e"), ("board_pot", "#e9e3d2"), ("board_button", "#1b1d21"),
            ("board_leds", "#f3f6f8"), ("board_out", "#1b1d21"), ("board_in", "#1b1d21"), ("plug", "#3a3a3a"),
-           ("battery_lead", "#1b1d21"), ("battery", "#2b5fb4"), ("trx", "#1b1d21"), ("jumper_plugs", "#1b1d21"), ("jumper_wire", "#e0a020"),
-           ("power_wires", "#d23a2a")]
-EXPLODE = {"door": -14, "battery": -7, "trx": -7, "tray": 0, "board": 6, "plug": 6, "jumper": 6, "power": 6,
-           "pot_gear": 18, "idler": 24, "dial": 24, "shuttle": 18, "pointer": 18, "slider": 34, "lid": 46,
-           "knob": 64, "cap": 66, "plunger": 60}
+           ("battery_lead", "#1b1d21"), ("battery", "#2b5fb4"), ("trx", "#1b1d21"), ("jumper", "#e0a020"),
+           ("power", "#d23a2a")]
+# how far each part rises in the exploded view: the order it goes in (from below: base first)
+EXPLODE = {"door": -14, "battery": -7, "base": 0, "board": 8, "plug": 8, "jumper": 8, "power": 8, "trx": 8,
+           "lid": 34, "knob": 58, "disc": 72, "driver": 84, "pin": 50}
 
 
 def colour(n):
-    return next(c for k, c in COLOURS if n.startswith(k)) if any(n.startswith(k) for k, _ in COLOURS) else "#999999"
+    return next((c for k, c in COLOURS if n.startswith(k)), "#999999")
 
 
-def scene():
-    sc = ROOT / "out" / "scene"
+def scene(explode=EXPLODE, name="scene"):
+    sc = ROOT / "out" / name
     if sc.exists():
         shutil.rmtree(sc)
     sc.mkdir(parents=True)
@@ -43,15 +42,15 @@ def scene():
     for f in sorted(PARTS.glob("*.stl")):
         n = f.stem
         shutil.copy(f, sc / f.name)
-        ex = next((v for k, v in EXPLODE.items() if n.startswith(k)), 0)
+        ex = next((v for k, v in explode.items() if n.startswith(k)), 0)
         parts.append(dict(name=n, file=f.name, color=colour(n), explode=[0, 0, ex]))
     (sc / "scene.json").write_text(json.dumps(dict(parts=parts)))
     return sc / "scene.json"
 
 
-BODY_PARTS = ("lid", "tray", "door")
+BODY_PARTS = ("lid", "base", "door")
 PLATE = (211.68, 118.37)                          # Saturn 4 Ultra 16K build plate
-MAT_COLOUR = {"body colour": BODY, "tough": GEAR, "tough, dark": DARK, "accent colour": YELLOW, "red": RED}
+MAT_COLOUR = {"body colour": BODY, "tough": GREY, "accent colour": YELLOW, "red": RED}
 
 
 def plates_scene():
@@ -67,7 +66,7 @@ def plates_scene():
 
     def put(tag, name, x, y, turn=False):
         m = trimesh.load(str(ROOT / "print_kit" / f"{name}.stl"))
-        if turn:                                        # long side along the plate's width
+        if turn:
             m.apply_transform(trimesh.transformations.rotation_matrix(1.5707963, [0, 0, 1]))
         b = m.bounds
         m.apply_translation([x - b[0][0], y - b[0][1], -b[0][2]])
@@ -81,24 +80,24 @@ def plates_scene():
         bed.apply_translation([pw / 2, y0 + ph / 2, -0.7])
         bed.export(str(sc / f"p{k}_bed.stl"))
         parts.append(dict(name=f"p{k}_bed", file=f"p{k}_bed.stl", color="#8f99a6", explode=[0, 0, 0]))
-    # plate 1: the lid turned, the small parts in rows beside it
-    lx, ly = kit["lid"]["size_mm"][1], kit["lid"]["size_mm"][0]
-    put("p1_lid", "lid", 6.0, (ph - ly) / 2, turn=True)
+    # plate 1: the lid, the small parts in rows beside it
+    lx, ly = kit["lid"]["size_mm"][0], kit["lid"]["size_mm"][1]
+    put("p1_lid", "lid", 5.0, (ph - ly) / 2)
     small = [(n, i) for n, v in kit.items() if n not in BODY_PARTS for i in range(v["count"])]
     small.sort(key=lambda t: -kit[t[0]]["size_mm"][1])
-    x0, x1 = 6.0 + lx + 6.0, pw - 6.0
-    x, y, row_h = x0, 8.0, 0.0
+    x0, x1 = 5.0 + lx + 5.0, pw - 4.0
+    x, y, row_h = x0, 6.0, 0.0
     for n, i in small:
         sx, sy, _ = kit[n]["size_mm"]
         if x + sx > x1:
-            x, y, row_h = x0, y + row_h + 5.0, 0.0
+            x, y, row_h = x0, y + row_h + 4.0, 0.0
         put(f"p1_{n}_{i}", n, x, y)
-        x, row_h = x + sx + 5.0, max(row_h, sy)
-    # plate 2: the tray and the door turned, one above the other
-    ty, dy = kit["tray"]["size_mm"][0], kit["door"]["size_mm"][0]
-    gap = (ph - ty - dy) / 3
-    put("p2_tray", "tray", (pw - kit["tray"]["size_mm"][1]) / 2, -150.0 + gap, turn=True)
-    put("p2_door", "door", (pw - kit["door"]["size_mm"][1]) / 2, -150.0 + 2 * gap + ty, turn=True)
+        x, row_h = x + sx + 4.0, max(row_h, sy)
+    # plate 2: the base, the door turned beside it
+    bx, by = kit["base"]["size_mm"][0], kit["base"]["size_mm"][1]
+    put("p2_base", "base", 5.0, -150.0 + (ph - by) / 2)
+    dy = kit["door"]["size_mm"][0]
+    put("p2_door", "door", 5.0 + bx + 8.0, -150.0 + (ph - dy) / 2, turn=True)
     (sc / "scene.json").write_text(json.dumps(dict(parts=parts)))
     return sc / "scene.json", pw, ph
 
@@ -116,42 +115,46 @@ def shoot(sj, views, w=1500, h=1000):
 
 
 if __name__ == "__main__":
+    only = sys.argv[1:]
     sj = scene()
-    cx = (P.SLAB_X[0] + P.SLAB_X[1]) / 2
-    cy = (P.SLAB_Y[0] + P.SLAB_Y[1]) / 2
-    hy = (P.HEAD_Y[0] + P.HEAD_Y[1]) / 2
-    hx = (P.HEAD_X[0] + P.HEAD_X[1]) / 2
-    inside = ["lid", "knob", "slider", "plunger"]
+    cx, cy = 0.0, (P.Y_FRONT + P.Y_BACK) / 2
+    ax = P.XP[0]
+    top = ["lid", "knob", "disc", "driver", "pin"]
     views = [
-        dict(name="hero", dir=[-0.55, -1.0, 1.15], zoom=1.2, target=[cx, cy, 0], bg=LIGHT, hide=["plug"]),
-        dict(name="top", dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.05, target=[cx, cy, 0], bg="#ffffff",
+        dict(name="hero", dir=[-0.55, -1.0, 1.0], zoom=1.25, target=[cx, cy, 0], bg=LIGHT, hide=["plug"]),
+        dict(name="top", dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.08, target=[cx, cy, 0], bg="#ffffff",
              hide=["plug"], key=[-0.4, 0.9, 0.5], keyI=3.0, hemiI=1.0),
-        dict(name="head", dir=[-0.35, -0.9, 1.25], zoom=2.0, target=[hx, hy, 8], bg=LIGHT),
-        dict(name="side", dir=[1.0, -0.55, 0.35], zoom=1.2, target=[cx, cy, 0], bg=LIGHT),
+        dict(name="dial", dir=[-0.3, -0.9, 1.3], zoom=3.2, target=[ax, 2.0, 18], bg=LIGHT, hide=["plug"]),
+        dict(name="side", dir=[0.35, -1.0, 0.25], zoom=1.25, target=[cx, cy, 2], bg=LIGHT),
         dict(name="under", dir=[-0.5, -0.8, -1.1], zoom=1.25, target=[cx, cy, 0], bg=LIGHT),
         dict(name="open", dir=[-0.5, -0.8, -1.1], zoom=1.25, target=[cx, cy, 0], bg=LIGHT, hide=["door"]),
-        dict(name="inside", dir=[-0.4, -0.75, 1.3], zoom=1.9, target=[hx, hy, 4], bg=LIGHT, hide=inside),
-        dict(name="lane", dir=[-0.25, -1.0, 1.0], zoom=3.4, target=[0, P.TY[1] - P.LANE_Y_B, 12], bg=LIGHT,
-             ghost=["lid"], ghostOpacity=0.2, hide=["knob", "plug"]),
-        dict(name="plug", dir=[-0.25, -0.75, 1.35], zoom=2.4, target=[-28.0, P.SLAB_Y[0] + 11.0, 2.0], bg=LIGHT,
-             ghost=["lid"], ghostOpacity=0.22, hide=["knob", "slider", "plunger", "cap", "plug"]),
-        dict(name="exploded", dir=[-0.9, -1.1, 0.55], zoom=0.95, target=[cx, cy, 25], bg=LIGHT, explode=1.0,
+        dict(name="inside", dir=[-0.35, -0.8, 1.3], zoom=1.3, target=[cx, cy, 0], bg=LIGHT, hide=top),
+        dict(name="coupling", dir=[-0.35, -1.0, 0.7], zoom=4.2, target=[ax, 0, 14], bg=LIGHT,
+             ghost=["lid", "knob"], ghostOpacity=0.18, hide=["plug", "pin"]),
+        dict(name="plug", dir=[0.3, -0.75, 1.35], zoom=2.6, target=[48.0, 30.0, 2.0], bg=LIGHT,
+             ghost=["lid"], ghostOpacity=0.2, hide=["knob", "pin", "plug", "disc", "driver"]),
+        dict(name="exploded", dir=[-0.9, -1.2, 0.55], zoom=1.0, target=[cx, cy, 30], bg=LIGHT, explode=1.0,
              hide=["plug"]),
     ]
-    # assembly, built upside down into the lid (seen from above, the lid lying on its top)
-    lidup = dict(dir=[-0.35, -0.7, -1.25], up=[0, 0, -1], zoom=1.25, target=[cx, cy, 6], bg=LIGHT)
-    step1 = ["lid", "slider", "dial", "idler", "plunger_A", "plunger_B"]
-    step2 = step1 + ["board", "pot_gear", "shuttle", "pointer", "jumper", "power", "trx"]
-    views += [dict(name="asm_lid", only=step1, **lidup), dict(name="asm_testers", only=step2, **lidup),
-              dict(name="asm_tray", only=step2 + ["tray"], **lidup)]
-    only = sys.argv[1:]
+    # assembly, the right way up, in the order it goes together
+    asm = dict(dir=[-0.45, -0.95, 1.15], zoom=1.3, target=[cx, cy, 4], bg=LIGHT)
+    s1 = ["base", "board", "jumper", "power", "trx"]
+    s2 = s1 + ["lid"]
+    s3 = s2 + ["knob", "disc", "driver"]
+    views += [dict(name="asm_1", only=s1, **asm), dict(name="asm_2", only=s2, **asm),
+              dict(name="asm_3", only=s3 + ["pin"], **asm)]
     if only:
         views = [v for v in views if v["name"] in only]
     if views:
         shoot(sj, views)
+    # one dial pulled apart along its axis
+    if not only or "dial_parts" in only:
+        sj2 = scene({"knob_A": 20, "disc_A": 36, "driver_A": 64, "pin": 14}, name="scene_dial")
+        shoot(sj2, [dict(name="dial_parts", dir=[-0.4, -1.0, 0.5], zoom=1.9, target=[ax, 0, 46], bg=LIGHT, explode=1.0,
+                         hide=["plug", "knob_B", "disc_B", "driver_B", "battery", "trx", "door"])])
     if not only or "plates" in only:
         pj, pw, ph = plates_scene()
-        top = dict(dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.85, bg="#ffffff", key=[-0.4, 0.9, 0.5], keyI=3.0,
-                   hemiI=1.1)
-        shoot(pj, [dict(name="plate1", only=["p1_"], target=[pw / 2, ph / 2, 0], **top),
-                   dict(name="plate2", only=["p2_"], target=[pw / 2, -150 + ph / 2, 0], **top)], w=1500, h=860)
+        tv = dict(dir=[0, 0, 1], up=[0, 1, 0], ortho=True, zoom=1.85, bg="#ffffff", key=[-0.4, 0.9, 0.5], keyI=3.0,
+                  hemiI=1.1)
+        shoot(pj, [dict(name="plate1", only=["p1_"], target=[pw / 2, ph / 2, 0], **tv),
+                   dict(name="plate2", only=["p2_"], target=[pw / 2, -150 + ph / 2, 0], **tv)], w=1500, h=860)
