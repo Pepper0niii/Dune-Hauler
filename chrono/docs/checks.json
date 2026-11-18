@@ -1,0 +1,504 @@
+{
+ "print_files": {
+  "case": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 56.45,
+   "size_mm": [
+    134.0,
+    104.3,
+    24.8
+   ],
+   "fits_plate": true
+  },
+  "bridge": {
+   "watertight": true,
+   "islands": 2,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 17.39,
+   "size_mm": [
+    128.4,
+    61.9,
+    18.8
+   ],
+   "fits_plate": true
+  },
+  "hatch": {
+   "watertight": true,
+   "islands": 1,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 9.68,
+   "size_mm": [
+    130.7,
+    38.3,
+    2.5
+   ],
+   "fits_plate": true
+  },
+  "balance": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.42,
+   "size_mm": [
+    55.2,
+    55.2,
+    5.9
+   ],
+   "fits_plate": true
+  },
+  "knob": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.03,
+   "size_mm": [
+    20.4,
+    21.2,
+    14.8
+   ],
+   "fits_plate": true
+  },
+  "crown": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.45,
+   "size_mm": [
+    25.0,
+    39.9,
+    10.0
+   ],
+   "fits_plate": true
+  },
+  "disc": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.36,
+   "size_mm": [
+    16.0,
+    16.0,
+    4.6
+   ],
+   "fits_plate": true
+  },
+  "driver": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.76,
+   "size_mm": [
+    16.0,
+    16.0,
+    11.1
+   ],
+   "fits_plate": true
+  }
+ },
+ "static_overlaps": [],
+ "intended_overlaps": [
+  [
+   "balance_A",
+   "bridge",
+   2.471,
+   "each latch's teeth 0.15 mm into its rim's teeth (the leaf springs' preload)"
+  ],
+  [
+   "balance_B",
+   "bridge",
+   2.471,
+   "each latch's teeth 0.15 mm into its rim's teeth (the leaf springs' preload)"
+  ],
+  [
+   "board_out_header_A",
+   "plug_A",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_out_header_B",
+   "plug_B",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_pot_A",
+   "driver_A",
+   1.568,
+   "the driver's 6 lands on the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "board_pot_B",
+   "driver_B",
+   1.568,
+   "the driver's 6 lands on the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "jumper_wires",
+   "power_wires",
+   14.334,
+   "both pairs soldered to B's IN pads"
+  ],
+  [
+   "power_wires",
+   "trx_male",
+   1.25,
+   "the male plug's solder joints"
+  ]
+ ],
+ "sweep": {
+  "steps_per_module": 41,
+  "stops_at": "1000 and 2000",
+  "collisions": {}
+ },
+ "coupling_float": {
+  "float_mm": 0.8,
+  "offsets": 8,
+  "steps": 9,
+  "collisions": {}
+ },
+ "stop": {
+  "ticks": 101,
+  "step_us": 10,
+  "arm_to_face_gap_max_mm": 0.0,
+  "arm_into_face_max_mm2": 0.0,
+  "three_d": [
+   {
+    "limits_us": [
+     1150,
+     1850
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   },
+   {
+    "limits_us": [
+     1000,
+     2000
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   },
+   {
+    "limits_us": [
+     1490,
+     1510
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   }
+  ]
+ },
+ "latches": {
+  "min": {
+   "locks": [
+    {
+     "us": 1000,
+     "seated_mm2": 0.0276,
+     "push_mm2": 0.0262,
+     "back_mm2": 0.0297,
+     "locks": true
+    },
+    {
+     "us": 1150,
+     "seated_mm2": 0.0276,
+     "push_mm2": 0.0262,
+     "back_mm2": 0.0297,
+     "locks": true
+    },
+    {
+     "us": 1500,
+     "seated_mm2": 0.0276,
+     "push_mm2": 0.0262,
+     "back_mm2": 0.0297,
+     "locks": true
+    },
+    {
+     "us": 1850,
+     "seated_mm2": 0.0276,
+     "push_mm2": 0.0262,
+     "back_mm2": 0.0297,
+     "locks": true
+    },
+    {
+     "us": 2000,
+     "seated_mm2": 0.0276,
+     "push_mm2": 0.0262,
+     "back_mm2": 0.0297,
+     "locks": true
+    }
+   ],
+   "pressed_clear_mm": 0.249,
+   "blade_strain_pct_pressed": 1.29,
+   "preload_N": 0.22,
+   "press_N": 1.01,
+   "spring_pull_at_teeth_N": 0.1
+  },
+  "max": {
+   "locks": [
+    {
+     "us": 1000,
+     "seated_mm2": 0.0,
+     "push_mm2": 0.0431,
+     "back_mm2": 0.0431,
+     "locks": true
+    },
+    {
+     "us": 1150,
+     "seated_mm2": 0.0,
+     "push_mm2": 0.0431,
+     "back_mm2": 0.0431,
+     "locks": true
+    },
+    {
+     "us": 1500,
+     "seated_mm2": 0.0,
+     "push_mm2": 0.0431,
+     "back_mm2": 0.0431,
+     "locks": true
+    },
+    {
+     "us": 1850,
+     "seated_mm2": 0.0,
+     "push_mm2": 0.0431,
+     "back_mm2": 0.0431,
+     "locks": true
+    },
+    {
+     "us": 2000,
+     "seated_mm2": 0.0,
+     "push_mm2": 0.0431,
+     "back_mm2": 0.0431,
+     "locks": true
+    }
+   ],
+   "pressed_clear_mm": 0.249,
+   "blade_strain_pct_pressed": 1.16,
+   "preload_N": 0.29,
+   "press_N": 1.34,
+   "spring_pull_at_teeth_N": 0.067
+  }
+ },
+ "hairspring": {
+  "blades": 2,
+  "blade_mm": [
+   0.35,
+   2.3,
+   101.0
+  ],
+  "wind_deg": [
+   58.0,
+   328.0
+  ],
+  "strain_max_pct": 0.99,
+  "torque_Nmm": [
+   0.33,
+   1.86
+  ],
+  "clearance": [
+   {
+    "wind_deg": 58.0,
+    "blade_gap_mm": 3.267,
+    "parts": 2
+   },
+   {
+    "wind_deg": 103.0,
+    "blade_gap_mm": 2.805,
+    "parts": 2
+   },
+   {
+    "wind_deg": 148.0,
+    "blade_gap_mm": 2.448,
+    "parts": 2
+   },
+   {
+    "wind_deg": 193.0,
+    "blade_gap_mm": 2.166,
+    "parts": 2
+   },
+   {
+    "wind_deg": 238.0,
+    "blade_gap_mm": 1.929,
+    "parts": 2
+   },
+   {
+    "wind_deg": 283.0,
+    "blade_gap_mm": 1.736,
+    "parts": 2
+   },
+   {
+    "wind_deg": 328.0,
+    "blade_gap_mm": 1.579,
+    "parts": 2
+   }
+  ]
+ },
+ "bayonet": {
+  "held_over_range": true,
+  "both_free_at_insert": true,
+  "insert_angle_outside_range": true
+ },
+ "assembly_from_above": [
+  {
+   "part": "tester A",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "tester B",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "male TRX plug (into the bay, slid forward through the wall)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "bridge",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "case",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob body A (key at the front)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "balance A (pads pressed)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "latch min A: pressed, clear of the rim",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "latch max A: pressed, clear of the rim",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "crown A (arm at 1500, between the stops)",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "its lip pushes the body's three fingers in 0.35 mm and snaps under their barbs (checked against the body without the barbs)"
+  },
+  {
+   "part": "disc A",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "driver A",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  },
+  {
+   "part": "knob body B (key at the front)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "balance B (pads pressed)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "latch min B: pressed, clear of the rim",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "latch max B: pressed, clear of the rim",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "crown B (arm at 1500, between the stops)",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "its lip pushes the body's three fingers in 0.35 mm and snaps under their barbs (checked against the body without the barbs)"
+  },
+  {
+   "part": "disc B",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "driver B",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  },
+  {
+   "part": "battery (into the bay from above)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "female TRX plug and the pack's lead",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "hatch (slid in from the back)",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "the hatch's detent bump rides over the back wall's notch (it flexes) and clicks in"
+  }
+ ],
+ "servo_plugs": {
+  "A": 0.0,
+  "B": 0.0
+ },
+ "numbers": {
+  "size_mm": [
+   134.0,
+   104.3,
+   24.8
+  ],
+  "crown_top_over_bridge_mm": 6.9,
+  "step_us": 10,
+  "dial_turn_deg": 270.0,
+  "float_mm": 0.8,
+  "bolts": 4,
+  "select_strain_pct": 1.06
+ }
+}

@@ -17,15 +17,16 @@ underneath. Everything is 3D-printed in resin and held together with M3 bolts an
 > goes together **from above, the right way up**. What went wrong and why is in the
 > [design notes](docs/DESIGN.md#8-history).
 
-> **Three designs to choose from.** This page is **v8 "Pins"**: loose stop pins in a ring of holes.
+> **Four designs to choose from.** This page is **v8 "Pins"**: loose stop pins in a ring of holes.
 > **[v9 "Track"](track/README.md)** keeps this box and puts two captive stops in a track round each knob (press,
 > slide, let go). **[v10 "Kelvin"](kelvin/README.md)** is drawn from scratch: a wedge, one-way stops that a knock can
-> only ever narrow, a top held on a Kelvin clamp by three bolts, a battery tunnel and a dock where unplugging is the
-> power switch. All three side by side: [Pins, Track or Kelvin?](kelvin/README.md#pins-track-or-kelvin)
+> only ever narrow, a top on a Kelvin clamp. **[v11 "Chrono"](chrono/README.md)** is drawn from scratch around a new
+> mechanism: a printed double-hairspring balance per dial; hold MIN or MAX, turn to where the servo must stop, let go.
+> All four side by side: [Which one?](chrono/README.md#which-one)
 
 | I want to | Go to |
 |---|---|
-| **See the other designs** | [`track/README.md`](track/README.md): captive sliding stops (3D viewer); [`kelvin/README.md`](kelvin/README.md): drawn from scratch, one-way stops (3D viewer). Each has its own print kit and checks |
+| **See the other designs** | [`track/README.md`](track/README.md): captive sliding stops (3D viewer); [`kelvin/README.md`](kelvin/README.md): drawn from scratch, one-way stops (3D viewer); [`chrono/README.md`](chrono/README.md): hairspring capture stops (3D viewer). Each has its own print kit and checks |
 | **Print it, wire it and put it together** | **[Build guide](docs/BUILD.md)**: parts to buy, the two print plates, wiring, assembly in pictures, first power-up, troubleshooting |
 | **Turn it around in 3D** | 3D viewer: turn the knobs and watch them stop at the pins, move the pins, see through the lid, pull it apart. Private link (it opens for us and people we shares it with); anyone can download [`viewer/analog_servo_tester.html`](viewer/analog_servo_tester.html) and open it in a browser |
 | **Get the files to print** | [`print_kit/`](print_kit): 7 STL files, already in their printing pose, and the [print list](print_kit/PRINT_LIST.md) |
@@ -121,6 +122,7 @@ the CAD is rebuilt.
 | **v8 "Pins"** | 2026-11-18 | **Redesigned from scratch**: no gears, the knob on the pot's axis with a floating coupling, stop pins, the testers side by side, built from above | **not yet** | after `cbbbec5` |
 | **v9 "Track"** | 2026-11-18 | **The alternative to v8**: v8's box and coupling, captive stops sliding in a track under a bolted bezel instead of loose pins ([`track/`](track/README.md)) | **not yet** | with v8 |
 | **v10 "Kelvin"** | 2026-11-18 | **Drawn from scratch**: a wedge, one-way ratchet stops, the top on a Kelvin clamp (3 bolts), a battery tunnel and a TRX dock as the power switch; v8's coupling ([`kelvin/`](kelvin/README.md)) | **not yet** | after v9 |
+| **v11 "Chrono"** | 2026-11-18 | **Drawn from scratch around the capture stop**: a printed double-hairspring balance per dial carries both stops; flexure latches hold them, every 10 us; hold a pad, turn, let go. A case, a bridge and a sliding battery hatch ([`chrono/`](chrono/README.md)) | **not yet** | after v10 |
 
 What changed in each, and why: [design notes, history](docs/DESIGN.md#8-history).
 

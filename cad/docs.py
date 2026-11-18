@@ -16,6 +16,7 @@ import params as P  # noqa: E402
 VIEWER = ""
 TRACK_VIEWER = ""  # the Track design's viewer (set once it is published)
 KELVIN_VIEWER = ""  # the Kelvin design's viewer
+CHRONO_VIEWER = ""  # the Chrono design's viewer
 BODY = ("lid", "base", "door")
 
 
@@ -117,7 +118,7 @@ def values():
           for k in (1, 2)}
     sx, sy, sz = n["size_mm"]
     return {
-        "VERSION": P.VERSION, "VIEWER": VIEWER, "TRACK_VIEWER": TRACK_VIEWER, "KELVIN_VIEWER": KELVIN_VIEWER,
+        "VERSION": P.VERSION, "VIEWER": VIEWER, "TRACK_VIEWER": TRACK_VIEWER, "KELVIN_VIEWER": KELVIN_VIEWER, "CHRONO_VIEWER": CHRONO_VIEWER,
         "SIZE": f"{sx:.0f} x {sy:.0f} mm", "THICK": f"{sz}", "THICK_K": f"{n['height_with_knobs']}",
         "N_FILES": str(len(kit)), "N_SMALL": str(sum(v["count"] for k, v in kit.items() if k not in BODY)),
         "ML": f"{ml[1] + ml[2]:.0f}", "ML_P1": f"{ml[1]:.0f}", "ML_P2": f"{ml[2]:.0f}",

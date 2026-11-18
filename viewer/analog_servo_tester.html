@@ -149,7 +149,7 @@ for (const p of D.parts) {
   const mesh = new THREE.Mesh(g, mat);
   const pivot = new THREE.Group();
   const m = p.motion;
-  if (m.kind === 'rot' || (D.stopRot && (m.kind === 'min' || m.kind === 'max'))) {
+  if (m.kind === 'rot' || (D.stopRot && (m.kind === 'min' || m.kind === 'max' || m.kind === 'spring'))) {
     const a = D.mods[m.mod].pot; pivot.userData.pivot = a; mesh.position.set(-a[0], -a[1], 0);
   }
   pivot.add(mesh); model.add(pivot);
@@ -165,6 +165,9 @@ function update() {
     if (m.kind === 'rot') {
       ang = angOfUs(s.us);
       [x, y] = pivot.userData.pivot;
+    } else if (m.kind === 'spring' && D.stopRot) {          // a hairspring: turns with the inner (MIN) rim
+      ang = angOfUs(s.min) - angOfUs(D.ref[0]);
+      [x, y] = pivot.userData.pivot;
     } else if ((m.kind === 'min' || m.kind === 'max') && D.stopRot) {
       const v = m.kind === 'min' ? s.min : s.max, ref = m.kind === 'min' ? D.ref[0] : D.ref[1];
       ang = angOfUs(v) - angOfUs(ref);                     // the stop slides round the knob with its limit
@@ -177,6 +180,15 @@ function update() {
     pivot.rotation.set(0, 0, ang);
   }
   state.forEach((s, i) => ui[i].sync());
+  if (D.springWinds) applyView();
+}
+function springOn(p) {                                     // of a hairspring's drawn windings, show the nearest one
+  const m = p.motion;
+  if (m.kind !== 'spring') return true;
+  const s = state[m.mod], w = (s.max - s.min) * D.usDeg + (D.springPre || 0);
+  let best = D.springWinds[0];
+  for (const v of D.springWinds) if (Math.abs(v - w) < Math.abs(best - w)) best = v;
+  return Math.abs(m.wind - best) < 1e-6;
 }
 
 // ---------------------------------------------------------------- module cards
@@ -246,7 +258,7 @@ function applyView() {
     let vis = true, op = p.opacity ?? 1;
     if (g === 'lid') { vis = groups.lid !== 'off'; op = groups.lid === 'glass' ? Math.min(op, 0.2) : op; }
     else if (g in groups) vis = groups[g];
-    mesh.visible = vis;
+    mesh.visible = vis && springOn(p);
     mesh.material.transparent = op < 1; mesh.material.opacity = op; mesh.material.depthWrite = op >= 1;
   }
 }

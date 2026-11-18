@@ -245,6 +245,24 @@ Ideas weighed and dropped on the way:
   again needs a grip on the plug that its (unmeasured) shape may not offer, so the plug is unplugged by hand in the
   dock instead.
 
+**v11 "Chrono"** (2026-11-18, in [`chrono/`](../chrono/README.md)): we asked to invent a new mechanical
+technology from scratch: simple to assemble and simple overall, but mechanically elaborate. Chrono puts the elaboration
+in printed geometry and keeps assembly to dropping parts in. Its new mechanism is the **capture stop**:
+- **The balance**: one printed part per dial, an inner rim (the MIN stop) and an outer rim (the MAX stop) joined by a
+  double hairspring that always pulls the two stops onto the knob's arm.
+- **Flexure latches**: a toothed head on two leaf springs per rim, part of the top, holding the rim both ways every
+  10 us; pressing a latch's pad frees its rim, so its stop follows the arm; letting go locks it there.
+- **A two-part knob**: the body (bearing, bayonet, coupling) goes in first; the crown with the arm snaps on last,
+  between the stops, so the arm never has to pass a stop.
+- **A new box**: a case, a bridge over the dials (4 bolts) and a hatch that slides over the battery from the back.
+
+Ideas weighed and dropped on the way:
+- **A spring per stop anchored to the top**: a stop's spring would have to be wound past a whole turn, through the
+  latches, while it is fitted. One spring between the two stops winds only as far as they are apart.
+- **Teeth on the rims' faces**: a resin print puts supports on them. On the rims' sides they print as clean vertical
+  walls.
+- **Pressing the knob to Select**: a press while turning would change mode by accident. A small post does it.
+
 ## 9. Working on the CAD
 
 Everything is parametric Python ([build123d](https://github.com/gumyr/build123d)); the STLs, pictures, viewer and

@@ -97,7 +97,7 @@ eyes, and the knobs stand 10 mm proud.
 | Print files | 7 | 8 | 7 |
 | What can wear | the pins' split shanks | the stops' small springs | the pawls (1.15 % per click) |
 
-My pick: **Kelvin**, if you print it in a tough resin. Its stops are the safest and the quickest to set, it has the
+A fourth design, **[v11 "Chrono"](../chrono/README.md)**, compares all four. My pick of these three: **Kelvin**, if you print it in a tough resin. Its stops are the safest and the quickest to set, it has the
 fewest bolts, and it is the only one with a power switch. **Pins** is still the simplest to print.
 
 ## At a glance
