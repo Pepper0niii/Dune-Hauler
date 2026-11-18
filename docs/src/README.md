@@ -17,8 +17,13 @@ underneath. Everything is 3D-printed in resin and held together with M3 bolts an
 > goes together **from above, the right way up**. What went wrong and why is in the
 > [design notes](docs/DESIGN.md#8-history).
 
+> **Two designs to choose from.** This page is **v8 "Pins"**: loose stop pins in a ring of holes. The alternative is
+> **[v9 "Track"](track/README.md)**: the same box, battery and coupling, with two captive stops that slide in a track
+> round each knob (press, slide, let go). Side by side: [Pins or Track?](track/README.md#pins-or-track)
+
 | I want to | Go to |
 |---|---|
+| **See the other design (Track)** | [`track/README.md`](track/README.md): captive sliding stops, its own print kit, checks and [3D viewer]({{TRACK_VIEWER}}) |
 | **Print it, wire it and put it together** | **[Build guide](docs/BUILD.md)**: parts to buy, the two print plates, wiring, assembly in pictures, first power-up, troubleshooting |
 | **Turn it around in 3D** | [3D viewer]({{VIEWER}}): turn the knobs and watch them stop at the pins, move the pins, see through the lid, pull it apart. Private link (it opens for us and people we shares it with); anyone can download [`viewer/analog_servo_tester.html`](viewer/analog_servo_tester.html) and open it in a browser |
 | **Get the files to print** | [`print_kit/`](print_kit): {{N_FILES}} STL files, already in their printing pose, and the [print list](print_kit/PRINT_LIST.md) |
@@ -111,7 +116,8 @@ the CAD is rebuilt.
 | v5 | 2026-11-16 | v4 with room and an opening for the TRX plugs; renamed Analog Servo Tester | no | [`d024690`](https://github.com/Pepper0niii/Dune-Hauler/commit/d024690) to [`64aaa84`](https://github.com/Pepper0niii/Dune-Hauler/commit/64aaa84) |
 | v6 | 2026-11-16 | Sized to our measurements: pack 90 mm, TRX plugs 40 mm | no | [`573ca2a`](https://github.com/Pepper0niii/Dune-Hauler/commit/573ca2a) |
 | v7 | 2026-11-16 | Room for the wires, not only the plugs | **yes**: the gears turn freely alone, but with the tester's pot the dial is stuck; too hard to assemble | [`cbbbec5`](https://github.com/Pepper0niii/Dune-Hauler/commit/cbbbec5) |
-| **{{VERSION}}** | 2026-11-18 | **Redesigned from scratch**: no gears, the knob on the pot's axis with a floating coupling, stop pins, the testers side by side, built from above | **not yet** | after `cbbbec5` |
+| **{{VERSION}} "Pins"** | 2026-11-18 | **Redesigned from scratch**: no gears, the knob on the pot's axis with a floating coupling, stop pins, the testers side by side, built from above | **not yet** | after `cbbbec5` |
+| **v9 "Track"** | 2026-11-18 | **The alternative to v8**: v8's box and coupling, captive stops sliding in a track under a bolted bezel instead of loose pins ([`track/`](track/README.md)) | **not yet** | with v8 |
 
 What changed in each, and why: [design notes, history](docs/DESIGN.md#8-history).
 

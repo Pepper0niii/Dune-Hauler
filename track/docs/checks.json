@@ -1,0 +1,460 @@
+{
+ "print_files": {
+  "base": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 42.32,
+   "size_mm": [
+    130.0,
+    98.2,
+    20.7
+   ],
+   "fits_plate": true
+  },
+  "lid": {
+   "watertight": true,
+   "islands": 37,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 33.6,
+   "size_mm": [
+    130.0,
+    98.2,
+    17.2
+   ],
+   "fits_plate": true
+  },
+  "door": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 6.85,
+   "size_mm": [
+    95.4,
+    38.4,
+    2.8
+   ],
+   "fits_plate": true
+  },
+  "knob": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 2.19,
+   "size_mm": [
+    24.0,
+    34.7,
+    14.7
+   ],
+   "fits_plate": true
+  },
+  "disc": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.36,
+   "size_mm": [
+    16.0,
+    16.0,
+    4.6
+   ],
+   "fits_plate": true
+  },
+  "driver": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 1.02,
+   "size_mm": [
+    16.0,
+    16.0,
+    15.7
+   ],
+   "fits_plate": true
+  },
+  "bezel": {
+   "watertight": true,
+   "islands": 1,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 3.5,
+   "size_mm": [
+    56.8,
+    52.0,
+    13.1
+   ],
+   "fits_plate": true
+  },
+  "stop": {
+   "watertight": true,
+   "islands": 0,
+   "islands_not_reachable_from_plate": [],
+   "volume_ml": 0.16,
+   "size_mm": [
+    9.6,
+    6.4,
+    10.6
+   ],
+   "fits_plate": true
+  }
+ },
+ "static_overlaps": [],
+ "intended_overlaps": [
+  [
+   "base",
+   "battery",
+   242.629,
+   "the bay's two leaf springs, 1 mm preload on a pack of the listed size"
+  ],
+  [
+   "battery",
+   "lid",
+   81.679,
+   "the ceiling springs, 0.4 mm preload"
+  ],
+  [
+   "board_out_header_A",
+   "plug_A",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_out_header_B",
+   "plug_B",
+   21.197,
+   "the OUT pins inside the servo plugs"
+  ],
+  [
+   "board_pot_A",
+   "driver_A",
+   1.524,
+   "the driver's 6 lands pressed onto the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "board_pot_B",
+   "driver_B",
+   1.524,
+   "the driver's 6 lands pressed onto the pot's knurl (0.08 mm a side)"
+  ],
+  [
+   "jumper_wires",
+   "power_wires",
+   14.334,
+   "both pairs soldered to B's IN pads"
+  ],
+  [
+   "lid",
+   "stop_max_A",
+   2.467,
+   "each stop's two leaf springs, 0.4 mm preload on the channel's floor (drawn undeflected)"
+  ],
+  [
+   "lid",
+   "stop_max_B",
+   2.467,
+   "each stop's two leaf springs, 0.4 mm preload on the channel's floor (drawn undeflected)"
+  ],
+  [
+   "lid",
+   "stop_min_A",
+   2.467,
+   "each stop's two leaf springs, 0.4 mm preload on the channel's floor (drawn undeflected)"
+  ],
+  [
+   "lid",
+   "stop_min_B",
+   2.467,
+   "each stop's two leaf springs, 0.4 mm preload on the channel's floor (drawn undeflected)"
+  ],
+  [
+   "power_wires",
+   "trx",
+   1.25,
+   "the male plug's solder joints"
+  ]
+ ],
+ "sweep": {
+  "steps_per_module": 41,
+  "collisions": {}
+ },
+ "coupling_float": {
+  "float_mm": 0.8,
+  "offsets": 8,
+  "steps": 9,
+  "collisions": {},
+  "driver_in_knob_bore_mm": 1.33,
+  "flange_in_recess_mm": 1.33
+ },
+ "stop": {
+  "every_click_exact_mm": 0.0,
+  "clicks_checked": 82,
+  "one_us_past_blocked": true,
+  "step_us": 25,
+  "delta_us": 37.5,
+  "three_d": [
+   {
+    "limits_us": [
+     1150,
+     1850
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   },
+   {
+    "limits_us": [
+     1175,
+     1825
+    ],
+    "at_min_free": true,
+    "past_min_blocked": true,
+    "at_max_free": true,
+    "past_max_blocked": true
+   }
+  ]
+ },
+ "stop_lock": {
+  "rows": [
+   {
+    "us": 1150,
+    "side": "min",
+    "locked_free": true,
+    "half_click_blocked": true
+   },
+   {
+    "us": 1500,
+    "side": "min",
+    "locked_free": true,
+    "half_click_blocked": true
+   },
+   {
+    "us": 1500,
+    "side": "max",
+    "locked_free": true,
+    "half_click_blocked": true
+   },
+   {
+    "us": 1850,
+    "side": "max",
+    "locked_free": true,
+    "half_click_blocked": true
+   }
+  ],
+  "pressed_slides_free": true,
+  "slide_worst": 0.0,
+  "press_mm": 0.5,
+  "tooth_mm": 0.35
+ },
+ "bayonet": {
+  "held_over_range": true,
+  "both_free_at_insert": true,
+  "insert_us": 988.0,
+  "lug_under_bearing_mm": 1.6
+ },
+ "assembly_from_above": [
+  {
+   "part": "tester A",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "tester B",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "male TRX plug",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "base",
+    0,
+    10.1,
+    0
+   ]
+  },
+  {
+   "part": "lid",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "base",
+    0,
+    0.4,
+    0
+   ]
+  },
+  {
+   "part": "MIN stop A (parked past 1000)",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "its springs rest on the channel's floor: the lid is not counted"
+  },
+  {
+   "part": "MAX stop A",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "bezel A",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "MAX stop A",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob A (arm just past 1000)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "knob A turned to 1500",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "disc A",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "driver A",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  },
+  {
+   "part": "MIN stop B (parked past 1000)",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "its springs rest on the channel's floor: the lid is not counted"
+  },
+  {
+   "part": "MAX stop B",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "bezel B",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "lid",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "knob B (arm just past 1000)",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "knob B turned to 1500",
+   "free": true,
+   "worst": 0.0,
+   "at": null
+  },
+  {
+   "part": "disc B",
+   "free": true,
+   "worst": 0.0,
+   "at": [
+    "knob B (arm just past 1000)",
+    0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "part": "driver B",
+   "free": true,
+   "worst": 0.0,
+   "at": null,
+   "note": "pressed onto the pot's knurl: the shaft itself is not counted"
+  }
+ ],
+ "door": {
+  "slides_out_free": true,
+  "positions": 50,
+  "closed_free": true,
+  "latched": true,
+  "tab_strain_pct": 0.62
+ },
+ "battery": {
+  "listed_mm": [
+   90.0,
+   34.0,
+   17.0
+  ],
+  "two_mm_smaller_free": true,
+  "bigger_touches_only_springs": true,
+  "bay_inside_mm": [
+   92.5,
+   35.8,
+   18.4
+  ]
+ },
+ "plugs": {
+  "A": 0.0,
+  "B": 0.0
+ },
+ "connector": {
+  "plugs_mm": [
+   40.0,
+   17.0,
+   10.5
+  ],
+  "plugs_free": true,
+  "room_behind_female_mm": 6.7,
+  "opening_mm": [
+   18.5,
+   11.6
+  ]
+ },
+ "skin": {
+  "samples": 30090,
+  "unexpected_openings": [],
+  "n_unexpected": 0,
+  "battery_within_wall": true,
+  "trx_within_wall": true,
+  "wall_min_mm": 1.2,
+  "corner_radius_mm": 6.0
+ },
+ "numbers": {
+  "size_mm": [
+   130.0,
+   98.2,
+   22.9
+  ],
+  "height_with_knobs": 31.3,
+  "dial_turn_deg_1000_2000": 270.0,
+  "stop_step_us": 25,
+  "stop_radius_mm": 22.0,
+  "float_mm": 0.8,
+  "shaft_room_above_mm": 0.9,
+  "knurl_grip_mm_shaft_0_6_low": 4.0,
+  "select_gap_mm": 0.3,
+  "select_tongue_strain_pct": 0.76,
+  "stop_spring_strain_pct": 1.08,
+  "bolts": 5,
+  "bolt_tip_below_nut_mm": 0.8,
+  "knob_lift_mm": 0.2
+ }
+}

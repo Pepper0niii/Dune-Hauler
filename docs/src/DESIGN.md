@@ -181,6 +181,15 @@ size and the pack's lead length; how firmly the driver grips the knurl; how well
 | **v7 printed** | We printed v7 | **The gears turned freely on their own, but with the tester connected the dial would not move ("very hard"). Assembly was too complicated: built upside down into the lid, with the tray and the lid each setting part of the height. "A failed design overall."** |
 | **{{VERSION}}** | **Redesigned from scratch.** No gears: the knob on the pot's own axis, turning it through an Oldham coupling ({{FLOAT}} mm float); the stops are pins in a ring of holes round the knob, every {{STEP_US}} µs; the testers side by side with the servo plugs at the front; the battery along the back; the Select button is a flexing tongue in the lid; one-piece knob held by a bayonet; everything goes in from above, the right way up, into an open base, and the lid closes it. 7 print files instead of 14 | The v7 print. The likely cause of the jam: the pot's shaft was held by two bearings in two different parts (the lid's bearing round the pot gear's hub, and the pot's own bushing on a board located by the tray), so any offset forced it sideways. {{VERSION}} holds the shaft only in its own bushing |
 
+**v9 "Track"** (2026-11-18, in [`track/`](../track/README.md)): we asked for another approach with a new
+mechanism. Track keeps v8's box, battery, wiring and floating coupling, which is what fixes v7's jam. It replaces the
+loose pins with two captive stops per knob that slide in a channel under a bolted bezel and lock with teeth every
+25 µs. Ideas weighed and dropped on the way:
+- **A linear fader** (a slider instead of a knob). On these boards the rack's path covers either the LEDs or the Select
+  switch.
+- **Aligning the knob's bearing and then bolting it**. The pot would then share the stop load, against requirement 2.
+- **Stop rings locked by twisting a bezel**. The stop force would twist the bezel itself.
+
 ## 9. Working on the CAD
 
 Everything is parametric Python ([build123d](https://github.com/gumyr/build123d)); the STLs, pictures, viewer and
