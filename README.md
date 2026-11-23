@@ -4,7 +4,8 @@
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
-- **v19.2 (current):** v19.1 with one change: the two claws' gears mesh properly (teeth cut for the real 24.3 mm axes, play 1.5° instead of 3.8°). Not printed or tested. Source `cad/clamp_arm_v19_2.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
+- **v20 (current):** v19.2 for **metal servo discs** on the lift and grip servos: the arm's fork and the left claw take countersunk **M3 × 8** into the discs' M3 threads (Ø3.4 holes with countersinks) instead of the plastic discs' 2 × 7 self-tapping screws. Everything else is v19.2. Not printed or tested. Source `cad/clamp_arm_v20.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
+- **v19.2:** v19.1 with one change: the two claws' gears mesh properly (teeth cut for the real 24.3 mm axes, play 1.5° instead of 3.8°). Not printed or tested. Source `cad/clamp_arm_v19_2.py`, firmware `firmware/clamp_arm_v19_1/` (unchanged).
 - **v19.1:** v19 made stiffer: rounded, deeper arm and follower, stiffer boxed crab claws with a flatter pocket instead of the square V and 18 mm flat fingertips, 16 mm claw gears. Not printed or tested. Source `cad/clamp_arm_v19_1.py`, firmware `firmware/clamp_arm_v19_1/`.
 - **v19:** v18.1 made rugged after the v18 print test: a printed housing round every servo, the claws on one rigid frame with the axes 24.3 mm apart and a wider 12-tooth mesh, 3.3 mm of plastic under the disc screws (3.7 mm of thread), a 24 mm arm bend, printed hard stops and hard-coded firmware limits. Kits in `print_kit/`, source `cad/clamp_arm_v19.py`, firmware `firmware/clamp_arm_v19/`.
 - **v18.1:** v18 refitted to the servo as measured (52.0 mm across the servo and both discs): the arm's fork plates sit flat on the discs like v16, and the servos' own 2 × 7 screws reach 3 mm into every disc. Kits in `print_kit/`, source `cad/clamp_arm_v18_1.py`, firmware `firmware/clamp_arm_v17/`.
@@ -17,6 +18,41 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
 - New design sessions: six parallel prompts in `docs/session_prompts.md`.
+
+## v20: metal servo discs, M3 screws (not printed or tested)
+
+![v20 disc screws vs v19.2](docs/v20_m3_disc_screws.png)
+
+- Source: `cad/clamp_arm_v20.py`, built on v19.2. **One change: the disc-screw holes of the two Design B servo joints.** Firmware: `firmware/clamp_arm_v19_1/` (unchanged). Data: `out_v20/`. Print lists: `cad/make_print_kit_docs_v20.py`. Checks: `cad/check_assembly_v20.py`, `cad/check_interface.py clamp_arm_v20`. Picture: `cad/make_m3_figure_v20.py`. Viewer pages: `viewer/v20.html`, `viewer/assembly_v20.html`.
+- Pages: 3D viewer · assembly guide.
+- **Nothing has been printed or tested at v20.** The checks below are geometry checks.
+
+**The ask:** we replaced the round plastic discs (the adapters between the servo and the printed parts) on the **lift servo** (the arm) and the **grip servo** (the left claw's gear) with the standard **metal disc horns**, whose holes are threaded M3. So the holes in the printed parts are M3 now, not holes for the servos' small self-tapping screws. The housing and everything else stays as in v19.2.
+
+| Joint | v19.2 (plastic disc) | v20 (metal disc) |
+|---|---|---|
+| Arm fork, both plates, on the lift servo (8 screws) | Ø2.6 hole, Ø5.4 counterbore, 2 × 7 self-tapping, 3.7 mm into the disc | **Ø3.4 hole, Ø6.3 × 90° countersink flush with the hub ring, countersunk M3 × 8, 3.0 mm into the disc's thread** (measured on the built arm; 4.9 mm from head top to disc) |
+| Left claw on the grip servo, both grippers (4 screws) | Ø2.6 hole, Ø5.8 pocket from below, flat seat 3.3 mm under the disc | **Ø3.4 hole, Ø6.3 pocket from below, countersink 4.5 mm under the disc, countersunk M3 × 8, 3.4 mm into the disc's thread** |
+| Swivel base on the swivel servo (Design A only) | 2 × 7 self-tapping | unchanged (we changed the two Design B joints) |
+
+- **The parts' outsides do not change:** the hub rings, the fork (52.0 mm inside), the hole circle (14 mm), the claw's knuckle and the disc's centre screw are v19.2's. The link interface check passes unchanged.
+- **Hardware:** 12 more countersunk M3 × 8 (Voltaat VT-4025, the same screw as the set screws): 4 for the claw, 8 for the arm. The servos' 2 × 7 screws are only needed for the swivel (Design A). A drop of medium threadlocker on each: the thread is in metal now.
+- **Measure before printing (not in the model):** (1) **across the lift servo with both metal discs on**: the fork assumes 52.0 mm, as measured with the plastic discs; the `fit_test` fork gauge checks it (its holes are still Ø2.6, so an M3 won't pass: expected). (2) **The metal disc's thickness**: taken as 4 mm, like the plastic disc. The screws stop 3.0 / 3.4 mm in; with a disc thinner than that and a through thread, the tip comes out behind the disc, where the servo case is 1.5 mm away.
+- **As in v19.2,** each claw screw sits near the edge of the knuckle, so its head seat is open on the outer side for part of its circle (picture, top right). The head still seats on the rest of the cone.
+- Left crab claw 19.20 cm³ (v19.2: 19.44), arm 18.85 (18.89): the larger holes. In the print kits only the arm and the two left-claw STLs changed.
+
+### Checks
+
+- **1,030 part pairs** across the arm's travel, both grippers, both builds: **0 unexpected collisions**; the same 13 deliberate overlaps as v19.2 (12 one step past a printed stop, 1 the silicone pads squeezing). Disc contact: 0 overlap between the arm or the claws and the servo discs.
+- **62 screw paths: 0 blocked** (the 12 M3 × 8: shank from the countersink to the disc face, and room for the head and a screwdriver).
+- **Screw engagement**, measured on the built parts: claw 4 × 3.4 mm, arm 8 × 3.0 mm into the metal disc (disc taken as 4 mm); swivel 4 × 3.7 mm (unchanged).
+- **Assembly** (`cad/check_assembly_v20.py`): 9 of 9 fitting steps possible, 27 of 27 screwdriver paths clear (including the 12 M3 × 8: from below through the claw's pockets, and from outside onto the arm's hubs), 4 of 4 claw stops engaging.
+- **Link joints** (`cad/check_interface.py clamp_arm_v20`): LINK INTERFACE OK, 24 of 24 measurements.
+- **Crab-claw grip:** 31 of 31 sizes pass, bottles 44-66 mm held with at least 3° to spare; the firmware's grip table and fingertip point match the CAD. Gear mesh as v19.2 (complete from -59.5° to +19.5°).
+- Every STL in both kits is watertight.
+- **Could not check:** strength, the metal discs' real thickness and span, and fits on a print.
+
+---
 
 ## v19.2: the claw gears mesh properly (not printed or tested)
 
