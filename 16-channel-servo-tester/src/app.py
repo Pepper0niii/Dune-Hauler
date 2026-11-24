@@ -12,13 +12,15 @@ from chmsg import ChannelMixin
 from calib import CalibMixin
 from sec import SecMixin
 from pad import PadMixin
+from padmap import PadMapMixin
+from rec import RecMixin
 import limits
 from store import Store
 from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '3.7.0'
+VERSION = '3.8.0'
 IP = '192.168.4.1'
 GC_EVERY = 8 * 1024    # bytes allocated between garbage collections (see main(); v3.1: 8, was 12)
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')
@@ -30,7 +32,7 @@ def nm(x):
     return str(x).strip()[:24]
 
 
-class App(ChannelMixin, CalibMixin, SecMixin, PadMixin, ProfileMixin, GuardMixin, LedMixin):
+class App(ChannelMixin, CalibMixin, SecMixin, PadMixin, PadMapMixin, RecMixin, ProfileMixin, GuardMixin, LedMixin):
     def __init__(self, hw, root, www, port=80, captive=True, safe=False, crash=''):
         self.hw = hw
         self.www = www
@@ -310,6 +312,12 @@ class App(ChannelMixin, CalibMixin, SecMixin, PadMixin, ProfileMixin, GuardMixin
 
     def bc(self, obj, skip=None):
         self.srv.broadcast(obj, skip=skip)
+
+    def bcl(self, fn):
+        # a long list (buttons, recordings): built when each phone's turn comes, so it is not counted against its 8192-byte queue
+        for c in self.srv.clients:
+            if c.alive:
+                c.later(fn)
 
     def toast(self, cl, msg, kind='ok'):
         m = {'t': 'toast', 'm': msg, 'k': kind}

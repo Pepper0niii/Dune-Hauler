@@ -9,6 +9,7 @@ LOG = []            # every color / rumble / pairing / forget call, for the test
 
 # button bits as Bluepad32 reports them
 CROSS, CIRCLE, SQUARE, TRIANGLE, L1, R1 = 0x01, 0x02, 0x04, 0x08, 0x10, 0x20
+L3, R3 = 0x100, 0x200                      # stick clicks (Bluepad32 THUMB_L / THUMB_R)
 UP, DOWN, RIGHT, LEFT = 1, 2, 4, 8
 PS, SHARE, OPTIONS = 1, 2, 4
 

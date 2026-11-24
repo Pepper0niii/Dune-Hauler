@@ -9,6 +9,8 @@
 #   Right stick up/down  joint 'rs' (default none)            D-pad     up/down = faster/slower (v3.4), right/left = 'tr' step
 #   Cross   HOME (mapped joints)      Options  Speed <-> Position mode      L1 / R1  slower / faster
 #   Share held 1 s   joints ON (+ OUTPUT on) / joints OFF     PS        E-STOP (all outputs off)
+#   (v3.8: this is only the DEFAULT. pad['bm'] says which button does what - see padmap.py; the new functions
+#    (four couplers, Record, Play for each recording) are in padmap.py and rec.py.)
 # Speed mode: stick = speed, let go = stays.  Position mode: stick = position around neutral, let go = back to neutral.
 # Safety: controller lost (Bluetooth gone, or no new report for 1 s) = E-STOP, as for a phone E-STOP.
 # v3.1 PAIRING WINDOW: searching for new controllers (Bluetooth inquiry) takes the radio away from Wi-Fi - measured on
@@ -17,6 +19,7 @@
 # before reconnects at any time without it (press PS): that only needs the cheap "connectable" mode.
 from util import sleep_ms, ticks_ms, ticks_diff, ticks_add
 import limits
+from padmap import DEFAULT_BM, DEFAULT_CP, bm_ok, mask
 try:
     import ds4
 except ImportError:            # v2 firmware or the PC simulator without the fake module: no controller feature
@@ -39,10 +42,12 @@ LIM_PULSE_MS, LIM_REPEAT_MS = 250, 200
 # v3.2 'arm': joints ON by themselves when the controller first connects after power-up (no phone needed).
 #      'hs':  Cross (HOME) glides to neutral; seconds a full min..max travel takes (was instant).
 PAD_DEFAULT = {'on': True, 'pwin': 60, 'mode': 'spd', 'lvl': 2, 'dz': 10, 'st': 5,
-               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False, 'arm': True, 'hs': 3, 'sp': [80, 40, 20, 10, 5]}
+               'ls': 1, 'lsi': False, 'tr': 2, 'tri': False, 'rs': -1, 'rsi': False, 'arm': True, 'hs': 3, 'sp': [80, 40, 20, 10, 5],
+               'bm': DEFAULT_BM, 'cp': DEFAULT_CP}
 PAD_SCHEMA = {'on': ('b',), 'pwin': ('i', 15, 300), 'mode': ('e', ('spd', 'pos')), 'lvl': ('i', 0, 4), 'l5': ('b',), 'dz': ('i', 0, 50),
               'st': ('i', 1, 100), 'ls': ('i', -1, 15), 'lsi': ('b',), 'tr': ('i', -1, 15), 'tri': ('b',),
-              'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20), 'sp': ('l', 5, 1, 600)}
+              'rs': ('i', -1, 15), 'rsi': ('b',), 'arm': ('b',), 'hs': ('i', 1, 20), 'sp': ('l', 5, 1, 600),
+              'bm': ('m',), 'cp': ('l', 4, -1, 15)}
 # v3.6 light bar = speed level 0..4 (blue, cyan, green, yellow, RED = fastest); joints off dim white, E-STOP white
 COLORS = {0: (0, 0, 255), 1: (0, 160, 200), 2: (0, 200, 0), 3: (255, 160, 0), 4: (255, 0, 0),
           'off': (40, 40, 40), 'cal': (130, 0, 130), 'stop': (255, 255, 255), 'err': (255, 0, 0), 'dark': (0, 0, 0)}
@@ -62,6 +67,9 @@ def pad_clean(d):
         elif sc[0] == 'e':
             if v in sc[1]:
                 out[k] = v
+        elif sc[0] == 'm':                                 # v3.8: button -> function map (padmap.bm_ok)
+            if bm_ok(v):
+                out[k] = dict(v)
         elif sc[0] == 'l':                                 # list of sc[1] whole numbers, each sc[2]..sc[3]
             if isinstance(v, list) and len(v) == sc[1]:
                 n = [limits.to_int(x) for x in v]
@@ -80,18 +88,20 @@ class PadMixin:
 
     def pad_init(self):
         self.pad = dict(PAD_DEFAULT)
+        self.pad['bm'], self.pad['cp'] = dict(DEFAULT_BM), list(DEFAULT_CP)
         saved = pad_clean(self.store.load('pad', {}))
         moved = 'lvl' in saved and not saved.get('l5')
         if moved:                                          # v3.5: 3 levels became 5 - same speed on the new scale
             saved['lvl'] += 1
         saved['l5'] = True
         self.pad.update(saved)
-        self.store.register('pad', lambda: self.pad)
+        self.store.register('pad', self.pad_save)
         if moved:
             self.save_now('pad')                           # saved at once: a second boot must not move it again
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
         self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
                    'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True}
+        self.rec_init()                                    # v3.8: the recordings on flash (rec.py)
 
     # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
     async def pad_loop(self):
@@ -114,6 +124,7 @@ class PadMixin:
     def pad_step(self, r, now, dt):
         k, st = self.pk, self.pst
         k['now'] = now
+        self.rec_step(now, dt)                             # v3.8: record / play (rec.py), also notices a lost controller
         if k['pend'] is not None and ticks_diff(now, k['pend']) >= 0:
             self.pad_pair(False, 'pairing window closed (time up)')
         if r is None or not self.pad['on']:               # no controller (or switched off in the app)
@@ -159,11 +170,14 @@ class PadMixin:
         b, d, m = r[1], r[2], r[3]
         pb, pdd, pm = k['b'], k['d'], k['m']
         k['b'], k['d'], k['m'] = b, d, m
+        cur, prv = mask(b, d, m), mask(pb, pdd, pm)
+        ed, hd = self.pad_fns(cur, prv)                    # v3.8: the functions whose button was pressed / is down
         if r[10] and r[10] != st['bat'] and abs(r[10] - st['bat']) > 8:
             st['bat'] = r[10]
             self.bc(st)
-        if m & M_PS and not pm & M_PS:                     # E-STOP works always, also during a calibration
+        if 'estop' in ed:                                  # E-STOP works always, also during a calibration
             k['stopped'], k['home'] = True, {}
+            self.rec_stop('E-STOP')
             self.do_estop('PS4 controller')
             self.pad_rumble(400, 255)
             self.pad_color()
@@ -173,34 +187,40 @@ class PadMixin:
             self.pad_color()
             return
         p = self.pad
-        if m & M_SHARE:
-            if not pm & M_SHARE:
+        if 'joints' in hd:
+            if 'joints' in ed:
                 k['tsh'] = now
             elif k['tsh'] and ticks_diff(now, k['tsh']) >= SHARE_HOLD_MS:
                 k['tsh'] = 0
                 self.pad_arm()
         else:
             k['tsh'] = 0
-        if m & M_OPTIONS and not pm & M_OPTIONS:
+        if 'mode' in ed:
             self.pad_set({'mode': 'pos' if p['mode'] == 'spd' else 'spd'})
             self.pad_rumble(60, 90)
         # speed level: L1 / R1, and v3.4 D-pad down / up (team). One press = one level; at the end a longer buzz.
-        if (b & B_L1 and not pb & B_L1) or (d & D_DOWN and not pdd & D_DOWN):
+        if 'slower' in ed:
             self.pad_level(-1)
-        if (b & B_R1 and not pb & B_R1) or (d & D_UP and not pdd & D_UP):
+        if 'faster' in ed:
             self.pad_level(1)
+        for f in ed:                                       # v3.8: couplers, Record, Play (padmap.py / rec.py)
+            self.pad_do(f, now)
         moved = False
         home = k['home']
-        if b & B_CROSS and not pb & B_CROSS:               # HOME: glide to neutral at the 'hs' speed (see pad_home)
+        if self.rr['m'] in ('ease', 'play'):               # a recording is playing: it owns the arm joints
+            self.pad_color()
+            return
+        if 'home' in ed:                                   # HOME: glide to neutral at the 'hs' speed (see pad_home)
             for i in (p['ls'], p['tr'], p['rs']):
                 if self.pad_ok(i):
                     home[i] = True
             k['held'] = {}
-        if d and (d != pdd or ticks_diff(now, k['trep']) >= k['rep']):     # D-pad: one step, repeats while held
-            k['trep'], k['rep'] = now, (400 if d != pdd else REPEAT_MS)       # first repeat a bit later
-            for bit, key, sgn in ((D_RIGHT, 'tr', 1), (D_LEFT, 'tr', -1)):
+        g, pg = self.pad_gb(cur), self.pad_gb(prv)
+        if g and (g != pg or ticks_diff(now, k['trep']) >= k['rep']):      # grip step: one per press, repeats while held
+            k['trep'], k['rep'] = now, (400 if g != pg else REPEAT_MS)        # first repeat a bit later
+            for bit, key, sgn in ((1, 'tr', 1), (2, 'tr', -1)):
                 i = p[key]
-                if d & bit and self.pad_ok(i):
+                if g & bit and self.pad_ok(i):
                     home.pop(i, None)                      # touching a joint takes it back from HOME
                     moved |= self.pad_move(i, self.eng.move_by(i, self.ch[i]['v'], sgn * p['st']))
         dz = p['dz'] / 100.0
@@ -298,7 +318,10 @@ class PadMixin:
         return min(nv, tgt) if tgt > cur else max(nv, tgt)
 
     def pad_arm(self, force_on=False):
-        p, ids = self.pad, [i for i in (self.pad['ls'], self.pad['tr'], self.pad['rs']) if 0 <= i < len(self.ch)]
+        p, ids = self.pad, []
+        for i in (p['ls'], p['tr'], p['rs']) + tuple(p['cp']):   # v3.8: the four couplers come on with the joints
+            if 0 <= i < len(self.ch) and i not in ids:
+                ids.append(i)
         if not ids:
             return
         if force_on and self.eng.master and all(self.ch[i]['en'] for i in ids):
@@ -319,6 +342,7 @@ class PadMixin:
 
     def pad_lost(self, why):
         k, st = self.pk, self.pst
+        self.rec_stop(why)                                 # v3.8: a recording / playback ends with the controller
         k['lost'], k['held'], k['home'] = True, {}, {}
         if not ds4 or ds4.read() is None:
             st['con'] = False
@@ -369,14 +393,29 @@ class PadMixin:
         d = pad_clean(d)
         if not d:
             return
+        cp = [x for x in d.get('cp', ()) if x >= 0]
+        if len(cp) != len(set(cp)):
+            return self.toast(None, 'Each coupler needs its own channel', 'err')
         self.pad.update(d)
         self.pk['held'] = {}
         self.save_now('pad')
         self.bc(self.pad_msg())
+        if 'bm' in d or 'cp' in d:
+            self.bcl(self.padfn_msg)
+
+    def pad_save(self):
+        # v3.8: the button map and the coupler channels are only written when they differ from the defaults, so the
+        # file stays as small as before (the check 'pad.json < 300 bytes') until someone really changes them
+        d = dict(self.pad)
+        if d['bm'] == DEFAULT_BM:
+            del d['bm']
+        if d['cp'] == DEFAULT_CP:
+            del d['cp']
+        return d
 
     def pad_msg(self):
         m = dict(self.pst)
-        m['p'] = self.pad
+        m['p'] = {k: v for k, v in self.pad.items() if k != 'bm' and k != 'cp'}   # those two travel in padfn_msg
         k = self.pk                                        # seconds left in the pairing window (0 = closed)
         m['pair'] = 0 if k['pend'] is None else max(1, ticks_diff(k['pend'], k.get('now') or ticks_ms()) // 1000)
         return m
@@ -384,6 +423,8 @@ class PadMixin:
     # ---------- phone messages ----------
     def m_pad_q(self, cl, m):
         cl.send(self.pad_msg())
+        cl.later(self.padfn_msg)                           # v3.8: the functions / buttons to choose from, the recordings
+        cl.later(self.rec_msg)                             # (built when their turn comes: the phone's queue holds 8192 bytes)
 
     def m_pad_cfg(self, cl, m):
         d = m.get('d')
