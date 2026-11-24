@@ -213,13 +213,43 @@ Turn on Driver tab > **Movement > Reversed joints: same speed all the way** (on 
 **HOME (&#x2715;) is too fast or too slow**
 Change *HOME speed* on the controller page (seconds for a full min-max travel, default 3).
 
+**A button does the wrong thing, or nothing (4.0)**
+Every button can be given another function: open the controller page, card **Buttons**, and look at the button. A
+function you moved is *freed* from its old button (the page said so). *Reset the buttons to the defaults* puts the
+original map back (recordings come off their buttons, the recordings stay). L3 / R3 are stick **clicks**: if the
+back coupler or Record fires while you drive, move them to another button.
+
+**A coupler does not move (4.0)**
+The button gives a short buzz and nothing moves when the coupler's channel is off, not chosen, or the joints are off
+(E-STOP switches the couplers off too; hold **SHARE** 1 s). Check the channel in the card **Couplers**; a coupler goes
+to the min or max of that channel's calibration, so calibrate it first (an uncalibrated channel uses the wide factory
+range). Two couplers cannot share a channel.
+
+**Record or Play is refused (4.0)**
+- Short buzz + "switch the joints on first": hold **SHARE** 1 s.
+- Long weak buzz + "Not enough flash space": the board keeps 24 KB of flash for its settings; delete a recording you
+  do not need on the controller page (the page shows the flash left). The old recordings are never touched.
+- "nothing moved - not saved": the arm did not move between the two presses of Record.
+- Play needs the controller connected (it is the controller that stops it) and a recording that is not damaged.
+
+**A recording stopped by itself (4.0)**
+A recording ends after 400 points or 5 minutes (long strong buzz; what was recorded is saved). Playback ends at the end
+of the path, or earlier on any Play button, E-STOP, a lost controller, a joint switched off or a calibration; the
+arm stays where it is.
+
+**The replay is not exactly what I did (4.0)**
+It goes through the normal limits: a limit changed after recording clips the replay. Moves are kept every 0.1 s, and
+only the lift / grip / right-stick joints are recorded (not the couplers).
+
 **Everything switched off by itself**
 The controller was lost (out of range, flat battery, no signal for 1 s): that is an E-STOP on purpose. Reconnect and
 hold SHARE for 1 second.
 
 ## Starting over
 
-- **Soft reset of the app's data:** *Driver > Factory reset* (download a backup in *Profiles* first).
+- **Soft reset of the app's data:** *Driver > Factory reset* (download a backup in *Profiles* first). It also deletes the
+  controller settings (button map, coupler channels) and **every recording**, and the backup file does not contain
+  those: there is no way back, so only reset when you accept that.
 - **Lost Wi-Fi password:** hold **BOOT** for 5 seconds right after power-up (see above). Nothing else is erased.
 - **Full reset (board misbehaving):** run `tools\flash.ps1` (erases everything, installs MicroPython),
   then `tools\start.ps1`.

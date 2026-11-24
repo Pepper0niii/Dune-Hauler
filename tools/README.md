@@ -11,7 +11,7 @@ flowchart LR
     start --> deploy["deploy.ps1<br/>app + pages"]
     deploy --> check["board_check.py<br/>RESULT : OK"]
     setup --> sim["sim.ps1<br/>PC simulator"]
-    setup --> test["test.ps1<br/>10 test suites"]
+    setup --> test["test.ps1<br/>13 test suites"]
 ```
 
 | Script | What it does | Changes the board? |
@@ -22,7 +22,7 @@ flowchart LR
 | `install.ps1` | Tools, then flash, then deploy, in one go (older one-shot; `start.ps1` is preferred) | firmware + app |
 | `setup.ps1` | Creates `.venv` with esptool and mpremote; `-Dev` adds the simulator / test / screenshot tools | no |
 | `sim.ps1` | Runs the app on the PC with a simulated PCA9685: http://localhost:8080 | no |
-| `test.ps1` | Runs the 10 automated test suites (needs `setup.ps1 -Dev`) | no |
+| `test.ps1` | Runs the 13 automated test suites (needs `setup.ps1 -Dev`) | no |
 | `repl.ps1` | Opens the board's console (boot log, errors). Leave with Ctrl-X | no (interrupts the app) |
 | `ports.ps1` | Lists COM ports, to find the ESP32 | no |
 | `_common.ps1` | Shared helpers for the scripts above (not run directly) | - |

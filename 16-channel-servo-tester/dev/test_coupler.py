@@ -1,4 +1,4 @@
-"""3.8 couplers: four servo couplers (right, left, front, back) on free PCA9685 channels; a button moves one to its
+"""4.0 couplers: four servo couplers (right, left, front, back) on free PCA9685 channels; a button moves one to its
 other end (channel min <-> max from the calibration), and nothing else."""
 import os, json
 from padtest import *

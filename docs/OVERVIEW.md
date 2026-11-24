@@ -1,6 +1,6 @@
 # One-page overview
 
-_For a colleague who wants to know what this is, how far it is, and how to try it. Version 3.8.0, 2026-11-24._
+_For a colleague who wants to know what this is, how far it is, and how to try it. Version 4.0.0, 2026-11-24._
 
 ## What it is
 
@@ -24,16 +24,17 @@ as a general servo tester for any project.
 | Limits checked as one set, saved all-or-nothing | a typo must never let a servo press against its printed stop |
 | Guided calibration with buttons | find each joint's real ends without touching the arm |
 | PS4 controller | hands-on driving with feel: rumble at the limits, speed shown on the light bar |
+| Every button can be chosen, recordings are small files (4.0) | the same pad works for other arms; a recording is a few hundred bytes, so there can be many |
 | MicroPython with a custom firmware | easy to change; the firmware keeps memory for Wi-Fi and Bluetooth |
 
-## Status (2026-11-16)
+## Status (2026-11-24)
 
 | | |
 |---|---|
-| Runs on | our ESP32-WROOM-32 + PCA9685 + Project Clamp v19 arm + DualShock 4 |
-| Tested | 563 automated checks on a PC simulator; on-board check after every change; Wi-Fi load test on the real board |
+| Runs on | our ESP32-WROOM-32 + PCA9685 + Project Clamp v19 arm + DualShock 4 (3.7.0; **4.0.0 is tested on the PC and not yet deployed**) |
+| Tested | 541 automated checks in 13 suites on a PC simulator; on-board check after every change up to 3.7; Wi-Fi load test on the real board (3.1) |
 | Wi-Fi | 0 drops in a 4-minute 2-phone load test with Bluetooth on (3.0 had drops every ~60 s; fixed in 3.1) |
-| Open points | a long soak test with real phones; macOS / Linux install is untested; see [Developer notes](DEVELOPER.md#verified--not-verified-v370-2026-11-16) |
+| Open points | a long soak test with real phones; macOS / Linux install is untested; see [Developer notes](DEVELOPER.md#verified--not-verified-v400-2026-11-24) |
 
 ## Try it in 5 minutes without hardware
 

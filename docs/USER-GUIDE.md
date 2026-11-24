@@ -1,6 +1,6 @@
 # User guide
 
-For version **3.8.0** of the 16 Channel Servo Tester. Everything the web app can do, tab by tab (the PS4 controller
+For version **4.0.0** of the 16 Channel Servo Tester. Everything the web app can do, tab by tab (the PS4 controller
 has its own page: [CONTROLLER.md](CONTROLLER.md)). Open it at **http://192.168.4.1/** after joining the board's Wi-Fi
 (see [Getting started](GETTING-STARTED.md)). It works on a phone, tablet or computer.
 
@@ -177,7 +177,8 @@ plus the driver settings.
   removes it from the board after a confirm tap
 - **Servo presets**: the built-in ones plus your own
 - **Backup**: *Download* saves everything (settings, profiles, scenes, sequences) as one file you can keep;
-  *Restore* uploads it again. Back up before a factory reset or before re-flashing
+  *Restore* uploads it again. Back up before a factory reset or before re-flashing. Note: the PS4 controller's own settings (the button map, coupler channels, speeds) and the **recordings** are **not** in the backup file (they live in
+  their own files on the board; write down your button map, or keep them by never doing a factory reset / full erase).
 
 ## Driver tab
 
@@ -210,7 +211,7 @@ The chip and the board itself.
   (controller, Clamp page buttons, timed moves). Off = the old behaviour
 - **Display**: theme, units (µs / ° / %), accent colour
 - **System info**: free memory and storage, version, uptime
-- **Reboot** and **Factory reset** (erases everything saved on the board: settings, profiles, scenes and sequences, then reboots. Download a backup first. Add-on *pages* are program files, not saved data, so they stay installed)
+- **Reboot** and **Factory reset** (erases everything saved on the board: settings, profiles, scenes and sequences, the controller settings and **all recordings**, then reboots. Download a backup first. Add-on *pages* are program files, not saved data, so they stay installed)
 
 ## Project Clamp v19 page
 
@@ -224,7 +225,7 @@ Design B with the crab claws: a live drawing of the commanded position, big pres
 
 The gamepad icon in the header opens the controller page (`/pad`): pairing, the 5 speeds and their times, HOME speed,
 *joints ON at power-up*, dead zone and which joint each stick drives. Buttons, light colours and rumble:
-[CONTROLLER.md](CONTROLLER.md). Since 3.8 the same page also sets what each pad button does, the four coupler
+[CONTROLLER.md](CONTROLLER.md). Since 4.0 the same page also sets what each pad button does, the four coupler
 channels, and lists the recordings (play, rename, delete).
 
 ## Safe first steps

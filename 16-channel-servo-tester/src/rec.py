@@ -1,4 +1,4 @@
-# v3.8: record the arm's moves with the pad and play them back. Each recording is its own small file /data/rec<N>.json
+# v4.0: record the arm's moves with the pad and play them back. Each recording is its own small file /data/rec<N>.json
 # (the same atomic save as every setting); only the one that is playing is held in RAM.
 #   file: {"n": "Rec 3", "j": [1, 2], "d": [t, v1, v2,  t, v1, v2, ...]}   one row per kept point, the arm joints
 #   j = the channels, t = 10 ms since the previous point, v = value x10 as the CHANGE since the previous point

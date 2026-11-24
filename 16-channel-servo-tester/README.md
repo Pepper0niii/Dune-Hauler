@@ -1,4 +1,4 @@
-# 16 Channel Servo Tester (the app) - version 3.8.0
+# 16 Channel Servo Tester (the app) - version 4.0.0
 
 ESP32 + PCA9685 (16-channel, 12-bit PWM) + optional PS4 DualShock 4. The ESP32 creates its own Wi-Fi hotspot named
 **16 Channel Servo Tester**; open the page from your phone, or drive with the controller.

@@ -147,6 +147,24 @@ async def main():
         await pp.evaluate("window.scrollTo(0, 560)")
         await pp.wait_for_timeout(300)
         await shot(pp, 'controller-settings.png')
+        # v4.0: the button assignment, the couplers and the recordings (three recordings as the pad would have saved them)
+        import json
+        for n, name, rows in ((1, 'Rec 1', [[0, 15000, 15000], [100, 3000, 0], [100, 0, 2500], [150, -2500, 0], [50, 0, -2500]]),
+                              (2, 'Wave', [[0, 15200, 15000], [60, 1500, 0], [60, -3000, 0], [60, 3000, 0], [60, -1500, 0]]),
+                              (3, 'Grab and drop', [[0, 15000, 14000], [80, 0, 3000], [200, 2000, 0], [80, 0, -3000], [150, -2000, 0]])):
+            with open(os.path.join(d2, 'rec%d.json' % n), 'w') as f:
+                json.dump({'n': name, 'j': [1, 2], 'd': [x for r in rows for x in r]}, f)
+        a2.rec_free = lambda: 1228800             # (the simulator has no real flash: show what the board has, about 1.2 MB)
+        a2.rec_init()
+        a2.rec_changed()
+        await pp.wait_for_timeout(600)
+        await pp.add_style_tag(content='.stopbar{display:none!important}')      # (the fixed E-STOP bar would cover the cards)
+        for sel, name in (('Choose what each button does', 'controller-buttons.png'), ('Its button moves the coupler', 'controller-couplers.png'),
+                          ('Press the Record button once', 'controller-recordings.png')):
+            card = pp.locator('.card', has_text=sel).last
+            await card.scroll_into_view_if_needed()
+            await card.screenshot(path=os.path.join(OUT, name))
+            print('wrote', name)
         ds4.disconnect()
         # first setup: the password screen of a new board
         pl = await phone.new_page()

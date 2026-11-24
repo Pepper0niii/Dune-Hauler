@@ -1,40 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="444" viewBox="0 0 760 444">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="474" viewBox="0 0 760 474">
 <rect width="100%" height="100%" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="20" y="32" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#1f2328">Automated checks at each release (counted in git history)</text>
 <text x="220" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">1.0.0  11-08</text>
-<rect x="230" y="54" width="63.2" height="22" rx="4" fill="#8250df"/>
-<text x="301.2" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">69</text>
+<rect x="230" y="54" width="48.5" height="22" rx="4" fill="#8250df"/>
+<text x="286.5" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">69</text>
 <text x="220" y="100" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">1.1.0  11-08</text>
-<rect x="230" y="84" width="63.2" height="22" rx="4" fill="#8250df"/>
-<text x="301.2" y="100" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">69</text>
+<rect x="230" y="84" width="48.5" height="22" rx="4" fill="#8250df"/>
+<text x="286.5" y="100" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">69</text>
 <text x="220" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">2.0.0  11-13</text>
-<rect x="230" y="114" width="223.4" height="22" rx="4" fill="#8250df"/>
-<text x="461.4" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">244</text>
+<rect x="230" y="114" width="171.4" height="22" rx="4" fill="#8250df"/>
+<text x="409.4" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">244</text>
 <text x="220" y="160" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">2.0.1  11-13</text>
-<rect x="230" y="144" width="235.3" height="22" rx="4" fill="#8250df"/>
-<text x="473.3" y="160" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">257</text>
+<rect x="230" y="144" width="180.5" height="22" rx="4" fill="#8250df"/>
+<text x="418.5" y="160" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">257</text>
 <text x="220" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.0.0  11-15</text>
-<rect x="230" y="174" width="297.6" height="22" rx="4" fill="#8250df"/>
-<text x="535.6" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">325</text>
+<rect x="230" y="174" width="228.3" height="22" rx="4" fill="#8250df"/>
+<text x="466.3" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">325</text>
 <text x="220" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.1.0  11-15</text>
-<rect x="230" y="204" width="315.9" height="22" rx="4" fill="#8250df"/>
-<text x="553.9" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">345</text>
+<rect x="230" y="204" width="242.3" height="22" rx="4" fill="#8250df"/>
+<text x="480.3" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">345</text>
 <text x="220" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.2.0  11-15</text>
-<rect x="230" y="234" width="350.7" height="22" rx="4" fill="#8250df"/>
-<text x="588.7" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">383</text>
+<rect x="230" y="234" width="269.0" height="22" rx="4" fill="#8250df"/>
+<text x="507.0" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">383</text>
 <text x="220" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.3.0  11-16</text>
-<rect x="230" y="264" width="361.7" height="22" rx="4" fill="#8250df"/>
-<text x="599.7" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">395</text>
+<rect x="230" y="264" width="277.4" height="22" rx="4" fill="#8250df"/>
+<text x="515.4" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">395</text>
 <text x="220" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.4.0  11-16</text>
-<rect x="230" y="294" width="367.2" height="22" rx="4" fill="#8250df"/>
-<text x="605.2" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">401</text>
+<rect x="230" y="294" width="281.7" height="22" rx="4" fill="#8250df"/>
+<text x="519.7" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">401</text>
 <text x="220" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.5.0  11-16</text>
-<rect x="230" y="324" width="374.5" height="22" rx="4" fill="#8250df"/>
-<text x="612.5" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">409</text>
+<rect x="230" y="324" width="287.3" height="22" rx="4" fill="#8250df"/>
+<text x="525.3" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">409</text>
 <text x="220" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.6.0  11-16</text>
-<rect x="230" y="354" width="376.3" height="22" rx="4" fill="#8250df"/>
-<text x="614.3" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">411</text>
+<rect x="230" y="354" width="288.7" height="22" rx="4" fill="#8250df"/>
+<text x="526.7" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">411</text>
 <text x="220" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.7.0  11-16</text>
-<rect x="230" y="384" width="380.0" height="22" rx="4" fill="#8250df"/>
-<text x="618.0" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">415</text>
+<rect x="230" y="384" width="291.5" height="22" rx="4" fill="#8250df"/>
+<text x="529.5" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">415</text>
+<text x="220" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">3.8.0  11-24</text>
+<rect x="230" y="414" width="380.0" height="22" rx="4" fill="#8250df"/>
+<text x="618.0" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">541</text>
 </svg>

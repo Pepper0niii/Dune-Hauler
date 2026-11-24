@@ -4,10 +4,10 @@
 internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
 **Project Clamp** robot arm.
 
-![Version](https://img.shields.io/badge/version-3.8.0-2ea44f)
+![Version](https://img.shields.io/badge/version-4.0.0-2ea44f)
 ![Firmware](https://img.shields.io/badge/firmware-MicroPython%201.29%20%2B%20ROMFS%20%2B%20Bluepad32-2b2728)
 ![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685%20%2B%20DualShock%204-0a7bbb)
-![Checks](https://img.shields.io/badge/checks-563%20automated%20%2B%20on--board-6f42c1)
+![Checks](https://img.shields.io/badge/checks-541%20automated%20%2B%20on--board-6f42c1)
 ![Wi-Fi test](https://img.shields.io/badge/Wi--Fi%20load%20test-0%20drops-2ea44f)
 
 > This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): the ESP32
@@ -20,9 +20,9 @@ internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos.
   <img src="docs/img/calibrate.png" width="19%" alt="Guided calibration with Set HOME">
   <img src="docs/img/clamp-phone.png" width="19%" alt="Project Clamp v19 page">
   <img src="docs/img/controller.png" width="19%" alt="PS4 controller page">
-  <img src="docs/img/controller-settings.png" width="19%" alt="Controller speeds and settings">
+  <img src="docs/img/controller-buttons.png" width="19%" alt="Choose the function of every button">
 </p>
-<p align="center"><sub>Channels &middot; guided calibration &middot; Project Clamp v19 &middot; PS4 controller &middot; five speeds</sub></p>
+<p align="center"><sub>Channels &middot; guided calibration &middot; Project Clamp v19 &middot; PS4 controller &middot; choose every button (4.0)</sub></p>
 
 ## Start here
 
@@ -64,7 +64,7 @@ min..max, and nothing moves until the joint and the master OUTPUT are on. More d
 | **Limits + calibration** | Min / Home / Max checked as one set and saved all-or-nothing; guided calibration with **Set HOME here**, Reverse and factory-limit unlock | [User guide](docs/USER-GUIDE.md#calibrate-a-joint) |
 | **Motion** | Sync groups, mirrored moves, sweeps, scenes and sequences; reversed joints keep the **same speed on both sides of home** | [Features](docs/FEATURES.md#motion) |
 | **Profiles** | Whole setups saved on the board; one loads at power-up | [User guide](docs/USER-GUIDE.md#profiles-tab) |
-| **PS4 controller** | Sticks, triggers, D-pad; **5 speeds** (times set in the app), rumble at the limits, glide-to-HOME, light bar = speed, **blinking red = problem**; ready to drive without a phone | [Controller](docs/CONTROLLER.md) |
+| **PS4 controller** | Sticks, triggers, D-pad; **5 speeds** (times set in the app), rumble at the limits, glide-to-HOME, light bar = speed, **blinking red = problem**; **4.0: any function on any button, four couplers, unlimited recordings (Record / Play)**; ready to drive without a phone | [Controller](docs/CONTROLLER.md) |
 | **Wi-Fi** | Own hotspot with your password, captive portal, compressed pages, memory guard; 0 drops in the 2-phone load test | [Features](docs/FEATURES.md#wi-fi-and-web-app) |
 | **Project Clamp** | Add-on page for the v19 arm with its calibrated profile | [Clamp page](docs/CLAMP.md) |
 
@@ -78,14 +78,18 @@ min..max, and nothing moves until the joint and the master OUTPUT are on. More d
 | &#x2715; | glide to HOME | | white | E-STOP |
 | SHARE 1 s | joints ON / OFF | | **blinking red** | **problem**: driver board missing or safe mode |
 | PS | E-STOP | | | |
+| Circle / Square / Triangle / L3 | right / left / front / back coupler (4.0) | | | |
+| R3 (stick click) | Record; a Play button per recording (4.0) | | | |
+
+These are the defaults: every button can be changed on the controller page ([CONTROLLER.md](docs/CONTROLLER.md#choosing-the-buttons-40)).
 
 ## In numbers
 
 | | |
 |---|---|
-| Version | **3.8.0** - 13 releases since 1.0.0 ([Versions](docs/VERSIONS.md)) |
-| Code on the board | 17 Python files (3,695 lines) + 5 web pages (1,414 lines, 45 KB sent compressed) |
-| Automated checks | **563** in 13 test suites on the PC, plus `board_check.py` on the real board |
+| Version | **4.0.0** - 13 releases since 1.0.0 ([Versions](docs/VERSIONS.md)) |
+| Code on the board | 19 Python files (4,223 lines) + 5 web pages (1,459 lines, 46 KB sent compressed) |
+| Automated checks | **541** in 13 test suites on the PC, plus `board_check.py` on the real board |
 | Wi-Fi load test (2 phones + Bluetooth, 4 min) | 0 drops, 233 / 233 pings, 20 / 20 page loads |
 | Memory | network memory free stays 17-24 KB under the 2-phone load; Python heap 80 KB, grows only while 16 KB stay free for Wi-Fi |
 
@@ -103,7 +107,8 @@ timeline
     title 16 Channel Servo Tester
     v1 (Nov 8) : 1.0.0 the servo tester : 1.1.0 add-ons, Project Clamp
     v2 (Nov 11-13) : 2.0.0 limits that never change by accident : 2.0.1 calibration saves, Reverse in calibration
-    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems : 3.8.0 button assignment, couplers, recordings
+    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems
+    v4 (Nov 24) : 4.0.0 choose every button, four couplers, unlimited recordings
 ```
 
 Which firmware each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Every change in detail:
@@ -143,7 +148,7 @@ simulated driver.
 
 ```
 16-channel-servo-tester/      the app
-  src/                        what runs on the ESP32 (17 Python modules - code map in docs/STATS.md)
+  src/                        what runs on the ESP32 (19 Python modules - code map in docs/STATS.md)
     www/                      index.html (app), cal.html (calibration), pad.html (controller), setup.html, addons/clamp/
   dev/                        simulator, fake controller, test suites, screenshots, on-board check and load test
 firmware/                     ready-to-flash images + how to rebuild them (MicroPython patches, Bluepad32 module)
@@ -154,7 +159,7 @@ CHANGELOG.md                  every change, newest first
 
 ## Status
 
-**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** 3.8.0 is tested on the PC only
+**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** 4.0.0 is tested on the PC only
 (all 13 test suites pass; no board was connected when it was written, so it is not deployed yet). `board_check.py` passed on the real board after every change up to 3.7. The Wi-Fi drops of 3.0 were found and fixed in
 3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
 [docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-v370-2026-11-16).

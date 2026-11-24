@@ -1,7 +1,7 @@
 # Developer notes
 
 For contributors, for us coming back months later, and for anyone picking the project up later.
-Read this first, then the code. Last updated for version **3.8.0** (the `VERSION` constant in `app.py`).
+Read this first, then the code. Last updated for version **4.0.0** (the `VERSION` constant in `app.py`).
 Diagrams of everything below: [ARCHITECTURE.md](ARCHITECTURE.md). Line counts per file: [STATS.md](STATS.md#code-map).
 Feature list: [FEATURES.md](FEATURES.md). Releases and firmware per release: [VERSIONS.md](VERSIONS.md).
 
@@ -41,8 +41,8 @@ firmware/                      flashable images, board definitions, MicroPython 
     profiles.py                ProfileMixin: active profile (`act`), prof_status/pstat, load/unload/save/revert
     led.py                     LedMixin: status-LED pattern for D2 (GPIO2) from Wi-Fi / page / driver / output state
     pad.py                     PadMixin (v3): PS4 controller - pad_loop 50/s, sticks, buttons, 5 speeds, rumble, light bar
-    padmap.py                  PadMapMixin (v3.8): button -> function map (one function per button), the four couplers, Play ids
-    rec.py                     RecMixin (v3.8): record / play, one rec<N>.json per recording, only the active one in RAM
+    padmap.py                  PadMapMixin (v4.0): button -> function map (one function per button), the four couplers, Play ids
+    rec.py                     RecMixin (v4.0): record / play, one rec<N>.json per recording, only the active one in RAM
     engine.py                  real-time model: channels, slew, sweeps, groups, counts calculation, presets
     pca9685.py                 driver for the chip (registers, prescale, all-off, sleep, reset)
     server.py                  HTTP routes, WebSocket framing, static files, /a/<id> add-on pages
@@ -66,7 +66,7 @@ firmware/                      flashable images, board definitions, MicroPython 
     test_security.py           setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT reset
     test_pad.py                PS4 controller with the fake ds4: every button, speeds, rumble, light bar, auto-arm, safety
     test_web31.py              gzip pages, one reused send buffer, live-stream pause on low network memory
-    padtest.py                 shared helpers for the three v3.8 suites (fake phone, app with the v19 limits, press / run)
+    padtest.py                 shared helpers for the three v4.0 suites (fake phone, app with the v19 limits, press / run)
     test_assign.py             button assignment: default map, one function per button, E-STOP kept, reset, restart
     test_coupler.py            four couplers: own channel only, min <-> max from calibration, E-STOP, channel edits
     test_rec.py                record / play: order and timing, 20 recordings, RAM flat, low flash, caps, every stop condition
@@ -146,7 +146,7 @@ costs the board TWO sockets, so it is harsher than real phones.)
   `server.route` asks `page_for(path)` first (`setup.html` while locked, `/cal`). The simulator and tests skip the
   lock via `SimHw.locked = False` (run `dev/sim.py --lock` to see it); on the board `Hw` has no `locked`, so it applies.
 - **Persistence:** `store.py` writes JSON files under `/data` (`settings.json`, `channels.json`, `scenes.json`, `seqs.json`,
-  `profiles.json`, `presets.json`, `pad.json` (controller, v3), `undo.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
+  `profiles.json`, `presets.json`, `pad.json` (controller, v3; v4.0 adds `bm`, `cp` only when not default), `rec<N>.json` (one per recording, v4.0), `undo.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
   `mark(name)` then let it flush, or `save_now(name)` for things that must survive an immediate power cut.
 - **Memory (measured on our board, v2.0.0 final: project firmware + ROMFS + 80 KB heap + GC every 12 KB):**
   normal cold boot, idle with the hotspot up: Python heap **82 KB free**, Wi-Fi / network (ESP-IDF) memory **83 KB
@@ -164,13 +164,17 @@ costs the board TWO sockets, so it is harsher than real phones.)
   lines); do not use the docs' `gc.threshold(mem_free//4 + mem_alloc)` formula (it let ~70 KB of garbage pile up, and
   a full heap grows by taking a big block of Wi-Fi memory for good); build big replies lazily (`Client.later`).
 
-## Verified / not verified (v3.8.0, 2026-11-24)
+## Verified / not verified (v4.0.0, 2026-11-24)
 
-3.8.0 (button assignment, couplers, recordings): `tools\test.ps1` passes all 13 suites (565 PASS lines); `dev/shot_pad.py
+4.0.0 (button assignment, couplers, recordings): `tools\test.ps1` passes all 13 suites (565 PASS lines); `dev/shot_pad.py
 --ui` clicks through the /pad page at 390 px (assign, taken button, E-STOP, coupler channel, rename, delete, play, reset).
-**No board was connected, so 3.8.0 was not deployed and `board_check.py` was not run on hardware** (its new lines were run
+Compiled with the board's own `mpy-cross` (1.29): `padmap` 3,008 bytes, `rec` 6,228 bytes; all modules together 73,825 bytes
+of the 131,072-byte ROMFS partition (source files: `padmap.py` 6.1 KB, `rec.py` 14.4 KB, `pad.py` 21.5 KB, all under the 25 KB rule).
+**No board was connected, so 4.0.0 was not deployed and `board_check.py` was not run on hardware** (its new lines were run
 on CPython with MicroPython calls faked: typical recording 251 bytes for 14 poses over 8 s). Not covered: a real pad
-press, a servo moving, flash wear / real free space, and the Wi-Fi memory with 20+ recordings. Rules kept: app-only,
+press, a servo moving, flash wear / real free space, and the Wi-Fi memory with 20+ recordings. Known gaps (not built, not
+in the 4.0 brief): the backup download (`/api/export`) does not contain `pad.json` (button map, coupler channels, speeds)
+or the recordings, and `Factory reset` (`store.wipe`) deletes both. Rules kept: app-only,
 no new settings file (`bm` and `cp` live in `pad.json`, written only when they differ from the default), a phone's
 queue holds 8192 bytes so long lists are built with `Client.later` (`App.bcl`). Everything below is the 3.7.0 handoff.
 
@@ -213,6 +217,35 @@ Not verified:
   check the SDA/SCL wiring and the driver board's power. The app stays up and shows "driver missing" when it is absent.
 - The first-setup password page and BOOT-hold recovery on the real board (tested in the simulator only).
 
+## Button map, couplers and recordings (v4.0)
+
+**Button map** (`padmap.py`). The 15 buttons (cross, circle, square, triangle, l1, r1, l3, r3, up, down, right, left,
+ps, share, options) are folded into one bit mask each pad step. `pad['bm']` maps button -> function id: `estop`, `joints`,
+`home`, `mode`, `slower`, `faster`, `gm`, `gp` (grip step), `cr cl cf cb` (couplers), `rec`, and `p<N>` (play recording N).
+One function per button, a function may be on several buttons. `pad_assign` refuses to remove the last `estop`; taking a
+button frees its old function and returns the message the page shows. `bm` and `cp` are validated in `pad_clean`
+(`bm_ok`: names, known functions, `estop` present) and are **written to `pad.json` only when they differ from the
+default** (`pad_save`), so an untouched board's file is byte-identical to 3.7. `pad_msg` leaves them out (the phone gets
+them in `padfn`), which keeps the status message small.
+
+**Couplers.** `pad['cp']` = four channels (right, left, front, back; -1 = none), default `[3, 4, 5, 6]` = CH4-CH7. A coupler
+press moves only its own channel (`eng.set_value(i, ..., False)`: no sync-group mates) to its min if it is above the
+middle, else to its max. The four channels are switched on with the joints (`pad_arm`).
+
+**Recordings** (`rec.py`). File `/data/rec<N>.json` = `{"n": name, "j": [channels], "d": [t, v1.., t, v1..]}`; `t` is 10 ms
+since the previous point, `v` is value x10 as the change from the previous point (first row absolute). A change of the
+joints is kept at most every 100 ms; after a pause the old pose is held until just before the move. Caps: 400 points or
+5 minutes. Flash guard: a recording only starts with `RESERVE (24576) + MAX_FILE (12288)` bytes free and is only saved with
+`RESERVE + BLOCK x blocks` free (LittleFS takes whole 4096-byte blocks). Only the active recording is in RAM (`array('i')`).
+Recorder states `rr['m']`: `''`, `rec`, `ease` (glide to the first pose at the HOME speed), `play` (linear interpolation, original
+timing). `rec_step` runs first in every `pad_step` and stops everything when the controller is lost, E-STOP is on, a
+calibration runs or a joint is off. Rumble codes: start (100,180), saved / stopped (250,200), cap (500,255), refused
+(500,120), small refusal (300,120). Names: `rec_init`, `recs = {N: [name, bytes, seconds]}`; `self.rc` is the reset
+cause, do not reuse it.
+
+**Messages.** Long lists (`padfn`, `recs`) are sent with `Client.later` (`App.bcl` for all phones): a phone's queue holds
+8192 bytes and a bigger frame drops the phone, so a list that grows with the number of recordings must be built when its turn comes.
+
 ## WebSocket protocol
 
 One socket at `/ws` (the server accepts any path that starts with `/ws`). Messages are JSON objects. **Client to board:** `{"t": "<name>", ...}`. The board dispatches to
@@ -226,7 +259,8 @@ Current messages (see `def m_` in `app.py`, `chmsg.py`, `profiles.py`, `calib.py
 | channels | `set`, `setp`, `en`, `center`, `cfg`, `cfgm` (no limits), `reset_ch`, `sweep`, `esccal` |
 | limits | `lim` `{i, d: {mn / c / mx: int}, q}` -> reply `limr` `{q, i, ok, e, v: {fmn, mn, c, mx, fmx}}` |
 | calibration | `cal_start {i}`, `cal_nudge {d: -5..5, not 0}`, `cal_mark`, `cal_sethome` (v3.2), `cal_save` (also saves a new home alone), `cal_cancel`, `cal_stop`, `cal_home`, `cal_side {s}`, `cal_rev`, `cal_unlock {ok}`, `cal_hold`, `cal_q`; status broadcast `cal` `{i, phase, lo, hi, home, v, ...}` |
-| controller (v3) | `pad_q`, `pad_cfg {d: {on, mode, lvl 0-4, sp [5 x 1-600 tenths of s], dz, st, hs, arm, pwin, ls/tr/rs, lsi/tri/rsi}}`, `pad_pair {on}`, `pad_forget`; broadcast `pad` `{con, name, bat, fw, pair (s left), p: settings}` |
+| controller (v3) | `pad_q`, `pad_cfg {d: {on, mode, lvl 0-4, sp [5 x 1-600 tenths of s], dz, st, hs, arm, pwin, ls/tr/rs, lsi/tri/rsi, cp [4 x -1..15]}}`, `pad_pair {on}`, `pad_forget`; broadcast `pad` `{con, name, bat, fw, pair (s left), p: settings, rec / rn only while recording or playing}` |
+| buttons, recordings (v4.0) | `pad_btn {b, f}` (button name, function id or "" = none; a refusal comes back as a `toast`), `pad_btnreset`, `rec_play {id}`, `rec_ren {id, n}`, `rec_del {id}`; answers `padfn` `{f: [[id, label]], b: [[button, label]], bm, cp}` and `recs` `{l: [[id, name, bytes, seconds]], free, res}` (sent to a phone with `pad_q`, broadcast after a change) |
 | security | `setpw {pw, pw2}` -> `setpw {ok, e}` then reboot |
 | safety | `master`, `estop` |
 | driver | `drv`, `sleep`, `swrst`, `reinit`, `scan`, `reboot`, `factory` |
@@ -306,7 +340,7 @@ board), test with the simulator (`dev/test_addons.py` shows how). Keep the page'
 | `dev/test_security.py` | setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT-hold reset |
 | `dev/test_pad.py` | PS4 controller (fake `ds4`): connect / lost / E-STOP, every button, speed + position mode, 5 speeds and editable times, rumble at limits, HOME glide, auto-arm, light bar incl. blinking red, even speed with Reverse, settings validation and migration |
 | `dev/test_web31.py` | gzip pages, reused send buffer, concurrent page loads, live-stream pause |
-| `dev/test_assign.py`, `dev/test_coupler.py`, `dev/test_rec.py` | v3.8: button assignment (a function fires only from its button, a taken button is freed, E-STOP cannot be unassigned, reset, restart), couplers (each moves only its channel between its ends), record / play (>= 3 poses replay in order within 20 % timing, 20 recordings replay their own path with RAM flat, low flash refuses and keeps the old ones, stop on E-STOP / controller lost / joint off) |
+| `dev/test_assign.py`, `dev/test_coupler.py`, `dev/test_rec.py` | v4.0: button assignment (a function fires only from its button, a taken button is freed, E-STOP cannot be unassigned, reset, restart), couplers (each moves only its channel between its ends), record / play (>= 3 poses replay in order within 20 % timing, 20 recordings replay their own path with RAM flat, low flash refuses and keeps the old ones, stop on E-STOP / controller lost / joint off) |
 | `dev/board_check.py` | on hardware: import, add-on scan, seeding, limits on real flash, memory |
 
 `tools\test.ps1` runs all of them except `board_check.py`. Each test uses its own port and `dev/testdata*` folder.

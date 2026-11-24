@@ -1,4 +1,4 @@
-# v3.8: which pad button does what (button assignment) and the four servo couplers.
+# v4.0: which pad button does what (button assignment) and the four servo couplers.
 # bm = {button: function}. A button has ONE function; a function may sit on several buttons (today's defaults:
 # Slower on L1 and D-pad down, Faster on R1 and D-pad up). Saved in pad.json. E-STOP must always stay on a button.
 # Raw report -> one 15-bit mask (see mask()), so every button is looked at the same way.
@@ -105,7 +105,7 @@ class PadMapMixin:
         self.pad_rumble(60, 120)
 
     def pad_do(self, f, now):
-        # the functions added in 3.8 (the older ones are in pad.pad_step)
+        # the functions added in 4.0 (the older ones are in pad.pad_step)
         if f == 'rec':
             self.rec_toggle(now)
         elif f in COUP:

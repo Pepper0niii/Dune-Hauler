@@ -3,7 +3,7 @@
 The version is the `VERSION` constant in `16-channel-servo-tester/src/app.py`; the app shows it in Driver > System and
 the serial log prints it at boot. Every change in detail: [CHANGELOG.md](../CHANGELOG.md).
 
-**Numbering:** major = a new kind of thing (3 = the PS4 controller), minor = a feature, patch = a fix. A new major
+**Numbering:** major = a new kind of thing (3 = the PS4 controller, 4 = a programmable pad: choose the buttons, couplers, recordings), minor = a feature, patch = a fix. A new major
 or a firmware change is called out below; everything else is an app-only update that keeps your settings.
 
 ## Timeline
@@ -24,14 +24,15 @@ timeline
         3.3.0 : same speed both sides of home
         3.4.0 - 3.6.0 : D-pad speed, 5 speeds, light bar = speed
         3.7.0 : blinking red when something is wrong
-        3.8.0 : button assignment, couplers, recordings
+    section v4 - programmable pad (Nov 24)
+        4.0.0 : button assignment, four couplers, unlimited recordings
 ```
 
 ## All releases
 
 | Version | Date | Headline | Firmware | Update with |
 |---|---|---|---|---|
-| **3.8.0** | 2026-11-24 | Choose the function of every pad button, four couplers, unlimited recordings | PAD (3.1 build) | `deploy.ps1` |
+| **4.0.0** | 2026-11-24 | Choose the function of every pad button, four couplers, unlimited recordings | PAD (3.1 build) | `deploy.ps1` |
 | 3.7.0 | 2026-11-16 | Light bar blinks red when the driver board is missing or in safe mode | PAD (3.1 build) | `deploy.ps1` |
 | 3.6.0 | 2026-11-16 | Light bar shows the speed (red = very fast); E-STOP white, joints off dim white | PAD | `deploy.ps1` |
 | 3.5.0 | 2026-11-16 | 5 speed levels, the five times editable in the app | PAD | `deploy.ps1` |

@@ -78,7 +78,7 @@ print('limits  : set=%s max-alone=%s invalid-rejected=%s int-parse=%s restored=%
 print('example : %s' % bad[0]['e'])
 ok = ok and t1 and t2 and t3 and t4 and t5
 
-# v3.8: one typical recording (lift + grip, 14 poses over about 8 s) is made through the app's own save code on the real
+# v4.0: one typical recording (lift + grip, 14 poses over about 8 s) is made through the app's own save code on the real
 # flash, its size and the flash left are printed in bytes, then it is deleted again. Nothing else in /data is touched.
 import time
 from array import array

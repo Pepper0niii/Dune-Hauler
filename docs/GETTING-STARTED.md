@@ -160,7 +160,8 @@ phone and join again.
 If the code on GitHub changes, download the new ZIP (or `git pull`) and run `deploy.ps1` again. Your channels,
 profiles, scenes and settings live in the board's `/data` folder and are kept. Only some versions also need new
 firmware (3.0 and 3.1 did): [VERSIONS.md](VERSIONS.md) says which; then run `flash.ps1 -SkipErase -ManualBoot` first,
-which keeps `/data`. `flash.ps1` **without** `-SkipErase` erases everything (download a backup first, Driver tab).
+which keeps `/data`. `flash.ps1` **without** `-SkipErase` erases everything (download a backup first, Driver tab; the backup does not
+contain the controller's button map or the recordings of 4.0).
 
 ## 7. macOS / Linux (untested)
 

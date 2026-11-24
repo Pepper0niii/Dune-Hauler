@@ -5,7 +5,7 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 
 | Version | Date | Headline | Firmware |
 |---|---|---|---|
-| [3.8.0](#380-2026-11-24---button-assignment-couplers-unlimited-recordings) | 2026-11-24 | button assignment, couplers, unlimited recordings | - |
+| [4.0.0](#400-2026-11-24---button-assignment-couplers-unlimited-recordings) | 2026-11-24 | button assignment, couplers, unlimited recordings | - |
 | [3.7.0](#370-2026-11-16---blinking-red-when-something-is-wrong) | 2026-11-16 | blinking red when something is wrong | - |
 | [3.6.0](#360-2026-11-16---light-bar-shows-the-speed) | 2026-11-16 | light bar shows the speed | - |
 | [3.5.0](#350-2026-11-16---five-speed-levels-times-set-in-the-app) | 2026-11-16 | five speed levels, times set in the app | - |
@@ -19,7 +19,7 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 | [1.1.0](#110---add-ons-project-clamp-friend-ready-docs) | 2026-11-08 | add-ons, Project Clamp, friend-ready docs | - |
 | [1.0.0](#100---16-channel-servo-tester) | 2026-11-08 | 16 Channel Servo Tester | stock |
 
-## 3.8.0 (2026-11-24) - button assignment, couplers, unlimited recordings
+## 4.0.0 (2026-11-24) - button assignment, couplers, unlimited recordings
 
 App-only update (no firmware change, `/data` untouched). Two new modules, `padmap.py` and `rec.py`; `pad.py` calls them.
 
@@ -40,7 +40,11 @@ App-only update (no firmware change, `/data` untouched). Two new modules, `padma
   switched off or calibration. Couplers are not recorded. Phone status shows REC / PLAY and the name.
 - Big lists (buttons, recordings) are built when each phone's turn comes (`Client.later`, new `App.bcl`): a phone's
   queue holds only 8192 bytes.
-- Tests: `test_assign.py`, `test_coupler.py`, `test_rec.py` (148 new checks, 563 in 13 suites); `board_check.py` also
+- Size: the two new modules compile to 3,008 + 6,228 bytes; all app code in ROMFS is 73,825 bytes of the 128 KB partition.
+  Not measured on a board yet: free RAM at cold boot, flash left on the real file system.
+- Not in the backup download and deleted by *Factory reset*: the controller settings (button map, coupler channels) and the
+  recordings (known gap, see DEVELOPER).
+- Tests: `test_assign.py`, `test_coupler.py`, `test_rec.py` (126 new `check(...)` calls, 541 in 13 suites; 565 PASS lines as some run in loops); `board_check.py` also
   makes and deletes one typical recording and prints RAM / flash in bytes; `dev/shot_pad.py` clicks through the page.
 
 ## 3.7.0 (2026-11-16) - blinking red when something is wrong

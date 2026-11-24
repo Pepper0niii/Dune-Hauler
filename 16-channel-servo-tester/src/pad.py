@@ -9,7 +9,7 @@
 #   Right stick up/down  joint 'rs' (default none)            D-pad     up/down = faster/slower (v3.4), right/left = 'tr' step
 #   Cross   HOME (mapped joints)      Options  Speed <-> Position mode      L1 / R1  slower / faster
 #   Share held 1 s   joints ON (+ OUTPUT on) / joints OFF     PS        E-STOP (all outputs off)
-#   (v3.8: this is only the DEFAULT. pad['bm'] says which button does what - see padmap.py; the new functions
+#   (v4.0: this is only the DEFAULT. pad['bm'] says which button does what - see padmap.py; the new functions
 #    (four couplers, Record, Play for each recording) are in padmap.py and rec.py.)
 # Speed mode: stick = speed, let go = stays.  Position mode: stick = position around neutral, let go = back to neutral.
 # Safety: controller lost (Bluetooth gone, or no new report for 1 s) = E-STOP, as for a phone E-STOP.
@@ -67,7 +67,7 @@ def pad_clean(d):
         elif sc[0] == 'e':
             if v in sc[1]:
                 out[k] = v
-        elif sc[0] == 'm':                                 # v3.8: button -> function map (padmap.bm_ok)
+        elif sc[0] == 'm':                                 # v4.0: button -> function map (padmap.bm_ok)
             if bm_ok(v):
                 out[k] = dict(v)
         elif sc[0] == 'l':                                 # list of sc[1] whole numbers, each sc[2]..sc[3]
@@ -101,7 +101,7 @@ class PadMixin:
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
         self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
                    'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True}
-        self.rec_init()                                    # v3.8: the recordings on flash (rec.py)
+        self.rec_init()                                    # v4.0: the recordings on flash (rec.py)
 
     # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
     async def pad_loop(self):
@@ -124,7 +124,7 @@ class PadMixin:
     def pad_step(self, r, now, dt):
         k, st = self.pk, self.pst
         k['now'] = now
-        self.rec_step(now, dt)                             # v3.8: record / play (rec.py), also notices a lost controller
+        self.rec_step(now, dt)                             # v4.0: record / play (rec.py), also notices a lost controller
         if k['pend'] is not None and ticks_diff(now, k['pend']) >= 0:
             self.pad_pair(False, 'pairing window closed (time up)')
         if r is None or not self.pad['on']:               # no controller (or switched off in the app)
@@ -171,7 +171,7 @@ class PadMixin:
         pb, pdd, pm = k['b'], k['d'], k['m']
         k['b'], k['d'], k['m'] = b, d, m
         cur, prv = mask(b, d, m), mask(pb, pdd, pm)
-        ed, hd = self.pad_fns(cur, prv)                    # v3.8: the functions whose button was pressed / is down
+        ed, hd = self.pad_fns(cur, prv)                    # v4.0: the functions whose button was pressed / is down
         if r[10] and r[10] != st['bat'] and abs(r[10] - st['bat']) > 8:
             st['bat'] = r[10]
             self.bc(st)
@@ -203,7 +203,7 @@ class PadMixin:
             self.pad_level(-1)
         if 'faster' in ed:
             self.pad_level(1)
-        for f in ed:                                       # v3.8: couplers, Record, Play (padmap.py / rec.py)
+        for f in ed:                                       # v4.0: couplers, Record, Play (padmap.py / rec.py)
             self.pad_do(f, now)
         moved = False
         home = k['home']
@@ -319,7 +319,7 @@ class PadMixin:
 
     def pad_arm(self, force_on=False):
         p, ids = self.pad, []
-        for i in (p['ls'], p['tr'], p['rs']) + tuple(p['cp']):   # v3.8: the four couplers come on with the joints
+        for i in (p['ls'], p['tr'], p['rs']) + tuple(p['cp']):   # v4.0: the four couplers come on with the joints
             if 0 <= i < len(self.ch) and i not in ids:
                 ids.append(i)
         if not ids:
@@ -342,7 +342,7 @@ class PadMixin:
 
     def pad_lost(self, why):
         k, st = self.pk, self.pst
-        self.rec_stop(why)                                 # v3.8: a recording / playback ends with the controller
+        self.rec_stop(why)                                 # v4.0: a recording / playback ends with the controller
         k['lost'], k['held'], k['home'] = True, {}, {}
         if not ds4 or ds4.read() is None:
             st['con'] = False
@@ -404,7 +404,7 @@ class PadMixin:
             self.bcl(self.padfn_msg)
 
     def pad_save(self):
-        # v3.8: the button map and the coupler channels are only written when they differ from the defaults, so the
+        # v4.0: the button map and the coupler channels are only written when they differ from the defaults, so the
         # file stays as small as before (the check 'pad.json < 300 bytes') until someone really changes them
         d = dict(self.pad)
         if d['bm'] == DEFAULT_BM:
@@ -423,7 +423,7 @@ class PadMixin:
     # ---------- phone messages ----------
     def m_pad_q(self, cl, m):
         cl.send(self.pad_msg())
-        cl.later(self.padfn_msg)                           # v3.8: the functions / buttons to choose from, the recordings
+        cl.later(self.padfn_msg)                           # v4.0: the functions / buttons to choose from, the recordings
         cl.later(self.rec_msg)                             # (built when their turn comes: the phone's queue holds 8192 bytes)
 
     def m_pad_cfg(self, cl, m):

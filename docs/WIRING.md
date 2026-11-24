@@ -17,6 +17,13 @@
   *Driver > I2C*.
 - The I2C pins are the defaults and can be changed in the app (*Driver > I2C*) if your wiring differs.
 
+## Couplers (4.0)
+
+The four couplers (right, left, front, back) are ordinary servos on free PCA9685 channels: by default **CH4, CH5, CH6,
+CH7**, the first four after the clamp's lift (CH2) and grip (CH3). Wire them like any other servo (signal, +V from the
+servo supply, GND) and change the channel of each on the controller page (card *Couplers*) if you use other pins.
+Calibrate each channel (min / max = its two ends) before the first press.
+
 ## Servo power
 
 - Connect a **separate 5-6 V supply** to the PCA9685's `V+` and `GND` screw terminals. Pick one that can deliver the

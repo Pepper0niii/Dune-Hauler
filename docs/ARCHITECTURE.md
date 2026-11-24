@@ -1,6 +1,6 @@
 # Architecture
 
-How the 16 Channel Servo Tester (3.8.0) works, in diagrams. The words behind them are in the
+How the 16 Channel Servo Tester (4.0.0) works, in diagrams. The words behind them are in the
 [developer notes](DEVELOPER.md); file sizes and roles in the [code map](STATS.md#code-map).
 
 ## 1. The system
@@ -40,6 +40,8 @@ flowchart TB
         calib["calib.py<br/>calibration,<br/>Set HOME"]
         prof["profiles.py<br/>profiles, boot"]
         pad["pad.py<br/>PS4 controller"]
+        padmap["padmap.py<br/>button map,<br/>couplers"]
+        rec["rec.py<br/>record, play"]
         sec["sec.py<br/>password, rate limit,<br/>phone limit"]
         guard["guard.py<br/>memory guard,<br/>failsafe, idle"]
         led["led.py<br/>status LED"]
@@ -51,7 +53,12 @@ flowchart TB
     app --> hub["hub.py<br/>event hub"]
     app --> store["store.py<br/>safe saves"]
     pad -. "C module" .-> ds4["ds4 (firmware)<br/>Bluepad32"]
+    pad --> padmap
+    pad --> rec
+    rec --> store
 ```
+
+`padmap.py` and `rec.py` (4.0) are mixins like the others; `pad.py` calls them from `pad_step`.
 
 ## 3. A tap on the phone, all the way to the servo
 
@@ -87,11 +94,42 @@ sequenceDiagram
     DS->>BT: HID report (sticks, buttons)
     Note over BT: keeps only the LATEST report
     P->>BT: ds4.read()
-    P->>P: dead zone, speed level time, buttons
+    P->>P: dead zone, speed level time
+    P->>P: buttons -> functions (button map, padmap.py), couplers, Record / Play (rec.py)
     P->>E: move_by() then set_value() (limits apply)
     P-->>BT: ds4.rumble() at a limit, ds4.color() for the light bar
     Note over P: no new report for 1 s = controller lost = all outputs OFF
 ```
+
+### 4b. Choosing buttons, couplers, recording (4.0)
+
+```mermaid
+flowchart LR
+    B["15 buttons<br/>one bit mask"] --> M["button map<br/>pad.json 'bm'<br/>(default = today's pad)"]
+    M --> F{"function"}
+    F --> OLD["E-STOP, joints, HOME,<br/>mode, speed, grip step"]
+    F --> CP["coupler: its channel<br/>to the other end<br/>(min or max)"]
+    F --> RC["Record"]
+    F --> PL["Play N"]
+    CP --> E["engine.set_value<br/>(limits apply)"]
+    PL --> E
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle
+    idle --> rec: Record (joints on, flash free)
+    rec --> idle: Record again = saved as Rec N
+    rec --> idle: cap 400 points / 5 min = saved, long rumble
+    rec --> idle: E-STOP, controller lost, joint off = dropped
+    idle --> ease: Play N (file loaded into RAM)
+    ease --> play: arm reached the first pose (HOME speed)
+    play --> idle: end of the recording
+    ease --> idle: any Play button, E-STOP, controller lost, joint off
+    play --> idle: any Play button, E-STOP, controller lost, joint off
+```
+
+Only the recording being made or played is in RAM (two `array('i')`); each recording is its own file `rec<N>.json`.
 
 ## 5. Safety states of the joints
 
@@ -144,6 +182,9 @@ flowchart LR
     K --> OK["saved"]
     BOOT["start-up: file damaged?"] --> BAK["restore from .bak"]
 ```
+
+Recordings use the same `store.save` (they are not rewritten by anything else; no `.bak` is kept for a recording after a
+rename). The free flash is checked before a recording starts and again before it is saved.
 
 ## 9. Reverse and even speed (`engine.flip`, `engine.move_by`)
 

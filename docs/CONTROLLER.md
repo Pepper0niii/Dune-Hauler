@@ -1,7 +1,7 @@
 # PS4 controller
 
 Drive the joints with a **PS4 DualShock 4** over Bluetooth, next to (or instead of) the phone app. Every limit, Reverse
-and calibration still applies: the controller moves the joints exactly like the buttons in the app. Version 3.8.0.
+and calibration still applies: the controller moves the joints exactly like the buttons in the app. Version 4.0.0.
 
 <p align="center">
   <img src="img/controller.png" width="32%" alt="Controller page: status and pairing">
@@ -31,7 +31,7 @@ runs all the time (3.1). *Forget paired controllers* removes every pairing.
 
 ## Buttons
 
-These are the **default** buttons. Since 3.8 every button can be given another function (next section).
+These are the **default** buttons. Since 4.0 every button can be given another function (next section).
 
 | Control | Does |
 |---|---|
@@ -45,15 +45,21 @@ These are the **default** buttons. Since 3.8 every button can be given another f
 | **OPTIONS** | speed mode &harr; position mode |
 | **SHARE** held 1 s | joints ON (and OUTPUT) / joints OFF |
 | **PS** | **E-STOP** - every output off; works always, also during calibration |
-| **Circle / Square / Triangle / L3** | right / left / front / back **coupler** (3.8) |
-| **R3** (stick click) | **Record** (3.8) |
+| **Circle / Square / Triangle / L3** | right / left / front / back **coupler** (4.0) |
+| **R3** (stick click) | **Record** (4.0) |
 
 L3 and R3 are clicks of the sticks: if you click one by accident while driving, move the function to another button.
 
 **Speed mode** (default): push further = faster, let go = the joint stays. **Position mode**: the stick is the place
 between home and the end, let go = back to home.
 
-## Choosing the buttons (3.8)
+## Choosing the buttons (4.0)
+
+<p align="center">
+  <img src="img/controller-buttons.png" width="32%" alt="Controller page: choose each button's function">
+  <img src="img/controller-couplers.png" width="32%" alt="Controller page: coupler channels">
+  <img src="img/controller-recordings.png" width="32%" alt="Controller page: recordings">
+</p>
 
 On the controller page, card **Buttons**: every button has a list of the functions. Pick one and it works at once, no
 restart, no reflash; it is saved with the other controller settings and survives a power cycle.
@@ -67,10 +73,10 @@ restart, no reflash; it is saved with the other controller settings and survives
   button first, then change the old one.
 - **Reset the buttons to the defaults** puts today's map back (recordings come off their buttons; the recordings
   themselves stay).
-- Functions that are new in 3.8 start on buttons nothing else uses (Circle, Square, Triangle, L3, R3). A new recording
+- Functions that are new in 4.0 start on buttons nothing else uses (Circle, Square, Triangle, L3, R3). A new recording
   starts on no button: put it on one.
 
-## Couplers (3.8)
+## Couplers (4.0)
 
 Four servo couplers: **right, left, front, back**. Default channels: the first four unused after the clamp's own
 joints (lift CH2, grip CH3), in that order: **right CH4, left CH5, front CH6, back CH7**. Change the channel of each on
@@ -80,11 +86,12 @@ to the min end, otherwise to the max end), so calibrate those channels first. A 
 (never the other joints or its sync-group mates), switches on with the joints (SHARE 1 s) and off with E-STOP. If its
 channel is off, the button gives a short buzz and does nothing.
 
-## Recording and playing (3.8)
+## Recording and playing (4.0)
 
 1. Joints on, then press the **Record** button (default R3): rumble, the phone shows **REC Rec 1**, the arm's pose is
    the first point.
-2. Move the arm. Every change of the arm joints is kept with its timing (pauses too).
+2. Move the arm. Every change of the **arm joints** (the joints chosen on the page for the left stick, L2 / R2 and the
+   right stick: lift and grip for the clamp) is kept with its timing (pauses too).
 3. Press **Record** again: rumble, saved as **Rec 1**, then **Rec 2** ... (name it on the page).
 
 Press a **Play** button (put one on a button first): the arm **eases** to the first point (HOME speed, no jump), then
@@ -95,6 +102,9 @@ normal limit clipping, so a limit changed since the recording clips the replay. 
 Each recording is its own small file in `/data` (`rec<N>.json`, about 250 bytes for 14 poses of lift + grip over 8 s;
 about 18 bytes per point, packed as differences), so the number of recordings is limited only by the flash. Only the
 recording being played or made is in memory. The page lists them with **Play, Rename, Delete** and the flash left.
+
+Recordings and the button map are **not** in the app's backup download, and a *Factory reset* or a full erase
+(`flash.ps1` without `-SkipErase`) deletes them. A normal `deploy.ps1` keeps them.
 
 Limits: one recording ends by itself after **400 points or 5 minutes** (long strong buzz; the part so far is saved).
 When the flash is nearly full a new recording is **refused** at the start (long weak buzz and a message), or when it is
@@ -169,6 +179,6 @@ Reversed joints move at the same real speed on both sides of home (Driver tab > 
 `firmware/usermod/ds4/ds4.c` runs Bluepad32 in its own task and keeps only the **latest** report. `pad.py` reads it
 50 times a second (`pad_step`), turns sticks and buttons into `engine.move_by()` / `set_value()` calls (the same path
 as a phone), and sends rumble and colour back. Diagrams: [Architecture](ARCHITECTURE.md#4-the-ps4-controller-path).
-Tests with a simulated controller: `dev/test_pad.py` (`dev/ds4.py` is the fake module). 3.8 added `padmap.py` (the
+Tests with a simulated controller: `dev/test_pad.py` (`dev/ds4.py` is the fake module). 4.0 added `padmap.py` (the
 button -> function map and the couplers) and `rec.py` (record / play); tests `dev/test_assign.py`,
 `dev/test_coupler.py`, `dev/test_rec.py`.

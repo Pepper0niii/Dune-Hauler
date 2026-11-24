@@ -1,4 +1,4 @@
-"""3.8 record and play: Record toggles recording, every change of the arm joints is kept with its timing, each recording
+"""4.0 record and play: Record toggles recording, every change of the arm joints is kept with its timing, each recording
 is its own small file, only the playing one is in RAM, playback eases in and keeps the timing, stops on every bad case,
 low flash refuses a new recording and keeps the old ones."""
 import os, gc, json, tracemalloc

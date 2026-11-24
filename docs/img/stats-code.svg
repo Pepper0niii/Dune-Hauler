@@ -1,70 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="744" viewBox="0 0 980 744">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="804" viewBox="0 0 980 804">
 <rect width="100%" height="100%" rx="10" fill="#ffffff" stroke="#d0d7de"/>
-<text x="20" y="32" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#1f2328">Code on the board - lines per file (3695 Python + 1414 page lines)</text>
+<text x="20" y="32" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#1f2328">Code on the board - lines per file (4223 Python + 1459 page lines)</text>
 <text x="190" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">app.py</text>
-<rect x="200" y="54" width="399.3" height="22" rx="4" fill="#2f81f7"/>
-<text x="607.3" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">547  the App: state, messages, boot profile, backup</text>
+<rect x="200" y="54" width="405.2" height="22" rx="4" fill="#2f81f7"/>
+<text x="613.2" y="70" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">555  the App: state, messages, boot profile, backup</text>
 <text x="190" y="100" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">engine.py</text>
 <rect x="200" y="84" width="342.4" height="22" rx="4" fill="#2f81f7"/>
 <text x="550.4" y="100" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">469  channels, limits clipping, Reverse, motion</text>
 <text x="190" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">pad.py</text>
-<rect x="200" y="114" width="292.0" height="22" rx="4" fill="#2f81f7"/>
-<text x="500.0" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">400  PS4 controller: sticks, buttons, rumble, light</text>
+<rect x="200" y="114" width="321.9" height="22" rx="4" fill="#2f81f7"/>
+<text x="529.9" y="130" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">441  PS4 controller: sticks, buttons, rumble, light</text>
 <text x="190" y="160" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">calib.py</text>
 <rect x="200" y="144" width="264.3" height="22" rx="4" fill="#2f81f7"/>
 <text x="472.3" y="160" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">362  guided calibration, Set HOME, unlock</text>
 <text x="190" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">server.py</text>
 <rect x="200" y="174" width="254.8" height="22" rx="4" fill="#2f81f7"/>
 <text x="462.8" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">349  async HTTP + WebSocket server, captive portal</text>
-<text x="190" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">start.py</text>
-<rect x="200" y="204" width="192.0" height="22" rx="4" fill="#2f81f7"/>
-<text x="400.0" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">263  hardware, Wi-Fi hotspot, watchdog, safe mode</text>
-<text x="190" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">chmsg.py</text>
-<rect x="200" y="234" width="186.2" height="22" rx="4" fill="#2f81f7"/>
-<text x="394.2" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">255  channel / scene / sequence / preset messages</text>
-<text x="190" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">profiles.py</text>
-<rect x="200" y="264" width="134.3" height="22" rx="4" fill="#2f81f7"/>
-<text x="342.3" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">184  profiles: save, load, boot, undo</text>
-<text x="190" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">guard.py</text>
-<rect x="200" y="294" width="121.9" height="22" rx="4" fill="#2f81f7"/>
-<text x="329.9" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">167  memory guard, [mem] log, failsafe, idle</text>
-<text x="190" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">store.py</text>
-<rect x="200" y="324" width="103.7" height="22" rx="4" fill="#2f81f7"/>
-<text x="311.7" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">142  safe flash storage (temp, read back, swap, .ba</text>
-<text x="190" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">sec.py</text>
-<rect x="200" y="354" width="97.8" height="22" rx="4" fill="#2f81f7"/>
-<text x="305.8" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">134  password, first setup, rate limit, phone limit</text>
-<text x="190" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">limits.py</text>
-<rect x="200" y="384" width="91.3" height="22" rx="4" fill="#2f81f7"/>
-<text x="299.3" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">125  the ONE place limits change (checked as a set)</text>
-<text x="190" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">pca9685.py</text>
-<rect x="200" y="414" width="83.2" height="22" rx="4" fill="#2f81f7"/>
-<text x="291.2" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">114  PCA9685 driver (I2C)</text>
-<text x="190" y="460" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">led.py</text>
-<rect x="200" y="444" width="55.5" height="22" rx="4" fill="#2f81f7"/>
-<text x="263.5" y="460" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">76  status LED patterns</text>
-<text x="190" y="490" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">hub.py</text>
-<rect x="200" y="474" width="39.4" height="22" rx="4" fill="#2f81f7"/>
-<text x="247.4" y="490" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">54  event hub: change -> small messages</text>
-<text x="190" y="520" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">util.py</text>
-<rect x="200" y="504" width="34.3" height="22" rx="4" fill="#2f81f7"/>
-<text x="242.3" y="520" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">47  MicroPython / PC shims</text>
-<text x="190" y="550" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">main.py</text>
-<rect x="200" y="534" width="5.1" height="22" rx="4" fill="#2f81f7"/>
-<text x="213.1" y="550" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">7  boot: imports start</text>
-<text x="190" y="580" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">index.html</text>
-<rect x="200" y="564" width="630.0" height="22" rx="4" fill="#2f81f7"/>
-<text x="838.0" y="580" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">863  the app (5 tabs)</text>
-<text x="190" y="610" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">addons/clamp/page.html</text>
-<rect x="200" y="594" width="156.2" height="22" rx="4" fill="#2f81f7"/>
-<text x="364.2" y="610" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">214  Project Clamp v19 page</text>
-<text x="190" y="640" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">cal.html</text>
-<rect x="200" y="624" width="119.0" height="22" rx="4" fill="#2f81f7"/>
-<text x="327.0" y="640" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">163  calibration page</text>
-<text x="190" y="670" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">pad.html</text>
-<rect x="200" y="654" width="84.7" height="22" rx="4" fill="#2f81f7"/>
-<text x="292.7" y="670" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">116  PS4 controller page</text>
-<text x="190" y="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">setup.html</text>
-<rect x="200" y="684" width="42.3" height="22" rx="4" fill="#2f81f7"/>
-<text x="250.3" y="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">58  first setup: own password</text>
+<text x="190" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">rec.py</text>
+<rect x="200" y="204" width="252.6" height="22" rx="4" fill="#2f81f7"/>
+<text x="460.6" y="220" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">346  pad: record and play the arm moves</text>
+<text x="190" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">start.py</text>
+<rect x="200" y="234" width="192.0" height="22" rx="4" fill="#2f81f7"/>
+<text x="400.0" y="250" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">263  hardware, Wi-Fi hotspot, watchdog, safe mode</text>
+<text x="190" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">chmsg.py</text>
+<rect x="200" y="264" width="186.2" height="22" rx="4" fill="#2f81f7"/>
+<text x="394.2" y="280" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">255  channel / scene / sequence / preset messages</text>
+<text x="190" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">profiles.py</text>
+<rect x="200" y="294" width="134.3" height="22" rx="4" fill="#2f81f7"/>
+<text x="342.3" y="310" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">184  profiles: save, load, boot, undo</text>
+<text x="190" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">guard.py</text>
+<rect x="200" y="324" width="121.9" height="22" rx="4" fill="#2f81f7"/>
+<text x="329.9" y="340" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">167  memory guard, [mem] log, failsafe, idle</text>
+<text x="190" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">store.py</text>
+<rect x="200" y="354" width="103.7" height="22" rx="4" fill="#2f81f7"/>
+<text x="311.7" y="370" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">142  safe flash storage (temp, read back, swap, .ba</text>
+<text x="190" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">sec.py</text>
+<rect x="200" y="384" width="97.8" height="22" rx="4" fill="#2f81f7"/>
+<text x="305.8" y="400" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">134  password, first setup, rate limit, phone limit</text>
+<text x="190" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">padmap.py</text>
+<rect x="200" y="414" width="97.1" height="22" rx="4" fill="#2f81f7"/>
+<text x="305.1" y="430" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">133  pad: which button does what, the four couplers</text>
+<text x="190" y="460" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">limits.py</text>
+<rect x="200" y="444" width="91.3" height="22" rx="4" fill="#2f81f7"/>
+<text x="299.3" y="460" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">125  the ONE place limits change (checked as a set)</text>
+<text x="190" y="490" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">pca9685.py</text>
+<rect x="200" y="474" width="83.2" height="22" rx="4" fill="#2f81f7"/>
+<text x="291.2" y="490" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">114  PCA9685 driver (I2C)</text>
+<text x="190" y="520" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">led.py</text>
+<rect x="200" y="504" width="55.5" height="22" rx="4" fill="#2f81f7"/>
+<text x="263.5" y="520" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">76  status LED patterns</text>
+<text x="190" y="550" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">hub.py</text>
+<rect x="200" y="534" width="39.4" height="22" rx="4" fill="#2f81f7"/>
+<text x="247.4" y="550" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">54  event hub: change -> small messages</text>
+<text x="190" y="580" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">util.py</text>
+<rect x="200" y="564" width="34.3" height="22" rx="4" fill="#2f81f7"/>
+<text x="242.3" y="580" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">47  MicroPython / PC shims</text>
+<text x="190" y="610" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">main.py</text>
+<rect x="200" y="594" width="5.1" height="22" rx="4" fill="#2f81f7"/>
+<text x="213.1" y="610" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">7  boot: imports start</text>
+<text x="190" y="640" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">index.html</text>
+<rect x="200" y="624" width="630.0" height="22" rx="4" fill="#2f81f7"/>
+<text x="838.0" y="640" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">863  the app (5 tabs)</text>
+<text x="190" y="670" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">addons/clamp/page.html</text>
+<rect x="200" y="654" width="156.2" height="22" rx="4" fill="#2f81f7"/>
+<text x="364.2" y="670" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">214  Project Clamp v19 page</text>
+<text x="190" y="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">cal.html</text>
+<rect x="200" y="684" width="119.0" height="22" rx="4" fill="#2f81f7"/>
+<text x="327.0" y="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">163  calibration page</text>
+<text x="190" y="730" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">pad.html</text>
+<rect x="200" y="714" width="117.5" height="22" rx="4" fill="#2f81f7"/>
+<text x="325.5" y="730" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">161  PS4 controller page</text>
+<text x="190" y="760" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328" text-anchor="end">setup.html</text>
+<rect x="200" y="744" width="42.3" height="22" rx="4" fill="#2f81f7"/>
+<text x="250.3" y="760" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2328">58  first setup: own password</text>
 </svg>

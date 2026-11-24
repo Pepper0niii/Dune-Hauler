@@ -1,4 +1,4 @@
-"""Shared helpers for the 3.8 pad tests (test_assign.py, test_coupler.py, test_rec.py): the real App + fake PCA9685 +
+"""Shared helpers for the 4.0 pad tests (test_assign.py, test_coupler.py, test_rec.py): the real App + fake PCA9685 +
 the fake 'ds4' controller, stepped by hand with a simulated clock (like test_pad.py)."""
 import os, sys, shutil, json
 HERE = os.path.dirname(os.path.abspath(__file__))

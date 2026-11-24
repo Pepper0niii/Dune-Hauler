@@ -1,4 +1,4 @@
-"""3.8 button assignment: any function on any pad button, one function per button, E-STOP never unassigned,
+"""4.0 button assignment: any function on any pad button, one function per button, E-STOP never unassigned,
 reset-to-defaults, saved in pad.json and effective at once. (The default mapping itself is the one test_pad.py drives.)"""
 import os, json
 from padtest import *

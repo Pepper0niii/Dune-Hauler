@@ -17,6 +17,10 @@ acts on the real board. With the PS4 controller you can drive the same arm witho
 | CH1 | not used (the swivel of Design A) | - | - |
 | CH2 | Lift (arm) | RDS3225, 270 deg | left stick |
 | CH3 | Grip (crab claws) | RDS3225, 270 deg | L2 / R2, D-pad &larr; &rarr; |
+| CH4 - CH7 | Right / left / front / back **coupler** (4.0, optional; channels can be changed) | servo | Circle / Square / Triangle / L3 |
+
+Record, Play and the other pad functions of 4.0: [CONTROLLER.md](CONTROLLER.md#recording-and-playing-40). The v19 numbers
+below did not change.
 
 ## The profile "Project Clamp v19" - current calibration
 
