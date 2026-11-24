@@ -88,7 +88,8 @@ def history():
         files = [f for f in git('ls-tree', '--name-only', h, '16-channel-servo-tester/dev/').split('\n')
                  if os.path.basename(f).startswith(('test_', 'selftest')) and f.endswith('.py')]
         seen[m.group(1)] = (d, sum(len(re.findall(r'\bcheck\(', git('show', h + ':' + f))) for f in files))
-    return [(v, d, n) for v, (d, n) in seen.items()]
+    known = set(v for v, _, _ in versions())          # (an in-between commit with a version that never shipped is not a release)
+    return [(v, d, n) for v, (d, n) in seen.items() if v in known]
 
 
 def versions():
