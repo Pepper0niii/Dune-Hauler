@@ -1,4 +1,4 @@
-# 16 Channel Servo Tester (the app) - version 3.7.0
+# 16 Channel Servo Tester (the app) - version 3.8.0
 
 ESP32 + PCA9685 (16-channel, 12-bit PWM) + optional PS4 DualShock 4. The ESP32 creates its own Wi-Fi hotspot named
 **16 Channel Servo Tester**; open the page from your phone, or drive with the controller.
@@ -31,7 +31,7 @@ src/                     copied to the board by tools\deploy.ps1 (every .py exce
   www/                   index.html (app), cal.html, pad.html, setup.html, addons/clamp/ (Project Clamp v19)
 dev/                     PC only
   sim.py, ds4.py         simulator (fake PCA9685) and fake controller module
-  selftest.py, test_*.py 10 test suites (tools\test.ps1)
+  selftest.py, test_*.py 13 test suites (tools\test.ps1)
   board_check.py         runs ON the board: imports, add-ons, limits on real flash, memory -> RESULT : OK
   board_soak.py          load test on the board
   make_screenshots.py    regenerates docs/img/*.png
@@ -46,7 +46,7 @@ Line counts and what each file does: [code map](../docs/STATS.md#code-map). How 
 powershell -ExecutionPolicy Bypass -File .\tools\start.ps1          # the one command: tools + app + check + next step
 powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1         # copy the app after a change (keeps your data)
 powershell -ExecutionPolicy Bypass -File .\tools\sim.ps1            # run on the PC (needs setup.ps1 -Dev)
-powershell -ExecutionPolicy Bypass -File .\tools\test.ps1           # 10 test suites
+powershell -ExecutionPolicy Bypass -File .\tools\test.ps1           # 13 test suites
 ```
 
 All scripts: [tools/README.md](../tools/README.md).

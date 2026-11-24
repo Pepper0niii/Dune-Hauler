@@ -24,13 +24,15 @@ timeline
         3.3.0 : same speed both sides of home
         3.4.0 - 3.6.0 : D-pad speed, 5 speeds, light bar = speed
         3.7.0 : blinking red when something is wrong
+        3.8.0 : button assignment, couplers, recordings
 ```
 
 ## All releases
 
 | Version | Date | Headline | Firmware | Update with |
 |---|---|---|---|---|
-| **3.7.0** | 2026-11-16 | Light bar blinks red when the driver board is missing or in safe mode | PAD (3.1 build) | `deploy.ps1` |
+| **3.8.0** | 2026-11-24 | Choose the function of every pad button, four couplers, unlimited recordings | PAD (3.1 build) | `deploy.ps1` |
+| 3.7.0 | 2026-11-16 | Light bar blinks red when the driver board is missing or in safe mode | PAD (3.1 build) | `deploy.ps1` |
 | 3.6.0 | 2026-11-16 | Light bar shows the speed (red = very fast); E-STOP white, joints off dim white | PAD | `deploy.ps1` |
 | 3.5.0 | 2026-11-16 | 5 speed levels, the five times editable in the app | PAD | `deploy.ps1` |
 | 3.4.0 | 2026-11-16 | D-pad up / down change the speed | PAD | `deploy.ps1` |

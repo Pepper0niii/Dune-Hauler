@@ -1,6 +1,6 @@
 # Documentation
 
-Everything about the 16 Channel Servo Tester (version 3.7.0), grouped by who it is for. Start at the top of your
+Everything about the 16 Channel Servo Tester (version 3.8.0), grouped by who it is for. Start at the top of your
 group; each page links on to the next one.
 
 ## New user - get it running and use it

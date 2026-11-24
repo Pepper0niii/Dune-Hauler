@@ -1,6 +1,6 @@
 # One-page overview
 
-_For a colleague who wants to know what this is, how far it is, and how to try it. Version 3.7.0, 2026-11-16._
+_For a colleague who wants to know what this is, how far it is, and how to try it. Version 3.8.0, 2026-11-24._
 
 ## What it is
 
@@ -31,7 +31,7 @@ as a general servo tester for any project.
 | | |
 |---|---|
 | Runs on | our ESP32-WROOM-32 + PCA9685 + Project Clamp v19 arm + DualShock 4 |
-| Tested | 415 automated checks on a PC simulator; on-board check after every change; Wi-Fi load test on the real board |
+| Tested | 563 automated checks on a PC simulator; on-board check after every change; Wi-Fi load test on the real board |
 | Wi-Fi | 0 drops in a 4-minute 2-phone load test with Bluetooth on (3.0 had drops every ~60 s; fixed in 3.1) |
 | Open points | a long soak test with real phones; macOS / Linux install is untested; see [Developer notes](DEVELOPER.md#verified--not-verified-v370-2026-11-16) |
 

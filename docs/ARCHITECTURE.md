@@ -1,6 +1,6 @@
 # Architecture
 
-How the 16 Channel Servo Tester (3.7.0) works, in diagrams. The words behind them are in the
+How the 16 Channel Servo Tester (3.8.0) works, in diagrams. The words behind them are in the
 [developer notes](DEVELOPER.md); file sizes and roles in the [code map](STATS.md#code-map).
 
 ## 1. The system

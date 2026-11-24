@@ -31,6 +31,7 @@ print('addons  :', sorted(a.addons))
 print('profiles:', sorted(a.profiles))
 print('seeded  :', a.seeded)
 print('free RAM: %d KB before, %d KB after' % (before // 1024, gc.mem_free() // 1024))
+print('RAM bytes: %d before, %d after the App is built (cold boot)' % (before, gc.mem_free()))
 print('flash   : %d KB free' % a.store.free_kb())
 print('version :', app.VERSION)
 ok = 'clamp' in a.addons and 'Project Clamp v19' in a.profiles
@@ -76,6 +77,36 @@ t5 = flash(I) == [orig['mn'], orig['c'], orig['mx']]
 print('limits  : set=%s max-alone=%s invalid-rejected=%s int-parse=%s restored=%s' % (t1, t2, t3, t4, t5))
 print('example : %s' % bad[0]['e'])
 ok = ok and t1 and t2 and t3 and t4 and t5
+
+# v3.8: one typical recording (lift + grip, 14 poses over about 8 s) is made through the app's own save code on the real
+# flash, its size and the flash left are printed in bytes, then it is deleted again. Nothing else in /data is touched.
+import time
+from array import array
+
+N = 99
+t_end = 8000
+rr = a.rr
+rr.update(m='rec', n=N, name='Rec check', j=[1, 2], t0=time.ticks_ms() - t_end, tl=0, t=array('i'), v=array('i'))
+for k in range(14):
+    rr['t'].append(k * 600)
+    rr['v'].extend(array('i', [15000 + (k * 311) % 4000 - 1500, 15000 + (k * 457) % 5000 - 2500]))
+rr['tl'] = 13 * 600
+a.ch[1]['v'], a.ch[2]['v'] = rr['v'][-2] / 10, rr['v'][-1] / 10
+gc.collect()
+sv = os.statvfs('/data')
+free0 = sv[0] * sv[3]
+a.rec_save(time.ticks_ms())
+t6 = N in a.recs
+size = a.recs[N][1] if t6 else -1
+sv = os.statvfs('/data')
+print('recording: %d points, %d bytes on flash, flash left %d bytes (was %d)' % (14, size, sv[0] * sv[3], free0))
+gc.collect()
+ram1 = gc.mem_free()
+p = Phone()
+a.m_rec_del(p, {'t': 'rec_del', 'id': N})
+t7 = N not in a.recs and ('rec%d.json' % N) not in os.listdir('/data')
+print('rec     : saved=%s deleted=%s RAM now %d bytes' % (t6, t7, gc.mem_free()))
+ok = ok and t6 and t7
 gc.collect()
 print('free RAM: %d KB at the end' % (gc.mem_free() // 1024))
 print('RESULT  :', 'OK' if ok else 'PROBLEM')

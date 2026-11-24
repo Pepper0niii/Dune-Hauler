@@ -5,6 +5,7 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 
 | Version | Date | Headline | Firmware |
 |---|---|---|---|
+| [3.8.0](#380-2026-11-24---button-assignment-couplers-unlimited-recordings) | 2026-11-24 | button assignment, couplers, unlimited recordings | - |
 | [3.7.0](#370-2026-11-16---blinking-red-when-something-is-wrong) | 2026-11-16 | blinking red when something is wrong | - |
 | [3.6.0](#360-2026-11-16---light-bar-shows-the-speed) | 2026-11-16 | light bar shows the speed | - |
 | [3.5.0](#350-2026-11-16---five-speed-levels-times-set-in-the-app) | 2026-11-16 | five speed levels, times set in the app | - |
@@ -17,6 +18,30 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 | [2.0.0](#200-2026-11-11---one-app-values-that-never-change-by-accident) | 2026-11-11 | one app, values that never change by accident | **new (ROMFS)** |
 | [1.1.0](#110---add-ons-project-clamp-friend-ready-docs) | 2026-11-08 | add-ons, Project Clamp, friend-ready docs | - |
 | [1.0.0](#100---16-channel-servo-tester) | 2026-11-08 | 16 Channel Servo Tester | stock |
+
+## 3.8.0 (2026-11-24) - button assignment, couplers, unlimited recordings
+
+App-only update (no firmware change, `/data` untouched). Two new modules, `padmap.py` and `rec.py`; `pad.py` calls them.
+
+- **Button assignment** (controller page, card *Buttons*): any function on any of the 15 buttons. Functions: everything
+  the pad did (E-STOP, joints, HOME, speed / position, slower, faster, grip -/+), the four couplers, Record and Play for
+  each recording. Today's map is the default. One function per button: a taken button frees the old function and the
+  page says so; E-STOP can never be left without a button; *Reset to defaults*. Saved in `pad.json` (only when it
+  differs from the default, so an untouched board's file is unchanged), effective at once.
+- **Four couplers** (right, left, front, back): default channels CH4 / CH5 / CH6 / CH7 (first free after the clamp's
+  CH2, CH3), editable on the page. The button moves a coupler to its other end (the channel's min / max from its
+  calibration); only that channel moves. Defaults: Circle right, Square left, Triangle front, L3 back.
+- **Recording** (default Record = R3): the first press saves the arm pose, every change of the arm joints is kept with
+  its timing, the next press saves *Rec N*. One small file per recording (`rec<N>.json`, differences packed, about 250
+  bytes for 14 poses of lift + grip over 8 s); unlimited count, limited by flash: low flash refuses a new recording
+  (rumble + message) and never touches the old ones. At most 400 points / 5 minutes per recording (ends with rumble).
+  The page lists them: Play / Stop, Rename, Delete, flash left. **Play** eases to the first pose, replays at the
+  original timing through the normal limit clipping and stops on any Play button, E-STOP, controller lost, a joint
+  switched off or calibration. Couplers are not recorded. Phone status shows REC / PLAY and the name.
+- Big lists (buttons, recordings) are built when each phone's turn comes (`Client.later`, new `App.bcl`): a phone's
+  queue holds only 8192 bytes.
+- Tests: `test_assign.py`, `test_coupler.py`, `test_rec.py` (148 new checks, 563 in 13 suites); `board_check.py` also
+  makes and deletes one typical recording and prints RAM / flash in bytes; `dev/shot_pad.py` clicks through the page.
 
 ## 3.7.0 (2026-11-16) - blinking red when something is wrong
 

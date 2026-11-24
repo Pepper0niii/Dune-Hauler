@@ -4,10 +4,10 @@
 internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
 **Project Clamp** robot arm.
 
-![Version](https://img.shields.io/badge/version-3.7.0-2ea44f)
+![Version](https://img.shields.io/badge/version-3.8.0-2ea44f)
 ![Firmware](https://img.shields.io/badge/firmware-MicroPython%201.29%20%2B%20ROMFS%20%2B%20Bluepad32-2b2728)
 ![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685%20%2B%20DualShock%204-0a7bbb)
-![Checks](https://img.shields.io/badge/checks-415%20automated%20%2B%20on--board-6f42c1)
+![Checks](https://img.shields.io/badge/checks-563%20automated%20%2B%20on--board-6f42c1)
 ![Wi-Fi test](https://img.shields.io/badge/Wi--Fi%20load%20test-0%20drops-2ea44f)
 
 > This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): the ESP32
@@ -83,9 +83,9 @@ min..max, and nothing moves until the joint and the master OUTPUT are on. More d
 
 | | |
 |---|---|
-| Version | **3.7.0** - 12 releases since 1.0.0, 8 of them on 2026-11-15/16 ([Versions](docs/VERSIONS.md)) |
+| Version | **3.8.0** - 13 releases since 1.0.0 ([Versions](docs/VERSIONS.md)) |
 | Code on the board | 17 Python files (3,695 lines) + 5 web pages (1,414 lines, 45 KB sent compressed) |
-| Automated checks | **415** in 10 test suites on the PC, plus `board_check.py` on the real board |
+| Automated checks | **563** in 13 test suites on the PC, plus `board_check.py` on the real board |
 | Wi-Fi load test (2 phones + Bluetooth, 4 min) | 0 drops, 233 / 233 pings, 20 / 20 page loads |
 | Memory | network memory free stays 17-24 KB under the 2-phone load; Python heap 80 KB, grows only while 16 KB stay free for Wi-Fi |
 
@@ -103,7 +103,7 @@ timeline
     title 16 Channel Servo Tester
     v1 (Nov 8) : 1.0.0 the servo tester : 1.1.0 add-ons, Project Clamp
     v2 (Nov 11-13) : 2.0.0 limits that never change by accident : 2.0.1 calibration saves, Reverse in calibration
-    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems
+    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems : 3.8.0 button assignment, couplers, recordings
 ```
 
 Which firmware each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Every change in detail:
@@ -154,7 +154,7 @@ CHANGELOG.md                  every change, newest first
 
 ## Status
 
-**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** All 10 test suites pass on the
-PC and `board_check.py` passes on the real board after every change. The Wi-Fi drops of 3.0 were found and fixed in
+**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** 3.8.0 is tested on the PC only
+(all 13 test suites pass; no board was connected when it was written, so it is not deployed yet). `board_check.py` passed on the real board after every change up to 3.7. The Wi-Fi drops of 3.0 were found and fixed in
 3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
 [docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-v370-2026-11-16).

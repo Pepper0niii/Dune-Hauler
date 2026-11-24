@@ -1,6 +1,6 @@
 # Features
 
-Every feature of the 16 Channel Servo Tester 3.7.0, grouped by area. **Since** is the version that brought it (or last
+Every feature of the 16 Channel Servo Tester 3.8.0, grouped by area. **Since** is the version that brought it (or last
 changed it); the [changelog](../CHANGELOG.md) has the details. Where to find it: **App** = the main page
 (`http://192.168.4.1/`), **Cal** = calibration page, **Pad** = controller page (`/pad`), **Clamp** = Project Clamp page
 (`/a/clamp`), **Board** = automatic, nothing to tap.
@@ -101,6 +101,11 @@ mindmap
 | D-pad &uarr; / &darr; change the speed (like R1 / L1); &larr; / &rarr; step the grip | Controller | 3.4 |
 | **5 speed levels**, each full-sweep time editable (0.1-60 s, stored in 20 bytes) | Pad | 3.5 |
 | Light bar shows the speed: blue, cyan, green, yellow, **red = very fast** | Controller | 3.6 |
+| **Button assignment**: any function on any button (one function per button, taken button freed, E-STOP always keeps one, reset to defaults) | Pad | 3.8 |
+| **Four couplers** (right, left, front, back) on free channels, default CH4-CH7, editable; a button moves one to its other end | Pad | 3.8 |
+| **Record / play**: Record button saves the arm path with its timing as *Rec 1, Rec 2 ...*; rename, play, delete on the page | Pad | 3.8 |
+| Recordings: one small file each, unlimited by count (flash only), refused with rumble + message when flash is low | Board | 3.8 |
+| Playback eases to the first pose, replays at the original timing, stops on any Play button, E-STOP, controller lost or joint off | Controller | 3.8 |
 
 ## Wi-Fi and web app
 

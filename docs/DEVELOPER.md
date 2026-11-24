@@ -1,7 +1,7 @@
 # Developer notes
 
 For contributors, for us coming back months later, and for anyone picking the project up later.
-Read this first, then the code. Last updated for version **3.7.0** (the `VERSION` constant in `app.py`).
+Read this first, then the code. Last updated for version **3.8.0** (the `VERSION` constant in `app.py`).
 Diagrams of everything below: [ARCHITECTURE.md](ARCHITECTURE.md). Line counts per file: [STATS.md](STATS.md#code-map).
 Feature list: [FEATURES.md](FEATURES.md). Releases and firmware per release: [VERSIONS.md](VERSIONS.md).
 
@@ -41,6 +41,8 @@ firmware/                      flashable images, board definitions, MicroPython 
     profiles.py                ProfileMixin: active profile (`act`), prof_status/pstat, load/unload/save/revert
     led.py                     LedMixin: status-LED pattern for D2 (GPIO2) from Wi-Fi / page / driver / output state
     pad.py                     PadMixin (v3): PS4 controller - pad_loop 50/s, sticks, buttons, 5 speeds, rumble, light bar
+    padmap.py                  PadMapMixin (v3.8): button -> function map (one function per button), the four couplers, Play ids
+    rec.py                     RecMixin (v3.8): record / play, one rec<N>.json per recording, only the active one in RAM
     engine.py                  real-time model: channels, slew, sweeps, groups, counts calculation, presets
     pca9685.py                 driver for the chip (registers, prescale, all-off, sleep, reset)
     server.py                  HTTP routes, WebSocket framing, static files, /a/<id> add-on pages
@@ -64,6 +66,11 @@ firmware/                      flashable images, board definitions, MicroPython 
     test_security.py           setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT reset
     test_pad.py                PS4 controller with the fake ds4: every button, speeds, rumble, light bar, auto-arm, safety
     test_web31.py              gzip pages, one reused send buffer, live-stream pause on low network memory
+    padtest.py                 shared helpers for the three v3.8 suites (fake phone, app with the v19 limits, press / run)
+    test_assign.py             button assignment: default map, one function per button, E-STOP kept, reset, restart
+    test_coupler.py            four couplers: own channel only, min <-> max from calibration, E-STOP, channel edits
+    test_rec.py                record / play: order and timing, 20 recordings, RAM flat, low flash, caps, every stop condition
+    shot_pad.py                390 px screenshot of /pad (+ --ui: clicks through the page and prints PASS / FAIL)
     board_soak.py              load test that runs ON the board (3 fake phones over 127.0.0.1)
     make_screenshots.py        builds a demo setup and writes docs/img/*.png (Playwright + Chrome)
     board_check.py             runs ON the ESP via mpremote: import, add-on scan, limits on real flash, free RAM/flash
@@ -156,6 +163,16 @@ costs the board TWO sockets, so it is harsher than real phones.)
 - **Memory rules learned the hard way:** never let the board compile the app (ship .mpy in ROMFS; `main.py` is two
   lines); do not use the docs' `gc.threshold(mem_free//4 + mem_alloc)` formula (it let ~70 KB of garbage pile up, and
   a full heap grows by taking a big block of Wi-Fi memory for good); build big replies lazily (`Client.later`).
+
+## Verified / not verified (v3.8.0, 2026-11-24)
+
+3.8.0 (button assignment, couplers, recordings): `tools\test.ps1` passes all 13 suites (565 PASS lines); `dev/shot_pad.py
+--ui` clicks through the /pad page at 390 px (assign, taken button, E-STOP, coupler channel, rename, delete, play, reset).
+**No board was connected, so 3.8.0 was not deployed and `board_check.py` was not run on hardware** (its new lines were run
+on CPython with MicroPython calls faked: typical recording 251 bytes for 14 poses over 8 s). Not covered: a real pad
+press, a servo moving, flash wear / real free space, and the Wi-Fi memory with 20+ recordings. Rules kept: app-only,
+no new settings file (`bm` and `cp` live in `pad.json`, written only when they differ from the default), a phone's
+queue holds 8192 bytes so long lists are built with `Client.later` (`App.bcl`). Everything below is the 3.7.0 handoff.
 
 ## Verified / not verified (v3.7.0, 2026-11-16)
 
@@ -289,6 +306,7 @@ board), test with the simulator (`dev/test_addons.py` shows how). Keep the page'
 | `dev/test_security.py` | setup lock, password rules, 3-phone limit, rate limit, input screening, BOOT-hold reset |
 | `dev/test_pad.py` | PS4 controller (fake `ds4`): connect / lost / E-STOP, every button, speed + position mode, 5 speeds and editable times, rumble at limits, HOME glide, auto-arm, light bar incl. blinking red, even speed with Reverse, settings validation and migration |
 | `dev/test_web31.py` | gzip pages, reused send buffer, concurrent page loads, live-stream pause |
+| `dev/test_assign.py`, `dev/test_coupler.py`, `dev/test_rec.py` | v3.8: button assignment (a function fires only from its button, a taken button is freed, E-STOP cannot be unassigned, reset, restart), couplers (each moves only its channel between its ends), record / play (>= 3 poses replay in order within 20 % timing, 20 recordings replay their own path with RAM flat, low flash refuses and keeps the old ones, stop on E-STOP / controller lost / joint off) |
 | `dev/board_check.py` | on hardware: import, add-on scan, seeding, limits on real flash, memory |
 
 `tools\test.ps1` runs all of them except `board_check.py`. Each test uses its own port and `dev/testdata*` folder.
