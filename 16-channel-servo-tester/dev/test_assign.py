@@ -41,9 +41,12 @@ check('fires only from its button: Triangle switches Speed -> Position', a.pad['
 press(a, b=ds4.TRIANGLE)
 check('...and back', a.pad['mode'] == 'spd')
 before = [c['v'] for c in a.ch]
-press(a, b=ds4.CIRCLE)                                     # Circle = Right coupler still
+ds4.set(b=ds4.CIRCLE)                                      # Circle = Right coupler still (v4.1: held = pressed)
+run(a, 0.2)
 check('a coupler button only moves its own coupler channel', a.ch[3]['v'] != before[3] and all(
     a.ch[i]['v'] == before[i] for i in range(16) if i != 3))
+ds4.set(b=0)
+run(a, 0.1)
 
 # --- a taken button is freed, and it says so ---
 n = len(cl.got)
@@ -118,12 +121,12 @@ check('reset: PS is E-STOP again', not a.ch[1]['en'])
 # --- calibration: the controller can only E-STOP, whatever is assigned ---
 arm(a)
 a.cal = {'x': 1}
-lv, v3 = a.pad['lvl'], a.ch[3]['v']
+lv, v3, v5 = a.pad['lvl'], a.ch[3]['v'], a.ch[5]['v']
 a.pad_set({'lvl': 2})
 press(a, d=ds4.UP)
 press(a, b=ds4.TRIANGLE)
 press(a, b=ds4.CIRCLE)
-check('during a calibration the other buttons do nothing', a.pad['lvl'] == 2 and a.ch[3]['v'] == v3 and a.ch[5]['v'] == a.ch[5]['c'])
+check('during a calibration the other buttons do nothing', a.pad['lvl'] == 2 and a.ch[3]['v'] == v3 and a.ch[5]['v'] == v5)
 press(a, m=ds4.PS)
 check('...but E-STOP still works', not a.ch[1]['en'])
 a.cal = None

@@ -20,7 +20,7 @@ from pca9685 import PCA9685
 from server import Server, dns_server
 
 NAME = '16 Channel Servo Tester'
-VERSION = '4.0.0'
+VERSION = '4.1.0'
 IP = '192.168.4.1'
 GC_EVERY = 8 * 1024    # bytes allocated between garbage collections (see main(); v3.1: 8, was 12)
 CHIP_KEYS = ('outdrv', 'invrt', 'outne', 'allcall', 'och')

@@ -5,6 +5,7 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 
 | Version | Date | Headline | Firmware |
 |---|---|---|---|
+| [4.1.0](#410-2026-11-29---couplers-held-to-press-optocouplers) | 2026-11-29 | couplers held to press, optocouplers | - |
 | [4.0.0](#400-2026-11-24---button-assignment-couplers-unlimited-recordings) | 2026-11-24 | button assignment, couplers, unlimited recordings | - |
 | [3.7.0](#370-2026-11-16---blinking-red-when-something-is-wrong) | 2026-11-16 | blinking red when something is wrong | - |
 | [3.6.0](#360-2026-11-16---light-bar-shows-the-speed) | 2026-11-16 | light bar shows the speed | - |
@@ -18,6 +19,24 @@ each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Feat
 | [2.0.0](#200-2026-11-11---one-app-values-that-never-change-by-accident) | 2026-11-11 | one app, values that never change by accident | **new (ROMFS)** |
 | [1.1.0](#110---add-ons-project-clamp-friend-ready-docs) | 2026-11-08 | add-ons, Project Clamp, friend-ready docs | - |
 | [1.0.0](#100---16-channel-servo-tester) | 2026-11-08 | 16 Channel Servo Tester | stock |
+
+## 4.1.0 (2026-11-29) - couplers held to press, optocouplers
+
+App-only update (no firmware change, `/data` untouched). For driving the car through optocouplers on the remote's PCB.
+
+- **Hold to press:** a coupler is pressed (its channel's max end) only while its button is held, and released (min end)
+  when you let go. In 4.0 a tap toggled it, so one tap of "front" drove the car until the next tap.
+- **Never opposite buttons:** right + left, or front + back, held together = both released. Right + front (turn while
+  driving) still works.
+- **Digital mode works:** a coupler channel can be set to *Digital* ("Relay / on-off switch" preset): held = output
+  fully on, released = fully off. In 4.0 a Digital coupler only buzzed (`pad_ok` keeps Digital channels away from the
+  sticks; couplers now use their own `cp_ok`).
+- **Safe states:** E-STOP, a lost controller and *joints ON* (SHARE 1 s) put every coupler back to released; a held
+  button only presses if the press started while the coupler could move (a button already down at reconnect, after an
+  E-STOP or when its channel comes on does nothing until pressed again); a calibration releases a held coupler. A
+  coupler is written only when its pressed / released state changes, so the phone can still move that channel.
+- Tests: `test_coupler.py` rewritten for hold / interlock / Digital / safety (56 checks pass); `test_assign.py` updated
+  for hold (two checks). All 13 suites pass on CPython. **Not run on a board.**
 
 ## 4.0.0 (2026-11-24) - button assignment, couplers, unlimited recordings
 

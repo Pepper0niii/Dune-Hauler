@@ -26,13 +26,15 @@ timeline
         3.7.0 : blinking red when something is wrong
     section v4 - programmable pad (Nov 24)
         4.0.0 : button assignment, four couplers, unlimited recordings
+        4.1.0 (Nov 29) : couplers held to press, optocouplers (Digital mode)
 ```
 
 ## All releases
 
 | Version | Date | Headline | Firmware | Update with |
 |---|---|---|---|---|
-| **4.0.0** | 2026-11-24 | Choose the function of every pad button, four couplers, unlimited recordings | PAD (3.1 build) | `deploy.ps1` |
+| **4.1.0** | 2026-11-29 | Couplers press only while held, right/left and front/back never together, work in Digital mode (optocouplers) | PAD (3.1 build) | `deploy.ps1` |
+| 4.0.0 | 2026-11-24 | Choose the function of every pad button, four couplers, unlimited recordings | PAD (3.1 build) | `deploy.ps1` |
 | 3.7.0 | 2026-11-16 | Light bar blinks red when the driver board is missing or in safe mode | PAD (3.1 build) | `deploy.ps1` |
 | 3.6.0 | 2026-11-16 | Light bar shows the speed (red = very fast); E-STOP white, joints off dim white | PAD | `deploy.ps1` |
 | 3.5.0 | 2026-11-16 | 5 speed levels, the five times editable in the app | PAD | `deploy.ps1` |

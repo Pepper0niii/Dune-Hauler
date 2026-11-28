@@ -45,7 +45,7 @@ These are the **default** buttons. Since 4.0 every button can be given another f
 | **OPTIONS** | speed mode &harr; position mode |
 | **SHARE** held 1 s | joints ON (and OUTPUT) / joints OFF |
 | **PS** | **E-STOP** - every output off; works always, also during calibration |
-| **Circle / Square / Triangle / L3** | right / left / front / back **coupler** (4.0) |
+| **Circle / Square / Triangle / L3** (hold) | right / left / front / back **coupler** (4.0; held to press since 4.1) |
 | **R3** (stick click) | **Record** (4.0) |
 
 L3 and R3 are clicks of the sticks: if you click one by accident while driving, move the function to another button.
@@ -79,10 +79,15 @@ restart, no reflash; it is saved with the other controller settings and survives
 ## Couplers (4.0)
 
 Four servo couplers: **right, left, front, back**. Default channels: the first four unused after the clamp's own
-joints (lift CH2, grip CH3), in that order: **right CH4, left CH5, front CH6, back CH7**. Change the channel of each on
-the controller page, card **Couplers** (no reflash; one channel cannot be used by two couplers). Each button moves its
-coupler to the **other end**: the channel's min or max from its calibration (from the middle or the upper half it goes
-to the min end, otherwise to the max end), so calibrate those channels first. A coupler moves only its own channel
+joints (lift CH2, grip CH3), in that order: **right CH4, left CH5, front CH6, back CH7** (PCA9685 board pins 3, 4, 5, 6:
+the app counts from 1, the board from 0). Change the channel of each on the controller page, card **Couplers** (no
+reflash; one channel cannot be used by two couplers).
+
+**Hold to press (4.1):** while the button is held the coupler is at its channel's **max** end (pressed); let go and it
+goes to the **min** end (released). Right + left, or front + back, held together = **both released**. For
+**optocouplers** set the channel to the *Relay / on-off switch* preset (mode *Digital*): held = output fully on,
+released = fully off. For servos that push a button, calibrate min = resting, max = pressing. E-STOP, a lost controller
+and SHARE 1 s release every coupler; a button already down at that moment does nothing until pressed again. A coupler moves only its own channel
 (never the other joints or its sync-group mates), switches on with the joints (SHARE 1 s) and off with E-STOP. If its
 channel is off, the button gives a short buzz and does nothing.
 

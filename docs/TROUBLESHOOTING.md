@@ -219,6 +219,10 @@ function you moved is *freed* from its old button (the page said so). *Reset the
 original map back (recordings come off their buttons, the recordings stay). L3 / R3 are stick **clicks**: if the
 back coupler or Record fires while you drive, move them to another button.
 
+**A car button stays pressed / the coupler does not let go (4.1)**
+Couplers are pressed only while the button is held. Right + left or front + back together release both. If an opto
+coupler still flickers, its channel is in *Servo* mode: set the *Relay / on-off switch* preset (Digital).
+
 **A coupler does not move (4.0)**
 The button gives a short buzz and nothing moves when the coupler's channel is off, not chosen, or the joints are off
 (E-STOP switches the couplers off too; hold **SHARE** 1 s). Check the channel in the card **Couplers**; a coupler goes

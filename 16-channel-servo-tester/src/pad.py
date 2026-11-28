@@ -100,7 +100,8 @@ class PadMixin:
             self.save_now('pad')                           # saved at once: a second boot must not move it again
         self.pst = {'t': 'pad', 'fw': ds4 is not None, 'bt': False, 'con': False, 'name': '', 'bat': 0}
         self.pk = {'pend': None, 'seq': -1, 'tseq': 0, 'b': 0, 'd': 0, 'm': 0, 'tsh': 0, 'trep': 0, 'rep': 400, 'col': None, 'lost': False,
-                   'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True}
+                   'stopped': False, 'held': {}, 'lim': {}, 'tb': 0, 'home': {}, 'first': True,
+                   'cw': [False] * 4, 'cs': [False] * 4}         # v4.1 couplers: button wants a press / press applied
         self.rec_init()                                    # v4.0: the recordings on flash (rec.py)
 
     # ---------- the loop: 50 reads a second while a controller is connected, 5 while not ----------
@@ -179,11 +180,13 @@ class PadMixin:
             k['stopped'], k['home'] = True, {}
             self.rec_stop('E-STOP')
             self.do_estop('PS4 controller')
+            self.cp_rest()                                 # v4.1: no coupler comes back pressed after SHARE
             self.pad_rumble(400, 255)
             self.pad_color()
             return
         if self.cal:                                       # calibration owns the joint: the controller only watches
             k['home'] = {}
+            self.pad_couplers((), ())                      # v4.1: a held coupler is released (only if one was pressed)
             self.pad_color()
             return
         p = self.pad
@@ -203,8 +206,9 @@ class PadMixin:
             self.pad_level(-1)
         if 'faster' in ed:
             self.pad_level(1)
-        for f in ed:                                       # v4.0: couplers, Record, Play (padmap.py / rec.py)
+        for f in ed:                                       # v4.0: Record, Play (padmap.py / rec.py)
             self.pad_do(f, now)
+        self.pad_couplers(ed, hd)                          # v4.1: couplers pressed while held (padmap.py)
         moved = False
         home = k['home']
         if self.rr['m'] in ('ease', 'play'):               # a recording is playing: it owns the arm joints
@@ -334,6 +338,7 @@ class PadMixin:
             if not self.eng.master:
                 self.eng.set_master(True)
                 self.hub.emit('master')
+            self.cp_rest()                                 # v4.1: couplers start released
             self.eng.set_en(ids, True)
             self.pk['stopped'] = False
             self.log('PS4 controller: joints ON')
@@ -344,6 +349,7 @@ class PadMixin:
         k, st = self.pk, self.pst
         self.rec_stop(why)                                 # v4.0: a recording / playback ends with the controller
         k['lost'], k['held'], k['home'] = True, {}, {}
+        self.cp_rest()                                     # v4.1: a lost controller releases every coupler
         if not ds4 or ds4.read() is None:
             st['con'] = False
         if any(c['en'] for c in self.ch):                  # our rule: lost controller = all outputs off

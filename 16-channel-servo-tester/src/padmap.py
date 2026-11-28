@@ -17,6 +17,7 @@ DEFAULT_BM = {'ps': 'estop', 'share': 'joints', 'cross': 'home', 'options': 'mod
               'triangle': 'cf', 'l3': 'cb', 'r3': 'rec'}
 DEFAULT_CP = [3, 4, 5, 6]           # right, left, front, back: the first four channels after the clamp's lift CH2 / grip CH3
 COUP = ('cr', 'cl', 'cf', 'cb')
+COUP_PAIRS = ((0, 1), (2, 3))       # v4.1: right / left and front / back are never pressed together
 
 
 def mask(b, d, m):
@@ -93,23 +94,62 @@ class PadMapMixin:
         self.pad['bm'] = dict(DEFAULT_BM)            # recordings start unassigned again
         self.save_now('pad')
 
-    # ---------- couplers: a button moves its servo to the other end (min <-> max from the calibration) ----------
-    def pad_coupler(self, n):
-        i = self.pad['cp'][n]
-        if i < 0 or not self.pad_ok(i):
-            self.pad_rumble(150, 90)                 # not set, or joints off / E-STOP
-            return
-        c = self.ch[i]
-        self.eng.set_value(i, c['mn'] if c['v'] > (c['mn'] + c['mx']) / 2.0 else c['mx'], False)   # only this channel
-        self.hub.emit('val')
-        self.pad_rumble(60, 120)
+    # ---------- couplers (v4.1): HOLD to press. Button down = the max end (pressed), let go = the min end (rest). ----------
+    # For optocouplers use the channel mode Digital ("Relay / on-off switch"): max = output fully on, min = fully off.
+    # A press only counts if it STARTED as a press (a button already down at connect / arm / E-STOP does nothing).
+    # Right + left, or front + back, held together = both released (the car never gets two opposite buttons).
+    def cp_ok(self, i):
+        # like pad_ok, but Digital channels are allowed (pad_ok keeps them away from the sticks)
+        return 0 <= i < len(self.ch) and self.ch[i]['en'] and self.eng.master
+
+    def cp_rest(self):
+        # every coupler back to its rest end, no press remembered (E-STOP, lost controller, calibration, joints ON)
+        self.pk['cw'], self.pk['cs'] = [False] * 4, [False] * 4
+        moved = False
+        for i in self.pad['cp']:
+            if 0 <= i < len(self.ch):
+                c = self.ch[i]
+                if c['v'] != c['mn']:
+                    self.eng.set_value(i, c['mn'], False)
+                    moved = True
+        if moved:
+            self.hub.emit('val')
+
+    def pad_couplers(self, ed, hd):
+        cw = self.pk['cw']
+        for n in range(4):
+            f, i = COUP[n], self.pad['cp'][n]
+            if f in ed:
+                if i < 0 or not self.cp_ok(i):
+                    self.pad_rumble(150, 90)         # not set, channel off, or joints off / E-STOP
+                    cw[n] = False
+                    continue
+                cw[n] = True
+            elif f not in hd:
+                cw[n] = False
+        want = list(cw)
+        for p, q in COUP_PAIRS:
+            if want[p] and want[q]:
+                want[p] = want[q] = False
+        moved = False
+        for n in range(4):
+            i = self.pad['cp'][n]
+            if i < 0 or not self.cp_ok(i):
+                continue
+            c = self.ch[i]
+            t = c['mx'] if want[n] else c['mn']
+            if want[n] != self.pk['cs'][n]:          # write only on a change: the phone may still move the channel
+                self.pk['cs'][n] = want[n]
+                if c['v'] != t:
+                    self.eng.set_value(i, t, False)  # only this channel, never its sync-group mates
+                    moved = True
+        if moved:
+            self.hub.emit('val')
 
     def pad_do(self, f, now):
-        # the functions added in 4.0 (the older ones are in pad.pad_step)
+        # the functions added in 4.0 (the older ones are in pad.pad_step; the couplers in pad_couplers)
         if f == 'rec':
             self.rec_toggle(now)
-        elif f in COUP:
-            self.pad_coupler(COUP.index(f))
         elif f[0] == 'p' and f[1:].isdigit():
             self.rec_play(int(f[1:]), now)
 
