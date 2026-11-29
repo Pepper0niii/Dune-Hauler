@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dune Hauler electronics stack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: workshop engineering sheet for a graduation rover, confident and precise.
+   IDEA: a product teardown studio shot: dark turntable stage, clear resin modules lit from above.
+   PICTURE: the live 3D stack on the car's rear deck, explodable, with numbered callouts.
+   COLOUR and TYPE: chassis black stage, PLA grey, wheel-rim orange accent; Chakra Petch + Inter.
+   LAYOUT: title, full-width stage with docked controls, part legend, wiring, options, details. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#0f1114);--panel:light-dark(#ffffff,#171a1f);--ink:light-dark(#16191d,#eceef1);--muted:light-dark(#5a626c,#9aa3ad);--line:light-dark(#dcdad4,#2a2f36);--accent:#f0891d;--accent-ink:#1b0e00;--chip:light-dark(#e9e7e2,#22262c);--stage:#121417;--stage-ink:#e9ecef}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:19px;font-weight:600}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:20px}.lede{max-width:72ch;color:var(--muted);margin:12px 0 0}
+.tag{display:inline-block;margin-top:14px;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:3px 8px;color:var(--muted)}
+.stagewrap{background:var(--stage);color:var(--stage-ink)}
+.stage{position:relative;height:min(68vh,640px);min-height:360px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;background:rgba(18,20,23,.85);color:#fff;font:600 12px/21px Inter,sans-serif;text-align:center;padding:0;cursor:pointer}
+.pin.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tip{position:absolute;pointer-events:none;background:rgba(18,20,23,.92);border:1px solid #3a3f46;color:#fff;font-size:13px;padding:5px 9px;border-radius:4px;white-space:nowrap;transform:translate(14px,-50%)}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;opacity:.6;pointer-events:none}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fail[hidden],.tip[hidden]{display:none}
+.dock{display:flex;flex-wrap:wrap;gap:12px 26px;padding:14px max(5vw,16px);border-top:1px solid #262a30;align-items:center;justify-content:center}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lbl{font-size:13px;color:#9aa3ad;margin-right:4px}
+.chip{font:500 14px Inter,sans-serif;color:#e9ecef;background:#22262c;border:1px solid #2f343b;border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:focus-visible,.pin:focus-visible,.part:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--accent)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.part{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;font:inherit}
+.part i{grid-row:span 2;font:600 12px/24px Inter;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center}
+.part b{font-weight:600}.part span{color:var(--muted);font-size:14px}
+.part.on{border-color:var(--accent)}.part.on i{background:var(--accent);color:var(--accent-ink)}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:760px;height:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h3{margin-bottom:6px}.card p{margin:6px 0;color:var(--muted)}.card ul{margin:8px 0 0;padding-left:18px}
+.pick{font-size:13px;font-weight:600;color:var(--accent)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;font-size:14px;color:var(--muted)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal[hidden]{display:none}.modal div{background:var(--panel);border-radius:8px;padding:14px;max-width:min(1100px,96vw)}
+.modal img{display:block;max-width:100%;max-height:72vh;border-radius:4px}.modal p{margin:8px 0;color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>Dune Hauler electronics stack</h1>
+  <p class="lede">Two clear resin boxes on the car's rear deck. The main box holds the power and control electronics; the slim car-remote box stacks on it and comes off when you drive the car by hand. One cover and four corner bolts hold everything to a printed base.</p>
+  <span class="tag">Rough concept for the report · sizes are estimates · not ready to print</span>
+</div></header>
+
+<section class="stagewrap">
+  <div class="stage" id="stage">
+    <div class="tip" id="tip" hidden></div>
+    <div class="hint">Drag to turn · scroll or pinch to zoom · tap a number</div>
+    <div class="fail" id="fail" hidden>The 3D view needs WebGL, which this browser has turned off.</div>
+  </div>
+  <div class="dock">
+    <div class="grp" role="group" aria-label="Design"><span class="lbl">Design</span>
+      <button class="chip" data-design="A" aria-pressed="true">A · Hex rover</button>
+      <button class="chip" data-design="B" aria-pressed="false">B · Soft capsule</button>
+      <button class="chip" data-design="C" aria-pressed="false">C · Rail slide</button></div>
+    <div class="grp" role="group" aria-label="Modules"><span class="lbl">Modules</span>
+      <button class="chip" data-mod="both" aria-pressed="true">Both</button>
+      <button class="chip" data-mod="main" aria-pressed="false">Main only</button>
+      <button class="chip" data-mod="swap" aria-pressed="false">Swap order</button></div>
+    <div class="grp"><label class="lbl" for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="0"></div>
+    <div class="grp" role="group" aria-label="Show"><span class="lbl">Show</span>
+      <button class="chip" data-show="car" aria-pressed="true">Car</button>
+      <button class="chip" data-show="wires" aria-pressed="true">Wires</button>
+      <button class="chip" data-show="labels" aria-pressed="true">Numbers</button>
+      <button class="chip" data-show="frost" aria-pressed="false">Frosted</button></div>
+    <div class="grp" role="group" aria-label="View"><span class="lbl">View</span>
+      <button class="chip" data-view="iso">Rear 3/4</button><button class="chip" data-view="front">Front 3/4</button><button class="chip" data-view="rear">Rear</button>
+      <button class="chip" data-view="side">Side</button><button class="chip" data-view="top">Top</button>
+      <button class="chip" id="snap">Snapshot</button></div>
+  </div>
+</section>
+
+<section class="band"><div class="in">
+  <h2>What's inside</h2>
+  <div class="parts" id="parts"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>How it all connects</h2>
+  <p class="lede" style="margin:0 0 14px">One 2S pack runs everything. The ESP32 talks to the PCA9685 over I2C; channels 0–1 drive the arm, channels 3–6 reach the remote box through the 6-pin jumper and press the car's buttons through optocouplers. The same jumper carries the ESP32's 3.3 V to the remote PCB, so the remote's AA cells are gone.</p>
+  <div class="fig" id="wiring"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Three ways to build it</h2>
+  <div class="cols">
+    <div class="card"><span class="pick">Recommended</span><h3>A · Hex rover</h3>
+      <p>Faceted hex corner tabs and hexagon vents that repeat the cut-outs on your arm, so the car, the arm and the boxes read as one machine.</p>
+      <ul><li>PLA base with 4 heat-set inserts, on feet over the battery-cover bump</li><li>Corner bolts run cover → boxes → base</li><li>Hex vents over the buck and on the cover</li></ul></div>
+    <div class="card"><h3>B · Soft capsule</h3>
+      <p>Round corner tabs and long louvre slots: calmer and more product-like. Easiest to sand and polish to a glass finish.</p>
+      <ul><li>Same base and bolts as A</li><li>Louvres line up with the buck's heatsink fins</li><li>Fewer edges to catch light, so it looks clearer</li></ul></div>
+    <div class="card"><h3>C · Rail slide</h3>
+      <p>No base: two printed rails zip-tied along the deck and the bottom box slides onto them, locked by an orange pin at the back.</p>
+      <ul><li>Quickest to take the whole stack off the car</li><li>Bolts only join the boxes (nuts in the bottom tabs)</li><li>More parts to fit; can rattle on rough ground</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Design details worth deciding</h2>
+  <div class="cols">
+    <div class="card"><h3>Bolt length</h3><p>Main box alone: about M3 × 40. With the remote box on top: about M3 × 55–60, which is harder to find, so the backup is M3 threaded rod with an acorn nut, or brass hex standoffs that screw into each other (one more standoff per box). The bolts run through corner tabs outside the walls, so they never take space inside.</p></div>
+    <div class="card"><h3>Clear resin</h3><p>Resin cracks if you clamp it hard, so put a short metal tube or a thick boss at each bolt hole. For a glass look, sand the walls and spray them with clear lacquer. Clear resin turns yellow in sunlight over time.</p></div>
+    <div class="card"><h3>Vents</h3><p>The louvres face the 8 A buck's heatsinks and the cover vents sit over the toroid. That is where the heat is, and it also gives the clear box visible openings. There's room in the cover for a 25 mm fan later.</p></div>
+    <div class="card"><h3>6-pin interface</h3><p>Female header on the rear face of each box, in this order: GND, 3V3, CH3, CH4, CH5, CH6. A 6-wire male–male jumper joins them. Mark pin 1 (GND) on both boxes, or use a key pin, so it can't go in backwards: reversed, 3.3 V would land on a channel pin.</p></div>
+    <div class="card"><h3>Remote on 3.3 V</h3><p>The 19–60 µA you measured is the button current. The remote's radio chip draws more while it transmits, so measure the whole remote once (meter in series with the AA pack while you hold a button). A few tens of mA is fine for the ESP32 board's 3.3 V regulator. Add a 100 µF capacitor at the remote's power pads to keep Wi-Fi noise out. Grounds are now shared; the optos still work as switches.</p></div>
+    <div class="card"><h3>Still to measure</h3><p>The car-remote PCB, the opto board and the 2S pack are drawn at typical sizes. The main box is packed around them with 2–5 mm between parts, so a pack longer than 100 mm or wider than 35 mm means a longer box. Magnets can go in 6 × 3 mm pockets in the corner tabs later.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Sizes used in this concept</h2>
+  <table class="stack">
+    <thead><tr><th>Part</th><th>Size (mm)</th><th>Source</th></tr></thead>
+    <tbody id="sizes"></tbody>
+  </table>
+  <p class="note">Board sizes for the ESP32, PCA9685 and both bucks come from the Clamp Box drawings in your repository. The ESP32 is drawn as the 30-pin DevKit V1 layout with a WROOM module.</p>
+</div></section>
+
+<div class="modal" id="modal" hidden><div><img id="shot" alt="Snapshot of the 3D view"><p>Right-click (or long-press) the picture and choose Save image to use it in the report.</p><button class="chip" id="closeShot" style="background:#22262c">Close</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+const PARTS=[
+ ['2S LiPo pack','7.4 V, replaces the car battery'],
+ ['8 A buck → 6 V','Servo power, heatsinks under the vents'],
+ ['LM2596 → 5 V','Logic power for the ESP32'],
+ ['ESP32 WROOM board','Wi-Fi app + PS4 controller'],
+ ['PCA9685 driver','CH0–1 arm servos, CH3–6 car buttons'],
+ ['Power switch','Turns the whole robot on and off'],
+ ['USB port window','Flash the firmware with the box closed'],
+ ['6-pin interface','GND, 3V3, CH3–6: female header, rear face'],
+ ['Car remote PCB','Runs on the ESP32\'s 3.3 V; optos press its buttons'],
+ ['Opto board','4 optocouplers + resistors on perfboard'],
+ ['Male–male jumper','6 wires: the only link between the boxes'],
+ ['Corner bolts','Through outside tabs: cover → boxes → base'],
+ ['Base / rails','PLA, the only part with threads'],
+ ['Vents','Over the 8 A buck and its coil'],
+ ['Servo cable exit','To the lift and grip servos'],
+ ['Car power lead','7.4 V down to the car\'s own board'],
+ ['Spot for the MPU-6050','Free room in the middle for the IMU later']
+];
+const SIZES=[
+ ['ESP32 DevKit V1, 30 pins','51.8 × 28.5','Clamp Box drawings (repo)'],
+ ['PCA9685 16-channel board','62.2 × 25.4','Clamp Box drawings (repo)'],
+ ['LM2596 buck (HW-411)','43.4 × 21.2','Clamp Box drawings (repo)'],
+ ['8 A buck module','65 × 47 × 23.5','Clamp Box drawings (repo)'],
+ ['2S LiPo pack','100 × 35 × 18','Typical 2S 1500–2200 mAh, estimate'],
+ ['Car remote PCB','60 × 45','Estimate, measure it'],
+ ['Opto perfboard','50 × 30','Estimate'],
+ ['Main box (outside)','163 × 95 × 31','Concept, 2–5 mm between parts'],
+ ['Remote box (outside)','163 × 95 × 17','Concept, room left for later parts'],
+ ['Footprint with corner tabs','182 × 95','Concept'],
+ ['Stack, deck to cover','about 67 high','Concept']
+];
+document.getElementById('parts').innerHTML=PARTS.map((p,i)=>`<button class="part" data-i="${i}"><i>${i+1}</i><b>${p[0]}</b><span>${p[1]}</span></button>`).join('');
+document.getElementById('sizes').innerHTML=SIZES.map(s=>`<tr><td>${s[0]}</td><td class="n">${s[1]}</td><td>${s[2]}</td></tr>`).join('');
+
+/* ---------- wiring diagram ---------- */
+const box=(x,y,w,h,t,s,fill,ink)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${ink}" stroke-width="1.2"/><text x="${x+w/2}" y="${y+h/2-(s?7:0)}" text-anchor="middle" dominant-baseline="central" font-weight="600" font-size="14" fill="${ink}">${t}</text>${s?`<text x="${x+w/2}" y="${y+h/2+11}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="${ink}" opacity=".8">${s}</text>`:''}</g>`;
+const wire=(d,c,w=2.4,dash='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+const tx=(x,y,t,c='currentColor',a='start')=>`<text x="${x}" y="${y}" font-size="12" fill="${c}" text-anchor="${a}">${t}</text>`;
+const M='#2f6fb3',R='#c2410c',G='#5b6470';
+document.getElementById('wiring').innerHTML=`<svg viewBox="0 0 1000 490" role="img" aria-label="Wiring diagram of the electronics stack" style="color:currentColor;font-family:Inter,sans-serif">
+<rect x="10" y="12" width="640" height="318" rx="12" fill="none" stroke="${M}" stroke-dasharray="6 5"/>
+<text x="24" y="34" font-size="13" font-weight="600" fill="${M}">Main box</text>
+<rect x="680" y="12" width="310" height="300" rx="12" fill="none" stroke="${R}" stroke-dasharray="6 5"/>
+<text x="694" y="34" font-size="13" font-weight="600" fill="${R}">Car-remote box</text>
+${wire('M150 92 H210','#d22')}${wire('M300 92 H340 V72 H380','#d22')}${wire('M340 92 V182 H380','#d22')}${wire('M340 112 H360 V440 H760 V380','#d22')}${tx(372,432,'7.4 V lead to the car',`#9b1c1c`)}
+${wire('M500 72 H540 V92 H560','#e07b00')}${wire('M500 182 H520','#e07b00')}
+${wire('M610 210 V250','#2f6fb3')}${tx(602,236,'I2C · SDA 21, SCL 22',G,'end')}
+${wire('M560 310 H600 V350','#6b7280')}${wire('M520 310 H470 V350','#6b7280')}
+${wire('M640 280 H700 V170 H720','#7c3aed',3)}${tx(706,300,'CH3–6',G)}
+${tx(694,128,'6-pin jumper',R)}${wire('M640 190 H688 V98 H868','#d22',1.8)}${tx(696,92,'3V3 + GND',`#9b1c1c`)}
+${wire('M840 162 H860 V164 H880','#7c3aed',2)}${wire('M840 178 H860 V176 H880','#7c3aed',2)}
+${tx(720,222,'collector / emitter',G)}${tx(720,236,'across the button pads',G)}
+${wire('M927 120 V146','#14532d',1.6)}
+${wire('M930 194 V330','#6b7280',1.6,'4 4')}${tx(938,266,'2.4 GHz',G)}${tx(938,280,'radio',G)}
+${box(30,62,120,60,'2S LiPo','7.4 V pack','#fde7e7','#9b1c1c')}
+${box(210,62,90,60,'Switch','on the wall','#f1f1f1','#333')}
+${box(380,42,120,60,'8 A buck','→ 6.0 V','#e6effa','#1d4b80')}
+${box(380,152,120,60,'LM2596','→ 5.0 V','#e6effa','#1d4b80')}
+${box(560,62,80,60,'V+ / GND','PCA terminal','#e6effa','#1d4b80')}
+${box(520,152,120,58,'ESP32','WROOM, VIN 5 V','#ececec','#111')}
+${box(500,250,140,60,'PCA9685','16-ch PWM','#e6effa','#1d4b80')}
+${box(530,350,110,30,'Lift servo CH0','','#f3f0ff','#4c1d95')}
+${box(410,350,110,30,'Grip servo CH1','','#f3f0ff','#4c1d95')}
+${box(720,140,120,60,'Opto board','4 × PC817-type','#fff4e5','#7c2d12')}
+${box(868,70,118,50,'Remote PCB','3.3 V from ESP32','#e8f6ec','#14532d')}
+${box(880,146,100,48,'Buttons','R · L · F · B','#e8f6ec','#14532d')}
+${box(720,330,260,50,'Car board (inside the car)','receiver + motor driver, on 7.4 V','#e8f6ec','#14532d')}
+${tx(990,480,'Opto, per button: CH pin → resistor → LED → GND. Collector and emitter sit across the button pads.',G,'end')}
+</svg>`;
+
+/* ---------- 3D ---------- */
+const stage=document.getElementById('stage');
+let R3;
+try{R3=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}catch(e){R3=null}
+if(!R3||!window.THREE){document.getElementById('fail').hidden=false;}
+else{
+R3.setPixelRatio(Math.min(2,devicePixelRatio));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;stage.prepend(R3.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#121417');
+const cam=new THREE.PerspectiveCamera(32,1,5,5000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x2a2c30,1.1));
+const key=new THREE.DirectionalLight(0xffffff,0.9);key.position.set(180,420,220);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-320,right:320,top:320,bottom:-320,near:10,far:1200});scene.add(key);
+const rim=new THREE.DirectionalLight(0xffb36b,0.35);rim.position.set(-300,160,-260);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.35}));floor.rotation.x=-Math.PI/2;floor.position.y=-75;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(1400,56,0x2a2e34,0x1d2025);grid.position.y=-74.9;scene.add(grid);
+
+const lin=m=>{m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();return m};
+const mat=(c,o={})=>lin(new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o)));
+const MT={black:mat('#17181b',{roughness:.45}),chassis:mat('#0d0e10',{roughness:.3}),tire:mat('#1b1b1c',{roughness:.9}),rim:mat('#f0891d',{roughness:.4,metalness:.2}),
+ pla:mat('#9aa0a6',{roughness:.7}),brass:mat('#c9a14a',{metalness:.8,roughness:.3}),steel:mat('#c7ccd2',{metalness:.85,roughness:.28}),
+ blue:mat('#1d4fa0'),pcbG:mat('#1f6b3a'),perf:mat('#c9a86a',{roughness:.8}),dark:mat('#2b2d33'),can:mat('#b3b8bf',{metalness:.7,roughness:.35}),
+ copper:mat('#a8642c',{metalness:.6,roughness:.4}),gold:mat('#d9b441',{metalness:.8,roughness:.3}),red:mat('#c62828'),yellow:mat('#e3b51e'),white:mat('#e9e9e6'),
+ lipo:mat('#23324a',{roughness:.35}),label:mat('#d8dde4',{roughness:.5}),orange:mat('#f0891d',{roughness:.45})};
+const clearMat=new THREE.MeshStandardMaterial({color:'#cfe8ff',transparent:true,opacity:.2,roughness:.08,metalness:0,depthWrite:false,side:THREE.DoubleSide});
+const clearMat2=new THREE.MeshStandardMaterial({color:'#ffe3c4',transparent:true,opacity:.2,roughness:.08,metalness:0,depthWrite:false,side:THREE.DoubleSide});
+lin(clearMat);lin(clearMat2);
+const edgeMat=new THREE.LineBasicMaterial({color:'#bfe0ff',transparent:true,opacity:.55});
+const edgeMat2=new THREE.LineBasicMaterial({color:'#ffd2a3',transparent:true,opacity:.55});
+
+const B=(w,h,d,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(p)p.add(o);return o};
+const C=(r,h,m,x=0,y=0,z=0,p,seg=24,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;o.castShadow=true;if(p)p.add(o);return o};
+const tube=(pts,r,c,p)=>{const cur=new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a)),false,'centripetal');const o=new THREE.Mesh(new THREE.TubeGeometry(cur,Math.max(24,pts.length*14),r,8,false),mat(c,{roughness:.5}));o.castShadow=true;if(p)p.add(o);return o};
+
+/* shapes with holes */
+const hexP=(cx,cy,r)=>{const p=new THREE.Path();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i?p.lineTo(x,y):p.moveTo(x,y)}p.closePath();return p};
+const slotP=(cx,cy,w,h)=>{const p=new THREE.Path(),r=Math.min(w,h)/2;p.absarc(cx-w/2+r,cy-h/2+r,r,Math.PI,1.5*Math.PI);p.absarc(cx+w/2-r,cy-h/2+r,r,1.5*Math.PI,2*Math.PI);p.absarc(cx+w/2-r,cy+h/2-r,r,0,.5*Math.PI);p.absarc(cx-w/2+r,cy+h/2-r,r,.5*Math.PI,Math.PI);p.closePath();return p};
+const rectP=(cx,cy,w,h)=>{const p=new THREE.Path();p.moveTo(cx-w/2,cy-h/2);p.lineTo(cx+w/2,cy-h/2);p.lineTo(cx+w/2,cy+h/2);p.lineTo(cx-w/2,cy+h/2);p.closePath();return p};
+const vents=(style,x0,x1,y0,y1)=>{const out=[];if(style==='A'){const r=3.6,dx=r*1.85,dy=r*1.6;let row=0;for(let y=y0+r;y<=y1-r;y+=dy,row++)for(let x=x0+r+(row%2?dx/2:0);x<=x1-r;x+=dx)out.push(hexP(x,y,r))}
+ else if(style==='B'){const n=Math.max(1,Math.floor((x1-x0)/6));const sp=(x1-x0)/n;for(let i=0;i<n;i++)out.push(slotP(x0+sp*(i+.5),(y0+y1)/2,2.8,y1-y0))}
+ else{const n=Math.max(1,Math.floor((x1-x0)/7));const sp=(x1-x0)/n;for(let i=0;i<n;i++)out.push(slotP(x0+sp*(i+.5),(y0+y1)/2,3.2,y1-y0))}return out};
+const panelGeo=(w,h,t,holes)=>{const s=new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.closePath();s.holes.push(...holes);const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:6});g.translate(0,0,-t/2);return g};
+const L=163,W=95,T=2.5,ER=5.5,EX=L/2+4,EZ=W/2-6; /* box outside size, wall, corner tab radius and centre */
+const HM=31,HR=17,TC=3; /* main box, remote box, cover heights */
+const BOLTS=[[EX,EZ],[EX,-EZ],[-EX,EZ],[-EX,-EZ]];
+function clearPart(g,p,warm,x=0,y=0,z=0,rx=0,ry=0){const m=new THREE.Mesh(g,warm?clearMat2:clearMat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.renderOrder=2;const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,25),warm?edgeMat2:edgeMat);m.add(e);p.add(m);return m}
+const rrShape=(l,w,r)=>{const s=new THREE.Shape();s.absarc(l/2-r,w/2-r,r,0,Math.PI/2);s.absarc(-l/2+r,w/2-r,r,Math.PI/2,Math.PI);s.absarc(-l/2+r,-w/2+r,r,Math.PI,1.5*Math.PI);s.absarc(l/2-r,-w/2+r,r,1.5*Math.PI,2*Math.PI);return s};
+/* corner tab: a column outside the wall that carries the bolt, so the inside of the box stays free */
+function tab(g,style,warm,x,z,H){const seg=style==='A'?6:28;const tg=new THREE.CylinderGeometry(ER,ER,H,seg);tg.translate(0,H/2,0);const m=clearPart(tg,g,warm,x,0,z);if(style==='A')m.rotation.y=Math.PI/6;
+ const web=new THREE.BoxGeometry(5,H,8);web.translate(0,H/2,0);clearPart(web,g,warm,x-Math.sign(x)*4.5,0,z);
+ C(2,H-.6,MT.steel,x,H/2,z,g,12);}
+/* tray: walls + floor + tabs. holes per wall: [kind,u,v,w,h], u along the wall (x for side walls, z for front/rear), v up from the tray bottom */
+function tray(H,style,spec,warm){
+ const g=new THREE.Group();
+ const wallH=(list)=>(list||[]).map(([k,u,v,w,h])=>k==='slot'?slotP(u,v-H/2,w,h):rectP(u,v-H/2,w,h));
+ const vz=(list)=>(list||[]).flatMap(([a,b,c,d])=>vents(style,a,b,c-H/2,d-H/2));
+ clearPart(panelGeo(L,H,T,[...wallH(spec.left),...vz(spec.leftV)]),g,warm,0,H/2,W/2-T/2);
+ clearPart(panelGeo(L,H,T,[...wallH(spec.right),...vz(spec.rightV)]),g,warm,0,H/2,-W/2+T/2);
+ clearPart(panelGeo(W-2*T,H,T,[...wallH(spec.front),...vz(spec.frontV)]),g,warm,L/2-T/2,H/2,0,0,-Math.PI/2);
+ clearPart(panelGeo(W-2*T,H,T,[...wallH(spec.rear),...vz(spec.rearV)]),g,warm,-L/2+T/2,H/2,0,0,-Math.PI/2);
+ const fg=new THREE.ExtrudeGeometry(rrShape(L,W,2),{depth:T,bevelEnabled:false,curveSegments:6});clearPart(fg,g,warm,0,0,0,-Math.PI/2,0);
+ BOLTS.forEach(([x,z])=>tab(g,style,warm,x,z,H));
+ return g;
+}
+
+/* ---------- car (rear half + arm hint) ---------- */
+const car=new THREE.Group();scene.add(car);
+B(250,18,92,MT.chassis,-15,-9,0,car);           /* deck */
+B(95,10,62,MT.chassis,-10,5,0,car);             /* battery-cover bump */
+const grill=new THREE.Mesh(new THREE.CylinderGeometry(10,10,1,24),MT.dark);grill.position.set(25,10.6,-12);car.add(grill);
+B(8,5,10,MT.dark,30,8,15,car);                   /* switch */
+B(60,26,70,MT.chassis,-130,-24,0,car);          /* rear gearbox */
+B(14,16,100,MT.black,-168,-12,0,car);           /* rear bumper */
+[[-118,1],[-118,-1],[105,1],[105,-1]].forEach(([x,s])=>{const w=new THREE.Group();w.position.set(x,-30,s*78);
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(58,58,46,40),MT.tire);t.rotation.x=Math.PI/2;t.castShadow=true;w.add(t);
+ const rr=new THREE.Mesh(new THREE.TorusGeometry(34,4,10,40),MT.rim);rr.position.z=s*23.5;w.add(rr);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(30,30,4,24),MT.black);hub.rotation.x=Math.PI/2;hub.position.z=s*22;w.add(hub);car.add(w)});
+/* arm base (grey PLA hint) */
+const arm=new THREE.Group();arm.position.set(110,0,0);car.add(arm);
+B(60,8,70,MT.pla,0,4,0,arm);B(40,34,48,MT.pla,0,25,0,arm);B(40,22,20,MT.dark,0,52,0,arm);
+[-16,16].forEach(z=>{const lk=B(105,16,5,MT.pla,44,80,z,arm);lk.rotation.z=-.42;});C(6,40,MT.steel,0,58,0,arm,20,'z');
+const hd=B(26,30,34,MT.pla,96,52,0,arm);[-12,12].forEach(z=>{const cl=B(40,6,8,MT.pla,116,34,z,arm);cl.rotation.y=z>0?-.3:.3});
+
+/* ---------- builders ---------- */
+const G={};  /* current groups */
+const anchors=[]; /* [partIndex, object3D, local vec] */
+const wireObjs=[];
+function wireT(pts,r,c,p){const o=tube(pts,r,c,p);wireObjs.push(o);return o}
+const header5=(p,x,y,z)=>{const h=B(2.6,2.6,12.8,MT.black,x,y,z,p);for(let i=0;i<5;i++)B(1,1,1,MT.gold,x-1.4,y,z-5.08+i*2.54,p);return h};
+
+const HDR=[['#1c1c1c','GND'],['#d32222','3V3'],['#e07b00','CH3'],['#eab308','CH4'],['#16a34a','CH5'],['#2563eb','CH6']];
+const HZ=27; /* z of the 6-pin header on both rear walls */
+const header6=(p,x,y,z)=>{B(2.6,2.6,15.4,MT.black,x,y,z,p);for(let i=0;i<6;i++)B(1,1,1,MT.gold,x-1.4,y,z-6.35+i*2.54,p)};
+const hz=i=>HZ-6.35+i*2.54;
+
+function mainBox(style){
+ const H=HM,g=new THREE.Group(),f=T,xr=-L/2+T; /* xr: inside face of the rear wall */
+ const spec={
+  rear:[['rect',HZ,26,18,5],['slot',7,12,6,6]], rearV:[[-40,-3,5,27]],
+  front:[['rect',28,15,13,7],['slot',-30,9,16,7]], frontV:[[-12,9,17,27]],
+  left:[['slot',-50,25.5,7,7]], leftV:[[32,74,19,27]],
+  rightV:[[-74,-16,5,27]]};
+ g.add(tray(H,style,spec,false));
+ /* 2S pack along the left wall, rear */
+ B(100,18,35,MT.lipo,-27,f+9,27.5,g).name='pack';B(70,18.2,35.2,MT.label,-23,f+9,27.5,g);
+ B(6,6,10,MT.yellow,20,f+5,5,g); B(5,4,8,MT.white,24,f+12,8,g);
+ anchors.push([0,g,new THREE.Vector3(-27,f+18,27.5)]);
+ /* 8 A buck, rear right, terminals facing the middle */
+ const b8=new THREE.Group();b8.position.set(-45,f+3,-20);b8.rotation.y=Math.PI;b8.name='buck8';g.add(b8);
+ B(65,1.6,47,MT.blue,0,.8,0,b8);[-1,1].forEach(s=>{B(47,10.4,8,MT.steel,0,6.8,s*19.3,b8);for(let i=0;i<14;i++)B(1,10.4,3,MT.steel,-22+i*3.3,6.8,s*23,b8)});
+ [[-17.5,5],[-17.5,-5],[-6,5],[-6,-5]].forEach(([x,z])=>C(5,16,MT.dark,x,9.6,z,b8));
+ const tor=new THREE.Mesh(new THREE.TorusGeometry(8.5,3.2,12,28),MT.copper);tor.rotation.x=Math.PI/2;tor.position.set(11.5,5,0);b8.add(tor);
+ B(7.6,10,20,mat('#2f6fd6'),-28.5,6.6,0,b8);B(4.8,10,9.5,mat('#2a5bd0'),28.5,6.6,-9,b8);B(4.8,10,9.5,mat('#2a5bd0'),28.5,6.6,1,b8);
+ anchors.push([1,b8,new THREE.Vector3(11.5,16,0)]);anchors.push([13,g,new THREE.Vector3(-45,20,-W/2)]);
+ /* PCA9685, front right */
+ const pc=new THREE.Group();pc.position.set(46,f+4,-28.3);pc.name='pca';g.add(pc);
+ B(62.2,1.6,25.4,MT.blue,0,.8,0,pc);
+ [[MT.black,-11.3],[MT.red,-8.76],[MT.yellow,-6.22]].forEach(([m,z])=>[6.985,19.685,34.925,47.625].forEach(x0=>B(10.2,2.5,2.5,m,x0+3.8-31.1,2.9,z,pc)));
+ B(8.3,9,7.2,mat('#2f6fd6'),0,6.1,8.4,pc);C(4.1,12,MT.dark,-19.3,7.6,8.5,pc);B(9,1.2,6,MT.dark,0,2.2,0,pc);B(2.6,8,15,MT.black,-29.2,4,0,pc);
+ anchors.push([4,pc,new THREE.Vector3(12,6,-4)]);
+ /* LM2596, front middle */
+ const lm=new THREE.Group();lm.position.set(55,f+3,-1.5);lm.name='lm2596';g.add(lm);
+ B(43.4,1.6,21.2,MT.blue,0,.8,0,lm);B(13,8,13,MT.dark,5,5.6,-2,lm);C(4.1,10.5,MT.dark,-17,6.8,0,lm);C(4.1,10.5,MT.dark,17,6.8,0,lm);B(10,10,5.6,mat('#2a5bd0'),6,6.6,6.5,lm);C(1.1,1.5,MT.brass,3,12,6.5,lm);
+ anchors.push([2,lm,new THREE.Vector3(-4,12,0)]);
+ /* ESP32, front left, USB to the front wall */
+ const es=new THREE.Group();es.position.set(52.5,f+9,28);es.rotation.y=Math.PI;es.name='esp32';g.add(es);
+ B(51.8,1.6,28.5,MT.black,0,.8,0,es);[-12.7,12.7].forEach(z=>B(38,8.6,2.6,MT.dark,4,-4.3,z,es));
+ B(18,.8,18,MT.dark,13,2,0,es);B(17,2.4,15.9,MT.can,11.5,3.6,0,es);B(7.4,3.3,8.9,MT.steel,-25.2,3.2,0,es);
+ B(4,1.5,3,MT.steel,-22.3,2.3,7.6,es);B(4,1.5,3,MT.steel,-22.3,2.3,-7.6,es);B(1.6,.4,.8,mat('#ff3b30',{emissive:'#ff2a1f',emissiveIntensity:.8}),-3,1.8,1,es);
+ anchors.push([3,es,new THREE.Vector3(10,6,0)]);anchors.push([6,g,new THREE.Vector3(L/2,15,28)]);
+ /* MPU-6050 spot, ghosted */
+ const gm=new THREE.MeshStandardMaterial({color:'#8b5cf6',transparent:true,opacity:.45,depthWrite:false});lin(gm);
+ B(21,1.6,16,gm,2,f+4,-8,g).name='mpu';B(4,1,4,gm,2,f+5.3,-8,g);anchors.push([16,g,new THREE.Vector3(2,f+6,-8)]);
+ /* switch on the left wall, above the pack */
+ B(10,8,13,MT.black,-50,25.5,W/2-T-6.5,g).name='switch';const lv=C(1.2,8,MT.steel,-50,25.5,W/2+3,g,10,'z');lv.rotation.z=.3;C(3,2,MT.steel,-50,25.5,W/2+.4,g,16,'z');
+ anchors.push([5,g,new THREE.Vector3(-50,25.5,W/2+6)]);
+ /* rear 6-pin header */
+ header6(g,xr+1.3,26,HZ);anchors.push([7,g,new THREE.Vector3(-L/2,26,HZ)]);
+ /* wires */
+ const red='#d32222',blk='#1c1c1c';
+ wireT([[18,f+5,2],[6,f+8,6],[-10,24,10],[-34,25,30],[-46,25.5,38]],0.9,red,g);                 /* pack + to switch */
+ wireT([[-54,25.5,38],[-40,24,16],[-22,f+12,-4],[-16,f+9,-14]],0.9,red,g);                       /* switch to 8 A buck IN+ */
+ wireT([[18,f+5,6],[4,f+5,0],[-8,f+6,-10],[-16,f+9,-18]],0.9,blk,g);                              /* pack - to buck IN- */
+ wireT([[-14,f+9,-12],[6,f+10,-4],[22,f+6,4],[32,f+4,5.5]],0.6,red,g);                            /* to LM2596 IN */
+ wireT([[-14,f+9,-20],[6,f+9,-12],[22,f+5,-12],[32,f+4,-12.5]],0.6,blk,g);
+ wireT([[-14,f+9,-26],[4,f+15,-24],[30,f+16,-20],[42,f+14,-20]],0.9,red,g);                        /* 6 V to PCA terminal */
+ wireT([[-14,f+9,-30],[4,f+14,-27],[32,f+15,-21],[46,f+14,-20]],0.9,blk,g);
+ wireT([[77,f+5,7],[76,f+4,12],[73,f+2,15.3]],0.6,red,g);                                       /* 5 V to ESP32 VIN */
+ wireT([[77,f+5,-10],[78,f+3,2],[75,f+2,15.5]],0.6,blk,g);
+ ['#e07b00','#1c1c1c','#2563eb','#eab308'].forEach((c,i)=>wireT([[42+i*2.5,f+3,15.3],[30,f+3,8],[20,f+4,-14],[17,f+6,-25+i*2]],0.45,c,g)); /* I2C */
+ HDR.forEach(([c],i)=>wireT([[26+i*2,f+10,-40],[18,f+11,-18],[14,f+6,4],[-40,f+5,7.2],[-70,f+12,7.5],[-74,24,hz(i)-4],[xr+2.6,26,hz(i)]],0.45,c,g)); /* to rear header */
+ [[-34,'#7a4b2a'],[-27,'#c2410c']].forEach(([z,c],i)=>wireT([[24+i*14,f+12,-41],[50,f+10,-43],[66,f+9,-36],[L/2-2,9,z]],0.8,c,g));            /* servo leads */
+ wireT([[-54,24,41],[-64,f+8,8],[-74,12,6],[xr,12,6]],0.9,red,g);wireT([[-56,23,40],[-66,f+7,9],[-74,11,8],[xr,11,8]],0.9,blk,g);        /* car lead */
+ anchors.push([14,g,new THREE.Vector3(L/2,9,-30)]);
+ return g;
+}
+
+function remoteBox(style){
+ const H=HR,g=new THREE.Group(),f=T,xr=-L/2+T;
+ const spec={rear:[['rect',HZ,10,18,5]],leftV:[[-60,60,6,13]],rightV:[[-60,60,6,13]],frontV:[[-30,30,6,13]]};
+ g.add(tray(H,style,spec,true));
+ const rp=new THREE.Group();rp.position.set(32,f+3,0);rp.name='remote';g.add(rp);
+ B(60,1.6,45,MT.pcbG,0,.8,0,rp);B(9,1.4,9,MT.dark,-6,2.3,4,rp);B(4,1.2,8,MT.steel,10,2.2,10,rp);B(14,3,6,MT.dark,14,3,-12,rp);
+ const pads=[[-20,14],[-20,-14],[20,14],[20,-14]];pads.forEach(([x,z])=>B(5,.3,5,MT.gold,x,1.75,z,rp));
+ B(4,.3,4,MT.red,26,1.75,-18,rp);B(4,.3,4,MT.dark,26,1.75,-12,rp);  /* old battery pads: now fed 3.3 V */
+ tube([[22,2,18],[28,5,19],[26,8,12],[18,8,8]],0.4,'#e5e5e5',rp);
+ anchors.push([8,rp,new THREE.Vector3(-4,4,0)]);
+ const op=new THREE.Group();op.position.set(-40,f+3,0);op.name='opto';g.add(op);
+ B(50,1.6,30,MT.perf,0,.8,0,op);
+ for(let i=0;i<4;i++){B(4.6,3.5,6.5,MT.dark,-15+i*10,3.4,-4,op);B(.8,.2,.8,MT.white,-16.6+i*10,5.25,-6.4,op);C(1,6,mat('#d8c39a'),-15+i*10,2.6,7,op,10,'z')}
+ anchors.push([9,op,new THREE.Vector3(0,6,0)]);
+ header6(g,xr+1.3,10,HZ);
+ HDR.forEach(([c],i)=>{if(i===1)return;wireT([[xr+2.6,10,hz(i)],[-70,9,hz(i)-2],[-62,f+8,16],[-55+i*4,f+7,10]],0.4,c,g)});
+ wireT([[xr+2.6,10,hz(1)],[-60,11,32],[0,11,30],[50,f+8,-12],[58,f+5,-18]],0.45,'#d32222',g);       /* 3V3 to the old battery + pad */
+ wireT([[xr+2.6,10.6,hz(0)],[-62,12,34],[0,12,33],[52,f+9,-8],[58,f+5,-12]],0.45,'#1c1c1c',g);     /* GND to the old battery - pad */
+ const cs=['#e11d48','#8b5cf6','#0ea5e9','#22c55e'];
+ pads.forEach(([x,z],i)=>{wireT([[-55+i*10,f+9,-6],[-30,f+11,-14+i*7],[8,f+10,-10+i*6],[32+x,f+7,z]],0.4,cs[i],g);wireT([[-53+i*10,f+9,-6],[-28,f+10,-12+i*7],[10,f+9,-8+i*6],[34+x,f+7,z+1.5]],0.4,'#f5f5f4',g)});
+ return g;
+}
+
+function cover(style){
+ const g=new THREE.Group(),t=TC;
+ const fs=rrShape(L,W,2);fs.holes.push(...vents(style==='A'?'A':style,-72,-14,2,40)); /* over the 8 A buck (shape y = -z) */
+ clearPart(new THREE.ExtrudeGeometry(fs,{depth:t,bevelEnabled:false,curveSegments:6}),g,false,0,0,0,-Math.PI/2,0);
+ BOLTS.forEach(([x,z])=>{const cg=new THREE.CylinderGeometry(ER,ER,t,style==='A'?6:28);cg.translate(0,t/2,0);const m=clearPart(cg,g,false,x,0,z);if(style==='A')m.rotation.y=Math.PI/6;
+  const w=new THREE.BoxGeometry(5,t,8);w.translate(0,t/2,0);clearPart(w,g,false,x-Math.sign(x)*4.5,0,z)});
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const x=cv.getContext('2d');
+ x.fillStyle='#f0891d';x.font='700 120px "Chakra Petch", Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('DUNE HAULER',512,110);
+ x.fillStyle='#d6dde5';x.font='500 44px Inter, Arial';x.fillText('Project Clamp · CCQ',512,205);
+ const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(84,21),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(30,t+.15,14);pl.renderOrder=3;g.add(pl);
+ return g;
+}
+
+function base(style){
+ const g=new THREE.Group();
+ if(style==='C'){
+  [-34,34].forEach(z=>{const s=new THREE.Shape();s.moveTo(-6,0);s.lineTo(6,0);s.lineTo(4,12);s.lineTo(-4,12);s.closePath();
+   const r=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:150,bevelEnabled:false}),MT.pla);r.rotation.y=Math.PI/2;r.position.set(-75,0,z);r.castShadow=true;g.add(r);
+   [-50,0,50].forEach(x=>{const zt=new THREE.Mesh(new THREE.TorusGeometry(15,1,6,30),MT.black);zt.scale.set(.55,1.2,1);zt.rotation.y=Math.PI/2;zt.position.set(x,-3,z);g.add(zt)})});
+  C(3,16,MT.orange,-L/2-4,8,0,g,16);C(5,3,MT.orange,-L/2-4,17,0,g,16);
+  anchors.push([12,g,new THREE.Vector3(50,12,34)]);g.userData.top=12;return g;
+ }
+ const s=rrShape(2*EX+16,W+4,8);s.holes.push(...(style==='A'?vents('A',-62,62,-26,26):vents('B',-60,60,-24,24)));
+ const p=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:4,bevelEnabled:true,bevelThickness:.8,bevelSize:.8,bevelSegments:2}),MT.pla);
+ p.rotation.x=-Math.PI/2;p.position.y=11.2;p.castShadow=p.receiveShadow=true;g.add(p);
+ [[70,1],[70,-1],[-70,1],[-70,-1]].forEach(([x,s])=>{B(16,11.5,12,MT.pla,x,5.75,s*38,g);C(1.6,3,MT.steel,x,12,s*44,g,10)});
+ BOLTS.forEach(([x,z])=>C(2.6,1,MT.brass,x,16.2,z,g,16));
+ anchors.push([12,g,new THREE.Vector3(60,16,46)]);g.userData.top=16;return g;
+}
+
+/* ---------- state + layout ---------- */
+const S={design:'A',mod:'both',ex:0,car:true,wires:true,labels:true,frost:false,hi:-1};
+let stackG=new THREE.Group();scene.add(stackG);
+const jumperG=new THREE.Group(),extG=new THREE.Group();scene.add(jumperG,extG);
+function build(){
+ scene.remove(stackG);stackG=new THREE.Group();scene.add(stackG);anchors.length=0;wireObjs.length=0;
+ G.base=base(S.design);G.main=mainBox(S.design);G.remote=remoteBox(S.design);G.cover=cover(S.design);
+ G.bolts=new THREE.Group();BOLTS.forEach(([x,z])=>{const bl=new THREE.Group();bl.position.set(x,0,z);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,1,12),MT.steel);sh.name='shaft';bl.add(sh);
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(3,3,3,S.design==='A'?6:20),MT.steel);hd.name='head';bl.add(hd);G.bolts.add(bl)});
+ anchors.push([11,G.bolts,new THREE.Vector3(EX,0,EZ)]);
+ stackG.add(G.base,G.main,G.remote,G.cover,G.bolts);
+ layout();buildPins();
+}
+function layout(){
+ const e=S.ex/100,top0=G.base.userData.top;
+ const order=S.mod==='main'?['main']:S.mod==='swap'?['remote','main']:['main','remote'];
+ const Hs={main:HM,remote:HR};let y=top0,k=1;
+ G.remote.visible=S.mod!=='main';
+ const ys={};order.forEach(n=>{y+=e*32;ys[n]=y;G[n].position.y=y;y+=Hs[n];k++});
+ y+=e*32;G.cover.position.y=y;const coverTop=y+TC;
+ const btop=coverTop+e*40, bBot=S.design==='C'?ys[order[0]]:top0-2;
+ G.bolts.children.forEach(bl=>{const sh=bl.getObjectByName('shaft'),hd=bl.getObjectByName('head');const len=coverTop-bBot;
+  sh.scale.y=len;sh.position.y=btop-len/2;hd.position.y=btop+1.5});
+ G.bolts.userData.y=btop;anchors.forEach(a=>{if(a[0]===11)a[2].y=btop+3});
+ /* jumper between rear headers */
+ jumperG.clear();extG.clear();
+ if(S.mod!=='main'){const ya=ys.main+26,yb=ys.remote+10;const lo=Math.min(ya,yb),hi=Math.max(ya,yb);
+  HDR.forEach(([c],i)=>{const z=hz(i);tube([[-L/2-1,ya,z],[-L/2-9,ya,z],[-L/2-17-i*1.1,(ya+yb)/2,z],[-L/2-9,yb,z],[-L/2-1,yb,z]],0.55,c,jumperG)});
+  B(6,3,15.5,MT.black,-L/2-3,ya,HZ,jumperG);B(6,3,15.5,MT.black,-L/2-3,yb,HZ,jumperG);
+  anchors.push([10,jumperG,new THREE.Vector3(-L/2-20,(lo+hi)/2,HZ)]);
+ } else for(let i=anchors.length-1;i>=0;i--)if(anchors[i][0]===10)anchors.splice(i,1);
+ /* car power lead from the main box's rear grommet down to the chassis */
+ const yg=ys.main+12;
+ [['#d32222',6],['#1c1c1c',8]].forEach(([c,z])=>tube([[-L/2-1,yg,z],[-L/2-10,yg-2,z],[-L/2-14,yg/2,z+2],[-L/2-8,4,z+4],[-112,-2,z+4]],0.9,c,extG));
+ for(let i=anchors.length-1;i>=0;i--)if(anchors[i][0]===15)anchors.splice(i,1);anchors.push([15,extG,new THREE.Vector3(-L/2-14,yg/2+2,6)]);
+ /* servo leads from the front slot to the arm */
+ const ys0=ys.main+9;
+ [['#7a4b2a',-33],['#c2410c',-27]].forEach(([c,z])=>tube([[L/2+1,ys0,z],[L/2+12,ys0+2,z],[106,ys0+12,z+6],[110,40,z+14]],0.8,c,extG));
+ wireObjs.concat(jumperG.children,extG.children).forEach(o=>o.visible=S.wires);
+ stackG.position.set(-20,0,0);jumperG.position.copy(stackG.position);extG.position.copy(stackG.position);
+}
+function applyFrost(){[clearMat,clearMat2].forEach(m=>{m.opacity=S.frost?.62:.2;m.roughness=S.frost?.75:.08;m.needsUpdate=true});edgeMat.opacity=edgeMat2.opacity=S.frost?.3:.55}
+
+/* ---------- pins ---------- */
+let pins=[];const tip=document.getElementById('tip');
+function buildPins(){pins.forEach(p=>p.remove());pins=[];
+ const seen=new Set();anchors.forEach(a=>{if(seen.has(a[0]))return;seen.add(a[0]);
+  const b=document.createElement('button');b.className='pin';b.textContent=a[0]+1;b.setAttribute('aria-label',PARTS[a[0]][0]);b.dataset.i=a[0];
+  b.onclick=ev=>{ev.stopPropagation();highlight(a[0])};b.onmouseenter=()=>{tip.textContent=PARTS[a[0]][0];tip.hidden=false};b.onmouseleave=()=>tip.hidden=true;
+  stage.appendChild(b);pins.push(b)});highlight(S.hi,true)}
+function highlight(i,keep){S.hi=(!keep&&S.hi===i)?-1:i;
+ pins.forEach(p=>p.classList.toggle('on',+p.dataset.i===S.hi));document.querySelectorAll('.part').forEach(p=>p.classList.toggle('on',+p.dataset.i===S.hi))}
+document.getElementById('parts').onclick=e=>{const b=e.target.closest('.part');if(!b)return;highlight(+b.dataset.i);if(S.hi>=0){S.labels=true;sync();stage.scrollIntoView({behavior:'smooth',block:'center'})}};
+const v=new THREE.Vector3();
+function placePins(){const w=stage.clientWidth,h=stage.clientHeight;
+ pins.forEach(p=>{const a=anchors.find(q=>q[0]==+p.dataset.i);if(!a||!S.labels||!a[1].visible||(a[1].parent&&!a[1].parent.visible)){p.style.display='none';return}
+  v.copy(a[2]);a[1].localToWorld(v);v.project(cam);if(v.z>1){p.style.display='none';return}
+  const x=(v.x+1)/2*w,y=(1-v.y)/2*h;p.style.display='';p.style.left=x+'px';p.style.top=y+'px';
+  if(!tip.hidden&&p.matches(':hover')){tip.style.left=x+'px';tip.style.top=y+'px'}})}
+
+/* ---------- camera ---------- */
+const O={yaw:2.35,pitch:.38,dist:600,tx:-25,ty:40,tz:0};const goal={...O};
+const VIEWS={iso:{yaw:2.35,pitch:.38,dist:600},front:{yaw:.62,pitch:.4,dist:680},rear:{yaw:Math.PI+.25,pitch:.22,dist:520},side:{yaw:Math.PI/2+.001,pitch:.08,dist:640},top:{yaw:Math.PI/2,pitch:1.45,dist:600}};
+function setView(n){Object.assign(goal,VIEWS[n],{tx:-25,ty:40,tz:0})}
+let drag=null,pinch=null;const pts=new Map();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.pin'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};stage.style.cursor='grabbing'});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.dist=Math.min(1400,Math.max(220,goal.dist*pinch/d));pinch=d;return}
+ if(!drag)return;goal.yaw-= (e.clientX-drag.x)*.008;goal.pitch=Math.min(1.5,Math.max(-.15,goal.pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;stage.style.cursor=''}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();goal.dist=Math.min(1400,Math.max(220,goal.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+function frame(){for(const k in O)O[k]+=(goal[k]-O[k])*.12;
+ cam.position.set(O.tx+O.dist*Math.cos(O.pitch)*Math.cos(O.yaw),O.ty+O.dist*Math.sin(O.pitch),O.tz+O.dist*Math.cos(O.pitch)*Math.sin(O.yaw));cam.lookAt(O.tx,O.ty,O.tz);
+ R3.render(scene,cam);placePins();requestAnimationFrame(frame)}
+
+/* ---------- controls ---------- */
+function sync(){document.querySelectorAll('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===S.design));
+ document.querySelectorAll('[data-mod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mod===S.mod));
+ document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.show]));
+ car.visible=S.car;}
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.design){S.design=b.dataset.design;build()}
+ else if(b.dataset.mod){S.mod=b.dataset.mod;layout();buildPins()}
+ else if(b.dataset.show){const k=b.dataset.show;S[k]=!S[k];if(k==='frost')applyFrost();if(k==='wires')layout()}
+ else if(b.dataset.view)setView(b.dataset.view);
+ else if(b.id==='snap'){pins.forEach(p=>p.style.visibility='hidden');R3.render(scene,cam);document.getElementById('shot').src=R3.domElement.toDataURL('image/png');pins.forEach(p=>p.style.visibility='');document.getElementById('modal').hidden=false}
+ sync()});
+document.getElementById('ex').addEventListener('input',e=>{S.ex=+e.target.value;layout()});
+document.getElementById('closeShot').onclick=()=>document.getElementById('modal').hidden=true;
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.hidden=true};
+build();sync();frame();
+window.__G=G;window.__dims={L,W,T,HM,HR};window.__S=S;window.__set=(o)=>{Object.assign(S,o);build();applyFrost();sync()};window.__view=(o)=>{Object.assign(O,o);Object.assign(goal,o)};
+}
+}
+</script>
+</body>
+</html>

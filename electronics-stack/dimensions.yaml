@@ -1,0 +1,154 @@
+# Dune Hauler electronics stack: every size the CAD uses, in one place.
+#
+# Units: mm unless a key says otherwise. Change a number here and rebuild; nothing else should hold a copy.
+# status:
+#   measured    Mohammad measured it with calipers (date in `source`)
+#   repo        from the Clamp Box board drawings (branch an earlier work branch, enclosure/cad/boards.py)
+#   derived     worked out from other numbers here (the working is in `note`)
+#   assumed     a sensible guess; check before printing
+#   to_confirm  measured or read, but something about it does not add up yet (see `note`)
+#
+# Frames
+#   car deck:  x = 0 at the deck's rear edge, + toward the arm; y = 0 on the car's centre line, + to the car's left;
+#              z = 0 on the flat deck surface, + up.
+#   boards:    as in enclosure/cad/boards.py (x along the board, y across, z = 0 under the PCB).
+
+meta:
+  measured_on: 2026-11-29
+  measured_by: Mohammad Alahmad
+  photo: docs/measurements-2026-11-29.jpg
+
+# ----------------------------------------------------------------------------------------------------------
+car:
+  model: Wild Rider RC rock crawler
+  deck:                          # the free area behind the arm base
+    length: {value: 135.0, status: measured, source: "notebook 2026-11-29", note: "along the car, rear edge to the arm base"}
+    width:  {value: 91.5,  status: measured, source: "notebook 2026-11-29", note: "across the car"}
+    screw_holes_usable: {value: false, status: measured, source: "Mohammad 2026-11-29", note: "mount by clamping / zip ties instead"}
+  end_features_span:
+    value: 150.0
+    status: to_confirm
+    source: "notebook 2026-11-29 (line with an oval at each end, above the 135 mm line)"
+    note: "What are the two ovals (rear body posts? shock towers?), how tall, and can they come off? Decides whether the stack may overhang the deck ends."
+  bump_rect:                     # raised rectangle on the deck (battery-cover lid)
+    length:   {value: 62.0, status: measured, source: "notebook 2026-11-29", note: "along the car"}
+    width:    {value: 78.0, status: measured, source: "notebook 2026-11-29", note: "across the car"}
+    height:   {value: 11.5, status: measured, source: "notebook 2026-11-29"}
+    x_from_rear: {value: 25.5, status: measured, source: "Mohammad 2026-11-29", note: "25-26 mm, deck rear edge to the bump"}
+    y_center: {value: 0.0, status: assumed, note: "taken as centred across the deck (6.75 mm flat each side)"}
+  bump_round:                    # round bump joined to the rectangle (speaker grille)
+    diameter: {value: 32.0, status: measured, source: "notebook 2026-11-29"}
+    height:   {value: 7.5,  status: measured, source: "notebook 2026-11-29"}
+    x_center: {value: 103.5, status: assumed, note: "taken as touching the rectangle's front edge (25.5 + 62 + 16); confirm"}
+    y_center: {value: 0.0,   status: assumed, note: "confirm: in the first photo the grille looked off-centre"}
+  rear_tire_gap:
+    value: null
+    status: to_confirm
+    note: "inner face to inner face of the rear tires at deck height, suspension squeezed. Only matters if anything is wider than the deck."
+  arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
+
+# ----------------------------------------------------------------------------------------------------------
+parts:
+  battery:
+    name: "Duratrax DTX NiMH pack, 2/3A 1600 mAh cells"
+    length: {value: 90.0, status: measured, source: "notebook 2026-11-29"}
+    width:  {value: 33.5, status: measured, source: "notebook 2026-11-29"}
+    height: {value: 17.3, status: measured, source: "notebook 2026-11-29"}
+    leads_exit: {value: "one end, short side", status: measured, source: "notebook sketch"}
+    chemistry: {value: NiMH, status: measured, source: "label: NiMH 1.2V 1600mAh 2/3A1600"}
+    cells:
+      value: 6
+      status: to_confirm
+      note: >
+        Notebook says '2s', but the label is NiMH 1.2 V per cell. A 2/3A cell is about 17 mm across and 28.5 mm long, so
+        90 x 33.5 x 17.3 is two rows of three cells = 6 cells = 7.2 V nominal (about 8.4 V fully charged), the same class as
+        the car's own pack. 'Two cells' would be 2.4 V and could not run the car. Check the voltage printed on the pack.
+    nominal_voltage: {value: 7.2, status: derived, note: "6 x 1.2 V; follows `cells`"}
+    connector: {value: null, status: to_confirm, note: "type of plug on the pack (Tamiya, XT30, ...), and on the car side"}
+
+  remote_pcb:
+    name: "car remote PCB, marked XX326T (said as XX3260)"
+    length: {value: 71.9, status: measured, source: "notebook 2026-11-29"}
+    width:  {value: 26.0, status: measured, source: "notebook 2026-11-29"}
+    height_max: {value: 9.0, status: measured, source: "notebook 2026-11-29", note: "board plus its tallest part"}
+    supply: {value: "3.3 V from the ESP32 3V3 pin (was 2 x AA)", status: measured, source: "Mohammad 2026-11-29"}
+    button_current_max_uA: {value: 60, status: measured, source: "Mohammad 2026-11-29", note: "19-60 uA per press; whole-board current still to measure"}
+    antenna_exit: {value: null, status: to_confirm, note: "which edge the antenna wire leaves from, and its length"}
+
+  opto_board:
+    name: "mini solderless breadboard (170-point size) holding 4 optocouplers"
+    length: {value: 45.72, status: derived, source: "1.8 in, Mohammad 2026-11-29", note: "1.8 x 25.4"}
+    width:  {value: 34.29, status: derived, source: "1.35 in", note: "1.35 x 25.4"}
+    height: {value: 9.40,  status: derived, source: "0.37 in", note: "0.37 x 25.4; plus optos and jumper loops on top, see clearances"}
+    parts_above: {value: 10.0, status: assumed, note: "optocouplers and bent jumper wires above the breadboard"}
+
+  esp32:
+    name: "ESP32 DevKit V1, ESP-WROOM-32D, USB-C"
+    length: {value: 51.8, status: repo, note: "30-pin board; a 38-pin board is about 55 x 28 mm, so confirm the pin count"}
+    width:  {value: 28.5, status: repo}
+    pcb:    {value: 1.6,  status: repo}
+    usb_overhang: {value: 1.5, status: measured, source: "notebook 2026-11-29", note: "repo had 1.2"}
+    pins: {value: 30, status: to_confirm}
+    mounting: {value: "plugs into female headers", status: measured, source: "Mohammad 2026-11-29"}
+    female_header_height: {value: 8.5, status: assumed, note: "standard 2.54 mm female header"}
+    carrier: {value: "perfboard under the female headers", status: assumed, note: "gives the wires somewhere to solder"}
+
+  pca9685:
+    name: "PCA9685 16-channel servo driver (Adafruit 815 layout, Voltaat clone)"
+    length: {value: 62.23, status: repo}
+    width:  {value: 25.40, status: repo}
+    holes:  {value: [[3.175, -9.525], [3.175, 9.525], [59.055, -9.525], [59.055, 9.525]], status: repo, note: "hole d 2.5"}
+    plug_height: {value: 14.0, status: repo, note: "servo plug in place, above the PCB"}
+
+  buck:
+    name: "step-down module, model not marked (looks like the LM2596 HW-411)"
+    length: {value: 44.0, status: measured, source: "notebook 2026-11-29"}
+    width:
+      value: 21.2
+      status: to_confirm
+      note: >
+        Notebook reads 19 (or 19.4). Length 44 and height 13.2 match the LM2596 HW-411 exactly (43.4 x 21.2 x 13.15 with the
+        trimmer), whose width is 21.2, so 21.2 is used until it is re-measured.
+    height: {value: 13.2, status: measured, source: "notebook 2026-11-29"}
+    count: {value: 1, status: measured, source: "Mohammad 2026-11-29", note: "one buck feeds ESP32 and PCA9685; 'might change'"}
+    output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
+
+  mpu6050:
+    name: "GY-521 MPU-6050 (future)"
+    length: {value: 21.0, status: assumed}
+    width:  {value: 16.0, status: assumed}
+
+  power_switch:
+    name: "on/off switch"
+    model: {value: null, status: to_confirm, note: "not chosen yet; box gets a 12 mm round or 13 x 19 mm rocker cut-out"}
+
+  header_6pin:
+    name: "2.54 mm female header, 6 pins (GND, 3V3, CH3, CH4, CH5, CH6)"
+    pitch: {value: 2.54, status: measured, source: "standard AliExpress headers"}
+    jumper: {value: "male-male Dupont, 6 wires", status: measured}
+
+  servo_cable:
+    diameter: {value: 1.0, status: assumed, source: "Mohammad 2026-11-29", note: "per wire, 3 wires per servo; 2 servos"}
+
+# ----------------------------------------------------------------------------------------------------------
+hardware:
+  bolts: {value: "M3, any length available", status: measured, source: "Mohammad 2026-11-29"}
+  insert:
+    od: {value: 5.0, status: measured, source: "Clamp-Arm car plate tests", note: "holes 4.9 and 5.0 both worked"}
+    length: {value: 6.0, status: assumed, note: "not longer than the inserts used on the clamp's car plate; confirm"}
+  magnets: {value: "6 x 3 mm pockets, later", status: assumed}
+
+material:
+  boxes: {value: "transparent PETG, FDM (Voltaat)", status: measured, source: "Mohammad 2026-11-29", note: "resin version later"}
+  base:  {value: PLA, status: assumed}
+  printer: {value: "Bambu Lab P1S, 0.4 mm nozzle", status: measured}
+
+fits:                            # FDM fits from the P1S fit test (PLA). Re-check in PETG, which tends to print a bit fatter.
+  m3_clear:     {value: 3.4,  status: measured, source: "P1S fit test (PLA)"}
+  insert_hole:  {value: 5.0,  status: measured, source: "Clamp-Arm car plate (PLA)"}
+  m3_nut_pocket: {value: 5.6, status: measured, source: "P1S fit test (PLA)"}
+
+clearances:                      # design choices, not measurements
+  part_gap: {value: 3.0, status: assumed, note: "room around each board for wires and changes (Mohammad wants some leg room)"}
+  over_bump: {value: 2.0, status: assumed, note: "air between the bump top and the underside of the base"}
+  wall: {value: 2.4, status: assumed, note: "6 perimeters of 0.4 mm"}
