@@ -65,28 +65,17 @@ check(abs(bh_ - cell_d) < 1.0, "battery height is one cell diameter (cells lie f
 check(abs(v("parts.buck.length") - 43.4) <= 1.0 and abs(v("parts.buck.height") - 13.15) <= 0.3,
       "buck length and height match the LM2596 HW-411")
 
-# rough packing: main box with the three rows the CAD will use
-gap = v("clearances.part_gap"); wall = v("clearances.wall")
-row_a = bw_                                                     # battery row
-row_b = max(v("parts.esp32.width"), v("parts.pca9685.width"))    # ESP32 + PCA9685 row
-row_c = v("parts.buck.width")                                   # buck + MPU row
-len_b = v("parts.esp32.length") + v("parts.esp32.usb_overhang") + gap + v("parts.pca9685.length")
-len_a = bl_
-len_c = v("parts.buck.length") + gap + v("parts.mpu6050.length")
-in_len = max(len_a, len_b, len_c) + 2 * gap
-in_wid = row_a + row_b + row_c + 4 * gap
-out_len, out_wid = in_len + 2 * wall, in_wid + 2 * wall
-check(out_len <= L, f"main box {out_len:.1f} long fits the {L} mm deck ({L - out_len:.1f} mm spare)")
-notes.append(f"info main box about {out_len:.0f} x {out_wid:.0f} mm outside (deck {L} x {W}); width overhang {max(0, out_wid - W) / 2:.1f} mm a side")
-
-rp = (v("parts.remote_pcb.length"), v("parts.remote_pcb.width"))
-ob = (v("parts.opto_board.length"), v("parts.opto_board.width"))
-end_to_end = (rp[0] + gap + ob[0] + 2 * gap, max(rp[1], ob[1]) + 2 * gap)
-side_by_side = (max(rp[0], ob[0]) + 2 * gap, rp[1] + gap + ob[1] + 2 * gap)
-fits = [n for n, (a, b) in (("end to end", end_to_end), ("side by side", side_by_side)) if a <= in_len and b <= in_wid]
-check(bool(fits), f"remote PCB + breadboard fit the same footprint ({', '.join(fits) or 'neither way'})")
-r_h = v("parts.opto_board.height") + v("parts.opto_board.parts_above")
-notes.append(f"info remote box needs about {r_h:.0f} mm inside height (breadboard + optos + jumper loops)")
+# real layout (tools/layout.py): parts inside the walls and not overlapping, box on the deck
+sys.path.insert(0, str(HERE / "tools"))
+from layout import build, check as layout_check
+Lo = build()
+probs, _ = layout_check(Lo)
+check(not probs, "layout: no part overlaps another or a wall" + ("" if not probs else ": " + "; ".join(probs)))
+m, r, b = Lo["main"], Lo["remote"], Lo["base"]
+check(m["L"] <= L, f"main box {m['L']} long fits the {L} mm deck ({L - m['L']:.1f} mm spare)")
+check(b["W"] <= v("car.rear_tire_gap") - 20, f"base with tabs {b['W']} wide clears the {v('car.rear_tire_gap')} mm tire gap by 10+ mm a side")
+check(b["rail_y"][0] > v("car.bump_rect.width") / 2 and b["rail_y"][1] < W / 2, "base rails stand on the flat strips beside the lid")
+notes.append(f"info main box {m['L']} x {m['W']} x {m['H']}, remote box {r['L']} x {r['W']} x {r['H']}, stack {Lo['total_height']} mm above the deck")
 
 print("\n".join(notes + fails))
 print("\nOpen items:")

@@ -25,45 +25,33 @@ car:
     length: {value: 135.0, status: measured, source: "notebook 2026-11-29", note: "along the car, rear edge to the arm base"}
     width:  {value: 91.5,  status: measured, source: "notebook 2026-11-29", note: "across the car"}
     screw_holes_usable: {value: false, status: measured, source: "Mohammad 2026-11-29", note: "mount by clamping / zip ties instead"}
-  end_features_span:
-    value: 150.0
-    status: to_confirm
-    source: "notebook 2026-11-29 (line with an oval at each end, above the 135 mm line)"
-    note: "What are the two ovals (rear body posts? shock towers?), how tall, and can they come off? Decides whether the stack may overhang the deck ends."
   bump_rect:                     # raised rectangle on the deck (battery-cover lid)
-    length:   {value: 62.0, status: measured, source: "notebook 2026-11-29", note: "along the car"}
-    width:    {value: 78.0, status: measured, source: "notebook 2026-11-29", note: "across the car"}
+    length:   {value: 78.0, status: measured, source: "notebook + top photo 2026-11-29", note: "along the car. The notebook wrote 62 x 78; the top photo shows the long side runs along the car"}
+    width:    {value: 62.0, status: measured, source: "notebook + top photo 2026-11-29", note: "across the car: leaves 14.75 mm flat each side"}
     height:   {value: 11.5, status: measured, source: "notebook 2026-11-29"}
     x_from_rear: {value: 25.5, status: measured, source: "Mohammad 2026-11-29", note: "25-26 mm, deck rear edge to the bump"}
-    y_center: {value: 0.0, status: assumed, note: "taken as centred across the deck (6.75 mm flat each side)"}
+    y_center: {value: 0.0, status: measured, source: "top photo 2026-11-29", note: "centred within about 2 mm"}
   bump_round:                    # round bump joined to the rectangle (speaker grille)
     diameter: {value: 32.0, status: measured, source: "notebook 2026-11-29"}
     height:   {value: 7.5,  status: measured, source: "notebook 2026-11-29"}
-    x_center: {value: 103.5, status: assumed, note: "taken as touching the rectangle's front edge (25.5 + 62 + 16); confirm"}
-    y_center: {value: 0.0,   status: assumed, note: "confirm: in the first photo the grille looked off-centre"}
-  rear_tire_gap:
-    value: null
-    status: to_confirm
-    note: "inner face to inner face of the rear tires at deck height, suspension squeezed. Only matters if anything is wider than the deck."
+    x_center: {value: 114.0, status: derived, source: "top photo 2026-11-29", note: "read off the photo, +/- 3 mm; the base clears the whole bump area anyway"}
+    y_center: {value: -4.0,  status: derived, source: "top photo 2026-11-29", note: "about 4 mm toward the car's right; does not matter, the base clears it"}
+  rear_tire_gap: {value: 150.0, status: measured, source: "notebook 2026-11-29 + Mohammad", note: "inner face to inner face of the rear tires"}
+  rear_axle_x: {value: -19.0, status: derived, source: "top photo 2026-11-29", note: "rear axle about 19 mm behind the deck's rear edge (for the 3D view only)"}
+  mount: {value: "zip ties round the chassis, like the arm plate", status: measured, source: "top photo 2026-11-29"}
   arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
 
 # ----------------------------------------------------------------------------------------------------------
 parts:
   battery:
-    name: "Duratrax DTX NiMH pack, 2/3A 1600 mAh cells"
+    name: "Duratrax DTXC2192 NiMH pack, 7.2 V 1600 mAh, 2/3A cells"
     length: {value: 90.0, status: measured, source: "notebook 2026-11-29"}
     width:  {value: 33.5, status: measured, source: "notebook 2026-11-29"}
     height: {value: 17.3, status: measured, source: "notebook 2026-11-29"}
     leads_exit: {value: "one end, short side", status: measured, source: "notebook sketch"}
     chemistry: {value: NiMH, status: measured, source: "label: NiMH 1.2V 1600mAh 2/3A1600"}
-    cells:
-      value: 6
-      status: to_confirm
-      note: >
-        Notebook says '2s', but the label is NiMH 1.2 V per cell. A 2/3A cell is about 17 mm across and 28.5 mm long, so
-        90 x 33.5 x 17.3 is two rows of three cells = 6 cells = 7.2 V nominal (about 8.4 V fully charged), the same class as
-        the car's own pack. 'Two cells' would be 2.4 V and could not run the car. Check the voltage printed on the pack.
-    nominal_voltage: {value: 7.2, status: derived, note: "6 x 1.2 V; follows `cells`"}
+    cells: {value: 6, status: measured, source: "label 7.2 V, model DTXC2192 (Mohammad 2026-11-29)", note: "two rows of three 2/3A cells, matches 90 x 33.5 x 17.3"}
+    nominal_voltage: {value: 7.2, status: measured, source: "label", note: "about 8.4 V fully charged"}
     connector: {value: null, status: to_confirm, note: "type of plug on the pack (Tamiya, XT30, ...), and on the car side"}
 
   remote_pcb:
@@ -88,10 +76,12 @@ parts:
     width:  {value: 28.5, status: repo}
     pcb:    {value: 1.6,  status: repo}
     usb_overhang: {value: 1.5, status: measured, source: "notebook 2026-11-29", note: "repo had 1.2"}
-    pins: {value: 30, status: to_confirm}
+    pins: {value: 30, status: measured, source: "Mohammad 2026-11-29: the same board as in the repo"}
     mounting: {value: "plugs into female headers", status: measured, source: "Mohammad 2026-11-29"}
     female_header_height: {value: 8.5, status: assumed, note: "standard 2.54 mm female header"}
-    carrier: {value: "perfboard under the female headers", status: assumed, note: "gives the wires somewhere to solder"}
+    carrier_length: {value: 57.8, status: assumed, note: "perfboard under the female headers: board + 6 mm"}
+    carrier_width:  {value: 34.5, status: assumed}
+    mpu_under: {value: true, status: assumed, note: "the MPU-6050 sits on the carrier between the two header rows, under the ESP32"}
 
   pca9685:
     name: "PCA9685 16-channel servo driver (Adafruit 815 layout, Voltaat clone)"
@@ -99,16 +89,15 @@ parts:
     width:  {value: 25.40, status: repo}
     holes:  {value: [[3.175, -9.525], [3.175, 9.525], [59.055, -9.525], [59.055, 9.525]], status: repo, note: "hole d 2.5"}
     plug_height: {value: 14.0, status: repo, note: "servo plug in place, above the PCB"}
+    tallest_part: {value: 12.0, status: repo, note: "electrolytic capacitor; screw terminal 9.0, servo pins 8.6"}
+    pin_rows_y: {value: [-11.30, -8.76, -6.22], status: repo, note: "GND, V+, PWM, from the board centre line"}
+    pin_groups_x: {value: [6.985, 19.685, 34.925, 47.625], status: repo, note: "first pin of each group of four channels"}
+    mounting: {value: "upright behind the front wall, servo pins facing out through a port window", status: assumed, source: "design choice 2026-11-29", note: "servos plug straight onto the PCA9685; CH3-6 wires are soldered to the pin tails on the back"}
 
   buck:
     name: "step-down module, model not marked (looks like the LM2596 HW-411)"
     length: {value: 44.0, status: measured, source: "notebook 2026-11-29"}
-    width:
-      value: 21.2
-      status: to_confirm
-      note: >
-        Notebook reads 19 (or 19.4). Length 44 and height 13.2 match the LM2596 HW-411 exactly (43.4 x 21.2 x 13.15 with the
-        trimmer), whose width is 21.2, so 21.2 is used until it is re-measured.
+    width: {value: 21.2, status: measured, source: "Mohammad 2026-11-29", note: "notebook 20.5; we prefer the HW-411 figure 21.2, the pocket takes the larger"}
     height: {value: 13.2, status: measured, source: "notebook 2026-11-29"}
     count: {value: 1, status: measured, source: "Mohammad 2026-11-29", note: "one buck feeds ESP32 and PCA9685; 'might change'"}
     output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
@@ -120,7 +109,7 @@ parts:
 
   power_switch:
     name: "on/off switch"
-    model: {value: null, status: to_confirm, note: "not chosen yet; box gets a 12 mm round or 13 x 19 mm rocker cut-out"}
+    model: {value: "mini toggle, 6 mm bushing", status: assumed, note: "not bought yet; rear-wall hole 6.2 mm"}
 
   header_6pin:
     name: "2.54 mm female header, 6 pins (GND, 3V3, CH3, CH4, CH5, CH6)"
