@@ -61,7 +61,23 @@ parts:
     height_max: {value: 9.0, status: measured, source: "notebook 2026-11-29", note: "board plus its tallest part"}
     supply: {value: "3.3 V from the ESP32 3V3 pin (was 2 x AA)", status: measured, source: "Mohammad 2026-11-29"}
     button_current_max_uA: {value: 60, status: measured, source: "Mohammad 2026-11-29", note: "19-60 uA per press; whole-board current still to measure"}
-    antenna_exit: {value: null, status: to_confirm, note: "which edge the antenna wire leaves from, and its length"}
+    antenna_exit: {value: "short white wire looped on the top side to the ANT pad", status: measured, source: "photo 2026-11-30", note: "stays on the board, nothing hangs off"}
+    # Board frame: origin at the K3 corner (top side up, K3 end away from you), x across (0..26), y along (0..71.9).
+    holes:
+      value: [[10.0, 4.8], [23.1, 36.2]]
+      status: derived
+      source: "top photo on the cutting mat 2026-11-30, scaled to the caliper length (photo reads 2.2 % large)"
+      note: "+/- 0.5 mm; check the 13.1 / 31.4 spacing with calipers before printing the posts"
+    hole_d: {value: 2.25, status: measured, source: "caliper 2026-11-30 (2.2-2.29)", note: "M2 screws; posts get a 1.7 mm pilot for M2 self-tapping"}
+    chamfer: {value: [4.5, 5.0], status: derived, source: "top photo", note: "corner opposite K3 at the K3 end: 4.5 across x 5.0 along"}
+    top_height: {value: 6.0, status: derived, note: "slide switch body and the tactile buttons; crystal about 4"}
+    under_height: {value: 3.0, status: derived, source: "bottom photo", note: "SOIC chip, solder joints, wire ends; wires leave sideways"}
+    overhang_left:
+      value: [{what: LED, y: 48.0, out: 10.0}, {what: slide switch tab, y: 63.0, out: 9.0}]
+      status: derived
+      source: "both photos 2026-11-30"
+      note: "both stick out of the x = 0 edge (the K1/K3 side); leave the board's slide switch on"
+    mounting: {value: "two posts at the holes, M2 screws; PCB raised over the opto breadboard", status: assumed, source: "Mohammad's idea 2026-11-30"}
 
   opto_board:
     name: "mini solderless breadboard (170-point size) holding 4 optocouplers"
@@ -69,6 +85,7 @@ parts:
     width:  {value: 34.29, status: derived, source: "1.35 in", note: "1.35 x 25.4"}
     height: {value: 9.40,  status: derived, source: "0.37 in", note: "0.37 x 25.4; plus optos and jumper loops on top, see clearances"}
     parts_above: {value: 10.0, status: assumed, note: "optocouplers and bent jumper wires above the breadboard"}
+    which: {value: "the small red breadboard", status: to_confirm, note: "assumed the same 1.8 x 1.35 in size; sits under the remote PCB, turned 90 degrees, beyond post 2"}
 
   esp32:
     name: "ESP32 DevKit V1, ESP-WROOM-32D, USB-C"
