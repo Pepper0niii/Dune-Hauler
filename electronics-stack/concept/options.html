@@ -14,6 +14,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#0f1114);--panel:light-dark(#fff,#171a1f);--ink:light-dark(#16191d,#eceef1);--muted:light-dark(#5a626c,#9aa3ad);--line:light-dark(#dcdad4,#2a2f36);--accent:#f0891d;--acc-ink:#1b0e00}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}h3{font-size:18px;font-weight:600;margin-bottom:6px}
@@ -48,6 +49,23 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--muted);margin-top:10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card p{margin:6px 0;color:var(--muted)}.card p b,.card li b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin-top:6px}.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.mech{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+@media(max-width:760px){.mech{grid-template-columns:1fr}}
+.mech svg{width:100%;height:auto;display:block;overflow:hidden}.mech ol{margin:6px 0 0;padding-left:20px;color:var(--muted)}.mech li{margin:4px 0}.mech li b{color:var(--ink)}
+.svgt{font:500 11px Inter,sans-serif;fill:var(--muted)}.svgb{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pc h4{margin:4px 0;font:600 14px Inter;color:var(--muted)}.pc ul{margin:0;padding-left:18px}.pc li{margin:4px 0;font-size:15px}
+.pro li::marker{content:"+  ";color:#2f9e44;font-weight:700}.con li::marker{content:"−  ";color:#e03131;font-weight:700}
+@media(max-width:480px){.pc{grid-template-columns:1fr}}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px 10px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--acc-ink);font:700 14px "Chakra Petch";display:grid;place-items:center}
+.risk{font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.r-h{background:#e0313122;color:#e03131}.r-m{background:#f08c0022;color:#d9480f}.r-l{background:#2f9e4422;color:#2f9e44}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -89,6 +107,115 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
   <p class="note">Sizes are outside dimensions worked out from your measured parts with about 3 mm of room around each one. They will move by a few millimetres in the real CAD.</p>
 </div></section>
 
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Material: Bambu Lab PETG Translucent</h2>
+  <p class="lede" style="margin-bottom:16px">All the printed parts (base, box, lid, sled or tray, covers) are in the one filament you already have. Here is why it suits this job, what to expect, and a starting point for the settings.</p>
+  <div class="grid3">
+    <div class="card"><h3>Why PETG here</h3><ul>
+      <li><b>Heat:</b> PETG starts to soften around 70–80 °C, against about 55–60 °C for PLA. A car parked in the Qatar sun can pass PLA's limit.</li>
+      <li><b>Tough, not brittle:</b> it bends before it snaps, so the click latch, snap hook and dovetail survive hundreds of cycles. PLA latches tend to crack.</li>
+      <li><b>Showcase:</b> the translucent colour lets the boards and LEDs show through the lid and walls.</li>
+      <li><b>Inserts:</b> heat-set brass inserts melt in cleanly and hold well.</li></ul></div>
+    <div class="card"><h3>What to expect</h3><ul>
+      <li><b>Frosted, not glass-clear.</b> FDM layers scatter light. Thin walls (2 perimeters) and faces printed against the plate look clearest.</li>
+      <li><b>Stringing</b> shows inside a clear part. Dry the spool (about 65 °C for 6–8 h) if it strings, and tune retraction.</li>
+      <li><b>Sticks hard to smooth PEI</b>: use the textured plate, or glue stick on a smooth one, so parts release without tearing the sheet.</li>
+      <li>Supports leave scars on a clear face, so every part is designed to print without them.</li></ul></div>
+    <div class="card"><h3>Starting settings</h3>
+      <dl class="kv"><dt>Profile</dt><dd>Bambu Studio's built-in PETG Translucent profile</dd><dt>Nozzle</dt><dd>240–250 °C</dd><dt>Bed</dt><dd>70–80 °C</dd><dt>Layer</dt><dd>0.20 mm (0.16 for the lid)</dd><dt>Walls</dt><dd>2–3, infill 15–20 % gyroid</dd><dt>Fan</dt><dd>30–50 %</dd><dt>Inserts</dt><dd>iron at about 230–245 °C</dd><dt>Filament</dt><dd>about 150–220 g in total (estimate)</dd></dl>
+      <p class="note">These are starting values. The fit coupon is printed first to check holes, inserts and the latch.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>How the remote goes in and stays put</h2>
+  <p class="lede" style="margin-bottom:16px">The remote has to come out in seconds so the car can go back to its own controller, but it must not rattle loose on a crawler. Each option solves this differently. The JST plug always carries only the 6 wires (GND, 3.3 V, 4 buttons); it is never the thing holding the remote in place.</p>
+  <div class="mech"><svg viewBox="0 0 420 250" role="img" aria-label="Top and side section of the option A sled: rails, click latch, end stop, back plate">
+<text class="svgb" x="8" y="16">Top view (lid and mainboard removed)</text>
+<rect x="40" y="30" width="350" height="96" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<rect x="56" y="40" width="300" height="8" fill="var(--muted)" opacity=".45"/><rect x="56" y="108" width="300" height="8" fill="var(--muted)" opacity=".45"/>
+<rect x="358" y="36" width="12" height="84" fill="var(--muted)" opacity=".7"/>
+<rect x="60" y="50" width="292" height="56" rx="2" fill="#8a3a12" opacity=".85"/>
+<rect x="30" y="47" width="14" height="62" fill="var(--muted)"/>
+<path d="M160 50 h60 l-6 -3 h-48 z" fill="#f0891d"/><rect x="214" y="44" width="5" height="4" fill="#f0891d"/>
+<circle cx="100" cy="78" r="3" fill="#ddd"/><circle cx="300" cy="78" r="3" fill="#ddd"/>
+<g class="svgt"><text x="200" y="140" text-anchor="middle">rails (0.3 mm play each side)</text>
+<text x="372" y="134">end stop</text><text x="2" y="124">back plate</text><text x="168" y="40">click latch</text>
+<text x="200" y="82" text-anchor="middle" fill="#fff">remote on sled · 2 × M2</text></g>
+<path d="M30 78 h-22" stroke="#f0891d" stroke-width="2" marker-end="url(#ar)"/><text class="svgt" x="4" y="72">pull</text>
+<text class="svgb" x="8" y="172">Latch detail (side)</text>
+<path d="M60 214 H210 L216 220 L222 214 H360 V226 H60 Z" fill="var(--muted)" opacity=".45"/>
+<path d="M140 208 h79" stroke="#f0891d" stroke-width="3"/><path d="M213 208 l3 8 l3 -8" fill="#f0891d" stroke="#f0891d"/>
+<text class="svgt" x="120" y="196">flexible PETG finger (1.2 mm)</text><text class="svgt" x="232" y="212">notch: 0.6 mm,</text><text class="svgt" x="232" y="224">45° ramps both sides</text>
+<text class="svgt" x="20" y="244">push in: the finger drops into the notch (click) · firm pull: it ramps out</text>
+<defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f0891d"/></marker></defs>
+</svg><div><h3>A · Sled on rails</h3><ol>
+    <li><b>Sled:</b> a thin printed tray. The remote is screwed onto it with 2 × M2 through its own Ø 2.25 mm holes, and stays on it for good.</li>
+    <li><b>Guide:</b> two rails moulded into the lower floor, with about 0.3 mm of play each side. PETG on PETG slides smoothly.</li>
+    <li><b>Plug first, then slide:</b> the 6-wire cable (about 80 mm) folds into a loop beside the sled as it goes in.</li>
+    <li><b>Stop 1, end stop:</b> a wall at the front of the rails. The sled hits it, so the position is always the same.</li>
+    <li><b>Stop 2, click latch:</b> a flexible finger on the sled's side with a small bump drops into a notch in the rail. You hear a click, and vibration can't walk it back.</li>
+    <li><b>Back plate:</b> the sled's rear end fills the wall slot flush, so the box looks closed. A finger notch lets you pull it out.</li>
+    <li><b>Optional:</b> one M3 thumb screw through the back plate into an insert, for rough runs.</li></ol></div></div>
+  <div class="mech"><svg viewBox="0 0 420 230" role="img" aria-label="Option B: tray on dovetail rails, bottom ledge, snap hook">
+<text class="svgb" x="8" y="16">Rear view of the box</text>
+<rect x="60" y="30" width="190" height="150" fill="none" stroke="var(--muted)"/>
+<path d="M88 40 l-6 0 l3 130 l6 0 z M222 40 l6 0 l-3 130 l-6 0 z" fill="var(--muted)" opacity=".6"/>
+<rect x="80" y="172" width="150" height="7" fill="var(--muted)"/>
+<rect x="92" y="60" width="126" height="110" rx="3" fill="#d6ecff" opacity=".35" stroke="var(--muted)"/>
+<rect x="130" y="54" width="50" height="7" fill="#f0891d"/>
+<rect x="232" y="90" width="10" height="26" fill="#f1efe6" stroke="var(--muted)"/>
+<g class="svgt"><text x="155" y="196" text-anchor="middle">ledge = stop</text><text x="155" y="48" text-anchor="middle">snap hook</text>
+<text x="248" y="106">JST panel socket</text><text x="155" y="118" text-anchor="middle">tray + remote</text><text x="4" y="110">dovetail</text></g>
+<text class="svgb" x="280" y="40">Dovetail section</text>
+<path d="M290 70 h100 v14 h-26 l8 18 h-64 l8 -18 h-26 z" fill="var(--muted)" opacity=".5"/>
+<path d="M326 102 l-8 18 h64 l-8 -18" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="svgt" x="290" y="140">wall rail (grey) · tray (outline)</text><text class="svgt" x="290" y="156">0.25 mm gap,</text><text class="svgt" x="290" y="170">prints without support</text>
+<path d="M155 30 v-12" stroke="#f0891d" stroke-width="2" marker-end="url(#ar2)"/><text class="svgt" x="162" y="24">lift off</text>
+<defs><marker id="ar2" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f0891d"/></marker></defs>
+</svg><div><h3>B · Tray on dovetails</h3><ol>
+    <li><b>Tray:</b> a clear open-front box; the remote stands inside on 2 × M2 posts.</li>
+    <li><b>Guide:</b> two vertical dovetail rails on the box's back wall. The tray drops onto them from above, so it can't pull away backwards.</li>
+    <li><b>Stop 1, ledge:</b> a shelf at the bottom of the rails carries the weight and sets the height.</li>
+    <li><b>Stop 2, snap hook:</b> a hook at the top of the tray clicks over the wall's edge, so bumps can't bounce it upward.</li>
+    <li><b>Wiring:</b> the cable runs from the remote to a JST socket in the back wall. To remove: unplug, press the hook, lift.</li></ol></div></div>
+  <div class="mech"><svg viewBox="0 0 420 170" role="img" aria-label="Option C: remote bay with sliding cover">
+<text class="svgb" x="8" y="16">Side section through the remote bay</text>
+<path d="M40 140 h340 M40 140 v-100 M380 140 v-100" stroke="var(--muted)" stroke-width="3" fill="none"/>
+<path d="M44 50 h332" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="44" y="44" width="336" height="4" fill="#d6ecff" stroke="var(--muted)"/>
+<rect x="110" y="118" width="200" height="5" fill="#8a3a12"/><rect x="130" y="123" width="6" height="17" fill="var(--muted)"/><rect x="284" y="123" width="6" height="17" fill="var(--muted)"/>
+<g class="svgt"><text x="210" y="38" text-anchor="middle">bay cover slides in grooves, clicks like A</text>
+<text x="210" y="112" text-anchor="middle">remote on 2 posts · 2 × M2</text><text x="210" y="158" text-anchor="middle">floor</text></g>
+</svg><div><h3>C · Screwed in a bay</h3><ol>
+    <li>The remote sits on 2 posts in its own bay at the front, held by 2 × M2.</li>
+    <li>A clear bay cover slides in grooves and clicks shut with the same latch as A.</li>
+    <li>To remove: slide the cover off, unplug, and undo two screws. It's secure, but the slowest of the three.</li></ol></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Pros and cons</h2>
+  <div class="grid3" id="pc"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Assembly challenges</h2>
+  <p class="lede" style="margin-bottom:16px">Things that will take care during the build, whichever option you choose, and how each one is handled.</p>
+  <div class="grid2" id="risks"></div>
+  <h3 style="margin-top:26px">Build order (option A)</h3>
+  <ol class="steps">
+    <li>Print the fit coupon first: check insert holes, M2/M3 holes, rail play and the latch click.</li>
+    <li>Print the base, box, lid and sled. Melt the inserts into the box tabs and columns while each part is on its own.</li>
+    <li>Plan the perfboard on paper, then solder it: female headers for the ESP32 and PCA9685, the buck, the 4 optocouplers and resistors, the terminal, the fuse, the capacitor and the JST socket. Check every joint with a multimeter before plugging in any module.</li>
+    <li>Power test on the bench: 7.2 V in, check 5 V and 3.3 V, then plug in the ESP32 and PCA9685.</li>
+    <li>Fix the battery in its cradle and fit the switch in the rear wall. Wire the battery through the fuse and switch to a plug.</li>
+    <li>Screw the remote onto its sled, solder its 6-wire JST lead, and add strain relief.</li>
+    <li>Screw the mainboard onto the columns, connect the battery plug, slide the sled in until it clicks, and route the servo leads through the lid window.</li>
+    <li>Fit the lid, zip-tie the base to the deck, and run a full test: servos, remote buttons, car drive.</li>
+  </ol>
+</div></section>
+
 <script>const DATA=/*__DATA__*/null;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -117,9 +244,34 @@ const CMP=[['Outside size',`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)}`,
  ['Remote on / off','Slide out of the rear slot, unplug','Unclip the tray, unplug','Open the bay lid, unplug'],
  ['Showcase','Board on show through the lid; remote hidden','Board on show; remote tray on display at the back','Everything on show from above'],
  ['Parts to print','Base, box, lid, remote sled','Base, box, lid, tray','Base, box, lid, bay cover'],
- ['Wiring','Shortest: all under one lid','Plus one panel socket on the back','Longest runs to the remote bay']];
+ ['Wiring','Shortest: all under one lid','Plus one panel socket on the back','Longest runs to the remote bay'],
+ ['How the remote is locked','Rails + end stop + click latch','Dovetail + ledge + snap hook','2 × M2 screws, cover clicks shut'],
+ ['Remote swap time','About 10 s','About 5 s','About 1 min (screwdriver)'],
+ ['Battery access','Lift the mainboard','Lift the mainboard','Open the lid, lift it out'],
+ ['Print difficulty','Medium (rails, latch)','Medium-high (dovetail fit)','Easy (one floor)']];
 document.getElementById('facts').innerHTML=['A','B','C'].map(k=>`<div class="card" data-card="${k}"><span class="pick">${esc(FACTS[k].pick)}</span><h3>${esc(OPT[k].name)}</h3><div class="big">${esc(FACTS[k].big)}</div><ul>${FACTS[k].items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
 document.getElementById('cmp').innerHTML=CMP.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('');
+
+const overL=Math.max(0,OPT.C.L-deck.length),overW=(OPT.C.W-deck.width)/2;
+const PC={A:{pro:['Smallest; sits fully inside the deck','Closed and clean: one box, one lid','Shortest wires, all under one lid','Remote protected inside the box','Rails, end stop and latch are simple to print'],
+  con:['Tallest (about '+f1(OPT.A.H+17.5)+' mm above the deck): higher centre of mass on a crawler','Battery is under the mainboard, so a pack swap means lifting the board (fix: charge through a lead out of the back)','Remote is hidden, so less to show','Slot weakens the rear wall a little; needs a rib above it']},
+ B:{pro:['Remote on show as a separate module, good for presenting','Fastest swap: no cable to fish out inside the box','Lower floor is left free for a bigger pack or the MPU-6050','Box looks complete with or without the tray'],
+  con:['Tray sticks out '+OPT.B.tray.t+' mm at the back, exposed to knocks','Extra panel socket to wire and mount','Dovetail fit depends on print accuracy (coupon test needed)','Same battery access issue as A']},
+ C:{pro:['Lowest, about '+f1(OPT.C.H+17.5)+' mm above the deck: best stability','Every board visible from above','Battery can come out without touching the mainboard','Simplest print: one floor, no columns'],
+  con:['Wider than the deck by about '+f1(overW)+' mm each side'+(overL>1?', and about '+f1(overL)+' mm longer':''),'Most filament and the biggest base','Longest remote cable run','Slowest remote swap (cover + 2 screws)']}};
+document.getElementById('pc').innerHTML=['A','B','C'].map(k=>`<div class="card" data-card="${k}"><h3>${esc(OPT[k].name)}</h3><div class="pc"><div class="pro"><h4>Pros</h4><ul>${PC[k].pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="con"><h4>Cons</h4><ul>${PC[k].con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`).join('');
+const RISK=[['Perfboard wiring','h','The densest job. The 5 V servo rail carries several amps when the servos move: run it in thick wire (18–20 AWG), not thin jumpers or solder bridges. Add the 470–1000 µF capacitor at the PCA9685 and a fuse on the battery line. Put the ESP32 and PCA9685 on female headers so a dead module unplugs.','All'],
+ ['Wires between floors','m','The mainboard has to lift about 20 mm for service without pulling anything off. Leave 60–80 mm slack loops, and put the battery on a plug so the board can come out completely.','A, B'],
+ ['Battery access','m','In A and B the pack sits under the board. Bring a charge or plug lead out through the rear wall so you can charge in place, and only open the box to replace the pack.','A, B'],
+ ['Remote lead','m','Six thin wires soldered to the remote\'s pads break easily when the remote is handled. Glue the cable to the PCB or sled (hot glue or a zip-tie point) so the solder joints never take the pull.','All'],
+ ['Heat-set inserts','m','Inserts must go in straight and flush, or the lid rocks. Practise on the coupon, use a flat tip, and press slowly. A crooked insert is easier to fix on the coupon than on the box.','All'],
+ ['Fit and tolerances','m','Column heights, rail play and the dovetail gap all depend on your printer. The coupon checks them before the big parts. Expect to adjust a 0.1–0.2 mm clearance once.','All (B most)'],
+ ['Vibration','l','A crawler shakes screws loose. Screws go into brass inserts with lock washers. Avoid liquid threadlocker on the plastic, because some formulas attack plastics.','All'],
+ ['Servo leads out of the lid','l','The leads go up through the lid window toward the arm. Zip-tie them to the lid so a pull from the arm doesn\'t yank the pins on the PCA9685.','All'],
+ ['Heat inside the box','l','The buck and PCA9685 get warm under load, and the sun adds more. The vents and the PETG\'s higher softening point cover this; keep the buck near a vent.','All'],
+ ['Clearance on the car','l','C overhangs the deck. Check the tyres and the body at full suspension travel and on tilts before you commit to it.','C']];
+const RL={h:['High','r-h'],m:['Medium','r-m'],l:['Low','r-l']};
+document.getElementById('risks').innerHTML=RISK.map(([t,r,d,w])=>`<div class="card"><h3>${esc(t)}<span class="risk ${RL[r][1]}">${RL[r][0]}</span></h3><p>${esc(d)}</p><p class="note" style="margin:4px 0 0">Applies to: ${esc(w)}</p></div>`).join('');
 const WC={power:'#e03131',ground:'#222',servo:'#f08c00',remote:'#7c3aed',logic:'#1c7ed6'};
 document.getElementById('legend').innerHTML=[['power','7.2 V / 5 V power'],['ground','Ground'],['remote','6-wire remote cable (JST-XH)'],['servo','Servo leads'],['logic','I2C / signals']].map(([k,t])=>`<span><i style="background:${WC[k]}"></i>${t}</span>`).join('');
 
@@ -212,6 +364,12 @@ function build(key){const o=OPT[key==='B'?'B':key];const root=new THREE.Group();
   B(6,8,12,M.dark,inner.x0+3,by+8,o.H-17,box);C(1.1,7,M.steel,inner.x0-4,by+8,o.H-11,box,10,'x');TAG('Switch',box,inner.x0-6,by+8,o.H-6);
   const bxr=inner.x1-3-bat.length,ry=inner.y0+3+rem.width/2+3;
   if(key==='A'){const sl=new THREE.Group();box.add(sl);remote(sl,inner.x0+3+rem.length/2+4,ry,T+3);B(rem.length+8,rem.width+4,1.6,M.pla,inner.x0+3+rem.length/2+4,ry,T+.5,sl);
+   const scx=inner.x0+3+rem.length/2+4,sw=rem.width+4;
+   [-1,1].forEach(s=>B(rem.length+6,2,3.5,M.pla,scx,ry+s*(sw/2+1.3),T,box));            /* two floor rails */
+   B(3,sw+6,6,M.pla,scx+(rem.length+8)/2+1.8,ry,T,box);TAG('End stop',box,scx+(rem.length+8)/2+2,ry,T+9);
+   B(2,1.2,1.2,M.rim,scx+18,ry+sw/2+.6,T+1.2,box);                                       /* notch marker in the rail */
+   B(T-.4,rem.width+5.2,11.4,M.pla,inner.x0-T/2,ry,T+1.3,sl);                            /* back plate fills the slot */
+   B(14,1.4,2.2,M.rim,scx+12,ry+sw/2-.7,T+.6,sl);TAG('Click latch',sl,scx+12,ry+sw/2,T+6);
    ANIM.push(e=>{sl.position.x=-e*55});TAG('Slides out the back',box,inner.x0-8,ry,T+18);
    /* remote cable: socket under the board edge down to the remote's plug */
    W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-6,mb.jst.y-1,o.floor2-4],[inner.x0+18,ry-4,T+12],[inner.x0+10,ry,T+6]],WC.remote,1.1,box)}
@@ -219,6 +377,9 @@ function build(key){const o=OPT[key==='B'?'B':key];const root=new THREE.Group();
    const rg=new THREE.Group();tr.add(rg);remote(rg,0,0,0,true);   /* flat with its length across the car, then stood up against the wall */
    rg.rotation.set(0,0,Math.PI/2);rg.position.set(...V(-o.L/2-t.t/2+3,inner.y0+t.l/2-6,4+t.h/2-rem.width/2));
    B(3,15.2,6,M.jst,-o.L/2-.5,inner.y0+12,o.H/2,box);TAG('Panel socket',box,-o.L/2-1,inner.y0+12,o.H/2+8);TAG('Remote tray',tr,-o.L/2-t.t/2,inner.y0+t.l/2-6,t.h+6);
+   [-1,1].forEach(s=>B(3,5,o.H-10,M.pla,-o.L/2-1.5,inner.y0+t.l/2-6+s*(t.l/2-4),5,box));     /* dovetail rails on the wall */
+   B(5,t.l-4,2.5,M.pla,-o.L/2-2.5,inner.y0+t.l/2-6,2.5,box);TAG('Dovetail rails + ledge',box,-o.L/2-3,inner.y0+t.l-8,o.H-2);
+   B(4,14,2,M.rim,-o.L/2-t.t/2,inner.y0+t.l/2-6,t.h+4,tr);
    ANIM.push(e=>{tr.position.x=-e*40});
    W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-10,mb.jst.y,o.floor2],[inner.x0+4,inner.y0+12,o.H/2],[-o.L/2+1,inner.y0+12,o.H/2]],WC.remote,1.1,box)}
   /* power: battery -> switch -> terminal; servo leads out of the lid window; car lead out of the back */
