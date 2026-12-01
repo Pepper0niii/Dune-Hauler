@@ -60,7 +60,10 @@ parts:
     width:  {value: 26.0, status: measured, source: "notebook 2026-11-29"}
     height_max: {value: 9.0, status: measured, source: "notebook 2026-11-29", note: "board plus its tallest part"}
     supply: {value: "3.3 V from the ESP32 3V3 pin (was 2 x AA)", status: measured, source: "Mohammad 2026-11-29"}
-    button_current_max_uA: {value: 60, status: measured, source: "Mohammad 2026-11-29", note: "19-60 uA per press; whole-board current still to measure"}
+    button_current_max_uA: {value: 60, status: measured, source: "Mohammad 2026-11-29", note: "19-60 uA per press (first meter)"}
+    board_current_idle_uA: {value: 78, status: measured, source: "FNIRSI 2C53P in series with the supply, Mohammad 2026-11-29", note: "about 80 uA at power-on, settles at 70-78 uA; one button held adds a little, two a little more"}
+    board_current_max_uA: {value: 97, status: measured, source: "FNIRSI 2C53P, Mohammad 2026-11-29", note: "heavy-pressing stress test, meter MAX 94-97 uA; far below what the ESP32 3V3 pin can give"}
+    supply_pins: {value: "PCA9685 side-header VCC (ESP32 3V3) -> remote +, GND -> remote -", status: measured, source: "Mohammad 2026-12-01", note: "never V+ (5 V servo power); AA cells removed. Picture: docs/opto-wiring-2026-12-01.png"}
     antenna_exit: {value: "short white wire looped on the top side to the ANT pad", status: measured, source: "photo 2026-11-30", note: "stays on the board, nothing hangs off"}
     # Board frame: origin at the K3 corner (top side up, K3 end away from you), x across (0..26), y along (0..71.9).
     holes:
@@ -86,6 +89,12 @@ parts:
     height: {value: 9.40,  status: derived, source: "0.37 in", note: "0.37 x 25.4; plus optos and jumper loops on top, see clearances"}
     parts_above: {value: 10.0, status: assumed, note: "optocouplers and bent jumper wires above the breadboard"}
     which: {value: "the small red breadboard", status: to_confirm, note: "assumed the same 1.8 x 1.35 in size; sits under the remote PCB, turned 90 degrees, beyond post 2"}
+    wiring_picture: {value: docs/opto-wiring-2026-12-01.png, status: measured, source: "wired by Mohammad 2026-12-01", note: "interactive version: docs/opto-wiring-2026-12-01.html"}
+    channels: {value: {right: 3, left: 4, front: 5, back: 6}, status: measured, source: "Mohammad 2026-11-30", note: "PCA9685 board numbers (app CH4-CH7), straight after lift 1 and grip 2; PWM pin to opto pin 1"}
+    led_resistor_ohm: {value: 330, status: to_confirm, source: "Mohammad 2026-11-29 ('330 ohms, I think')", note: "in series with opto pin 1; about 4 mA with the PCA9685's own 220 ohm; 220 ohm if a press is unreliable"}
+    gnd_return: {value: "opto pin 2 of all four -> breadboard GND strip -> one wire to GND on the PCA9685 side header", status: measured, source: "Mohammad 2026-11-30"}
+    remote_side: {value: "opto pin 4 -> the button pad at about 3 V, pin 3 -> the 0 V pad", status: assumed, source: "design 2026-12-01", note: "remote side not wired yet; swap 3 and 4 if a button does nothing"}
+    opto_part: {value: "PC817-type 4-pin optocoupler", status: assumed, note: "4-pin package seen in the photo; part number not read"}
 
   esp32:
     name: "ESP32 DevKit V1, ESP-WROOM-32D, USB-C"
