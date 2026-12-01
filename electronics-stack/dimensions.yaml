@@ -52,7 +52,7 @@ parts:
     chemistry: {value: NiMH, status: measured, source: "label: NiMH 1.2V 1600mAh 2/3A1600"}
     cells: {value: 6, status: measured, source: "label 7.2 V, model DTXC2192 (Mohammad 2026-11-29)", note: "two rows of three 2/3A cells, matches 90 x 33.5 x 17.3"}
     nominal_voltage: {value: 7.2, status: measured, source: "label", note: "about 8.4 V fully charged"}
-    connector: {value: null, status: to_confirm, note: "type of plug on the pack (Tamiya, XT30, ...), and on the car side"}
+    connector: {value: null, status: to_confirm, note: "type of plug on the pack (Tamiya, XT30, ...), and on the car side; the box has a 7 x 5 mm lead slot either way"}
 
   remote_pcb:
     name: "car remote PCB, marked XX326T (said as XX3260)"
@@ -96,8 +96,10 @@ parts:
     pins: {value: 30, status: measured, source: "Mohammad 2026-11-29: the same board as in the repo"}
     mounting: {value: "plugs into female headers", status: measured, source: "Mohammad 2026-11-29"}
     female_header_height: {value: 8.5, status: assumed, note: "standard 2.54 mm female header"}
-    carrier_length: {value: 57.8, status: assumed, note: "perfboard under the female headers: board + 6 mm"}
-    carrier_width:  {value: 34.5, status: assumed}
+    carrier_length: {value: 53.34, status: assumed, note: "perfboard 21 x 16 holes (2.54 grid) under the female headers"}
+    carrier_width:  {value: 40.64, status: assumed, note: "wide enough that the 4 screws sit beside the ESP32, not under it"}
+    carrier_holes: {value: [[-24.13, -17.78], [-24.13, 17.78], [24.13, -17.78], [24.13, 17.78]], status: assumed, note: "on the 2.54 grid: drill existing perfboard holes out to 2.9 mm"}
+    pin_x0: {value: 9.3, status: repo, note: "first pin from the USB end; 15 pins a side, rows 25.4 apart"}
     mpu_under: {value: true, status: assumed, note: "the MPU-6050 sits on the carrier between the two header rows, under the ESP32"}
 
   pca9685:
@@ -109,7 +111,9 @@ parts:
     tallest_part: {value: 12.0, status: repo, note: "electrolytic capacitor; screw terminal 9.0, servo pins 8.6"}
     pin_rows_y: {value: [-11.30, -8.76, -6.22], status: repo, note: "GND, V+, PWM, from the board centre line"}
     pin_groups_x: {value: [6.985, 19.685, 34.925, 47.625], status: repo, note: "first pin of each group of four channels"}
-    mounting: {value: "upright behind the front wall, servo pins facing out through a port window", status: assumed, source: "design choice 2026-11-29", note: "servos plug straight onto the PCA9685; CH3-6 wires are soldered to the pin tails on the back"}
+    holes: {value: [[3.175, -9.525], [3.175, 9.525], [59.055, -9.525], [59.055, 9.525]], status: repo, note: "d 2.5"}
+    ctl_x: {value: [1.905, 60.325], status: repo, note: "6-pin control headers; the channel-0 end has a bent header that reaches 8.4 mm past the edge"}
+    mounting: {value: "flat at the front on 4 standoffs, servo pins under a window in the lid", status: assumed, source: "design 2026-12-01", note: "replaces the upright idea: its posts clashed with the corner headers and the screw terminal faced the wall"}
 
   buck:
     name: "step-down module, model not marked (looks like the LM2596 HW-411)"
@@ -117,6 +121,7 @@ parts:
     width: {value: 21.2, status: measured, source: "Mohammad 2026-11-29", note: "notebook 20.5; we prefer the HW-411 figure 21.2, the pocket takes the larger"}
     height: {value: 13.2, status: measured, source: "notebook 2026-11-29"}
     count: {value: 1, status: measured, source: "Mohammad 2026-11-29", note: "one buck feeds ESP32 and PCA9685; 'might change'"}
+    holes: {value: [[6.53, 8.37], [36.42, -8.22]], status: repo, note: "HW-411, d 3.0; x from the IN end, y from the centre line (+y = trimmer edge)"}
     output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
 
   mpu6050:
@@ -139,19 +144,28 @@ parts:
 # ----------------------------------------------------------------------------------------------------------
 hardware:
   bolts: {value: "M3, any length available", status: measured, source: "Mohammad 2026-11-29"}
+  screws_in_hand: {value: "M2.5 x 4 and M3 x 4 pan head (AliExpress), M2", status: measured, source: "Mohammad 2026-11-30"}
+  clamp: {value: 1.6, status: assumed, note: "every screw clamps 1.6 mm of plastic or PCB, so a 4 mm screw gets 2.4 mm of thread"}
   insert:
-    od: {value: 5.0, status: measured, source: "Clamp-Arm car plate tests", note: "holes 4.9 and 5.0 both worked"}
-    length: {value: 6.0, status: assumed, note: "not longer than the inserts used on the clamp's car plate; confirm"}
-  magnets: {value: "6 x 3 mm pockets, later", status: assumed}
+    od: {value: 5.0, status: measured, source: "AliExpress order: M3 OD5"}
+    length: {value: 4.0, status: measured, source: "AliExpress order 2026-11-30: M3 OD5 x 4, M2.5 OD4 x 4"}
+  magnets: {value: none, status: measured, source: "Mohammad 2026-12-01: no magnets"}
 
 material:
-  boxes: {value: "transparent PETG, FDM (Voltaat)", status: measured, source: "Mohammad 2026-11-29", note: "resin version later"}
+  boxes: {value: "Bambu Lab PETG Translucent", status: measured, source: "Mohammad 2026-12-01"}
   base:  {value: PLA, status: assumed}
   printer: {value: "Bambu Lab P1S, 0.4 mm nozzle", status: measured}
 
-fits:                            # FDM fits from the P1S fit test (PLA). Re-check in PETG, which tends to print a bit fatter.
+fits:                            # FDM fits from the P1S fit test (PLA). The PETG test coupon re-checks them.
   m3_clear:     {value: 3.4,  status: measured, source: "P1S fit test (PLA)"}
-  insert_hole:  {value: 5.0,  status: measured, source: "Clamp-Arm car plate (PLA)"}
+  m25_clear:    {value: 2.9,  status: assumed}
+  insert_hole:  {value: 4.9,  status: measured, source: "Clamp-Arm car plate (PLA): 4.9 and 5.0 both worked", note: "M3 insert, 5 mm OD x 4 mm"}
+  insert_m25_hole: {value: 3.9, status: assumed, note: "M2.5 insert, 4 mm OD x 4 mm; coupon tests 3.7 / 3.9 / 4.1"}
+  insert_depth: {value: 5.0, status: assumed, note: "4 mm insert + 1 mm for melted plastic"}
+  m25_pilot:    {value: 2.1, status: assumed, note: "M2.5 screw tapping straight into PETG"}
+  m2_pilot:     {value: 1.7, status: assumed, note: "M2 screw tapping straight into PETG"}
+  head_m3:      {value: [6.2, 2.4], status: assumed, note: "pan head counterbore: diameter, depth"}
+  header_pocket: {value: [15.5, 2.75], status: assumed, note: "6-pin female header body; coupon tests 2.65 / 2.75 / 2.85"}
   m3_nut_pocket: {value: 5.6, status: measured, source: "P1S fit test (PLA)"}
 
 clearances:                      # design choices, not measurements

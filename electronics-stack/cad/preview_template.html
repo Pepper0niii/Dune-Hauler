@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dune Hauler print files</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a release sheet for print files: exact, calm, ready to use.
+   IDEA: the slicer's build-plate preview, but of the assembled machine.
+   PICTURE: the real STL meshes, explodable, with the boards as ghost blocks.
+   COLOUR and TYPE: chassis-black stage, clear PETG tint, rim-orange accent; Chakra Petch + Inter.
+   LAYOUT: title + key numbers, stage with dock, part cards with print notes, checks, hardware. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#0f1114);--panel:light-dark(#fff,#171a1f);--ink:light-dark(#16191d,#eceef1);--muted:light-dark(#5a626c,#9aa3ad);--line:light-dark(#dcdad4,#2a2f36);--accent:#f0891d;--acc-ink:#1b0e00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}h3{font-size:18px;font-weight:600}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.lede{color:var(--muted);max-width:72ch;margin:10px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px}.facts div{font-size:14px;color:var(--muted)}.facts b{display:block;font:700 22px "Chakra Petch",Inter;color:var(--ink)}
+.stagewrap{background:#121417;color:#e9ecef}
+.stage{position:relative;height:min(66vh,620px);min-height:340px;touch-action:none;cursor:grab;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;opacity:.6;pointer-events:none}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}.fail[hidden]{display:none}
+.dock{display:flex;flex-wrap:wrap;gap:12px 24px;padding:14px max(5vw,16px);border-top:1px solid #262a30;justify-content:center;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lbl{font-size:13px;color:#9aa3ad;margin-right:4px}
+.chip{font:500 14px Inter,sans-serif;color:#e9ecef;background:#22262c;border:1px solid #2f343b;border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}
+.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin-bottom:4px}.card .sz{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}.card p{margin:8px 0 0;font-size:15px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:#2f8f5b;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+ol{margin:0;padding-left:20px}li{margin:6px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.modal[hidden]{display:none}
+.modal div{background:var(--panel);border-radius:8px;padding:14px;max-width:96vw}.modal img{max-width:100%;max-height:72vh;display:block}.modal p{color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>Dune Hauler print files</h1>
+  <p class="lede">Five parts plus a test coupon, built from the measured sizes and checked here before release. What you see below is the exact STL geometry you will print, placed on the car deck.</p>
+  <div class="facts" id="facts"></div>
+</div></header>
+<section class="stagewrap">
+  <div class="stage" id="stage"><div class="hint">Drag to turn · scroll or pinch to zoom</div><div class="fail" id="fail" hidden>The 3D view needs WebGL.</div></div>
+  <div class="dock">
+    <div class="grp"><label class="lbl" for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="35"></div>
+    <div class="grp" role="group" aria-label="Show"><span class="lbl">Show</span>
+      <button class="chip" data-show="boards" aria-pressed="true">Boards</button>
+      <button class="chip" data-show="deck" aria-pressed="true">Deck</button>
+      <button class="chip" data-show="lids" aria-pressed="true">Lids</button>
+      <button class="chip" data-show="frost" aria-pressed="false">Frosted</button></div>
+    <div class="grp" role="group" aria-label="View"><span class="lbl">View</span>
+      <button class="chip" data-view="iso">Rear 3/4</button><button class="chip" data-view="front">Front 3/4</button><button class="chip" data-view="top">Top</button>
+      <button class="chip" id="snap">Snapshot</button></div>
+  </div>
+</section>
+<section class="band"><div class="in"><h2>The parts</h2><div class="cards" id="cards"></div></div></section>
+<section class="band" style="padding-top:0"><div class="in cols">
+  <div><h2>Checks run on these files</h2><table class="stack"><thead><tr><th>Part</th><th>Closed</th><th>Fits bed</th><th>Supports</th></tr></thead><tbody id="checks"></tbody></table>
+  <p class="lede" id="fitline"></p></div>
+  <div><h2>Print order</h2><ol>
+    <li><b>PETG fit coupon</b> (about 25 min). Test the inserts, screws, header pockets and the remote PCB pins. Tell me which sizes fit before printing the rest.</li>
+    <li><b>Base</b>: it can be any PETG or PLA, it hides under the box.</li>
+    <li><b>Main box</b>, then <b>lid</b>, <b>pod</b>, <b>pod cover</b> in the translucent PETG.</li></ol>
+    <h3 style="margin-top:18px">Settings for Bambu PETG Translucent</h3>
+    <table class="stack" style="margin-top:8px"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody id="settings"></tbody></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>Hardware</h2><table class="stack"><thead><tr><th>Item</th><th>Where</th><th>Qty</th></tr></thead><tbody id="hw"></tbody></table></div></section>
+<div class="modal" id="modal" hidden><div><img id="shot" alt="Snapshot"><p>Right-click (or long-press) the picture and choose Save image.</p><button class="chip" id="closeShot">Close</button></div></div>
+<script>const DATA=/*__DATA__*/null;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const D=DATA,LO=D.lay,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>(+x).toFixed(1).replace(/\.0$/,'');
+document.getElementById('facts').innerHTML=[[`${f1(LO.main.L)} × ${f1(LO.main.W)} × ${f1(LO.main.H)}`,'main box (mm)'],[`${f1(LO.pod.L)} × ${f1(LO.pod.W)} × ${f1(LO.pod.H)}`,'pod (mm)'],[`${f1(LO.total_height)} mm`,'stack above the deck'],[`${D.grams} g`,'PETG, about'],['M3 × 4 · M2.5 × 4 · M2','the only screws']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+document.getElementById('cards').innerHTML=D.parts.map(p=>`<div class="card"><h3>${esc(p.title)}</h3><div class="sz">${esc(p.size.join(' × '))} mm · ${esc(p.volume_cm3)} cm³</div><p>${esc(p.note)}</p></div>`).join('');
+document.getElementById('checks').innerHTML=D.parts.map(p=>`<tr><td>${esc(p.title)}</td><td class="${p.watertight?'ok':''}">${p.watertight?'yes':'NO'}</td><td class="${p.fits_bed?'ok':''}">${p.fits_bed?'yes':'NO'}</td><td class="${p.support.length?'':'ok'}">${p.support.length?'needed':'none'}</td></tr>`).join('');
+document.getElementById('fitline').textContent=D.fit;
+document.getElementById('settings').innerHTML=D.settings.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+document.getElementById('hw').innerHTML=D.hardware.map(([a,b,c])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="n">${esc(c)}</td></tr>`).join('');
+
+const stage=document.getElementById('stage');let R=null;try{R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){}
+if(!R||!window.THREE){document.getElementById('fail').hidden=false}else{
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;stage.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#121417');const cam=new THREE.PerspectiveCamera(30,1,5,5000);
+scene.add(new THREE.HemisphereLight(0xe6eeff,0x26282c,1.05));const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(150,400,250);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-250,right:250,top:250,bottom:-250});scene.add(key);
+const rim=new THREE.DirectionalLight(0xffb36b,.35);rim.position.set(-300,150,-250);scene.add(rim);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.35}));fl.rotation.x=-Math.PI/2;fl.position.y=-16;fl.receiveShadow=true;scene.add(fl);
+const lin=m=>{m.color.convertSRGBToLinear();return m};
+function stl(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const dv=new DataView(u.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+ for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<9;k++)pos[i*9+k]=dv.getFloat32(o+k*4,true)}
+ for(let i=0;i<pos.length;i+=3){const y=pos[i+1],z=pos[i+2];pos[i+1]=z;pos[i+2]=-y}   /* CAD z-up -> three y-up */
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const clear=lin(new THREE.MeshStandardMaterial({color:'#cfe6ff',transparent:true,opacity:.42,roughness:.25,metalness:0,depthWrite:false,side:THREE.DoubleSide}));
+const pla=lin(new THREE.MeshStandardMaterial({color:'#9ea4ab',roughness:.7}));
+const edge=new THREE.LineBasicMaterial({color:'#d4ebff',transparent:true,opacity:.35});
+const G={};const LIFT={base:0,main_box:1,lid:2,pod:3,pod_cover:4};
+for(const [name,b64] of Object.entries(D.stl)){const geo=stl(b64);geo.translate(-LO.stack_x,0,0);const m=new THREE.Mesh(geo,name==='base'?pla:clear);m.castShadow=name==='base';m.renderOrder=name==='base'?0:2;
+ if(name!=='base')m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),edge));const grp=new THREE.Group();grp.add(m);G[name]=grp;scene.add(grp)}
+/* boards as ghost blocks */
+const boardsG=new THREE.Group();scene.add(boardsG);const BC={battery:'#2f5aa8',carrier:'#c9a86a',esp32:'#1d1f24',mpu:'#8b5cf6',buck:'#2a5bd0',pca:'#1d4fa0',switch:'#c62828',header6:'#111',breadboard:'#f2f0ea',remote:'#7a3b12',overhang:'#f59e0b'};
+const mainB=new THREE.Group(),podB=new THREE.Group();boardsG.add(mainB,podB);
+const addB=(grp,p)=>{const c=BC[p.kind]||'#888';const mm=lin(new THREE.MeshStandardMaterial({color:c,roughness:.6,transparent:p.kind==='mpu',opacity:p.kind==='mpu'?.5:1}));
+ const o=new THREE.Mesh(new THREE.BoxGeometry(p.l,p.h,p.w),mm);o.position.set(p.cx,p.z0+p.h/2,-p.cy);o.castShadow=true;grp.add(o)};
+LO.main.parts.forEach(p=>addB(mainB,p));LO.pod.parts.forEach(p=>addB(podB,p));
+/* servo plugs at CH0 and CH1 */
+const pca=LO.main.parts.find(p=>p.kind==='pca');const plugM=lin(new THREE.MeshStandardMaterial({color:'#111',roughness:.5}));
+[0,1].forEach(i=>{const [x,y]=LO.main.ch[i];const o=new THREE.Mesh(new THREE.BoxGeometry(7.6,14,2.5),plugM);o.position.set(pca.cx,pca.z0+1.6+2.54+7,-y);mainB.add(o)});
+/* deck and bump (measured) */
+const deck=new THREE.Group();scene.add(deck);const dk=LO.car.deck,br=LO.car.bump_rect,rb=LO.car.bump_round,sx=LO.stack_x,blk=lin(new THREE.MeshStandardMaterial({color:'#0e0f11',roughness:.35}));
+const B=(w,h,d,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),blk);o.position.set(x,y,z);o.receiveShadow=true;deck.add(o)};
+B(dk.length,14,dk.width,dk.length/2-sx,-7,0);B(br.length,br.height,br.width,br.x_from_rear+br.length/2-sx,br.height/2,0);
+const gr=new THREE.Mesh(new THREE.CylinderGeometry(rb.diameter/2,rb.diameter/2,rb.height,32),blk);gr.position.set(rb.x_center-sx,rb.height/2,-rb.y_center);deck.add(gr);
+const S={ex:35,boards:true,deck:true,lids:true,frost:false};
+function layout(){const e=S.ex/100,ba=LO.base,m=LO.main;
+ const z={base:0,main_box:ba.top,lid:ba.top+m.H,pod:ba.top+m.H+LO.lid.t,pod_cover:ba.top+m.H+LO.lid.t+LO.pod.H};
+ for(const n in G){G[n].position.y=e*36*LIFT[n]}
+ mainB.position.set(0,ba.top+e*36,0);podB.position.set(LO.pod_x,z.pod+e*36*3,-LO.pod_y);
+ G.lid.visible=G.pod_cover.visible=S.lids;boardsG.visible=S.boards;deck.visible=S.deck;
+ clear.opacity=S.frost?.75:.42;clear.roughness=S.frost?.8:.25;clear.needsUpdate=true}
+const O={yaw:2.3,pitch:.42,dist:520,ty:45},goal={...O};const V={iso:{yaw:2.3,pitch:.42,dist:520},front:{yaw:.7,pitch:.38,dist:520},top:{yaw:1.5708,pitch:1.45,dist:520}};
+let drag=null,pinch=null;const pts=new Map();
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.dist=Math.min(1300,Math.max(180,goal.dist*pinch/d));pinch=d;return}
+ if(!drag)return;goal.yaw-=(e.clientX-drag.x)*.008;goal.pitch=Math.min(1.5,Math.max(-.2,goal.pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();goal.dist=Math.min(1300,Math.max(180,goal.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+function frame(){for(const k in O)O[k]+=(goal[k]-O[k])*.12;cam.position.set(O.dist*Math.cos(O.pitch)*Math.cos(O.yaw),O.ty+O.dist*Math.sin(O.pitch),O.dist*Math.cos(O.pitch)*Math.sin(O.yaw));cam.lookAt(0,O.ty,0);R.render(scene,cam);requestAnimationFrame(frame)}
+const sync=()=>document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.show]));
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.show){S[b.dataset.show]=!S[b.dataset.show];layout()}else if(b.dataset.view)Object.assign(goal,V[b.dataset.view]);
+ else if(b.id==='snap'){R.render(scene,cam);document.getElementById('shot').src=R.domElement.toDataURL('image/png');document.getElementById('modal').hidden=false}sync()});
+document.getElementById('ex').addEventListener('input',e=>{S.ex=+e.target.value;layout()});
+document.getElementById('closeShot').onclick=()=>document.getElementById('modal').hidden=true;
+layout();sync();frame();window.__set=o=>{Object.assign(S,o);layout();sync()};window.__view=o=>{Object.assign(O,o);Object.assign(goal,o)};
+}
+}
+</script>
+</body>
+</html>

@@ -71,11 +71,11 @@ from layout import build, check as layout_check
 Lo = build()
 probs, _ = layout_check(Lo)
 check(not probs, "layout: no part overlaps another or a wall" + ("" if not probs else ": " + "; ".join(probs)))
-m, r, b = Lo["main"], Lo["remote"], Lo["base"]
+m, r, b = Lo["main"], Lo["pod"], Lo["base"]
 check(m["L"] <= L, f"main box {m['L']} long fits the {L} mm deck ({L - m['L']:.1f} mm spare)")
 check(b["W"] <= v("car.rear_tire_gap") - 20, f"base with tabs {b['W']} wide clears the {v('car.rear_tire_gap')} mm tire gap by 10+ mm a side")
 check(b["rail_y"][0] > v("car.bump_rect.width") / 2 and b["rail_y"][1] < W / 2, "base rails stand on the flat strips beside the lid")
-notes.append(f"info main box {m['L']} x {m['W']} x {m['H']}, remote box {r['L']} x {r['W']} x {r['H']}, stack {Lo['total_height']} mm above the deck")
+notes.append(f"info main box {m['L']} x {m['W']} x {m['H']}, pod {r["L"]} x {r["W"]} x {r["H"]}, stack {Lo['total_height']} mm above the deck")
 
 print("\n".join(notes + fails))
 print("\nOpen items:")
