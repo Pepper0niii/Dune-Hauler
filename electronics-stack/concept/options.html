@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single box: three layouts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a design review board: three candidates, same parts, same scale, honest trade-offs.
+   IDEA: a turntable showroom where each option sits on its own copy of the measured deck.
+   PICTURE: live 3D of each layout with every board, the battery, the remote and the wiring.
+   COLOUR and TYPE: chassis-black stage, clear-box tint, wire colours by job, rim-orange accent; Chakra Petch + Inter.
+   LAYOUT: title, option switcher on the stage, the stage, a facts strip per option, a comparison table. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#0f1114);--panel:light-dark(#fff,#171a1f);--ink:light-dark(#16191d,#eceef1);--muted:light-dark(#5a626c,#9aa3ad);--line:light-dark(#dcdad4,#2a2f36);--accent:#f0891d;--acc-ink:#1b0e00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.lede{color:var(--muted);max-width:74ch;margin:10px 0 0}
+.stagewrap{background:#121417;color:#e9ecef}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px max(5vw,16px) 0;justify-content:center}
+.tab{font:600 15px Inter,sans-serif;color:#e9ecef;background:#1d2126;border:1px solid #2f343b;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left}
+.tab small{display:block;font-weight:400;font-size:12px;color:#9aa3ad}
+.tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--acc-ink)}.tab[aria-pressed=true] small{color:#4a2a00}
+.stage{position:relative;height:min(64vh,600px);min-height:340px;touch-action:none;cursor:grab;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,-100%);background:rgba(18,20,23,.88);border:1px solid #3a3f46;color:#fff;font:500 12px/1.2 Inter,sans-serif;padding:3px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:8px;background:#9aa3ad}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;opacity:.6;pointer-events:none}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}.fail[hidden]{display:none}
+.dock{display:flex;flex-wrap:wrap;gap:12px 24px;padding:12px max(5vw,16px) 16px;justify-content:center;align-items:center;border-top:1px solid #262a30}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lbl{font-size:13px;color:#9aa3ad;margin-right:4px}
+.chip{font:500 14px Inter,sans-serif;color:#e9ecef;background:#22262c;border:1px solid #2f343b;border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:#e9ecef;color:#121417}
+.tab:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:#c7ccd2;padding:0 16px 12px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card .big{font:700 20px "Chakra Petch",Inter;margin:2px 0 8px}.card ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}.card li{margin:3px 0}
+.card .pick{font-size:13px;font-weight:600;color:var(--accent)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>One box, three ways to lay it out</h1>
+  <p class="lede">The same parts in every option: the 7 × 9 cm mainboard carrying the ESP32, PCA9685, buck and the four optocouplers, the 7.2 V pack, the power switch, and the car remote on a 6-pin JST-XH cable. Each option sits on its own copy of your measured deck (135 × 91.5 mm). Pick one and turn it around; lift the lid to see inside.</p>
+</div></header>
+
+<section class="stagewrap">
+  <div class="tabs" role="group" aria-label="Option">
+    <button class="tab" data-opt="A" aria-pressed="true">A · Two floors, slot-in<small>remote slides in under the board</small></button>
+    <button class="tab" data-opt="B" aria-pressed="false">B · Two floors, cartridge<small>remote tray clips onto the back</small></button>
+    <button class="tab" data-opt="C" aria-pressed="false">C · Flat, side bay<small>everything on one floor</small></button>
+    <button class="tab" data-opt="all" aria-pressed="false">All three<small>side by side, same scale</small></button>
+  </div>
+  <div class="stage" id="stage"><div class="hint">Drag to turn · scroll or pinch to zoom</div><div class="fail" id="fail" hidden>The 3D view needs WebGL.</div></div>
+  <div class="legend" id="legend"></div>
+  <div class="dock">
+    <div class="grp"><label class="lbl" for="open">Open</label><input id="open" type="range" min="0" max="100" value="55"></div>
+    <div class="grp" role="group" aria-label="Show"><span class="lbl">Show</span>
+      <button class="chip" data-show="lid" aria-pressed="true">Lid</button>
+      <button class="chip" data-show="wires" aria-pressed="true">Wires</button>
+      <button class="chip" data-show="tags" aria-pressed="true">Names</button>
+      <button class="chip" data-show="car" aria-pressed="true">Deck</button></div>
+    <div class="grp" role="group" aria-label="View"><span class="lbl">View</span>
+      <button class="chip" data-view="rear">Rear 3/4</button><button class="chip" data-view="front">Front 3/4</button>
+      <button class="chip" data-view="side">Side</button><button class="chip" data-view="top">Top</button></div>
+  </div>
+</section>
+
+<section class="band"><div class="in">
+  <h2>What each option gives you</h2>
+  <div class="facts" id="facts"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Side by side</h2>
+  <table class="stack"><thead><tr><th></th><th>A · Two floors, slot-in</th><th>B · Two floors, cartridge</th><th>C · Flat, side bay</th></tr></thead><tbody id="cmp"></tbody></table>
+  <p class="note">Sizes are outside dimensions worked out from your measured parts with about 3 mm of room around each one. They will move by a few millimetres in the real CAD.</p>
+</div></section>
+
+<script>const DATA=/*__DATA__*/null;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const D=DATA,P=D.parts,deck=D.car.deck,br=D.car.bump_rect,rb=D.car.bump_round;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=2.4,MB={l:90,w:70};                       /* wall, 7 x 9 cm mainboard */
+const bat=P.battery,rem=P.remote_pcb,esp=P.esp32,pca=P.pca9685,bk=P.buck;
+/* outside sizes of each option, worked out from the parts */
+const OPT={
+ A:{L:MB.l+6+2*T,W:MB.w+6+2*T,H:T+bat.height+3+1.6+8.5+1.6+3.1+8+T,floor2:T+bat.height+3,name:'A · Two floors, slot-in'},
+ C:{L:135,W:MB.w+bat.width+9+2*T,H:T+3+1.6+8.5+1.6+3.1+7,floor2:T+3,name:'C · Flat, side bay'}};
+OPT.B={...OPT.A,name:'B · Two floors, cartridge',tray:{t:20,h:OPT.A.H-4,l:rem.length+10}};
+OPT.C.W=Math.max(OPT.C.W,rem.width+12+MB.w+2*T+6);OPT.C.W=MB.w+bat.width+3*3+2*T;  /* board row + battery row */
+OPT.C.L=MB.l+rem.width+12+3*3+2*T;
+const f1=x=>(+x).toFixed(0);
+
+/* text */
+const FACTS={
+ A:{big:`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)} mm`,pick:'Recommended',items:['Smallest: fits inside the deck with room to spare','Battery and remote share the lower floor; the mainboard sits on four columns above them','Remote slides in through a slot in the rear wall and plugs into the JST socket under the board','Everything in one closed box; the remote is hidden but swappable']},
+ B:{big:`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)} mm + ${OPT.B.tray.t} mm tray`,pick:'',items:['Same box as A, but the remote lives in a clear tray clipped onto the back','Shows off the remote as a separate module; the box looks complete without it','JST socket on the rear wall; unclip the tray, unplug, done','Lower floor has spare room (later: bigger battery, more electronics)']},
+ C:{big:`${f1(OPT.C.L)} × ${f1(OPT.C.W)} × ${f1(OPT.C.H)} mm`,pick:'',items:['One floor: mainboard, battery and remote side by side','Lowest and lightest on top: about half the height of A','Every board visible through the lid','Wider than the deck by about '+f1((OPT.C.W-deck.width)/2)+' mm each side (still clear of the tyres, 150 mm apart)']}};
+const CMP=[['Outside size',`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)}`,`same + ${OPT.B.tray.t} mm tray at the back`,`${f1(OPT.C.L)} × ${f1(OPT.C.W)} × ${f1(OPT.C.H)}`],
+ ['Fits within the deck','Yes','Yes (tray inside the deck length)','No, wider by '+f1((OPT.C.W-deck.width)/2)+' mm each side'],
+ ['Height above the deck',`${f1(OPT.A.H+17.5)} mm`,`${f1(OPT.A.H+17.5)} mm`,`${f1(OPT.C.H+17.5)} mm`],
+ ['Remote on / off','Slide out of the rear slot, unplug','Unclip the tray, unplug','Open the bay lid, unplug'],
+ ['Showcase','Board on show through the lid; remote hidden','Board on show; remote tray on display at the back','Everything on show from above'],
+ ['Parts to print','Base, box, lid, remote sled','Base, box, lid, tray','Base, box, lid, bay cover'],
+ ['Wiring','Shortest: all under one lid','Plus one panel socket on the back','Longest runs to the remote bay']];
+document.getElementById('facts').innerHTML=['A','B','C'].map(k=>`<div class="card" data-card="${k}"><span class="pick">${esc(FACTS[k].pick)}</span><h3>${esc(OPT[k].name)}</h3><div class="big">${esc(FACTS[k].big)}</div><ul>${FACTS[k].items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+document.getElementById('cmp').innerHTML=CMP.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('');
+const WC={power:'#e03131',ground:'#222',servo:'#f08c00',remote:'#7c3aed',logic:'#1c7ed6'};
+document.getElementById('legend').innerHTML=[['power','7.2 V / 5 V power'],['ground','Ground'],['remote','6-wire remote cable (JST-XH)'],['servo','Servo leads'],['logic','I2C / signals']].map(([k,t])=>`<span><i style="background:${WC[k]}"></i>${t}</span>`).join('');
+
+/* ---------------- 3D ---------------- */
+const stage=document.getElementById('stage');let R=null;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){}
+if(!R||!window.THREE){document.getElementById('fail').hidden=false}else{
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#121417');const cam=new THREE.PerspectiveCamera(30,1,5,6000);
+scene.add(new THREE.HemisphereLight(0xe6eeff,0x26282c,1.05));const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(160,420,260);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-450,right:450,top:450,bottom:-450,near:10,far:1500});scene.add(key);
+const rimL=new THREE.DirectionalLight(0xffb36b,.35);rimL.position.set(-300,150,-250);scene.add(rimL);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.3}));fl.rotation.x=-Math.PI/2;fl.position.y=-80;fl.receiveShadow=true;scene.add(fl);
+const lin=m=>{m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();return m};
+const mat=(c,o={})=>lin(new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o)));
+const M={chassis:mat('#0d0e10',{roughness:.3}),tire:mat('#1b1b1c',{roughness:.9}),rim:mat('#f0891d'),pla:mat('#9ea4ab',{roughness:.7}),
+ perf:mat('#c9a35c',{roughness:.75}),pcbB:mat('#1d4fa0'),pcbK:mat('#16181c'),pcbG:mat('#1f6b3a'),pcbR:mat('#8a3a12'),dark:mat('#2b2d33'),can:mat('#b3b8bf',{metalness:.7,roughness:.35}),
+ steel:mat('#c7ccd2',{metalness:.85,roughness:.28}),gold:mat('#d9b441',{metalness:.8,roughness:.3}),wrap:mat('#1b3a7a',{roughness:.35}),label:mat('#f2c230'),white:mat('#ecebe6'),
+ term:mat('#2a6fd6'),jst:mat('#f1efe6',{roughness:.6}),red:mat('#c62828'),copper:mat('#a8642c',{metalness:.6,roughness:.4}),purple:mat('#7c4dff',{roughness:.6})};
+const clear=lin(new THREE.MeshStandardMaterial({color:'#d6ecff',transparent:true,opacity:.18,roughness:.08,depthWrite:false,side:THREE.DoubleSide}));
+const edge=new THREE.LineBasicMaterial({color:'#cfe8ff',transparent:true,opacity:.6});
+const V=(x,y,z)=>[x,z,-y];   /* car frame (x fwd, y left, z up) -> three */
+const B=(l,w,h,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(l,h,w),m);o.position.set(...V(x,y,z+h/2));o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const C=(r,h,m,x,y,z,p,seg=20,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(...V(x,y,z));if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='y')o.rotation.x=Math.PI/2;o.castShadow=true;p.add(o);return o};
+const wires=[];const W=(pts,c,r,p)=>{const cur=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...V(...q))),false,'centripetal');const o=new THREE.Mesh(new THREE.TubeGeometry(cur,Math.max(30,pts.length*16),r,8,false),mat(c,{roughness:.5}));o.castShadow=true;p.add(o);wires.push(o);return o};
+const glass=(l,w,h,x,y,z,p)=>{const g=new THREE.BoxGeometry(l,h,w);const o=new THREE.Mesh(g,clear);o.position.set(...V(x,y,z+h/2));o.renderOrder=2;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edge));p.add(o);return o};
+const tags=[];const TAG=(text,obj,x,y,z,all)=>tags.push({text,obj,all:!!all,v:new THREE.Vector3(...V(x,y,z))});
+
+/* clear box: floor + 4 walls (with optional rear opening) */
+function shell(o,p,{slot}={}){const g=new THREE.Group();p.add(g);const {L,W,H}=o;
+ glass(L,W,T,0,0,0,g);glass(L,T,H-T,0,W/2-T/2,T,g);glass(L,T,H-T,0,-W/2+T/2,T,g);glass(T,W-2*T,H-T,L/2-T/2,0,T,g);
+ if(slot){const sw=slot.w,sh=slot.h,sy=slot.y;   /* rear wall in pieces around the slot */
+  const y0=-W/2+T,y1=W/2-T;glass(T,(sy-sw/2)-y0,H-T,-L/2+T/2,(y0+sy-sw/2)/2,T,g);glass(T,y1-(sy+sw/2),H-T,-L/2+T/2,(sy+sw/2+y1)/2,T,g);glass(T,sw,H-T-sh-slot.z,-L/2+T/2,sy,T+slot.z+sh,g);glass(T,sw,slot.z,-L/2+T/2,sy,T,g)}
+ else glass(T,W-2*T,H-T,-L/2+T/2,0,T,g);
+ [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sy])=>{const t=C(5.2,H+1.4,clear,sx*(L/2-12),sy*(W/2+4.5),(H+1.4)/2,g,6);t.renderOrder=2;t.add(new THREE.LineSegments(new THREE.EdgesGeometry(t.geometry),edge))});
+ return g}
+function lid(o,p,win){const g=new THREE.Group();p.add(g);const s=new THREE.Shape();const {L,W}=o;s.moveTo(-L/2,-W/2);s.lineTo(L/2,-W/2);s.lineTo(L/2,W/2);s.lineTo(-L/2,W/2);s.closePath();
+ const h=new THREE.Path();h.moveTo(win.x0,win.y0);h.lineTo(win.x1,win.y0);h.lineTo(win.x1,win.y1);h.lineTo(win.x0,win.y1);h.closePath();s.holes.push(h);
+ const geo=new THREE.ExtrudeGeometry(s,{depth:3,bevelEnabled:false});const m=new THREE.Mesh(geo,clear);m.rotation.x=-Math.PI/2;m.renderOrder=3;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge));g.add(m);return g}
+
+/* mainboard with its modules; board frame: x along the car (-45 rear .. +45 front), y across (+ left) */
+function mainboard(p){const g=new THREE.Group();p.add(g);
+ B(MB.l,MB.w,1.6,M.perf,0,0,0,g);
+ const dots=new THREE.Group();g.add(dots);
+ /* ESP32 on female headers, USB to the rear edge */
+ const ex0=-MB.l/2+0.5,ey=18;[-12.7,12.7].forEach(dy=>B(38.1,2.54,8.5,M.dark,ex0+9.3+17,ey+dy,1.6,g));
+ const ez=1.6+8.5;B(esp.length,esp.width,1.6,M.pcbK,ex0+esp.length/2,ey,ez,g);B(17,15.9,2.4,M.can,ex0+esp.length-14,ey,ez+1.6,g);B(7.4,8.9,3.2,M.steel,ex0-1.2,ey,ez+1.6,g);
+ TAG('ESP32',g,ex0+20,ey,ez+5);
+ /* PCA9685 at the front edge, servo pins toward the front */
+ const px=MB.l/2-14,pz=1.6+5;[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>C(2.4,5,M.steel,px+a*9.5,b*28,1.6+2.5,g,10));
+ B(pca.width,pca.length,1.6,M.pcbB,px,0,pz,g);C(4.1,12,M.dark,px-8.5,-19,pz+1.6+6,g);B(7.2,8.3,9,M.term,px-8.9,0,pz+1.6,g);
+ for(let i=0;i<16;i++){const y=-24.1+i*2.54+(i>=8?2.54:0);B(7.6,2.54,2.5,M.dark,px+9.5,y,pz+1.6,g);[[-2.54],[0],[2.54]].forEach(([dx])=>B(.64,.64,8.6,M.gold,px+9.5+dx,y,pz+1.6,g))}
+ TAG('PCA9685',g,px,0,pz+14);
+ /* buck, rear right */
+ const bx=-MB.l/2+3+bk.length/2,by=-MB.w/2+3+bk.width/2+8;B(bk.length,bk.width,1.6,M.pcbB,bx,by,4.6,g);[-1,1].forEach(s=>C(4.1,10.5,M.dark,bx+s*17,by,4.6+1.6+5.25,g));B(13,13,8,M.dark,bx+2,by-2,6.2,g);B(10,5.6,10,M.term,bx+7,by+6.5,6.2,g);
+ TAG('Buck → 5 V',g,bx,by,18);
+ /* four optocouplers + resistors */
+ for(let i=0;i<4;i++){B(4.6,6.5,3.5,M.dark,2+i*7,-MB.w/2+9,1.6,g);C(.9,6,mat('#d8c39a'),2+i*7,-MB.w/2+16,2.6,g,8,'x').rotation.set(0,0,0)}
+ TAG('4 optos',g,12,-MB.w/2+11,7);
+ /* screw terminal (7.2 V in) and JST-XH 6-pin socket on the right edge */
+ B(10,7.5,10,M.term,-6,-MB.w/2+4.5,1.6,g);B(15.2,5.8,7,M.jst,-24,-MB.w/2+3.6,1.6,g);
+ TAG('JST to remote',g,-24,-MB.w/2+3,10);
+ return {g,esp:{x:ex0,y:ey,z:ez},pca:{x:px,z:pz},term:{x:-6,y:-MB.w/2+4.5},jst:{x:-24,y:-MB.w/2+3.6},buck:{x:bx,y:by}}}
+
+function battery(p,x,y,z){const g=new THREE.Group();p.add(g);B(bat.length,bat.width,bat.height,M.wrap,x,y,z,g);B(bat.length*.55,bat.width+.4,bat.height+.3,M.label,x+5,y,z-.15,g);TAG('7.2 V NiMH pack',g,x,y,z+bat.height);return g}
+function remote(p,x,y,z,rotate){const g=new THREE.Group();p.add(g);const l=rotate?rem.width:rem.length,w=rotate?rem.length:rem.width;
+ B(l,w,1.6,M.pcbR,x,y,z,g);B(8,8,1.4,M.dark,x-(rotate?0:12),y+(rotate?12:0),z+1.6,g);B(4,7,3.5,M.can,x+(rotate?0:8),y-(rotate?8:0),z+1.6,g);
+ B(rotate?6:6,rotate?6:6,4,M.dark,x+(rotate?-6:20),y+(rotate?-20:6),z+1.6,g);B(7,4,3,M.red,x+(rotate?-l/2-2:-12),y+(rotate?0:-w/2-2),z+1.6,g);
+ B(rotate?5.8:15.2,rotate?15.2:5.8,7,M.jst,x+(rotate?l/2-2:-l/2+8),y+(rotate?-w/2+10:0),z+1.6,g);TAG('Car remote',g,x,y,z+6);return g}
+function deckModel(p){const g=new THREE.Group();p.add(g);const ox=-deck.length/2;
+ B(deck.length,deck.width,14,M.chassis,0,0,-14,g);B(br.length,br.width,br.height,M.chassis,ox+br.x_from_rear+br.length/2,br.y_center,0,g);C(rb.diameter/2,rb.height,M.chassis,ox+rb.x_center,rb.y_center,rb.height/2,g,32);
+ [[ox-19],[ox+deck.length+50]].forEach(([x])=>[-1,1].forEach(s=>{const t=C(52,44,M.tire,x,s*(D.car.rear_tire_gap/2+22),-30,g,40,'y');const r=new THREE.Mesh(new THREE.TorusGeometry(32,3.5,10,40),M.rim);r.position.set(...V(x,s*(D.car.rear_tire_gap/2+44.5),-30));g.add(r)}));
+ B(60,deck.width,10,M.pla,ox+deck.length+30,0,0,g);return g}
+function base(p,o){const g=new THREE.Group();p.add(g);const u=br.height+2;B(o.L,o.W+20,4,M.pla,0,0,u,g);[-1,1].forEach(s=>B(o.L-8,9,u,M.pla,0,s*(br.width/2+6),0,g));B(18,br.width,u,M.pla,-o.L/2+12,0,0,g);return u+4}
+
+/* ---------------- build the three options ---------------- */
+const SC={},ANIM=[];
+function build(key){const o=OPT[key==='B'?'B':key];const root=new THREE.Group();scene.add(root);const car=deckModel(root);
+ const z0=base(root,o);const box=new THREE.Group();box.position.y=z0;root.add(box);
+ const inner={x0:-o.L/2+T,x1:o.L/2-T,y0:-o.W/2+T,y1:o.W/2-T};
+ const up=new THREE.Group();box.add(up);           /* parts that lift with the "open" slider: mainboard */
+ const lidG=new THREE.Group();box.add(lidG);
+ let mb,win;
+ if(key==='A'||key==='B'){
+  const by=inner.y1-3-bat.width/2;battery(box,inner.x1-3-bat.length/2,by,T);
+  mb=mainboard(up);up.position.set(...V(0,0,o.floor2));
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{C(3.5,o.floor2-T,M.pla,a*(MB.l/2-4),b*(MB.w/2-4),T+(o.floor2-T)/2,box,16)});   /* the four columns */
+  TAG('Mainboard on 4 columns',up,-10,0,22);
+  win={x0:mb.pca.x+3,x1:mb.pca.x+15,y0:-27,y1:27};
+  shell(o,box,key==='A'?{slot:{y:inner.y0+3+rem.width/2+3,w:rem.width+6,h:12,z:1}}:{});
+  /* switch on the rear wall, top left */
+  B(6,8,12,M.dark,inner.x0+3,by+8,o.H-17,box);C(1.1,7,M.steel,inner.x0-4,by+8,o.H-11,box,10,'x');TAG('Switch',box,inner.x0-6,by+8,o.H-6);
+  const bxr=inner.x1-3-bat.length,ry=inner.y0+3+rem.width/2+3;
+  if(key==='A'){const sl=new THREE.Group();box.add(sl);remote(sl,inner.x0+3+rem.length/2+4,ry,T+3);B(rem.length+8,rem.width+4,1.6,M.pla,inner.x0+3+rem.length/2+4,ry,T+.5,sl);
+   ANIM.push(e=>{sl.position.x=-e*55});TAG('Slides out the back',box,inner.x0-8,ry,T+18);
+   /* remote cable: socket under the board edge down to the remote's plug */
+   W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-6,mb.jst.y-1,o.floor2-4],[inner.x0+18,ry-4,T+12],[inner.x0+10,ry,T+6]],WC.remote,1.1,box)}
+  else{const tr=new THREE.Group();box.add(tr);const t=o.tray;glass(t.t,t.l,t.h,-o.L/2-t.t/2-1,inner.y0+t.l/2-6,4,tr);
+   const rg=new THREE.Group();tr.add(rg);remote(rg,0,0,0,true);   /* flat with its length across the car, then stood up against the wall */
+   rg.rotation.set(0,0,Math.PI/2);rg.position.set(...V(-o.L/2-t.t/2+3,inner.y0+t.l/2-6,4+t.h/2-rem.width/2));
+   B(3,15.2,6,M.jst,-o.L/2-.5,inner.y0+12,o.H/2,box);TAG('Panel socket',box,-o.L/2-1,inner.y0+12,o.H/2+8);TAG('Remote tray',tr,-o.L/2-t.t/2,inner.y0+t.l/2-6,t.h+6);
+   ANIM.push(e=>{tr.position.x=-e*40});
+   W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-10,mb.jst.y,o.floor2],[inner.x0+4,inner.y0+12,o.H/2],[-o.L/2+1,inner.y0+12,o.H/2]],WC.remote,1.1,box)}
+  /* power: battery -> switch -> terminal; servo leads out of the lid window; car lead out of the back */
+  const bz=T+bat.height/2,bxa=bxr;W([[bxa,by-6,bz],[bxa-6,by-4,bz+4],[inner.x0+4,by+6,o.H-16]],WC.power,1.2,box);W([[bxa,by+6,bz],[bxa-8,by+10,bz+2],[inner.x0+4,by+10,o.H-14]],WC.ground,1.2,box);
+  W([[inner.x0+5,by+8,o.H-13],[inner.x0+16,by-8,o.floor2+12],[mb.term.x-4,mb.term.y+8,o.floor2+12],[mb.term.x,mb.term.y,o.floor2+11]],WC.power,1.1,up.parent);
+  W([[inner.x0+4,by+4,o.H-15],[inner.x0+2,by-14,o.H-20],[-o.L/2-6,by-14,6]],WC.power,1.2,box);
+ } else {
+  /* C: flat. mainboard rear left, battery along the right, remote in a bay at the front */
+  const mbx=inner.x0+3+MB.l/2,mby=inner.y1-3-MB.w/2;mb=mainboard(up);up.position.set(...V(mbx,mby,o.floor2));
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>C(3.5,3,M.pla,mbx+a*(MB.l/2-4),mby+b*(MB.w/2-4),T+1.5,box,16));
+  TAG('Mainboard',up,-10,0,14);
+  const by=inner.y0+3+bat.width/2;battery(box,mbx,by,T);
+  const rx=inner.x1-3-rem.width/2;remote(box,rx,0,T+2,true);
+  B(2,o.W-2*T,o.H-T-4,clear,inner.x1-rem.width-8,0,T,box);   /* bay divider */
+  TAG('Remote bay',box,rx,inner.y1-10,o.H);
+  win={x0:mbx+mb.pca.x+3,x1:mbx+mb.pca.x+15,y0:mby-27,y1:mby+27};
+  shell(o,box,{});
+  B(6,8,12,M.dark,inner.x0+3,by+8,o.H-16,box);TAG('Switch',box,inner.x0-6,by+8,o.H-4);
+  W([[mbx+mb.jst.x,mby+mb.jst.y,T+8],[mbx+mb.jst.x+10,mby+mb.jst.y-10,T+12],[inner.x1-rem.width-12,0,T+14],[rx-rem.width/2+2,-rem.length/2+10,T+8]],WC.remote,1.1,box);
+  const bxa=mbx-bat.length/2;W([[bxa,by-6,T+9],[bxa-4,by,T+12],[inner.x0+4,by+6,o.H-15]],WC.power,1.2,box);
+  W([[inner.x0+5,by+10,o.H-12],[inner.x0+14,by+22,T+12],[mbx+mb.term.x,mby+mb.term.y,T+12]],WC.power,1.1,box);
+  W([[bxa,by+6,T+9],[bxa-6,by+12,T+8],[mbx+mb.term.x+3,mby+mb.term.y,T+12]],WC.ground,1.2,box);
+ }
+ /* servo leads from the PCA pins up out of the lid window toward the arm; I2C from ESP to PCA on the board */
+ const pg=up;[[-24.1],[-21.6]].forEach(([y],i)=>{const x=mb.pca.x+9.5,z=mb.pca.z+1.6+2.5;B(7.6,2.6,14,M.dark,x,y,z,pg);
+  W([[x,y,z+14],[x+4,y,z+24],[x+40,y-6,z+30],[x+70,y-10,z+20]],WC.servo,1,pg)});
+ W([[mb.esp.x+30,mb.esp.y-12.7,1.6],[mb.esp.x+44,mb.esp.y-14,1.2],[mb.pca.x-12,-8,1.2],[mb.pca.x-12.5,-20,mb.pca.z+1]],WC.logic,.6,up);
+ TAG('Servo plugs through the lid',up,mb.pca.x+10,-22,mb.pca.z+26);
+ lid(o,lidG,win);lidG.position.y=o.H;
+ /* lid tags */
+ SC[key]={root,lidG,up,o,car};TAG(o.name,root,0,0,o.H+75,true);
+ ANIM.push(e=>{lidG.position.y=o.H+e*55;if(key!=='C')up.position.y=o.floor2+e*22});
+ return root}
+['A','B','C'].forEach(build);
+
+/* ---------------- state, camera, tags ---------------- */
+const S={opt:'A',open:55,lid:true,wires:true,tags:true,car:true};
+const tagEls=tags.map(t=>{const d=document.createElement('div');d.className='tag';d.textContent=t.text;stage.appendChild(d);return d});
+function apply(){const e=S.open/100;ANIM.forEach(f=>f(e));
+ ['A','B','C'].forEach((k,i)=>{const s=SC[k];const vis=S.opt==='all'||S.opt===k;s.root.visible=vis;s.root.position.set(0,0,S.opt==='all'?(i-1)*-200:0);s.lidG.visible=S.lid;s.car.visible=S.car});
+ wires.forEach(w=>w.visible=S.wires);
+ document.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.opt===S.opt));
+ document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.show]));
+ document.querySelectorAll('[data-card]').forEach(c=>c.classList.toggle('on',c.dataset.card===S.opt))}
+const O={yaw:2.45,pitch:.55,dist:400,ty:30},goal={...O};
+const VIEWS={rear:{yaw:2.45,pitch:.55},front:{yaw:.7,pitch:.5},side:{yaw:1.5708,pitch:.15},top:{yaw:1.5708,pitch:1.45}};
+const setView=n=>Object.assign(goal,VIEWS[n],{dist:S.opt==='all'?(n==='side'?900:760):(n==='top'?400:400)});
+let drag=null,pinch=null;const pts=new Map();
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.dist=Math.min(1600,Math.max(200,goal.dist*pinch/d));pinch=d;return}
+ if(!drag)return;goal.yaw-=(e.clientX-drag.x)*.008;goal.pitch=Math.min(1.5,Math.max(-.15,goal.pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+const upE=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null};stage.addEventListener('pointerup',upE);stage.addEventListener('pointercancel',upE);
+stage.addEventListener('wheel',e=>{e.preventDefault();goal.dist=Math.min(1600,Math.max(200,goal.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+const v=new THREE.Vector3();
+function frame(){for(const k in O)O[k]+=(goal[k]-O[k])*.12;cam.position.set(O.dist*Math.cos(O.pitch)*Math.cos(O.yaw),O.ty+O.dist*Math.sin(O.pitch),O.dist*Math.cos(O.pitch)*Math.sin(O.yaw));cam.lookAt(0,O.ty,0);R.render(scene,cam);
+ const w=stage.clientWidth,h=stage.clientHeight;tags.forEach((t,i)=>{const el=tagEls[i];let o=t.obj,vis=t.all?S.opt==='all':(S.tags&&S.opt!=='all');while(o){if(!o.visible){vis=false;break}o=o.parent}
+  if(!vis){el.style.display='none';return}v.copy(t.v);t.obj.localToWorld(v);v.project(cam);if(v.z>1){el.style.display='none';return}el.style.display='';el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h-8)+'px'});
+ requestAnimationFrame(frame)}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(!b)return;S.opt=b.dataset.opt;setView(S.opt==='all'?'front':'rear');apply()});
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.show){S[b.dataset.show]=!S[b.dataset.show];apply()}else if(b.dataset.view)setView(b.dataset.view)});
+document.getElementById('open').addEventListener('input',e=>{S.open=+e.target.value;apply()});
+apply();frame();window.__set=o=>{Object.assign(S,o);apply()};window.__view=o=>{Object.assign(O,o);Object.assign(goal,o)};
+}
+}
+</script>
+</body>
+</html>
