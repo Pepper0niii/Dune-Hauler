@@ -93,13 +93,9 @@ td.n{font-variant-numeric:tabular-nums}
 <body>
 <header class="band"><div class="in">
   <h1>One box, three ways to lay it out</h1>
-  <p class="lede">The same parts in every option: the 7 × 9 cm mainboard carrying the ESP32, PCA9685, buck and the four optocouplers, the 7.2 V pack, the power switch, and the car remote on a 6-pin JST-XH cable. All in clear honeycomb PETG on your measured deck (135 × 91.5 mm). Pick an option, turn it around, and open it up.</p>
+  <p class="lede">The same parts in every option: the 7 × 9 cm mainboard carrying the ESP32, PCA9685, buck and the four optocouplers, the 7.2 V pack, the power switch, and the car remote on a 6-pin JST-XH cable. All in clear honeycomb PETG on your measured deck (135 × 91.5 mm). Pick an option below the view, turn it around, and open it up; the tabs underneath hold the details.</p>
 </div></header>
 
-<section class="band" style="padding-top:16px"><div class="in">
-  <h2>What each option gives you</h2>
-  <div class="facts" id="facts"></div>
-</div></section>
 
 <section class="stagewrap">
   <div class="stage" id="stage"><div class="tip" id="tip" hidden></div><div class="hint">Drag to turn · scroll or pinch to zoom · tap a number</div><div class="fail" id="fail" hidden>The 3D view needs WebGL, which this browser has turned off.</div></div>
@@ -119,6 +115,7 @@ td.n{font-variant-numeric:tabular-nums}
 
 <section class="band"><div class="in">
   <div class="tabbar" role="tablist" aria-label="Details">
+    <button class="tab" role="tab" data-tab="gives">What each option gives you</button>
     <button class="tab" role="tab" data-tab="inside">What's inside</button>
     <button class="tab" role="tab" data-tab="wiring">Wiring</button>
     <button class="tab" role="tab" data-tab="lock">Remote lock</button>
@@ -126,6 +123,12 @@ td.n{font-variant-numeric:tabular-nums}
     <button class="tab" role="tab" data-tab="cmp">Side by side</button>
     <button class="tab" role="tab" data-tab="mat">Material</button>
     <button class="tab" role="tab" data-tab="asm">Assembly</button>
+  </div>
+
+  <div class="tp" data-panel="gives" role="tabpanel">
+    <h2>What each option gives you</h2>
+    <p class="lede">Tap a card to show that option in the 3D view above.</p>
+    <div class="facts" id="facts"></div>
   </div>
 
   <div class="tp" data-panel="inside" role="tabpanel">
@@ -378,7 +381,7 @@ ${tx(990,462,'Opto, per button: CH pin → resistor → LED → GND. The transis
 
 /* ---------------- 3D ---------------- */
 const stage=document.getElementById('stage');let R=null;try{R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){}
-const S={opt:'A',open:45,lid:true,wires:true,labels:true,car:true,frost:false,hi:null,tab:'inside'};
+const S={opt:'A',open:45,lid:true,wires:true,labels:true,car:true,frost:false,hi:null,tab:'gives'};
 let api=null;
 if(!R||!window.THREE){document.getElementById('fail').hidden=false}else{
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(R.domElement);
