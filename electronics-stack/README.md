@@ -26,6 +26,7 @@ M2.5 x 4 and M2 screws, into 4 mm heat-set inserts.
 | `print/v1/` | Released STLs, STEPs, print guide and assembly steps. |
 | `tools/layout_v1_concept.py`, `tools/build_concept_v1.py`, `concept/` | The earlier v1 concept page (old sizes). |
 | `docs/` | Measurement photos, and `opto-wiring-2026-12-01.png` / `.html`: how the 4 optocouplers wire between the PCA9685 and the car remote (tap a button in the .html to follow one path). |
+| `docs/full-circuit-2026-12-02.png` / `.html` | The whole circuit: battery, one switch, suggested fuses, buck, ESP32, PCA9685, optos, remote, MPU-6050 spot; with the net list, parts and calculations (for the PCB). |
 
 ## Rebuild after a size change
 
@@ -42,3 +43,4 @@ python electronics-stack/cad/build_preview.py
 2. Fit-coupon results: insert holes, header pocket, and whether the remote PCB drops onto the two pins.
 3. Opto LED resistor value: 330 ohm "I think" (read the colour bands).
 4. Remote side of the optos: which pad of each button reads about 3 V (pin 4) and which 0 V (pin 3); not wired yet.
+5. Power switch rating: one switch carries the car current too, so it needs 10 A DC or more; many 6 mm mini toggles are 3-6 A.

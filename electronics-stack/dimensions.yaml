@@ -140,7 +140,7 @@ parts:
 
   power_switch:
     name: "on/off switch"
-    model: {value: "mini toggle, 6 mm bushing", status: assumed, note: "not bought yet; rear-wall hole 6.2 mm"}
+    model: {value: "mini toggle, 6 mm bushing", status: assumed, note: "not bought yet; rear-wall hole 6.2 mm. One switch after the battery for everything, car included (Mohammad 2026-12-02), so it must be rated 10 A DC or more: many 6 mm mini toggles are only 3-6 A, check before buying (a bigger switch may need a bigger hole)"}
 
   header_6pin:
     name: "2.54 mm female header, 6 pins (GND, 3V3, CH3, CH4, CH5, CH6)"
