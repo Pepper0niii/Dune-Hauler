@@ -39,6 +39,11 @@ car:
   rear_tire_gap: {value: 150.0, status: measured, source: "notebook 2026-11-29 + Mohammad", note: "inner face to inner face of the rear tires"}
   rear_axle_x: {value: -19.0, status: derived, source: "top photo 2026-11-29", note: "rear axle about 19 mm behind the deck's rear edge (for the 3D view only)"}
   mount: {value: "zip ties round the chassis, like the arm plate", status: measured, source: "top photo 2026-11-29"}
+  cable_hole:                    # hole drilled in the body for the battery lead up to the box
+    side: {value: left, status: measured, source: "Mohammad 2026-12-03", note: "bottom left; assumed the car's own left (+y), looking forward"}
+    x_from_rear: {value: null, status: to_confirm, note: "distance from the deck's rear edge to the hole centre"}
+    y_from_edge: {value: null, status: to_confirm, note: "distance in from the deck's left edge"}
+    diameter: {value: null, status: to_confirm}
   arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
 
 # ----------------------------------------------------------------------------------------------------------
@@ -52,6 +57,7 @@ parts:
     chemistry: {value: NiMH, status: measured, source: "label: NiMH 1.2V 1600mAh 2/3A1600"}
     cells: {value: 6, status: measured, source: "label 7.2 V, model DTXC2192 (Mohammad 2026-11-29)", note: "two rows of three 2/3A cells, matches 90 x 33.5 x 17.3"}
     nominal_voltage: {value: 7.2, status: measured, source: "label", note: "about 8.4 V fully charged"}
+    location: {value: "in the car's own battery compartment, not in the box", status: measured, source: "Mohammad 2026-12-03", note: "one pack for everything: one lead to the car (car's own switch), one lead up to the box"}
     connector: {value: null, status: to_confirm, note: "type of plug on the pack (Tamiya, XT30, ...), and on the car side; the box has a 7 x 5 mm lead slot either way"}
 
   remote_pcb:
@@ -132,11 +138,14 @@ parts:
     count: {value: 1, status: measured, source: "Mohammad 2026-11-29", note: "one buck feeds ESP32 and PCA9685; 'might change'"}
     holes: {value: [[6.53, 8.37], [36.42, -8.22]], status: repo, note: "HW-411, d 3.0; x from the IN end, y from the centre line (+y = trimmer edge)"}
     output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
+    feeds: {value: "ESP32 VIN only (the remote takes 3.3 V from the ESP32)", status: assumed, note: "2026-12-03: servos no longer on this buck; see power.servo_supply"}
 
   mpu6050:
-    name: "GY-521 MPU-6050 (future)"
+    name: "GY-521 MPU-6050"
     length: {value: 21.0, status: assumed}
     width:  {value: 16.0, status: assumed}
+    fitted: {value: true, status: measured, source: "Mohammad 2026-12-03: planned, needs a place"}
+    i2c_address: {value: 0x68, status: assumed, note: "AD0 low; PCA9685 is 0x40, so they share SDA 21 / SCL 22"}
 
   power_switch:
     name: "on/off switch"
@@ -151,6 +160,14 @@ parts:
     diameter: {value: 1.0, status: assumed, source: "Mohammad 2026-11-29", note: "per wire, 3 wires per servo; 2 servos"}
 
 # ----------------------------------------------------------------------------------------------------------
+power:                           # decisions 2026-12-03
+  source: {value: "the car's Duratrax 7.2 V NiMH pack, shared with the car", status: measured, source: "Mohammad 2026-12-03"}
+  stack_switch: {value: "own switch + fuse on the box", status: assumed, note: "the car's switch only switches the car lead"}
+  servo_supply:
+    plan_owner: {value: "7.2 V straight to PCA9685 V+", status: to_confirm, source: "Mohammad 2026-12-03",
+      note: "the repo README lists the arm servos (RDS3225) at 6.0-6.8 V and wants 8 A; the pack is 7.2 V nominal and about 8.4 V fresh off the charger. Confirm the servo label before wiring direct"}
+    fallback: {value: "6 V regulator rated 8 A or more between the pack and V+", status: assumed}
+
 hardware:
   bolts: {value: "M3, any length available", status: measured, source: "Mohammad 2026-11-29"}
   screws_in_hand: {value: "M2.5 x 4 and M3 x 4 pan head (AliExpress), M2", status: measured, source: "Mohammad 2026-11-30"}
