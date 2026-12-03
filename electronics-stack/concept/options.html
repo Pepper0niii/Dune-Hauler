@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Single box: three layouts</title>
+<title>Dune Hauler electronics box</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* VOICE: workshop engineering sheet for a graduation rover: three candidates, same parts, honest trade-offs.
@@ -92,8 +92,8 @@ td.n{font-variant-numeric:tabular-nums}
 </head>
 <body>
 <header class="band"><div class="in">
-  <h1>One box, three ways to lay it out</h1>
-  <p class="lede">The same parts in every option: the 7 × 9 cm mainboard carrying the ESP32, PCA9685, buck and the four optocouplers, the 7.2 V pack, the power switch, and the car remote on a 6-pin JST-XH cable. All in clear honeycomb PETG on your measured deck (135 × 91.5 mm). Pick an option below the view, turn it around, and open it up; the tabs underneath hold the details.</p>
+  <h1>Dune Hauler electronics box</h1>
+  <p class="lede">One clear honeycomb PETG box on the measured deck. The battery now stays in the car; one lead comes up through the hole on the left. The lower floor holds the buck bay and the remote on its sled, and the mainboard with the ESP32, PCA9685, MPU-6050 and the four optocouplers sits on the upper floor. Turn it around, open it up, and use the tabs underneath for the details.</p>
 </div></header>
 
 
@@ -101,8 +101,7 @@ td.n{font-variant-numeric:tabular-nums}
   <div class="stage" id="stage"><div class="tip" id="tip" hidden></div><div class="hint">Drag to turn · scroll or pinch to zoom · tap a number</div><div class="fail" id="fail" hidden>The 3D view needs WebGL, which this browser has turned off.</div></div>
   <div class="legend" id="legend"></div>
   <div class="dock">
-    <div class="grp" role="group" aria-label="Option"><span class="lbl">Option</span>
-      <button class="chip" data-opt="A">A</button><button class="chip" data-opt="B">B</button><button class="chip" data-opt="C">C</button><button class="chip" data-opt="all">All three</button></div>
+    
     <div class="grp"><label class="lbl" for="open">Open</label><input id="open" type="range" min="0" max="100" value="45"></div>
     <div class="grp" role="group" aria-label="Show"><span class="lbl">Show</span>
       <button class="chip" data-show="lid">Lid</button><button class="chip" data-show="wires">Wires</button>
@@ -115,36 +114,35 @@ td.n{font-variant-numeric:tabular-nums}
 
 <section class="band"><div class="in">
   <div class="tabbar" role="tablist" aria-label="Details">
-    <button class="tab" role="tab" data-tab="gives">What each option gives you</button>
+    <button class="tab" role="tab" data-tab="gives">The design</button>
     <button class="tab" role="tab" data-tab="inside">What's inside</button>
     <button class="tab" role="tab" data-tab="wiring">Wiring</button>
     <button class="tab" role="tab" data-tab="lock">Remote lock</button>
-    <button class="tab" role="tab" data-tab="pc">Pros &amp; cons</button>
-    <button class="tab" role="tab" data-tab="cmp">Side by side</button>
+    <button class="tab" role="tab" data-tab="sizes">Sizes</button>
     <button class="tab" role="tab" data-tab="mat">Material</button>
     <button class="tab" role="tab" data-tab="asm">Assembly</button>
   </div>
 
   <div class="tp" data-panel="gives" role="tabpanel">
-    <h2>What each option gives you</h2>
-    <p class="lede">Tap a card to show that option in the 3D view above.</p>
+    <h2>The design</h2>
+    <p class="lede">Updated 3 Dec: battery out of the box, room kept for a bigger buck, MPU-6050 on show.</p>
     <div class="facts" id="facts"></div>
   </div>
 
   <div class="tp" data-panel="inside" role="tabpanel">
-    <h2>What's inside <span class="which" data-which></span></h2>
+    <h2>What's inside</h2>
     <p class="lede">The numbers match the pins on the 3D view. Tap one to find it.</p>
     <div class="parts" id="parts"></div>
   </div>
 
   <div class="tp" data-panel="wiring" role="tabpanel">
-    <h2>How it all connects <span class="which" data-which></span></h2>
-    <p class="lede">One 7.2 V NiMH pack runs everything through a fuse and the switch. The buck gives 5 V to the ESP32 and the servo rail. The ESP32 drives the PCA9685 over I2C; CH0 and CH1 go to the arm servos through the lid window, and CH3–6 drive the four optocouplers on the mainboard. Only six wires go to the remote: GND, 3.3 V and the four button lines, on one JST-XH plug.</p>
+    <h2>How it all connects</h2>
+    <p class="lede">The 7.2 V pack in the car feeds the car through the car's own switch, and the box through a second lead: inline fuse, the box switch, then the buck, which gives 5 V to the ESP32 and the servo rail. The ESP32 drives the PCA9685 over I2C; CH0 and CH1 go to the arm servos through the lid window, and CH3–6 drive the four optocouplers on the mainboard. Only six wires go to the remote: GND, 3.3 V and the four button lines, on one JST-XH plug.</p>
     <div class="fig" id="wiring"></div>
   </div>
 
   <div class="tp" data-panel="lock" role="tabpanel">
-    <h2>How the remote goes in and stays put <span class="which" data-which></span></h2>
+    <h2>How the remote goes in and stays put</h2>
     <p class="lede">The remote has to come out in seconds so the car can go back to its own controller, but it must not rattle loose on a crawler. The JST plug only carries the 6 wires; it is never the thing holding the remote in place.</p>
     <div data-mech="A"><div class="mech"><svg viewBox="0 0 420 268" role="img" aria-label="Top and side section of the option A sled: rails, click latch, end stop, back plate">
 <text class="svgb" x="8" y="16">Top view (lid and mainboard removed)</text>
@@ -172,50 +170,13 @@ td.n{font-variant-numeric:tabular-nums}
     <li><b>Stop 1, end stop:</b> a wall at the front of the rails. The sled hits it, so the position is always the same.</li>
     <li><b>Stop 2, click latch:</b> a flexible finger on the sled's side with a small bump drops into a notch in the rail. You hear a click, and vibration can't walk it back.</li>
     <li><b>Back plate:</b> the sled's rear end fills the wall slot flush, so the box looks closed. A finger notch lets you pull it out.</li>
-    <li><b>Optional:</b> one M3 thumb screw through the back plate into an insert, for rough runs.</li></ol></div></div></div><div data-mech="B"><div class="mech"><svg viewBox="0 0 420 230" role="img" aria-label="Option B: tray on dovetail rails, bottom ledge, snap hook">
-<text class="svgb" x="8" y="16">Rear view of the box</text>
-<rect x="60" y="30" width="190" height="150" fill="none" stroke="var(--muted)"/>
-<path d="M88 40 l-6 0 l3 130 l6 0 z M222 40 l6 0 l-3 130 l-6 0 z" fill="var(--muted)" opacity=".6"/>
-<rect x="80" y="172" width="150" height="7" fill="var(--muted)"/>
-<rect x="92" y="60" width="126" height="110" rx="3" fill="#d6ecff" opacity=".35" stroke="var(--muted)"/>
-<rect x="130" y="54" width="50" height="7" fill="#f0891d"/>
-<rect x="232" y="90" width="10" height="26" fill="#f1efe6" stroke="var(--muted)"/>
-<g class="svgt"><text x="155" y="196" text-anchor="middle">ledge = stop</text><text x="155" y="48" text-anchor="middle">snap hook</text>
-<text x="248" y="106">JST panel socket</text><text x="155" y="118" text-anchor="middle">tray + remote</text><text x="4" y="110">dovetail</text></g>
-<text class="svgb" x="280" y="40">Dovetail section</text>
-<path d="M290 70 h100 v14 h-26 l8 18 h-64 l8 -18 h-26 z" fill="var(--muted)" opacity=".5"/>
-<path d="M326 102 l-8 18 h64 l-8 -18" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-<text class="svgt" x="290" y="140">wall rail (grey) · tray (outline)</text><text class="svgt" x="290" y="156">0.25 mm gap,</text><text class="svgt" x="290" y="170">prints without support</text>
-<path d="M155 30 v-12" stroke="#f0891d" stroke-width="2" marker-end="url(#ar2)"/><text class="svgt" x="162" y="24">lift off</text>
-<defs><marker id="ar2" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f0891d"/></marker></defs>
-</svg><div><h3>B · Tray on dovetails</h3><ol>
-    <li><b>Tray:</b> a clear open-front box; the remote stands inside on 2 × M2 posts.</li>
-    <li><b>Guide:</b> two vertical dovetail rails on the box's back wall. The tray drops onto them from above, so it can't pull away backwards.</li>
-    <li><b>Stop 1, ledge:</b> a shelf at the bottom of the rails carries the weight and sets the height.</li>
-    <li><b>Stop 2, snap hook:</b> a hook at the top of the tray clicks over the wall's edge, so bumps can't bounce it upward.</li>
-    <li><b>Wiring:</b> the cable runs from the remote to a JST socket in the back wall. To remove: unplug, press the hook, lift.</li></ol></div></div></div><div data-mech="C"><div class="mech"><svg viewBox="0 0 420 170" role="img" aria-label="Option C: remote bay with sliding cover">
-<text class="svgb" x="8" y="16">Side section through the remote bay</text>
-<path d="M40 140 h340 M40 140 v-100 M380 140 v-100" stroke="var(--muted)" stroke-width="3" fill="none"/>
-<path d="M44 50 h332" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 3"/>
-<rect x="44" y="44" width="336" height="4" fill="#d6ecff" stroke="var(--muted)"/>
-<rect x="110" y="118" width="200" height="5" fill="#8a3a12"/><rect x="130" y="123" width="6" height="17" fill="var(--muted)"/><rect x="284" y="123" width="6" height="17" fill="var(--muted)"/>
-<g class="svgt"><text x="210" y="38" text-anchor="middle">bay cover slides in grooves, clicks like A</text>
-<text x="210" y="112" text-anchor="middle">remote on 2 posts · 2 × M2</text><text x="210" y="158" text-anchor="middle">floor</text></g>
-</svg><div><h3>C · Screwed in a bay</h3><ol>
-    <li>The remote sits on 2 posts in its own bay at the front, held by 2 × M2.</li>
-    <li>A clear bay cover slides in grooves and clicks shut with the same latch as A.</li>
-    <li>To remove: slide the cover off, unplug, and undo two screws. It's secure, but the slowest of the three.</li></ol></div></div></div>
+    <li><b>Optional:</b> one M3 thumb screw through the back plate into an insert, for rough runs.</li></ol></div></div></div>
   </div>
 
-  <div class="tp" data-panel="pc" role="tabpanel">
-    <h2>Pros and cons</h2>
-    <div class="grid3" id="pc"></div>
-  </div>
-
-  <div class="tp" data-panel="cmp" role="tabpanel">
-    <h2>Side by side</h2>
-    <table class="stack"><thead><tr><th></th><th>A · Two floors, slot-in</th><th>B · Two floors, cartridge</th><th>C · Flat, side bay</th></tr></thead><tbody id="cmp"></tbody></table>
-    <p class="note">Sizes are outside dimensions worked out from your measured parts with about 3 mm of room around each one. They will move by a few millimetres in the real CAD.</p>
+  <div class="tp" data-panel="sizes" role="tabpanel">
+    <h2>Sizes</h2>
+    <table class="stack"><thead><tr><th>Item</th><th>Size (mm)</th></tr></thead><tbody id="sizes"></tbody></table>
+    <p class="note">Worked out from the measured parts in <code>electronics-stack/dimensions.yaml</code> with a few millimetres of room around each one. They will move slightly in the real CAD.</p>
   </div>
 
   <div class="tp" data-panel="mat" role="tabpanel">
@@ -244,17 +205,17 @@ td.n{font-variant-numeric:tabular-nums}
     <h2>Assembly challenges</h2>
     <p class="lede">Things that will take care during the build, whichever option you choose, and how each one is handled.</p>
     <div class="grid2" id="risks"></div>
-    <h3 style="margin-top:26px">Build order (option A)</h3>
+    <h3 style="margin-top:26px">Build order</h3>
     <ol class="steps">
-    <li>Print the fit coupon first: check insert holes, M2/M3 holes, rail play and the latch click.</li>
-    <li>Print the base, box, lid and sled. Melt the inserts into the box tabs and columns while each part is on its own.</li>
-    <li>Plan the perfboard on paper, then solder it: female headers for the ESP32 and PCA9685, the buck, the 4 optocouplers and resistors, the terminal, the fuse, the capacitor and the JST socket. Check every joint with a multimeter before plugging in any module.</li>
-    <li>Power test on the bench: 7.2 V in, check 5 V and 3.3 V, then plug in the ESP32 and PCA9685.</li>
-    <li>Fix the battery in its cradle and fit the switch in the rear wall. Wire the battery through the fuse and switch to a plug.</li>
-    <li>Screw the remote onto its sled, solder its 6-wire JST lead, and add strain relief.</li>
-    <li>Screw the mainboard onto the columns, connect the battery plug, slide the sled in until it clicks, and route the servo leads through the lid window.</li>
-    <li>Fit the lid, zip-tie the base to the deck, and run a full test: servos, remote buttons, car drive.</li>
-  </ol>
+      <li>Print the fit coupon first: insert holes, M2/M3 holes, rail play, the latch click and the adapter-plate slots.</li>
+      <li>Print the base, box, lid, sled and buck adapter plate. Melt the inserts into the tabs and wall brackets while each part is on its own.</li>
+      <li>Plan the perfboard on paper, then solder it: female headers for the ESP32, PCA9685 and MPU-6050, the 4 optocouplers and resistors, the 5 V terminal, the capacitor and the JST socket. Check every joint with a multimeter.</li>
+      <li>Set the buck to 5.0 V on the bench and measure it before anything is connected to it.</li>
+      <li>Bolt the buck to its adapter plate in the bay. Run the battery lead up through the hole in the body and the slot in the left wall, then fit the inline fuse and the switch.</li>
+      <li>Screw the remote onto its sled, solder its 6-wire JST lead, and glue the cable down.</li>
+      <li>Screw the mainboard onto the wall brackets, connect the 5 V lead, slide the sled in until it clicks, and route the servo leads through the lid window.</li>
+      <li>Fit the lid, zip-tie the base to the deck, and run a full test: servos, remote buttons, MPU readings, and hard driving while the arm moves.</li>
+    </ol>
   </div>
 </div></section>
 
@@ -267,116 +228,96 @@ td.n{font-variant-numeric:tabular-nums}
 const D=DATA,P=D.parts,deck=D.car.deck,br=D.car.bump_rect,rb=D.car.bump_round;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T=2.4,MB={l:90,w:70};                       /* wall, 7 x 9 cm mainboard */
-const bat=P.battery,rem=P.remote_pcb,esp=P.esp32,pca=P.pca9685,bk=P.buck;
-/* outside sizes of each option, worked out from the parts */
-const OPT={
- A:{L:MB.l+6+2*T,W:MB.w+6+2*T,H:T+bat.height+3+1.6+8.5+1.6+3.1+8+T,floor2:T+bat.height+3,name:'A · Two floors, slot-in'},
- C:{L:135,W:MB.w+bat.width+9+2*T,H:T+3+1.6+8.5+1.6+3.1+7,floor2:T+3,name:'C · Flat, side bay'}};
-OPT.B={...OPT.A,name:'B · Two floors, cartridge',tray:{t:20,h:OPT.A.H-4,l:rem.length+10}};
-OPT.C.W=Math.max(OPT.C.W,rem.width+12+MB.w+2*T+6);OPT.C.W=MB.w+bat.width+3*3+2*T;  /* board row + battery row */
-OPT.C.L=MB.l+rem.width+12+3*3+2*T;
-const f1=x=>(+x).toFixed(0);
-
-const FACTS={
- A:{big:`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)} mm`,pick:'Recommended',items:['Smallest: fits inside the deck with room to spare','Battery and remote share the lower floor; the mainboard sits on four columns above them','Remote slides in through a slot in the rear wall and plugs into the JST socket under the board','Everything in one closed box; the remote is hidden but swappable']},
- B:{big:`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)} mm + ${OPT.B.tray.t} mm tray`,pick:'',items:['Same box as A, but the remote lives in a clear tray clipped onto the back','Shows off the remote as a separate module; the box looks complete without it','JST socket on the rear wall; unclip the tray, unplug, done','Lower floor has spare room (later: bigger battery, more electronics)']},
- C:{big:`${f1(OPT.C.L)} × ${f1(OPT.C.W)} × ${f1(OPT.C.H)} mm`,pick:'',items:['One floor: mainboard, battery and remote side by side','Lowest and lightest on top: about half the height of A','Every board visible through the lid','Wider than the deck by about '+f1((OPT.C.W-deck.width)/2)+' mm each side (still clear of the tyres, 150 mm apart)']}};
-const CMP=[['Outside size',`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)}`,`same + ${OPT.B.tray.t} mm tray at the back`,`${f1(OPT.C.L)} × ${f1(OPT.C.W)} × ${f1(OPT.C.H)}`],
- ['Fits within the deck','Yes','Yes (tray inside the deck length)','No, wider by '+f1((OPT.C.W-deck.width)/2)+' mm each side'],
- ['Height above the deck',`${f1(OPT.A.H+17.5)} mm`,`${f1(OPT.A.H+17.5)} mm`,`${f1(OPT.C.H+17.5)} mm`],
- ['Remote on / off','Slide out of the rear slot, unplug','Unclip the tray, unplug','Open the bay lid, unplug'],
- ['Showcase','Board on show through the lid; remote hidden','Board on show; remote tray on display at the back','Everything on show from above'],
- ['Parts to print','Base, box, lid, remote sled','Base, box, lid, tray','Base, box, lid, bay cover'],
- ['Wiring','Shortest: all under one lid','Plus one panel socket on the back','Longest runs to the remote bay'],
- ['How the remote is locked','Rails + end stop + click latch','Dovetail + ledge + snap hook','2 × M2 screws, cover clicks shut'],
- ['Remote swap time','About 10 s','About 5 s','About 1 min (screwdriver)'],
- ['Battery access','Lift the mainboard','Lift the mainboard','Open the lid, lift it out'],
- ['Print difficulty','Medium (rails, latch)','Medium-high (dovetail fit)','Easy (one floor)']];
-document.getElementById('facts').innerHTML=['A','B','C'].map(k=>`<div class="card" data-card="${k}"><span class="pick">${esc(FACTS[k].pick)}</span><h3>${esc(OPT[k].name)}</h3><div class="big">${esc(FACTS[k].big)}</div><ul>${FACTS[k].items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
-document.getElementById('cmp').innerHTML=CMP.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('');
-
-const overL=Math.max(0,OPT.C.L-deck.length),overW=(OPT.C.W-deck.width)/2;
-const PC={A:{pro:['Smallest; sits fully inside the deck','Closed and clean: one box, one lid','Shortest wires, all under one lid','Remote protected inside the box','Rails, end stop and latch are simple to print'],
-  con:['Tallest (about '+f1(OPT.A.H+17.5)+' mm above the deck): higher centre of mass on a crawler','Battery is under the mainboard, so a pack swap means lifting the board (fix: charge through a lead out of the back)','Remote is hidden, so less to show','Slot weakens the rear wall a little; needs a rib above it']},
- B:{pro:['Remote on show as a separate module, good for presenting','Fastest swap: no cable to fish out inside the box','Lower floor is left free for a bigger pack or the MPU-6050','Box looks complete with or without the tray'],
-  con:['Tray sticks out '+OPT.B.tray.t+' mm at the back, exposed to knocks','Extra panel socket to wire and mount','Dovetail fit depends on print accuracy (coupon test needed)','Same battery access issue as A']},
- C:{pro:['Lowest, about '+f1(OPT.C.H+17.5)+' mm above the deck: best stability','Every board visible from above','Battery can come out without touching the mainboard','Simplest print: one floor, no columns'],
-  con:['Wider than the deck by about '+f1(overW)+' mm each side'+(overL>1?', and about '+f1(overL)+' mm longer':''),'Most filament and the biggest base','Longest remote cable run','Slowest remote swap (cover + 2 screws)']}};
-document.getElementById('pc').innerHTML=['A','B','C'].map(k=>`<div class="card" data-card="${k}"><h3>${esc(OPT[k].name)}</h3><div class="pc"><div class="pro"><h4>Pros</h4><ul>${PC[k].pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="con"><h4>Cons</h4><ul>${PC[k].con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`).join('');
-const RISK=[['Perfboard wiring','h','The densest job. The 5 V servo rail carries several amps when the servos move: run it in thick wire (18–20 AWG), not thin jumpers or solder bridges. Add the 470–1000 µF capacitor at the PCA9685 and a fuse on the battery line. Put the ESP32 and PCA9685 on female headers so a dead module unplugs.','All'],
- ['Wires between floors','m','The mainboard has to lift about 20 mm for service without pulling anything off. Leave 60–80 mm slack loops, and put the battery on a plug so the board can come out completely.','A, B'],
- ['Battery access','m','In A and B the pack sits under the board. Bring a charge or plug lead out through the rear wall so you can charge in place, and only open the box to replace the pack.','A, B'],
- ['Remote lead','m','Six thin wires soldered to the remote\'s pads break easily when the remote is handled. Glue the cable to the PCB or sled (hot glue or a zip-tie point) so the solder joints never take the pull.','All'],
- ['Heat-set inserts','m','Inserts must go in straight and flush, or the lid rocks. Practise on the coupon, use a flat tip, and press slowly. A crooked insert is easier to fix on the coupon than on the box.','All'],
- ['Fit and tolerances','m','Column heights, rail play and the dovetail gap all depend on your printer. The coupon checks them before the big parts. Expect to adjust a 0.1–0.2 mm clearance once.','All (B most)'],
- ['Vibration','l','A crawler shakes screws loose. Screws go into brass inserts with lock washers. Avoid liquid threadlocker on the plastic, because some formulas attack plastics.','All'],
- ['Servo leads out of the lid','l','The leads go up through the lid window toward the arm. Zip-tie them to the lid so a pull from the arm doesn\'t yank the pins on the PCA9685.','All'],
- ['Heat inside the box','l','The buck and PCA9685 get warm under load, and the sun adds more. The vents and the PETG\'s higher softening point cover this; keep the buck near a vent.','All'],
- ['Clearance on the car','l','C overhangs the deck. Check the tyres and the body at full suspension travel and on tilts before you commit to it.','C']];
+const rem=P.remote_pcb,esp=P.esp32,pca=P.pca9685,bk=P.buck,mpu=P.mpu6050;
+/* lower floor: remote sled on the right, buck bay on the left; mainboard on wall brackets above */
+const BAY={l:68,w:46,h:28};                        /* room for an 8 A class 5 V buck (about 65 x 46 x 28) */
+const SLED={w:rem.width+4,l:rem.length+8},RAIL=2.6;
+const inW=1.5+SLED.w+2*RAIL+2.5+BAY.w+1.5;
+const OPT={A:{L:Math.max(MB.l+6,SLED.l+10)+2*T,W:Math.max(MB.w+6,inW)+2*T,floor2:T+BAY.h+3,name:'Dune Hauler electronics box'}};
+OPT.A.H=OPT.A.floor2+1.6+8.5+1.6+3.1+8+T;
+const f1=x=>{const r=Math.round(x*2)/2;return Number.isInteger(r)?String(r):r.toFixed(1)};
+const baseTop=br.height+2+4;
+const DESIGN=[
+ ['Size',`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)} mm`,`Uses ${f1(OPT.A.L)} of the deck's ${deck.length} mm length and its full ${deck.width} mm width. The corner tabs stick out about 9 mm each side, still far inside the ${D.car.rear_tire_gap} mm tyre gap. Top of the lid about ${f1(baseTop+OPT.A.H+3)} mm above the deck.`],
+ ['Power','Battery stays in the car',`One lead comes up from the pack through your hole at the bottom left and into the box's left wall: inline fuse → box switch on the rear wall → buck → 5 V for the ESP32 and the servo rail. The car keeps its own lead and switch.`],
+ ['Buck bay',`${BAY.l} × ${BAY.w} × ${BAY.h} mm free`,`The lower floor's left side is kept for the buck, with room for a bigger 5 V module (8 A class) later. Today's LM2596 bolts to a printed adapter plate; a new buck only needs a new plate.`],
+ ['MPU-6050','On show, on the mainboard',`It takes the spot the buck used to have, flat and screwed down, where you can see it through the lid. It shares the I2C wires with the PCA9685 (0x68 and 0x40).`],
+ ['Remote','Slides in on its sled',`Lower floor, right side, through the slot in the rear wall: rails, end stop and click latch, as before. The 6-wire JST plug goes on first.`],
+ ['Mainboard','More room between parts',`The 7 × 9 cm board sits on four brackets on the front and rear walls, so the lower floor is completely free. With the buck moved off the board, every module has space around it for wiring.`]];
+const SIZES=[['Box, outside',`${f1(OPT.A.L)} × ${f1(OPT.A.W)} × ${f1(OPT.A.H)}`],['Lower floor, inside height',`${f1(OPT.A.floor2-T)}`],['Buck bay (kept free)',`${BAY.l} × ${BAY.w} × ${BAY.h}`],
+ ['Mainboard',`${MB.l} × ${MB.w} (7 × 9 cm perfboard)`],['Remote sled',`${f1(SLED.l)} × ${f1(SLED.w)}`],['Lid above the deck',`about ${f1(baseTop+OPT.A.H+3)}`],
+ ['Deck',`${deck.length} × ${deck.width}`],['Cable hole in the body','bottom left; position and size still to measure']];
+const RISK=[['Perfboard wiring','h','The 5 V rail now carries the servo current too (several amps when both servos work). Run it in thick wire (18–20 AWG) from the buck to the PCA9685 V+, not thin jumpers or solder bridges, and fit the 470–1000 µF capacitor at the PCA9685. ESP32, PCA9685 and MPU-6050 on female headers so a dead module unplugs.','Mainboard'],
+ ['Shared pack','m','The car motor and the arm now share one battery. When the car pulls hard the voltage dips and the ESP32 could reset. Test it on the bench first: drive hard while moving the arm. A bigger buck (with the bay ready for it) and the capacitor help.','Power'],
+ ['Servos at 5 V','m','Your servos give less torque at 5 V than at 6 V. If the grip turns out weak, a separate 6 V servo supply can go in the buck bay later.','Power'],
+ ['Battery lead entry','m','The lead comes in low on the left wall. Zip-tie it to the anchor inside so a tug on the battery never pulls on the fuse or the switch.','Lower floor'],
+ ['Remote lead','m','Six thin wires soldered to the remote\'s pads. Glue the cable to the sled so the solder joints never take the pull.','Remote'],
+ ['Heat-set inserts','m','Straight and flush, or the lid rocks. Practise on the coupon first.','Printing'],
+ ['Fit and tolerances','m','Bracket heights, rail play and the adapter plate depend on your printer; the coupon checks them first.','Printing'],
+ ['Heat','l','The buck now sits low, in the bay. The left and front walls have honeycomb vents at that level.','Lower floor'],
+ ['Vibration','l','Screws into brass inserts with lock washers. Avoid liquid threadlocker on the plastic.','All'],
+ ['Servo leads out of the lid','l','Zip-tie them to the lid so a pull from the arm doesn\'t yank the pins on the PCA9685.','Lid']];
+document.getElementById('facts').innerHTML=DESIGN.map(([h,b,p])=>`<div class="card"><h3>${esc(h)}</h3><div class="big">${esc(b)}</div><p>${esc(p)}</p></div>`).join('');
+document.getElementById('sizes').innerHTML=SIZES.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join('');
 const RL={h:['High','r-h'],m:['Medium','r-m'],l:['Low','r-l']};
-document.getElementById('risks').innerHTML=RISK.map(([t,r,d,w])=>`<div class="card"><h3>${esc(t)}<span class="risk ${RL[r][1]}">${RL[r][0]}</span></h3><p>${esc(d)}</p><p class="note" style="margin:4px 0 0">Applies to: ${esc(w)}</p></div>`).join('');
+document.getElementById('risks').innerHTML=RISK.map(([t,r,d,w])=>`<div class="card"><h3>${esc(t)}<span class="risk ${RL[r][1]}">${RL[r][0]}</span></h3><p>${esc(d)}</p><p class="note" style="margin:4px 0 0">Where: ${esc(w)}</p></div>`).join('');
 
-const OPTN={A:'A · Two floors, slot-in',B:'B · Two floors, cartridge',C:'C · Flat, side bay'};
+const OPTN={A:'Dune Hauler'};
 const WC={power:'#e03131',ground:'#222',servo:'#f08c00',remote:'#7c3aed',logic:'#1c7ed6'};
 document.getElementById('legend').innerHTML=[['power','7.2 V / 5 V power'],['ground','Ground'],['remote','6-wire remote cable (JST-XH)'],['servo','Servo leads'],['logic','I2C / signals']].map(([k,t])=>`<span><i style="background:${WC[k]}"></i>${t}</span>`).join('');
 
 /* ---------- numbered parts, per option ---------- */
 const DEF={
- mb:['Mainboard','7 × 9 cm perfboard: every module is soldered or plugged in here'],
+ mb:['Mainboard','7 × 9 cm perfboard on the upper floor: modules soldered or plugged in here'],
  esp:['ESP32 on female headers','30-pin board, lifts straight out; USB-C faces the rear window'],
- pca:['PCA9685','16 servo channels, pins right under the lid window'],
- buck:['Buck → 5 V','7.2 V in, 5 V to the ESP32 and the servo rail'],
+ pca:['PCA9685','16 servo channels, pins right under the lid window; V+ from the 5 V rail'],
+ mpu:['MPU-6050','On show where the buck used to be; flat on two standoffs, I2C 0x68'],
  opto:['4 optocouplers','CH3–6 press the remote buttons, electrically isolated'],
  jst:['JST-XH 6-pin socket','GND, 3V3 and 4 button lines to the remote'],
- term:['Screw terminal + fuse','7.2 V in from the switch'],
- cols:['Four columns','Hold the mainboard above the lower floor (M2.5 into inserts)'],
- bat:['7.2 V NiMH pack',`Duratrax DTXC2192, ${bat.length} × ${bat.width} × ${bat.height}, in a cradle`],
- sw:['Power switch','Rear wall, kills everything'],
+ term:['5 V terminal + capacitor','5 V in from the buck; feeds the ESP32 and the servo rail'],
+ brk:['Four wall brackets','Carry the mainboard (M2.5 into inserts); the lower floor stays clear'],
+ bay:['Buck bay',`${BAY.l} × ${BAY.w} × ${BAY.h} mm kept free for a bigger 5 V buck later`],
+ buck:['Buck → 5 V','Today’s LM2596 on a slotted adapter plate; one module for the ESP32 and the servos'],
+ fuse:['Inline fuse','Right where the battery lead comes in'],
+ entry:['Battery lead entry','Slot low in the left wall, over your hole in the body (position to confirm)'],
+ sw:['Power switch','Rear wall: switches only the box, the car keeps its own'],
  usb:['USB-C window','Flash the ESP32 with the lid on'],
- lead:['Car power lead','7.2 V out of the back to the car board'],
  remote:['Car remote PCB',`XX326T, ${rem.length} × ${rem.width}, on the ESP32's 3.3 V, held by 2 × M2`],
- sled:['Remote sled','Carries the remote; slides in through the rear slot'],
+ sled:['Remote sled','Lower floor, right side; slides out through the rear slot'],
  stop:['End stop + click latch','Sets the sled’s position and locks it'],
- tray:['Remote tray','Clear tray that hangs on the back wall'],
- dove:['Dovetail rails + ledge','Tray drops on from above; ledge stops it, hook locks it'],
- panel:['Panel socket','JST socket in the back wall for the tray’s cable'],
- bay:['Remote bay','Own compartment at the front, under a sliding cover'],
  servo:['Servo leads','Plug onto the PCA9685 through the lid window'],
- vents:['Honeycomb vents','Walls and lid; the lid vents sit over the buck'],
+ vents:['Honeycomb vents','Upper and lower walls and the lid; low vents by the buck'],
  bolts:['Corner bolts','M3 through the lid tabs into inserts in the box tabs'],
- base:['Saddle base','Rails on the flat deck strips, zip ties round the chassis']};
-const ORDER={A:['mb','esp','pca','buck','opto','jst','term','cols','bat','sw','usb','lead','remote','sled','stop','servo','vents','bolts','base'],
- B:['mb','esp','pca','buck','opto','jst','term','cols','bat','sw','usb','lead','remote','tray','dove','panel','servo','vents','bolts','base'],
- C:['mb','esp','pca','buck','opto','jst','term','bat','sw','usb','lead','remote','bay','servo','vents','bolts','base']};
+ base:['Saddle base','Rails on the flat deck strips, zip ties round the chassis, notch for the battery lead']};
+const ORDER={A:['mb','esp','pca','mpu','opto','jst','term','brk','bay','buck','fuse','entry','sw','usb','remote','sled','stop','servo','vents','bolts','base']};
 
 /* ---------- wiring diagram ---------- */
 function wiring(k){const box=(x,y,w,h,t,s,fill,ink)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${ink}" stroke-width="1.2"/><text x="${x+w/2}" y="${y+h/2-(s?7:0)}" text-anchor="middle" dominant-baseline="central" font-weight="600" font-size="14" fill="${ink}">${t}</text>${s?`<text x="${x+w/2}" y="${y+h/2+11}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="${ink}" opacity=".85">${s}</text>`:''}</g>`;
  const wire=(d,c,w=2.4,dash='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
  const tx=(x,y,t,c='currentColor',a='start')=>`<text x="${x}" y="${y}" font-size="12" fill="${c}" text-anchor="${a}">${t}</text>`;
- const G='#7a838e',MBC='#2f6fb3',RC='#9b5de5';
- const rl={A:'Remote on its sled (lower floor)',B:'Remote tray (outside, back wall)',C:'Remote bay (front of the box)'}[k];
- const sock=k==='B'?box(726,352,74,40,'Panel','socket','#fff4e5','#7c2d12'):'';
- return `<svg viewBox="0 0 1000 470" role="img" aria-label="Wiring diagram for option ${k}" style="font-family:Inter,sans-serif;color:var(--ink)">
-<rect x="390" y="24" width="370" height="364" rx="12" fill="none" stroke="${MBC}" stroke-dasharray="6 5"/><text x="404" y="44" font-size="13" font-weight="600" fill="${MBC}">Mainboard, 7 × 9 cm perfboard</text>
-<rect x="790" y="196" width="200" height="200" rx="12" fill="none" stroke="${RC}" stroke-dasharray="6 5"/><text x="804" y="216" font-size="13" font-weight="600" fill="${RC}">${rl}</text>
-${wire('M144 98 H176','#d22')}${wire('M246 98 H270','#d22')}${wire('M360 98 H410','#d22')}${wire('M510 98 H550','#d22')}${wire('M650 76 H680','#e07b00')}
-${wire('M315 126 V410','#d22')}${tx(322,400,'7.2 V lead to the car','#c92a2a')}
-${wire('M695 98 V150 H470 V180','#e07b00')}${wire('M735 98 V180','#e07b00')}${tx(600,144,'5 V',G)}
-${wire('M530 210 H580',WC.logic)}${tx(555,262,'I2C · SDA 21, SCL 22',G,'middle')}
-${wire('M450 240 V300','#d22',1.8)}${tx(456,276,'3V3',G)}
-${wire('M655 240 V300',RC,2.4)}${tx(662,276,'CH3–6',G)}
-${wire('M580 328 H530',RC,2.4)}${tx(555,322,'4',G,'middle')}
-${wire('M730 205 H770 V57 H800',WC.servo)}${wire('M770 103 H800',WC.servo)}
-${wire('M470 356 V372 H'+(k==='B'?'726':'775')+(k==='B'?' M800 372 H775':'')+' V258 H810',RC,3.2)}${tx(600,366,'6-wire JST-XH cable',RC,'middle')}
-${wire('M890 286 V320','#2b8a3e',1.6)}${wire('M890 396 V434 H320','#7a838e',1.6,'4 4')}${tx(600,428,'2.4 GHz radio to the car',G,'middle')}
-${box(24,70,120,56,'NiMH pack','7.2 V, 1600 mAh','#fde7e7','#9b1c1c')}${box(176,78,70,40,'Fuse','','#f1f1f1','#333')}${box(270,70,90,56,'Switch','rear wall','#f1f1f1','#333')}
-${box(410,70,100,56,'Terminal','7.2 V in','#e6effa','#1d4b80')}${box(550,70,100,56,'Buck','→ 5.0 V','#e6effa','#1d4b80')}${box(680,54,70,44,'5 V rail','+ 1000 µF','#e6effa','#1d4b80')}
-${box(410,180,120,60,'ESP32','VIN 5 V · 3V3 out','#ececec','#111')}${box(580,180,150,60,'PCA9685','16-ch PWM','#e6effa','#1d4b80')}
-${box(410,300,120,56,'JST-XH 6-pin','GND · 3V3 · 4 lines','#f3f0ff','#4c1d95')}${box(580,300,150,56,'4 optocouplers','one per button','#fff4e5','#7c2d12')}
-${box(800,40,180,34,'Lift servo · CH0','','#f3f0ff','#4c1d95')}${box(800,86,180,34,'Grip servo · CH1','','#f3f0ff','#4c1d95')}${tx(890,140,'through the lid window',G,'middle')}
-${sock}${box(810,230,160,56,'Car remote PCB','3.3 V from the ESP32','#e8f6ec','#14532d')}${box(820,320,140,50,'Buttons','R · L · F · B','#e8f6ec','#14532d')}
-${box(20,410,300,48,'Car board (inside the car)','receiver + motor driver, 7.2 V','#e8f6ec','#14532d')}
-${tx(990,462,'Opto, per button: CH pin → resistor → LED → GND. The transistor side sits across the button pads.',G,'end')}
+ const G='#7a838e',BX='#e8590c',MBC='#2f6fb3',RC='#9b5de5';
+ return `<svg viewBox="0 0 1000 560" role="img" aria-label="Wiring diagram" style="font-family:Inter,sans-serif;color:var(--ink)">
+<rect x="176" y="14" width="814" height="452" rx="12" fill="none" stroke="${BX}" stroke-dasharray="6 5"/><text x="190" y="36" font-size="13" font-weight="600" fill="${BX}">Electronics box</text>
+<rect x="560" y="44" width="420" height="340" rx="12" fill="none" stroke="${MBC}" stroke-dasharray="6 5"/><text x="574" y="64" font-size="13" font-weight="600" fill="${MBC}">Mainboard (upper floor)</text>
+<text x="190" y="176" font-size="13" font-weight="600" fill="${G}">Lower floor</text>
+${wire('M144 218 H200','#d22')}${wire('M270 218 H300','#d22')}${wire('M390 218 H420','#d22')}${wire('M530 218 H580','#e07b00',3.2)}${tx(555,210,'5 V',G,'middle')}
+${wire('M84 246 V490','#d22')}${tx(92,330,'7.2 V lead',`#c92a2a`)}${tx(92,346,'(car’s own switch)',G)}
+${wire('M610 190 V130','#e07b00',3.2)}${wire('M670 190 V160 H835 V130','#e07b00',3.2)}${tx(842,150,'V+',G)}
+${wire('M700 100 H760',WC.logic)}${wire('M730 100 V218 H760',WC.logic)}${tx(736,160,'I2C',G)}${tx(736,174,'SDA 21 · SCL 22',G)}
+${wire('M910 100 H950 V328 H910',RC,2.4)}${tx(944,290,'CH3–6',G,'end')}
+${wire('M760 328 H700',RC,2.4)}
+${wire('M580 328 H350',RC,3.2)}${tx(465,320,'6-wire JST-XH cable',RC,'middle')}
+${wire('M910 85 H975 V415 H950',WC.servo)}${wire('M975 415 V455 H950',WC.servo)}${tx(870,494,'servo leads go out through the lid window',G,'middle')}
+${wire('M275 440 V500 H324','#7a838e',1.6,'4 4')}${tx(282,484,'2.4 GHz radio',G)}
+${box(24,190,120,56,'NiMH pack','7.2 V, in the car','#fde7e7','#9b1c1c')}${box(200,198,70,40,'Fuse','','#f1f1f1','#333')}${box(300,190,90,56,'Switch','rear wall','#f1f1f1','#333')}
+${box(420,190,110,56,'Buck → 5 V','buck bay','#e6effa','#1d4b80')}
+${box(580,190,110,56,'5 V terminal','+ 1000 µF','#e6effa','#1d4b80')}${box(580,70,120,60,'ESP32','VIN 5 V · 3V3 out','#ececec','#111')}
+${box(760,70,150,60,'PCA9685','16-ch PWM','#e6effa','#1d4b80')}${box(760,190,150,56,'MPU-6050','I2C 0x68','#f3f0ff','#5b21b6')}
+${box(760,300,150,56,'4 optocouplers','one per button','#fff4e5','#7c2d12')}${box(580,300,120,56,'JST-XH 6-pin','GND · 3V3 · 4 lines','#f3f0ff','#4c1d95')}
+${box(200,300,150,56,'Car remote PCB','on its sled','#e8f6ec','#14532d')}${box(210,396,130,44,'Buttons','R · L · F · B','#e8f6ec','#14532d')}${wire('M275 356 V396','#2b8a3e',1.6)}
+${box(790,400,160,30,'Lift servo · CH0','','#f3f0ff','#4c1d95')}${box(790,440,160,30,'Grip servo · CH1','','#f3f0ff','#4c1d95')}
+${box(24,490,300,50,'Car board (inside the car)','receiver + motor driver, 7.2 V','#e8f6ec','#14532d')}
+${tx(990,548,'The ESP32’s 3V3 also feeds the remote through the JST cable. Opto, per button: CH pin → resistor → LED → GND.',G,'end')}
 </svg>`}
 
 /* ---------------- 3D ---------------- */
@@ -441,7 +382,7 @@ function lid(o,p,{win,vents,logo}){const g=new THREE.Group();p.add(g);const s=rr
  const lp=logoPlane();lp.position.set(...V(logo.x,logo.y,3.15));g.add(lp);return g}
 
 /* mainboard with its modules; board frame: x along the car (-45 rear .. +45 front), y across (+ left) */
-function mainboard(p,box,ox,oy,oz){const g=new THREE.Group();p.add(g);
+function mainboard(p){const g=new THREE.Group();p.add(g);
  B(MB.l,MB.w,1.6,M.perf,0,0,0,g);
  const ex0=-MB.l/2+0.5,ey=18;[-12.7,12.7].forEach(dy=>B(38.1,2.54,8.5,M.dark,ex0+9.3+17,ey+dy,1.6,g));
  const ez=1.6+8.5;B(esp.length,esp.width,1.6,M.pcbK,ex0+esp.length/2,ey,ez,g);B(17,15.9,2.4,M.can,ex0+esp.length-14,ey,ez+1.6,g);B(7.4,8.9,3.2,M.steel,ex0-1.2,ey,ez+1.6,g);B(1.6,.8,.4,M.led,ex0+22,ey+4,ez+1.6,g);
@@ -449,22 +390,18 @@ function mainboard(p,box,ox,oy,oz){const g=new THREE.Group();p.add(g);
  const px=MB.l/2-14,pz=1.6+5;[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>C(2.4,5,M.steel,px+a*9.5,b*28,1.6+2.5,g,10));
  B(pca.width,pca.length,1.6,M.pcbB,px,0,pz,g);C(4.1,12,M.dark,px-8.5,-19,pz+1.6+6,g);B(7.2,8.3,9,M.term,px-8.9,0,pz+1.6,g);
  for(let i=0;i<16;i++){const y=-24.1+i*2.54+(i>=8?2.54:0);B(7.6,2.54,2.5,M.dark,px+9.5,y,pz+1.6,g);[-2.54,0,2.54].forEach(dx=>B(.64,.64,8.6,M.gold,px+9.5+dx,y,pz+1.6,g))}
- const bx=-MB.l/2+3+bk.length/2,by=-MB.w/2+3+bk.width/2+8;B(bk.length,bk.width,1.6,M.pcbB,bx,by,4.6,g);[-1,1].forEach(s=>C(4.1,10.5,M.dark,bx+s*17,by,4.6+1.6+5.25,g));B(13,13,8,M.dark,bx+2,by-2,6.2,g);B(10,5.6,10,M.term,bx+7,by+6.5,6.2,g);
- [-1,1].forEach(a=>[-1,1].forEach(b=>C(1.4,3,M.steel,bx+a*15,by+b*8.3,3,g,10)));
+ /* MPU-6050 (GY-521) on show where the buck used to be, on two standoffs */
+ const mx=-30,my=-14,mz=1.6+5;[-1,1].forEach(s=>C(1.6,5,M.steel,mx+s*8,my+5.5,1.6+2.5,g,10));
+ B(mpu.length,mpu.width,1.6,M.pcbB,mx,my,mz,g);B(4,4,1,M.dark,mx,my,mz+1.6,g);for(let i=0;i<8;i++)B(.64,.64,6,M.gold,mx-8.9+i*2.54,my-6.7,1.6,g);
  for(let i=0;i<4;i++){B(4.6,6.5,3.5,M.dark,2+i*7,-MB.w/2+9,1.6,g);B(.8,6,1.2,mat('#d8c39a'),2+i*7,-MB.w/2+16,1.6,g)}
- B(10,7.5,10,M.term,-6,-MB.w/2+4.5,1.6,g);B(5,12,4,M.fuse,6,-MB.w/2+5.5,1.6,g);B(15.2,5.8,7,M.jst,-24,-MB.w/2+3.6,1.6,g);C(4,10,M.dark,14,-MB.w/2+22,1.6+5,g,16);
- /* anchors in box coordinates */
+ B(10,7.5,10,M.term,-6,-MB.w/2+4.5,1.6,g);B(15.2,5.8,7,M.jst,-24,-MB.w/2+3.6,1.6,g);C(4,10,M.dark,14,-MB.w/2+22,1.6+5,g,16);
  const a=(k,x,y,z)=>AN(k,p,x,y,z);
- a('mb',-MB.l/2+6,-MB.w/2+28,2);a('esp',ex0+20,ey,ez+5);a('pca',px,6,pz+3);a('buck',bx,by,18);a('opto',12,-MB.w/2+11,6);a('jst',-24,-MB.w/2+3,9);a('term',-2,-MB.w/2+5,12);
- return {g,esp:{x:ex0,y:ey,z:ez},pca:{x:px,z:pz},term:{x:-6,y:-MB.w/2+4.5},jst:{x:-24,y:-MB.w/2+3.6},buck:{x:bx,y:by}}}
+ a('mb',-MB.l/2+6,-MB.w/2+28,2);a('esp',ex0+20,ey,ez+5);a('pca',px,6,pz+3);a('mpu',mx,my,mz+4);a('opto',12,-MB.w/2+11,6);a('jst',-24,-MB.w/2+3,9);a('term',-6,-MB.w/2+5,12);
+ return {g,esp:{x:ex0,y:ey,z:ez},pca:{x:px,z:pz},term:{x:-6,y:-MB.w/2+4.5},jst:{x:-24,y:-MB.w/2+3.6},mpu:{x:mx,y:my}}}
 
-function battery(p,x,y,z){const g=new THREE.Group();p.add(g);const r=bat.height/2;[-1,1].forEach(s=>C(r,bat.length,M.wrap,x,y+s*bat.width/4,z+r,g,28,'x'));B(bat.length,bat.width/2,bat.height*.98,M.wrap,x,y,z,g);
- B(bat.length*.55,bat.width+.4,bat.height+.3,M.label,x+5,y,z-.15,g);return g}
-function remote(p,x,y,z,rotate){const g=new THREE.Group();p.add(g);const l=rotate?rem.width:rem.length,w=rotate?rem.length:rem.width;
- B(l,w,1.6,M.pcbR,x,y,z,g);B(8,8,1.4,M.dark,x-(rotate?0:12),y+(rotate?12:0),z+1.6,g);B(4,7,3.5,M.can,x+(rotate?0:8),y-(rotate?8:0),z+1.6,g);
- B(6,6,4,M.dark,x+(rotate?-6:20),y+(rotate?-20:6),z+1.6,g);B(7,4,3,M.red,x+(rotate?-l/2-2:-12),y+(rotate?0:-w/2-2),z+1.6,g);
- [[-26,8],[-26,-8],[26,8],[26,-8]].forEach(([u,v])=>B(rotate?4:5,rotate?5:4,.3,M.gold,x+(rotate?v:u),y+(rotate?u:v),z+1.6,g));
- B(rotate?5.8:15.2,rotate?15.2:5.8,7,M.jst,x+(rotate?l/2-2:-l/2+8),y+(rotate?-w/2+10:0),z+1.6,g);return g}
+function remote(p,x,y,z){const g=new THREE.Group();p.add(g);const l=rem.length,w=rem.width;
+ B(l,w,1.6,M.pcbR,x,y,z,g);B(8,8,1.4,M.dark,x-12,y,z+1.6,g);B(4,7,3.5,M.can,x+8,y,z+1.6,g);B(6,6,4,M.dark,x+20,y+6,z+1.6,g);B(7,4,3,M.red,x-12,y-w/2-2,z+1.6,g);
+ [[-26,8],[-26,-8],[26,8],[26,-8]].forEach(([u,v])=>B(5,4,.3,M.gold,x+u,y+v,z+1.6,g));B(15.2,5.8,7,M.jst,x-l/2+8,y,z+1.6,g);return g}
 function deckModel(p){const g=new THREE.Group();p.add(g);const ox=-deck.length/2;
  B(deck.length,deck.width,14,M.chassis,0,0,-14,g);B(br.length,br.width,br.height,M.chassis,ox+br.x_from_rear+br.length/2,br.y_center,0,g);B(br.length-14,br.width-14,.6,M.dark,ox+br.x_from_rear+br.length/2,br.y_center,br.height,g);
  C(rb.diameter/2,rb.height,M.chassis,ox+rb.x_center,rb.y_center,rb.height/2,g,32);
@@ -476,84 +413,67 @@ function deckModel(p){const g=new THREE.Group();p.add(g);const ox=-deck.length/2
 function base(p,o){const g=new THREE.Group();p.add(g);const u=br.height+2,Wb=o.W+20;
  const s=rrShape(o.L,Wb,6);s.holes.push(...honey(-o.L/2+16,o.L/2-16,-br.width/2+8,br.width/2-8,3.4));
  [-1,1].forEach(a=>[-1,1].forEach(b=>{const ty=b*(deck.width/2+2.6);if(Math.abs(ty)+3<Wb/2)s.holes.push(rectP(a*(o.L/2-22),ty,6,2.6))}));
+ s.holes.push(rectP(-o.L/2+18,o.W/2-8,14,9));   /* notch for the battery lead from the hole below (position to confirm) */
  const pl=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:4,bevelEnabled:false}),M.pla);pl.rotation.x=-Math.PI/2;pl.position.y=u;pl.castShadow=pl.receiveShadow=true;g.add(pl);
  [-1,1].forEach(s=>B(o.L-8,9,u,M.pla,0,s*(br.width/2+6),0,g));B(18,br.width,u,M.pla,-o.L/2+12,0,0,g);
  [-1,1].forEach(a=>{const x=a*(o.L/2-22),w=deck.width+6;B(5,1.4,u+22,M.dark,x,w/2,-18,g);B(5,1.4,u+22,M.dark,x,-w/2,-18,g);B(5,w,1.4,M.dark,x,0,u+4,g)});
  return {g,top:u+4,u}}
 
-/* ---------------- build the three options ---------------- */
+/* ---------------- build ---------------- */
 const SC={},ANIM=[];
 function build(key){CUR=key;const o=OPT[key];const root=new THREE.Group();scene.add(root);const car=deckModel(root);
  const bs=base(root,o);AN('base',root,0,br.width/2+6,bs.u*.6);
  const box=new THREE.Group();box.position.y=bs.top;root.add(box);
  const inner={x0:-o.L/2+T,x1:o.L/2-T,y0:-o.W/2+T,y1:o.W/2-T};
  const up=new THREE.Group();box.add(up);const lidG=new THREE.Group();box.add(lidG);
- let mb,win,spec,lidV,logo;
- if(key==='A'||key==='B'){
-  const by=inner.y1-3-bat.width/2,bcx=inner.x1-3-bat.length/2;battery(box,bcx,by,T);AN('bat',box,bcx+20,by,T+bat.height);
-  mb=mainboard(up,box,0,0,o.floor2);up.position.set(...V(0,0,o.floor2));
-  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const cg=new THREE.CylinderGeometry(3.5,3.5,o.floor2-T,16);clearMesh(cg,box,...V(a*(MB.l/2-4),b*(MB.w/2-4),T+(o.floor2-T)/2));C(2,1,M.gold,a*(MB.l/2-4),b*(MB.w/2-4),o.floor2-.4,box,12)});
-  AN('cols',box,MB.l/2-4,MB.w/2-4,o.floor2-8);
-  win={x0:mb.pca.x+3,x1:mb.pca.x+15,y0:-27,y1:27};
-  const ry=inner.y0+3+rem.width/2+3,usbV=o.floor2+mb.esp.z+3.2;
-  spec={holes:{rear:[{u:mb.esp.y,v:usbV,w:11,h:6},{u:2,v:o.H-11,w:6.2,k:'round'},{u:-10,v:30,w:7,h:7}]},
-   vents:{left:[[-40,40,26,o.H-4],[-40,40,5,19]],right:[[-40,40,26,o.H-4],[-26,36,5,19]],front:[[-30,30,26,o.H-4],[-30,30,6,19]],rear:[key==='A'?[-36,-16,24,o.H-4]:[-36,-16,31,o.H-4]]}};
-  if(key==='A')spec.holes.rear.push({u:ry,v:T+1+6,w:rem.width+6,h:12});else spec.holes.rear.push({u:inner.y0+12,v:o.H/2,w:16,h:7});
-  lidV=[[-42,2,-32,-4]];logo={x:4,y:24};
-  shell(o,box,spec);
-  AN('usb',box,-o.L/2-1,mb.esp.y,usbV);AN('vents',box,0,o.W/2+1,36);
-  /* switch on the rear wall, car lead out of the back */
-  B(6,8,12,M.dark,inner.x0+3,2,o.H-17,box);C(1.1,7,M.steel,inner.x0-4,2,o.H-11,box,10,'x');C(3,2.4,M.steel,inner.x0-1,2,o.H-11,box,16,'x');AN('sw',box,-o.L/2-6,2,o.H-5);
-  const scx=inner.x0+3+rem.length/2+4,sw=rem.width+4;
-  if(key==='A'){const sl=new THREE.Group();box.add(sl);remote(sl,scx,ry,T+3);B(rem.length+8,sw,1.6,M.pla,scx,ry,T+.5,sl);
-   [-1,1].forEach(s=>B(rem.length+6,2,3.5,M.pla,scx,ry+s*(sw/2+1.3),T,box));
-   B(3,sw+6,6,M.pla,scx+(rem.length+8)/2+1.8,ry,T,box);B(2,1.2,1.2,M.rim,scx+18,ry+sw/2+.6,T+1.2,box);
-   B(T-.4,rem.width+5.2,11.4,M.pla,inner.x0-T/2,ry,T+1.3,sl);B(14,1.4,2.2,M.rim,scx+12,ry+sw/2-.7,T+.6,sl);
-   AN('remote',sl,scx+6,ry-4,T+8);AN('sled',sl,inner.x0+2,ry-10,T+10);AN('stop',box,scx+(rem.length+8)/2+2,ry,T+9);
-   ANIM.push(e=>{sl.position.x=-e*55});
-   W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-6,mb.jst.y-1,o.floor2-4],[inner.x0+18,ry-4,T+12],[inner.x0+10,ry,T+6]],WC.remote,1.1,box)}
-  else{const tr=new THREE.Group();box.add(tr);const t=o.tray,tcy=inner.y0+t.l/2-6;glassBox(t.t,t.l,t.h,-o.L/2-t.t/2-1,tcy,4,tr);
-   const rg=new THREE.Group();tr.add(rg);remote(rg,0,0,0,true);rg.rotation.set(0,0,Math.PI/2);rg.position.set(...V(-o.L/2-t.t/2+3,tcy,4+t.h/2-rem.width/2));
-   [-1,1].forEach(s=>B(3,5,o.H-10,M.pla,-o.L/2-1.5,tcy+s*(t.l/2-4),5,box));B(5,t.l-4,2.5,M.pla,-o.L/2-2.5,tcy,2.5,box);B(4,14,2,M.rim,-o.L/2-t.t/2,tcy,t.h+4,tr);
-   B(3,15.2,6,M.jst,-o.L/2-.5,inner.y0+12,o.H/2-3,box);
-   AN('remote',rg,0,0,4);AN('tray',tr,-o.L/2-t.t/2,tcy+t.l/2-4,t.h);AN('dove',box,-o.L/2-3,tcy-t.l/2+4,o.H-6);AN('panel',box,-o.L/2-1,inner.y0+12,o.H/2+4);
-   ANIM.push(e=>{tr.position.x=-e*40});
-   W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x-10,mb.jst.y,o.floor2],[inner.x0+4,inner.y0+12,o.H/2],[-o.L/2+1,inner.y0+12,o.H/2]],WC.remote,1.1,box)}
-  /* power: battery -> switch -> terminal; car lead out of the back */
-  const bz=T+bat.height/2,bxr=inner.x1-3-bat.length;
-  W([[bxr,by-6,bz],[bxr-8,by-8,bz+4],[inner.x0+5,0,o.H-16]],WC.power,1.2,box);W([[bxr,by+6,bz],[bxr-8,by+10,bz+2],[inner.x0+6,4,o.H-14]],WC.ground,1.2,box);
-  W([[inner.x0+5,2,o.H-13],[inner.x0+16,-8,o.floor2+12],[mb.term.x-4,mb.term.y+8,o.floor2+12],[mb.term.x,mb.term.y,o.floor2+11]],WC.power,1.1,box);
-  W([[inner.x0+4,0,o.H-15],[inner.x0+2,-8,30],[-o.L/2-6,-10,30],[-o.L/2-12,-10,8],[-o.L/2-8,-10,-6]],WC.power,1.2,box);AN('lead',box,-o.L/2-12,-10,14);
- } else {
-  /* C: flat. mainboard rear left, battery along the right, remote in a bay at the front */
-  const mbx=inner.x0+3+MB.l/2,mby=inner.y1-3-MB.w/2;mb=mainboard(up,box,mbx,mby,o.floor2);up.position.set(...V(mbx,mby,o.floor2));
-  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>C(3.5,3,M.pla,mbx+a*(MB.l/2-4),mby+b*(MB.w/2-4),T+1.5,box,16));
-  const by=inner.y0+3+bat.width/2;battery(box,mbx,by,T);AN('bat',box,mbx+20,by,T+bat.height);
-  const rx=inner.x1-3-rem.width/2;remote(box,rx,0,T+2,true);AN('remote',box,rx,-8,T+8);
-  glassBox(2,o.W-2*T,o.H-T-4,inner.x1-rem.width-8,0,T,box);AN('bay',box,inner.x1-rem.width-8,inner.y1-12,o.H-6);
-  win={x0:mbx+mb.pca.x+3,x1:mbx+mb.pca.x+15,y0:mby-27,y1:mby+27};
-  const usbV=o.floor2+mb.esp.z+3.2,swY=by+8;
-  spec={holes:{rear:[{u:mby+mb.esp.y,v:usbV,w:11,h:6},{u:swY,v:o.H-10,w:6.2,k:'round'},{u:by-8,v:14,w:7,h:7}]},
-   vents:{left:[[-60,60,7,o.H-4]],right:[[-60,60,7,o.H-4]],front:[[-46,46,7,o.H-4]],rear:[[-20,28,7,o.H-4]]}};
-  lidV=[[mbx-42,mbx+2,mby-32,mby-4],[inner.x1-rem.width-4,inner.x1-3,-40,40]];logo={x:mbx,y:by};
-  shell(o,box,spec);AN('usb',box,-o.L/2-1,mby+mb.esp.y,usbV);AN('vents',box,30,o.W/2+1,18);
-  B(6,8,12,M.dark,inner.x0+3,swY,o.H-16,box);C(1.1,7,M.steel,inner.x0-4,swY,o.H-10,box,10,'x');AN('sw',box,-o.L/2-6,swY,o.H-4);
-  W([[mbx+mb.jst.x,mby+mb.jst.y,T+8],[mbx+mb.jst.x+10,mby+mb.jst.y-10,T+12],[inner.x1-rem.width-12,0,T+14],[rx-rem.width/2+2,-rem.length/2+10,T+8]],WC.remote,1.1,box);
-  const bxa=mbx-bat.length/2;W([[bxa,by-6,T+9],[bxa-4,by,T+12],[inner.x0+4,swY-2,o.H-15]],WC.power,1.2,box);
-  W([[inner.x0+5,swY+2,o.H-12],[inner.x0+14,swY+14,T+12],[mbx+mb.term.x,mby+mb.term.y,T+12]],WC.power,1.1,box);
-  W([[bxa,by+6,T+9],[bxa-6,by+12,T+8],[mbx+mb.term.x+3,mby+mb.term.y,T+12]],WC.ground,1.2,box);
-  W([[inner.x0+4,swY-4,o.H-14],[inner.x0+2,by-8,14],[-o.L/2-6,by-8,14],[-o.L/2-12,by-8,4],[-o.L/2-8,by-8,-6]],WC.power,1.2,box);AN('lead',box,-o.L/2-12,by-8,10);
- }
- /* servo leads from the PCA pins up out of the lid window toward the arm; I2C from ESP to PCA on the board */
+ const mb=mainboard(up);up.position.set(...V(0,0,o.floor2));
+ /* four wall brackets carry the mainboard (no floor columns, the lower floor stays clear) */
+ [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const bx=a*(inner.x1-4.5),byy=b*(MB.w/2-4);clearMesh(new THREE.BoxGeometry(9,10,8),box,...V(bx,byy,o.floor2-5));C(2,1,M.gold,a*(MB.l/2-4),byy,o.floor2-.4,box,12)});
+ AN("brk",box,inner.x1-4.5,MB.w/2-4,o.floor2-8);
+ /* lower floor: buck bay on the left, remote sled on the right */
+ const bayY=inner.y1-1.5-BAY.w/2,bayX=0;
+ const bayEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BAY.l,BAY.h,BAY.w)),new THREE.LineDashedMaterial({color:'#f0891d',dashSize:3,gapSize:2}));bayEdge.computeLineDistances();bayEdge.position.set(...V(bayX,bayY,T+BAY.h/2));box.add(bayEdge);
+ B(BAY.l-4,BAY.w-6,2,M.pla,bayX,bayY,T,box);for(let i=-2;i<=2;i++)B(BAY.l-14,1.2,.3,M.dark,bayX,bayY+i*7,T+2,box);   /* slotted adapter plate */
+ const bkx=bayX-6,bky=bayY,bkz=T+2+4;[-1,1].forEach(s=>C(1.6,4,M.steel,bkx+s*15,bky+s*8.3,T+2+2,box,10));
+ B(bk.length,bk.width,1.6,M.pcbB,bkx,bky,bkz,box);[-1,1].forEach(s=>C(4.1,10.5,M.dark,bkx+s*17,bky,bkz+1.6+5.25,box));B(13,13,8,M.dark,bkx+2,bky-2,bkz+1.6,box);B(10,5.6,10,M.term,bkx+7,bky+6.5,bkz+1.6,box);
+ AN('bay',box,bayX+BAY.l/2-6,bayY+BAY.w/2-4,BAY.h-2);AN('buck',box,bkx-8,bky,bkz+14);
+ const ry=inner.y0+1.5+RAIL+SLED.w/2,scx=inner.x0+3+SLED.l/2;
+ const sl=new THREE.Group();box.add(sl);remote(sl,scx,ry,T+3);B(SLED.l,SLED.w,1.6,M.pla,scx,ry,T+.5,sl);
+ [-1,1].forEach(s=>B(SLED.l-2,2,3.5,M.pla,scx,ry+s*(SLED.w/2+1.3),T,box));
+ B(3,SLED.w+6,6,M.pla,scx+SLED.l/2+1.8,ry,T,box);B(2,1.2,1.2,M.rim,scx+18,ry+SLED.w/2+.6,T+1.2,box);
+ B(T-.4,rem.width+5.2,11.4,M.pla,inner.x0-T/2,ry,T+1.3,sl);B(14,1.4,2.2,M.rim,scx+12,ry+SLED.w/2-.7,T+.6,sl);
+ AN('remote',sl,scx+6,ry-4,T+8);AN('sled',sl,inner.x0+2,ry-10,T+10);AN('stop',box,scx+SLED.l/2+2,ry,T+9);
+ ANIM.push(e=>{sl.position.x=-e*55});
+ /* walls */
+ const usbV=o.floor2+mb.esp.z+3.2,entryX=-o.L/2+18,swY=bayY,swV=22;
+ const spec={holes:{rear:[{u:mb.esp.y,v:usbV,w:11,h:6},{u:swY,v:swV,w:6.2,k:'round'},{u:ry,v:T+1+6,w:rem.width+6,h:12}],left:[{u:entryX,v:T+6,w:12,h:8}]},
+  vents:{left:[[-40,40,o.floor2+3,o.H-4],[entryX+10,40,5,o.floor2-4]],right:[[-40,40,o.floor2+3,o.H-4],[-40,40,18,o.floor2-4]],
+   front:[[-34,34,o.floor2+3,o.H-4],[-34,34,6,o.floor2-4]],rear:[[-38,-12,o.floor2+3,o.H-4]]}};
+ shell(o,box,spec);
+ AN('usb',box,-o.L/2-1,mb.esp.y,usbV);AN('vents',box,10,o.W/2+1,14);AN('entry',box,entryX,o.W/2+2,T+6);
+ B(6,8,12,M.dark,inner.x0+3,swY,swV-6,box);C(1.1,7,M.steel,inner.x0-4,swY,swV,box,10,'x');C(3,2.4,M.steel,inner.x0-1,swY,swV,box,16,'x');AN('sw',box,-o.L/2-6,swY,swV+6);
+ /* inline fuse just inside the entry */
+ C(2.6,16,M.fuse,entryX+12,inner.y1-5,T+7,box,14,'x');AN('fuse',box,entryX+12,inner.y1-5,T+11);
+ /* power: battery lead up from the deck hole, in through the left wall -> fuse -> switch -> buck in; buck out -> mainboard 5 V terminal */
+ W([[entryX,o.W/2+14,-bs.top+2],[entryX,o.W/2+12,T+2],[entryX,o.W/2+1,T+6],[entryX+4,inner.y1-5,T+7]],WC.power,1.2,box);
+ W([[entryX+6,o.W/2+18,-bs.top+2],[entryX+3,o.W/2+10,T+3],[entryX+2,o.W/2+1,T+4.5],[entryX+6,inner.y1-12,T+3],[inner.x0+5,swY+4,swV-4]],WC.ground,1.2,box);
+ W([[entryX+20,inner.y1-5,T+7],[entryX+24,inner.y1-9,T+12],[inner.x0+6,swY-2,swV]],WC.power,1.2,box);
+ W([[inner.x0+5,swY-4,swV-3],[bkx-bk.length/2-6,bky-4,T+10],[bkx-bk.length/2+2,bky-6,bkz+3]],WC.power,1.2,box);
+ const bo=bkx+bk.length/2;
+ W([[bo-2,bky-6,bkz+3],[bo+8,bky-14,T+14],[mb.term.x,inner.y0+3.5,o.floor2-10],[mb.term.x,inner.y0+3.5,o.floor2+6],[mb.term.x,mb.term.y,o.floor2+11]],WC.power,1.2,box);
+ W([[bo-2,bky+6,bkz+3],[bo+10,bky-10,T+16],[mb.term.x+3,inner.y0+3.5,o.floor2-8],[mb.term.x+3,inner.y0+3.5,o.floor2+6],[mb.term.x+3,mb.term.y,o.floor2+11]],WC.ground,1.2,box);
+ /* remote cable: JST on the mainboard down the right side to the sled */
+ W([[mb.jst.x,mb.jst.y,o.floor2+5],[mb.jst.x,inner.y0+3,o.floor2+2],[mb.jst.x-4,inner.y0+3,T+16],[inner.x0+18,ry-4,T+12],[inner.x0+10,ry,T+6]],WC.remote,1.1,box);
+ /* servo leads out of the lid window; I2C ESP32 -> PCA9685 and MPU-6050 on the board */
  [-24.1,-21.6].forEach(y=>{const x=mb.pca.x+9.5,z=mb.pca.z+1.6+2.5;B(7.6,2.6,14,M.dark,x,y,z,up);W([[x,y,z+14],[x+4,y,z+24],[x+40,y-6,z+30],[x+70,y-10,z+20]],WC.servo,1,up)});
  W([[mb.esp.x+30,mb.esp.y-12.7,1.6],[mb.esp.x+44,mb.esp.y-14,1.2],[mb.pca.x-12,-8,1.2],[mb.pca.x-12.5,-20,mb.pca.z+1]],WC.logic,.6,up);
- const ux=key==='C'?up.position.x:0,uy=key==='C'?-up.position.z:0;
+ W([[mb.esp.x+20,mb.esp.y-12.7,1.6],[mb.esp.x+18,mb.esp.y-18,1.2],[mb.mpu.x+2,mb.mpu.y+2,1.2],[mb.mpu.x-8.9,mb.mpu.y-6.7,1.8]],WC.logic,.6,up);
  AN('servo',up,mb.pca.x+30,-28,mb.pca.z+30);
- lid(o,lidG,{win,vents:lidV,logo});lidG.position.y=o.H;AN('bolts',lidG,TABS(o)[0][0],TABS(o)[0][1],7);
- SC[key]={root,lidG,up,o,car};OT(OPTN[key],root,0,0,bs.top+o.H+60);
- const fz=key==='C'?o.floor2:o.floor2;ANIM.push(e=>{lidG.position.y=o.H+e*55;if(key!=='C')up.position.y=o.floor2+e*22});
+ lid(o,lidG,{win:{x0:mb.pca.x+3,x1:mb.pca.x+15,y0:-27,y1:27},vents:[[-42,2,-32,-4]],logo:{x:-8,y:24}});lidG.position.y=o.H;AN('bolts',lidG,TABS(o)[0][0],TABS(o)[0][1],7);
+ SC[key]={root,lidG,up,o,car};
+ ANIM.push(e=>{lidG.position.y=o.H+e*55;up.position.y=o.floor2+e*22});
  return root}
-['A','B','C'].forEach(build);
+build('A');
 
 /* ---------------- pins, tags, camera ---------------- */
 const tip=document.getElementById('tip');let pins=[];
@@ -561,9 +481,9 @@ const otEls=otags.map(t=>{const d=document.createElement('div');d.className='ota
 function buildPins(){pins.forEach(p=>p.remove());pins=[];if(S.opt==='all')return;
  ORDER[S.opt].forEach((k,i)=>{const a=anchors.find(q=>q.opt===S.opt&&q.key===k);if(!a)return;const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.dataset.key=k;b.setAttribute('aria-label',(i+1)+'. '+DEF[k][0]);b._a=a;
   b.onclick=e=>{e.stopPropagation();hl(k)};b.onmouseenter=()=>{tip.textContent=DEF[k][0];tip.hidden=false;tip._b=b};b.onmouseleave=()=>{tip.hidden=true};stage.appendChild(b);pins.push(b)});hl(S.hi,true)}
-const O={yaw:2.4,pitch:.42,dist:340,ty:28},goal={...O};
+const O={yaw:2.4,pitch:.4,dist:370,ty:40},goal={...O};
 const VIEWS={rear:{yaw:2.4,pitch:.45},front:{yaw:.7,pitch:.42},side:{yaw:1.5708,pitch:.12},top:{yaw:1.5708,pitch:1.45}};
-const setView=n=>Object.assign(goal,VIEWS[n],{dist:S.opt==='all'?(n==='side'?920:780):340});
+const setView=n=>Object.assign(goal,VIEWS[n],{dist:370});
 let drag=null,pinch=null;const pts=new Map();
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.pin'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};stage.style.cursor='grabbing'});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.dist=Math.min(1600,Math.max(180,goal.dist*pinch/d));pinch=d;return}
@@ -580,7 +500,7 @@ function frame(){for(const k in O)O[k]+=(goal[k]-O[k])*.12;cam.position.set(O.di
  otags.forEach((t,i)=>{const el=otEls[i];const q=S.opt==='all'&&visible(t.obj)?proj(t.obj,t.v,w,h):null;if(!q){el.style.display='none';return}el.style.display='';el.style.left=q[0]+'px';el.style.top=q[1]+'px'});
  requestAnimationFrame(frame)}
 function apply3d(){const e=S.open/100;ANIM.forEach(f=>f(e));
- ['A','B','C'].forEach((k,i)=>{const s=SC[k];s.root.visible=S.opt==='all'||S.opt===k;s.root.position.set(0,0,S.opt==='all'?(i-1)*-210:0);s.lidG.visible=S.lid;s.car.visible=S.car});
+ Object.keys(SC).forEach((k,i)=>{const s=SC[k];s.root.visible=true;s.lidG.visible=S.lid;s.car.visible=S.car});
  wires.forEach(w=>w.visible=S.wires);setFrost(S.frost)}
 document.getElementById('snap').onclick=()=>{R.render(scene,cam);document.getElementById('shot').src=R.domElement.toDataURL('image/png');document.getElementById('modal').hidden=false};
 api={apply3d,buildPins,setView};
@@ -602,7 +522,7 @@ function sync(){const k=S.opt==='all'?'A':S.opt;
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===S.tab));document.querySelectorAll('.tp').forEach(p=>p.hidden=p.dataset.panel!==S.tab);
  if(api)api.apply3d()}
 function select(o){S.opt=o;S.hi=null;renderParts();sync();if(api){api.setView(o==='all'?'front':'rear');api.buildPins()}}
-const fc=document.getElementById('facts');fc.querySelectorAll('.card').forEach(c=>{c.setAttribute('role','button');c.tabIndex=0});
+const fc=document.getElementById('facts');
 fc.addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c)select(c.dataset.card)});
 fc.addEventListener('keydown',e=>{const c=e.target.closest('[data-card]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(c.dataset.card)}});
 document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

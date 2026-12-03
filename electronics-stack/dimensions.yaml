@@ -138,7 +138,7 @@ parts:
     count: {value: 1, status: measured, source: "Mohammad 2026-11-29", note: "one buck feeds ESP32 and PCA9685; 'might change'"}
     holes: {value: [[6.53, 8.37], [36.42, -8.22]], status: repo, note: "HW-411, d 3.0; x from the IN end, y from the centre line (+y = trimmer edge)"}
     output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
-    feeds: {value: "ESP32 VIN only (the remote takes 3.3 V from the ESP32)", status: assumed, note: "2026-12-03: servos no longer on this buck; see power.servo_supply"}
+    feeds: {value: "ESP32 VIN and PCA9685 V+ (5 V); the remote takes 3.3 V from the ESP32", status: measured, source: "Mohammad 2026-12-03"}
 
   mpu6050:
     name: "GY-521 MPU-6050"
@@ -164,9 +164,10 @@ power:                           # decisions 2026-12-03
   source: {value: "the car's Duratrax 7.2 V NiMH pack, shared with the car", status: measured, source: "Mohammad 2026-12-03"}
   stack_switch: {value: "own switch + fuse on the box", status: assumed, note: "the car's switch only switches the car lead"}
   servo_supply:
-    plan_owner: {value: "7.2 V straight to PCA9685 V+", status: to_confirm, source: "Mohammad 2026-12-03",
-      note: "the repo README lists the arm servos (RDS3225) at 6.0-6.8 V and wants 8 A; the pack is 7.2 V nominal and about 8.4 V fresh off the charger. Confirm the servo label before wiring direct"}
-    fallback: {value: "6 V regulator rated 8 A or more between the pack and V+", status: assumed}
+    plan: {value: "one 5 V buck feeds the ESP32 and PCA9685 V+", status: measured, source: "Mohammad 2026-12-03",
+      note: "replaces the earlier 7.2 V-direct idea; servos give less torque at 5 V than at 6 V (README lists RDS3225 at 6.0-6.8 V)"}
+    buck_bay: {value: [68, 46, 28], status: assumed, note: "length, width, height kept free on the lower floor for a bigger (8 A class) 5 V buck; today's LM2596 sits on an adapter plate"}
+  mpu_visible: {value: true, status: measured, source: "Mohammad 2026-12-03", note: "on the mainboard, where it can be seen through the lid"}
 
 hardware:
   bolts: {value: "M3, any length available", status: measured, source: "Mohammad 2026-11-29"}
