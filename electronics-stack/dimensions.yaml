@@ -41,7 +41,7 @@ car:
   mount: {value: "zip ties round the chassis, like the arm plate", status: measured, source: "top photo 2026-11-29"}
   cable_hole:                    # hole drilled in the body for the battery lead up to the box
     side: {value: left, status: measured, source: "Mohammad 2026-12-03", note: "bottom left; assumed the car's own left (+y), looking forward"}
-    x_from_rear: {value: null, status: to_confirm, note: "distance from the deck's rear edge to the hole centre"}
+    x_from_rear: {value: null, status: assumed, note: "team 2026-12-03: anywhere on the left is fine; the box takes the lead through a 12 x 10 slot low in its left wall, rear half, and we extends the lead with a connector"}
     y_from_edge: {value: null, status: to_confirm, note: "distance in from the deck's left edge"}
     diameter: {value: null, status: to_confirm}
   arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
@@ -161,9 +161,13 @@ parts:
 
 # ----------------------------------------------------------------------------------------------------------
 power:                           # decisions 2026-12-03
+  fuse: {value: "T5A 5x20 mm, first after the battery on the box lead", status: assumed}
+  servo_rail_cap: {value: "1000 uF 16 V+ at PCA9685 V+", status: assumed}
+  channels: {value: "CH2 lift, CH3 grip, CH4-CH7 remote R/L/F/B optos", status: repo, source: "docs/CLAMP.md"}
   source: {value: "the car's Duratrax 7.2 V NiMH pack, shared with the car", status: measured, source: "Mohammad 2026-12-03"}
   stack_switch: {value: "own switch + fuse on the box", status: assumed, note: "the car's switch only switches the car lead"}
   servo_supply:
+    upgrade: {value: "Pololu D24V50F5 (5 V, 5 A, 6-38 V in)", status: assumed, note: "recommended: LM2596 needs ~1.5 V headroom and gives ~2 A continuous"}
     plan: {value: "one 5 V buck feeds the ESP32 and PCA9685 V+", status: measured, source: "Mohammad 2026-12-03",
       note: "replaces the earlier 7.2 V-direct idea; servos give less torque at 5 V than at 6 V (README lists RDS3225 at 6.0-6.8 V)"}
     buck_bay: {value: [68, 46, 28], status: assumed, note: "length, width, height kept free on the lower floor for a bigger (8 A class) 5 V buck; today's LM2596 sits on an adapter plate"}
