@@ -1,0 +1,49 @@
+{
+ "base": {
+  "grams": 53.15,
+  "time_prusaslicer": "5h 17m 24s",
+  "warnings": []
+ },
+ "box": {
+  "grams": 101.9,
+  "time_prusaslicer": "11h 26m 14s",
+  "warnings": []
+ },
+ "buck_plate": {
+  "grams": 3.75,
+  "time_prusaslicer": "25m 36s",
+  "warnings": []
+ },
+ "hub_clamp_left": {
+  "grams": 0.15,
+  "time_prusaslicer": "1m 47s",
+  "warnings": []
+ },
+ "hub_clamp_right": {
+  "grams": 0.15,
+  "time_prusaslicer": "1m 46s",
+  "warnings": []
+ },
+ "lid": {
+  "grams": 34.47,
+  "time_prusaslicer": "3h 26m 15s",
+  "warnings": []
+ },
+ "petg_fit_coupon": {
+  "grams": 13.16,
+  "time_prusaslicer": "1h 21m 42s",
+  "warnings": [
+   "Long bridging extrusions"
+  ]
+ },
+ "remote_carrier": {
+  "grams": 5.63,
+  "time_prusaslicer": "40m 28s",
+  "warnings": []
+ },
+ "shelf": {
+  "grams": 20.96,
+  "time_prusaslicer": "2h 23m 7s",
+  "warnings": []
+ }
+}

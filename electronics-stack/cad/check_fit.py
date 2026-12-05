@@ -1,82 +1,79 @@
-"""Assembly fit check: every board, the battery and the servo plugs against every printed part.
+"""Assembly fit check for print design v2: every board, plug and module against every printed part, and every screw line.
 
     python electronics-stack/cad/check_fit.py
 
-Parts are placed as in the car (build_parts.assembled). Each component is a box from tools/layout.py. Any overlap
-bigger than 0.5 mm3 is a FAIL. Also checks that the lid, pod and cover screws line up with their inserts.
+Parts are placed as assembled (build_parts.assembled, box frame: z = 0 under the box floor). Components are the boxes in
+tools/layout.py (with room for the Dupont plugs and servo plugs). Any overlap bigger than 0.5 mm3 is a FAIL. Printed parts
+may only touch each other. Each screw axis must pass a clear hole and end in an insert or pilot hole.
 """
-import math, sys
+import sys
 import cadquery as cq
 import build_parts as bp
 
 LO = bp.LO
-A = bp.assembled()
+A = {n: s.val() for n, s in bp.assembled().items()}
+F, H, SH, HUB = LO["fits"], LO["H"], LO["shelf"], LO["hub"]
 fails = []
 
-def placed(name):
-    wp, pos = A[name]
-    return wp.translate(pos).val()
-
-solids = {n: placed(n) for n in A}
-sx = LO["stack_x"]
-zb = LO["base"]["top"]
-m, pd = LO["main"], LO["pod"]
-zp = zb + m["H"] + LO["lid"]["t"]
-
-comps = []
-def comp(name, x0, x1, y0, y1, z0, z1):
-    comps.append((name, cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0))))
-
-for p in m["parts"]:
-    comp("main/" + p["name"], sx + p["cx"] - p["l"] / 2, sx + p["cx"] + p["l"] / 2, p["cy"] - p["w"] / 2, p["cy"] + p["w"] / 2, zb + p["z0"], zb + p["z0"] + p["h"])
-for p in pd["parts"]:
-    ox = sx + LO["pod_x"]
-    comp("pod/" + p["name"], ox + p["cx"] - p["l"] / 2, ox + p["cx"] + p["l"] / 2, LO["pod_y"] + p["cy"] - p["w"] / 2, LO["pod_y"] + p["cy"] + p["w"] / 2, zp + p["z0"], zp + p["z0"] + p["h"])
-# servo plugs on all 16 channels (2.54 wide, 7.62 across the three rows, 14 tall, sitting on the header plastic)
-pca = [q for q in m["parts"] if q["name"] == "pca9685"][0]
-ptop = zb + pca["z0"] + 1.6
-xr = sorted(r[0] for r in [(LO["main"]["ch"][0][0],)])[0]
-rows_x = [pca["cx"] - r for r in bp.load()["parts"]["pca9685"]["pin_rows_y"]]
-for i, (cx, cy) in enumerate(m["ch"]):
-    comp(f"plug CH{i}", sx + min(rows_x) - 1.27, sx + max(rows_x) + 1.27, cy - 1.27, cy + 1.27, ptop + 2.54, ptop + 2.54 + 14.0)
-
-for i, (cx, cy) in enumerate(m["ctl_pins"]):     # Dupont plugs on the straightened control header
-    comp(f"ctl plug {i}", sx + cx - 1.27, sx + cx + 1.27, cy - 1.27, cy + 1.27, ptop + 2.54, ptop + 2.54 + 14.0)
-allowed = {("main_box", "main/esp32")}   # the USB socket reaches into its wall window on purpose (not in the box model)
-n_checked = 0
+comps = [(c[0], cq.Solid.makeBox(c[2] - c[1], c[4] - c[3], c[6] - c[5], cq.Vector(c[1], c[3], c[5]))) for c in LO["comps"]]
+# posts that sit under a board's own mounting holes overlap the "underside parts" boxes on purpose; the carrier's grip ribs
+# press into the remote pocket by design (0.3 mm)
+ALLOWED = {("PCA9685 underside", "box"), ("buck underside", "buck_plate"), ("remote underside", "remote_carrier")}
+n = 0
 for cname, c in comps:
-    for pname, s in solids.items():
+    for pname, s in A.items():
         v = s.intersect(c).Volume()
-        n_checked += 1
-        if v > 0.5 and (pname, cname) not in allowed:
+        n += 1
+        if v > 0.5 and (cname, pname) not in ALLOWED:
             fails.append(f"{cname} overlaps {pname} by {v:.1f} mm3")
 
-# printed parts against each other (should only touch)
-names = list(solids)
+names = list(A)
 for i, a in enumerate(names):
     for b in names[i + 1:]:
-        v = solids[a].intersect(solids[b]).Volume()
-        if v > 0.5:
-            fails.append(f"{a} overlaps {b} by {v:.1f} mm3")
+        v = A[a].intersect(A[b]).Volume()
+        if v > 0.5 and {a, b} != {"shelf", "remote_carrier"}:
+            fails.append(f"printed parts {a} and {b} overlap by {v:.1f} mm3")
+        elif v > 6.0:
+            fails.append(f"remote carrier grip ribs overlap more than planned ({v:.1f} mm3)")
 
-# screw lines: each screw axis must pass through a clearance hole and end in an insert hole
-def axis_clear(x, y, z0, z1, part):
-    probe = cq.Solid.makeCylinder(0.6, z1 - z0, cq.Vector(x, y, z0))
-    return solids[part].intersect(probe).Volume() < 0.05
-for tx, ty in m["tabs"]:
-    if not axis_clear(sx + tx, ty, zb + m["tab_h"] - 4.5, zb + m["H"] + LO["lid"]["t"] + 0.5, "lid"):
-        fails.append(f"lid screw at ({tx}, {ty}) has no clear hole")
-    if not axis_clear(sx + tx, ty, zb + m["tab_h"] - 4.5, zb + m["tab_h"] - 0.2, "main_box"):
-        fails.append(f"main tab top insert missing at ({tx}, {ty})")
-    if not axis_clear(sx + tx, ty, LO["base"]["under"] - 0.5, zb + 4.5, "base") or not axis_clear(sx + tx, ty, zb + 0.2, zb + 4.5, "main_box"):
-        fails.append(f"base screw line blocked at ({tx}, {ty})")
-for (tx, ty) in pd["tabs"]:
-    x, y = sx + LO["pod_x"] + tx, LO["pod_y"] + ty
-    if not axis_clear(x, y, zp - LO["lid"]["t"] - 0.5, zp + 4.5, "lid") or not axis_clear(x, y, zp + 0.2, zp + 4.5, "pod"):
-        fails.append(f"pod screw line blocked at ({tx}, {ty})")
-    if not axis_clear(x, y, zp + pd["tab_h"] - 4.5, zp + pd["H"] + LO["cover"]["t"] + 0.5, "pod_cover"):
-        fails.append(f"cover screw line blocked at ({tx}, {ty})")
 
-print(f"checked {len(comps)} components against {len(solids)} printed parts ({n_checked} pairs) and all screw lines")
+def clear(x, y, z0, z1, part, r=0.6):
+    probe = cq.Solid.makeCylinder(r, z1 - z0, cq.Vector(x, y, z0))
+    return A[part].intersect(probe).Volume() < 0.05
+
+
+def lands(x, y, z0, z1, part, r=0.6):
+    """The screw tip region (z0..z1) is inside a hole in this part (not solid) and the part surrounds it."""
+    probe = cq.Solid.makeCylinder(r, z1 - z0, cq.Vector(x, y, z0))
+    ring = cq.Solid.makeCylinder(3.0, z1 - z0, cq.Vector(x, y, z0))
+    return A[part].intersect(probe).Volume() < 0.05 and A[part].intersect(ring).Volume() > 1.0
+
+
+lid_h, base = LO["lid"]["h"], LO["base"]
+for tx, ty in LO["tabs"]:
+    if not clear(tx, ty, H, H + lid_h + 0.5, "lid"):
+        fails.append(f"lid screw at ({tx:.1f}, {ty:.1f}) is blocked")
+    if not lands(tx, ty, H - 4.0, H - 0.2, "box"):
+        fails.append(f"box tab top insert missing at ({tx:.1f}, {ty:.1f})")
+    if not clear(tx, ty, -base["plate"] - 0.5, 0.0, "base") or not lands(tx, ty, 0.2, 4.0, "box"):
+        fails.append(f"base screw line blocked at ({tx:.1f}, {ty:.1f})")
+for c in LO["cols"]:
+    x = LO["inner"]["x0"] + 3.5 if c["kind"] == "corbel" else c["x"]
+    if not clear(x, c["y"], SH["z"], SH["z"] + SH["t"] + 0.5, "shelf") or not lands(x, c["y"], SH["z"] - 4.0, SH["z"] - 0.2, "box"):
+        fails.append(f"shelf screw at ({x:.1f}, {c['y']:.1f}) does not line up")
+for k, c in enumerate(LO["clamps"]):
+    dog = "hub_clamp_right" if k == 0 else "hub_clamp_left"
+    top = HUB["z"] + HUB["t"]
+    if not clear(c["x"], c["y"], top, top + 2.0, dog) or not lands(c["x"], c["y"], top - 4.0, top - 0.2, "box"):
+        fails.append(f"hub clamp screw at ({c['x']:.1f}, {c['y']:.1f}) does not line up")
+for x, y in LO["pca_holes"]:
+    if not lands(x, y, LO["pca"]["z"] - 4.0, LO["pca"]["z"] - 0.2, "box"):
+        fails.append(f"PCA9685 insert missing at ({x:.1f}, {y:.1f})")
+for x, y in LO["remote_carrier"]["holes"]:
+    z = SH["z"] + SH["t"] + LO["remote_carrier"]["t"] + LO["remote_carrier"]["post_h"]
+    if not lands(x, y, z - 4.0, z - 0.2, "remote_carrier", r=0.5):
+        fails.append(f"remote post pilot missing at ({x:.1f}, {y:.1f})")
+
+print(f"checked {len(comps)} components against {len(A)} printed parts ({n} pairs), printed parts against each other, and every screw line")
 print("\n".join(fails) if fails else "ok   no collisions, all screws line up")
 sys.exit(1 if fails else 0)

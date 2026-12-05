@@ -70,12 +70,13 @@ sys.path.insert(0, str(HERE / "tools"))
 from layout import build, check as layout_check
 Lo = build()
 probs, _ = layout_check(Lo)
-check(not probs, "layout: no part overlaps another or a wall" + ("" if not probs else ": " + "; ".join(probs)))
-m, r, b = Lo["main"], Lo["pod"], Lo["base"]
-check(m["L"] <= L, f"main box {m['L']} long fits the {L} mm deck ({L - m['L']:.1f} mm spare)")
-check(b["W"] <= v("car.rear_tire_gap") - 20, f"base with tabs {b['W']} wide clears the {v('car.rear_tire_gap')} mm tire gap by 10+ mm a side")
+check(not probs, "layout v2: every part inside the walls, under the lid, no overlaps" + ("" if not probs else ": " + "; ".join(probs)))
+b = Lo["base"]
+check(Lo["L"] <= L, f"box {Lo['L']} long fits the {L} mm deck ({L - Lo['L']:.1f} mm spare)")
+check(b["W"] <= v("car.rear_tire_gap") - 20, f"base {b['W']} wide clears the {v('car.rear_tire_gap')} mm tyre gap by 10+ mm a side")
 check(b["rail_y"][0] > v("car.bump_rect.width") / 2 and b["rail_y"][1] < W / 2, "base rails stand on the flat strips beside the lid")
-notes.append(f"info main box {m['L']} x {m['W']} x {m['H']}, pod {r["L"]} x {r["W"]} x {r["H"]}, stack {Lo['total_height']} mm above the deck")
+check(Lo["channel"] >= 10.0, f"wiring channel {Lo['channel']:.1f} mm wide (10+)")
+notes.append(f"info box {Lo['L']} x {Lo['W']} x {Lo['H']} + lid {Lo['lid']['h']}, lid top {Lo['total_height']:.1f} mm above the deck")
 
 print("\n".join(notes + fails))
 print("\nOpen items:")

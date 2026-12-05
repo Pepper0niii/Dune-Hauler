@@ -46,7 +46,8 @@ for stl in sorted(OUT.glob("*.stl")):
     r["bridges_mm2"] = round(bridges, 1)
     r["support_needed"] = overhangs
     report[name] = r
-    ok = r["watertight"] and r["fits_bed"] and r["bed_contact_cm2"] > 5 and not overhangs
+    footprint_cm2 = ext[0] * ext[1] / 100
+    ok = r["watertight"] and r["fits_bed"] and (r["bed_contact_cm2"] > 5 or r["bed_contact_cm2"] > 0.5 * footprint_cm2) and not overhangs
     print(("ok   " if ok else "FAIL ") + f"{name:16} {r['size']} vol {r['volume_cm3']} cm3, on bed {r['bed_contact_cm2']} cm2, bridges {r['bridges_mm2']} mm2"
           + ("" if r["watertight"] else "  NOT CLOSED") + ("" if not overhangs else f"  needs support: {overhangs}"))
     if not ok:

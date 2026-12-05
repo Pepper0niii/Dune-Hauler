@@ -202,4 +202,4 @@ fits:                            # FDM fits from the P1S fit test (PLA). The PET
 clearances:                      # design choices, not measurements
   part_gap: {value: 3.0, status: assumed, note: "room around each board for wires and changes (Mohammad wants some leg room)"}
   over_bump: {value: 2.0, status: assumed, note: "air between the bump top and the underside of the base"}
-  wall: {value: 2.4, status: assumed, note: "6 perimeters of 0.4 mm"}
+  wall: {value: 2.0, status: assumed, note: "print v2: 5 perimeters of 0.4 mm, lighter than v1's 2.4 and still stiff in PETG"}
