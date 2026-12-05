@@ -184,7 +184,7 @@ def make_box():
                 adds.append(box(c["x"] - 1.0, c["x"] + 1.0, -W / 2 + 0.8, c["y"], T - 0.01, SH["z"]))
     # wire tie anchors on the channel floor (a 4 x 2.2 mm tunnel under a small arch)
     cy = (HUB["y1"] + IN["y1"]) / 2
-    for ax in (-43.0, -9.0, 22.0):
+    for ax in LO["anchors_x"]:
         adds.append(box(ax - 2.0, ax + 2.0, cy - 4.0, cy + 4.0, T - 0.01, T + 4.0))
     b = b.union(union_all(adds))
 
@@ -198,7 +198,7 @@ def make_box():
     for c in LO["cols"]:
         x = IN["x0"] + 3.5 if c["kind"] == "corbel" else c["x"]
         cuts.append(insert_hole(x, c["y"], SH["z"], "m25"))
-    for ax in (-43.0, -9.0, 22.0):
+    for ax in LO["anchors_x"]:
         cuts.append(box(ax - 2.2, ax + 2.2, cy - 4.5, cy + 4.5, T + 0.6, T + 2.8))
     for h in LO["holes"]:
         cuts.append(wall_cut(h["wall"], h["u"], h["v"], h["w"], h["h"], h["kind"]))
@@ -211,6 +211,8 @@ def make_box():
     # name on the right wall
     npl = LO["name_plate"]
     b = b.cut(text_cut(npl["text"], 7.0, 0.6, (npl["u"], -W / 2, npl["v"]), (1, 0, 0), (0, -1, 0)))
+    n2 = LO["name_plate2"]                                     # left wall, read from the car's left side
+    b = b.cut(text_cut(n2["text"], n2["size"], 0.6, (n2["u"], W / 2, n2["v"]), (-1, 0, 0), (0, 1, 0)))
     return b
 
 

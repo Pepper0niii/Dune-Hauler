@@ -53,6 +53,7 @@ def build(D=None):
     hub["x1"], hub["y1"] = hub["x0"] + hub["l"], hub["y0"] + hub["w"]
     hub["cx"], hub["cy"] = (hub["x0"] + hub["x1"]) / 2, (hub["y0"] + hub["y1"]) / 2
     channel = inner["y1"] - hub["y1"]
+    anchors_x = (-47.0, -5.0, 22.0)                       # wire tie anchors on the channel floor
     pca_box = dict(l=pca["width"], w=pca["length"], z=T + 6.0)          # turned: 25.4 along x, 62.2 along y
     pca_box["x1"] = inner["x1"] - 2.5
     pca_box["x0"] = pca_box["x1"] - pca_box["l"]
@@ -90,19 +91,20 @@ def build(D=None):
     bay["x1"], bay["y0"] = bay["x0"] + bay["l"], bay["y1"] - bay["w"]
     bay["bosses"] = [(bay["x0"] + 5, (bay["y0"] + bay["y1"]) / 2), (bay["x1"] - 5, (bay["y0"] + bay["y1"]) / 2)]
     buck_xy = dict(cx=(bay["x0"] + bay["x1"]) / 2, cy=(bay["y0"] + bay["y1"]) / 2)
-    fuse = dict(cx=-26.0, cy=(hub["y1"] + inner["y1"]) / 2, l=28.0, w=10.0)   # on the channel floor, first after the entry
+    fuse = dict(cx=-22.0, cy=(hub["y1"] + inner["y1"]) / 2, l=28.0, w=10.0)   # on the channel floor, first after the entry
     split = dict(cx=(bay["x1"] + sh["x1"]) / 2 - 1.0, cy=(bay["y0"] + bay["y1"]) / 2 - 1.0, l=30.0, w=18.0)
 
     # ---------------- walls: holes and vents
     usb = dict(y=hub["y0"] + 35.0 + 16.0, z=hub["z"] + hub["t"] + esp["female_header_height"] + esp["pcb"] + 1.6)
     holes = [dict(wall="rear", u=usb["y"], v=usb["z"], w=12.0, h=7.0, kind="rrect", what="USB-C"),
-             dict(wall="left", u=-55.0, v=29.5, w=6.4, h=6.4, kind="round", what="box switch"),
-             dict(wall="left", u=-44.0, v=T + 8.0, w=14.0, h=10.0, kind="rrect", what="battery lead")]
-    vents = [dict(wall="left", u0=-30, u1=46, v0=H - 13, v1=H - 3), dict(wall="left", u0=-30, u1=46, v0=6, v1=24),
+             dict(wall="left", u=-32.0, v=29.5, w=6.4, h=6.4, kind="round", what="box switch"),   # clear of the tab web at x = -54
+             dict(wall="left", u=-40.0, v=T + 8.0, w=14.0, h=10.0, kind="rrect", what="battery lead")]
+    vents = [dict(wall="left", u0=-26, u1=46, v0=H - 13, v1=H - 3), dict(wall="left", u0=-26, u1=46, v0=6, v1=24),
              dict(wall="right", u0=-50, u1=50, v0=H - 13, v1=H - 3),
              dict(wall="front", u0=-36, u1=36, v0=H - 13, v1=H - 3), dict(wall="front", u0=-36, u1=36, v0=6, v1=26),
              dict(wall="rear", u0=-38, u1=usb["y"] - 10, v0=H - 13, v1=H - 3)]
     name_plate = dict(wall="right", u=0.0, v=19.0, text="DUNE HAULER")
+    name_plate2 = dict(wall="left", u=8.0, v=32.0, text="CCQ", size=10.0)      # in the plain band between the left-wall vents
 
     # ---------------- tabs, lid, base
     tabs = [(sx * (L / 2 - 12.0), sy * (W / 2 + 4.6)) for sx in (1, -1) for sy in (1, -1)]
@@ -114,7 +116,7 @@ def build(D=None):
     base["top"] = base["under"] + base["plate"]
     base["rail_y"] = [bump["width"] / 2 + 1.5, deck["width"] / 2 - 1.0]
     base["tie_x"] = [-L / 2 + 22.0, L / 2 - 22.0]
-    base["lead_notch"] = dict(x=-44.0, y=W / 2 - 3.0, l=16.0, w=10.0)
+    base["lead_notch"] = dict(x=-40.0, y=W / 2 - 3.0, l=16.0, w=10.0)
 
     # ---------------- components for the fit check (axis-aligned boxes, box frame)
     hz = hub["z"] + hub["t"]
@@ -140,8 +142,8 @@ def build(D=None):
         ("switch body", holes[1]["u"] - 4.0, holes[1]["u"] + 4.0, inner["y1"] - 13.0, inner["y1"], holes[1]["v"] - 6.5, holes[1]["v"] + 6.5),
     ]
     return dict(T=T, L=L, W=W, H=H, inner=inner, hub=hub, channel=channel, pca=pca_box, pca_holes=pca_holes,
-                ledges=ledge, clamps=clamps, shelf=sh, cols=cols, remote_carrier=rem_c, dock=dock, bay=bay, buck=buck_xy,
-                fuse=fuse, split=split, holes=holes, vents=vents, name_plate=name_plate, tabs=tabs, tab_r=tab_r, lid=lid,
+                ledges=ledge, clamps=clamps, anchors_x=anchors_x, shelf=sh, cols=cols, remote_carrier=rem_c, dock=dock, bay=bay, buck=buck_xy,
+                fuse=fuse, split=split, holes=holes, vents=vents, name_plate=name_plate, name_plate2=name_plate2, tabs=tabs, tab_r=tab_r, lid=lid,
                 base=base, comps=comps, clamp=clamp, fits=F, total_height=base["top"] + H + lid["h"])
 
 

@@ -1,0 +1,119 @@
+{
+ "base": {
+  "watertight": true,
+  "volume_cm3": 48.6,
+  "size": [
+   132.0,
+   113.5,
+   16.5
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 111.7,
+  "bridges_mm2": 0.0,
+  "support_needed": []
+ },
+ "box": {
+  "watertight": true,
+  "volume_cm3": 81.2,
+  "size": [
+   132.0,
+   112.7,
+   53.0
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 97.8,
+  "bridges_mm2": 870.1,
+  "support_needed": []
+ },
+ "buck_plate": {
+  "watertight": true,
+  "volume_cm3": 3.0,
+  "size": [
+   56.0,
+   27.2,
+   5.0
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 15.2,
+  "bridges_mm2": 0.0,
+  "support_needed": []
+ },
+ "hub_clamp_left": {
+  "watertight": true,
+  "volume_cm3": 0.1,
+  "size": [
+   8.0,
+   10.9,
+   1.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 0.7,
+  "bridges_mm2": 0.0,
+  "support_needed": []
+ },
+ "hub_clamp_right": {
+  "watertight": true,
+  "volume_cm3": 0.1,
+  "size": [
+   8.0,
+   10.9,
+   1.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 0.7,
+  "bridges_mm2": 0.0,
+  "support_needed": []
+ },
+ "lid": {
+  "watertight": true,
+  "volume_cm3": 27.8,
+  "size": [
+   132.0,
+   112.7,
+   11.4
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 65.1,
+  "bridges_mm2": 84.4,
+  "support_needed": []
+ },
+ "petg_fit_coupon": {
+  "watertight": true,
+  "volume_cm3": 12.7,
+  "size": [
+   84.0,
+   47.4,
+   8.0
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 28.2,
+  "bridges_mm2": 468.0,
+  "support_needed": []
+ },
+ "remote_carrier": {
+  "watertight": true,
+  "volume_cm3": 4.6,
+  "size": [
+   77.9,
+   30.0,
+   6.4
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 18.5,
+  "bridges_mm2": 0.0,
+  "support_needed": []
+ },
+ "shelf": {
+  "watertight": true,
+  "volume_cm3": 18.0,
+  "size": [
+   105.1,
+   77.1,
+   7.8
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 63.8,
+  "bridges_mm2": 223.8,
+  "support_needed": []
+ }
+}
