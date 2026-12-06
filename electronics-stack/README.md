@@ -16,6 +16,7 @@ M2.5 x 4 and M2 screws, into 4 mm heat-set inserts.
 
 | Path | What it is |
 |---|---|
+| `ELECTRONICS-SPEC.md` | Plain-text spec for people and AI: parts list, text wiring diagram, net list, channel map, electrical and physical measurements. |
 | `dimensions.yaml` | Every size, with where it came from. |
 | `tools/layout.py` | Box sizes, part positions and every mount (v2). `--check` lists gaps and overlaps. |
 | `tools/check_dimensions.py` | Checks the numbers and lists open items. |
