@@ -5,17 +5,21 @@ The **remote box** holds the car's remote PCB and the optocoupler breadboard, an
 hand. A PLA base clears the bump on the deck and carries the heat-set inserts. One cover on top, and four M3 bolts run
 from the cover through the boxes into the base.
 
-Status: **print files v1 released (2026-12-01)** in `print/v1/`: design v2, checked (meshes, bed fit, supports,
-PrusaSlicer slice, assembly fit). Print the PETG fit coupon first.
+Status: **print files v3 released (2026-12-05)** in `print/v3/`: one clear PETG box on the car's rear deck, with the
+hub perfboard (ESP32, MPU-6050, optos) and the PCA9685 on the floor, and the buck and the car remote on a shelf above.
+The battery stays in the car. Checked: meshes, bed fit, PrusaSlicer slice, assembly fit, screw lines.
 
-Design v2: main box 132.9 x 91.3 x 24.8 mm with the PCA9685 flat at the front under a servo window in the lid; small
-pod (84.8 x 56.8 x 30) with the car remote on top; PLA/PETG saddle base; stack 78 mm above the deck. Only M3 x 4,
-M2.5 x 4 and M2 screws, into 4 mm heat-set inserts.
+**Start here to build it:** `ASSEMBLY-GUIDE.md` (written, step by step) and `concept/assembly-guide.html` (the same
+build as an animated 3D guide: download it and open it in a browser).
 
 ## Files
 
 | Path | What it is |
 |---|---|
+| `ASSEMBLY-GUIDE.md` | Written assembly guide for print v3: parts, inserts, hub soldering, shelf, power, ribbons, tests, lid, mounting, wiring tables. |
+| `concept/assembly-guide.html` | Animated interactive 3D assembly guide (28 steps, real v3 meshes). Built by `tools/build_assembly.py` from `concept/assembly.html`. |
+| `concept/final-plan.html` | The final plan page (design, every wire, power and protection, problems, shopping list). Built by `tools/build_final.py` from `concept/final.html`. |
+| `print/v3/` | Current print files: STLs, STEPs, print settings and reports. |
 | `ELECTRONICS-SPEC.md` | Plain-text spec for people and AI: parts list, text wiring diagram, net list, channel map, electrical and physical measurements. |
 | `dimensions.yaml` | Every size, with where it came from. |
 | `tools/layout.py` | Box sizes, part positions and every mount (v2). `--check` lists gaps and overlaps. |

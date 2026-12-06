@@ -12,5 +12,7 @@ lay = build()
 lay.pop("comps", None)
 src = (ROOT / "concept" / "assembly.html").read_text()
 out = ROOT / "concept" / "assembly_out.html"
-out.write_text(src.replace("/*__DATA__*/null", json.dumps(dict(lay=lay, stl=stl), default=str).replace("</", "<\\/")))
+html = src.replace("/*__DATA__*/null", json.dumps(dict(lay=lay, stl=stl), default=str).replace("</", "<\\/"))
+out.write_text(html)
+(ROOT / "concept" / "assembly-guide.html").write_text(html)  # committed copy for GitHub
 print("wrote", out, out.stat().st_size // 1024, "KB")
