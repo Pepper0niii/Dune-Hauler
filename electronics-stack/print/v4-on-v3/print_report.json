@@ -1,0 +1,58 @@
+{
+ "base": {
+  "watertight": true,
+  "volume_cm3": 131.2,
+  "size": [
+   149.0,
+   130.0,
+   26.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 175.8,
+  "bridges_mm2": 2148.7,
+  "support_needed": [],
+  "support_planned": "one piece by request: the floor spans the rails, so tree supports (build plate only) go under it"
+ },
+ "hub_clamp_1": {
+  "watertight": true,
+  "volume_cm3": 0.2,
+  "size": [
+   9.0,
+   12.0,
+   1.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 1.0,
+  "bridges_mm2": 0.0,
+  "support_needed": [],
+  "support_planned": null
+ },
+ "hub_clamp_2": {
+  "watertight": true,
+  "volume_cm3": 0.2,
+  "size": [
+   9.0,
+   12.0,
+   1.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 1.0,
+  "bridges_mm2": 0.0,
+  "support_needed": [],
+  "support_planned": null
+ },
+ "hub_clamp_3": {
+  "watertight": true,
+  "volume_cm3": 0.1,
+  "size": [
+   12.0,
+   8.0,
+   1.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 0.8,
+  "bridges_mm2": 0.0,
+  "support_needed": [],
+  "support_planned": null
+ }
+}

@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "out_v4"
+OUT = HERE / (sys.argv[1] if len(sys.argv) > 1 else "out_v4")
 SL = OUT / "slice"
 SL.mkdir(exist_ok=True)
 INI = HERE / "petg_p1s_v4.ini"

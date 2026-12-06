@@ -91,9 +91,27 @@ for x, y in LO["block"]["posts"]:
 sx, sy = LO["switch"]["hole"]
 if not clear(sx, sy, LO["bridge"]["z1"] - 3, LO["bridge"]["z1"] + 1, "base", r=2.95):
     fails.append("switch bushing (6 mm) does not pass the bridge hole")
-# zip-tie tunnels: a 5 x 1.4 tie passes straight across both rails just above the deck
 R = LO["rails"]
-for tx in R["ties"]:
+if bp.VARIANT == "on_v3_base":
+    # on the v3 base: each of its 4 box holes meets an M3 insert hole with plastic round it and 1+ mm above it
+    holes, L3 = bp.v3_holes()
+    for x, y in holes:
+        if not lands(x, y, 0.2, F["insert_depth"] - 0.2, "base", r=0.6):
+            fails.append(f"v3 base hole at ({x:.1f}, {y:.1f}): no insert hole in the tray above it")
+        if not A["base"].intersect(cq.Solid.makeCylinder(F["insert_hole"] / 2, 1.0, cq.Vector(x, y, F["insert_depth"] + 0.05))).Volume() > 0.9 * 3.14159 * (F["insert_hole"] / 2) ** 2 * 1.0:
+            fails.append(f"insert at ({x:.1f}, {y:.1f}) breaks into a groove or pocket above it")
+    # the v3 plate under the tray: its top must meet the tray floor flat (only the tie grooves and insert holes open)
+    plate = cq.Solid.makeBox(L3["base"]["L"], L3["base"]["W"], 0.3, cq.Vector(holes[2][0] - L3["tabs"][2][0] - L3["base"]["L"] / 2, -L3["base"]["W"] / 2, 0.0))
+    contact = A["base"].intersect(plate).Volume() / 0.3
+    if contact < 0.75 * L3["base"]["L"] * L3["base"]["W"]:
+        fails.append(f"tray floor touches only {contact / 100:.0f} cm2 of the v3 plate")
+    # a 4.8 x 1.4 zip tie lying across the plate under each tie groove
+    dx = holes[0][0] - L3["tabs"][0][0]
+    for tx in L3["base"]["tie_x"]:
+        tie = cq.Solid.makeBox(4.8, L3["base"]["W"], 1.4, cq.Vector(tx + dx - 2.4, -L3["base"]["W"] / 2, 0.0))
+        if A["base"].intersect(tie).Volume() > 0.05:
+            fails.append(f"zip tie at x {tx + dx:.1f} hits the tray floor")
+for tx in ([] if bp.VARIANT == "on_v3_base" else R["ties"]):
     tie = cq.Solid.makeBox(4.8, 2 * R["y"][1] + 30, 1.4, cq.Vector(tx - 2.4, -R["y"][1] - 15, -R["h"] + 0.9))
     if A["base"].intersect(tie).Volume() > 0.05:
         fails.append(f"zip tie at x {tx:.1f} does not pass the rail tunnels")
@@ -106,18 +124,18 @@ b = car["bump_rect"]
 lid = cq.Solid.makeBox(b["length"], b["width"], b["height"], cq.Vector(X(b["x_from_rear"]), -b["width"] / 2, dz))
 rb = car["bump_round"]
 spk = cq.Solid.makeCylinder(rb["diameter"] / 2, rb["height"], cq.Vector(X(rb["x_center"]), rb["y_center"], dz))
-for nm, solid in (("deck", deck), ("battery lid", lid), ("speaker bump", spk)):
+for nm, solid in ((() if bp.VARIANT == "on_v3_base" else (("deck", deck), ("battery lid", lid), ("speaker bump", spk)))):
     for pn in ("base",):
         v = A[pn].intersect(solid).Volume()
         if v > 0.5:
             fails.append(f"{pn} sits {v:.1f} mm3 into the car's {nm}")
 on = A["base"].intersect(cq.Solid.makeBox(400, 400, 0.3, cq.Vector(-200, -200, dz))).Volume()
-if on < 50:
+if on < 50 and bp.VARIANT != "on_v3_base":
     fails.append(f"rails barely touch the deck ({on:.1f} mm3 in the bottom 0.3 mm)")
 
 # the optional cover (mesh): every part keeps the clearance on top and 0.5 mm at the sides; the cover only rests on the
 # rim and its pins; the switch lever and the USB plug pass their openings
-cov_path = bp.OUT / "assembled" / "cover.stl"
+cov_path = bp.OUT / "assembled" / "cover.stl"     # (the on-v3-base variant has no cover)
 cov_note = ""
 if cov_path.exists():
     import numpy as np, trimesh, manifold3d as mf

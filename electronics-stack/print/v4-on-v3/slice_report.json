@@ -1,0 +1,36 @@
+{
+ "base": {
+  "grams": 91.11,
+  "support_grams": null,
+  "time_prusaslicer": "10h 2m 32s",
+  "supports": "off",
+  "warnings": [
+   "print warning: Detected print stability issues:"
+  ],
+  "ok": true
+ },
+ "hub_clamp_1": {
+  "grams": 0.21,
+  "support_grams": null,
+  "time_prusaslicer": "2m 33s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ },
+ "hub_clamp_2": {
+  "grams": 0.21,
+  "support_grams": null,
+  "time_prusaslicer": "2m 33s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ },
+ "hub_clamp_3": {
+  "grams": 0.18,
+  "support_grams": null,
+  "time_prusaslicer": "1m 56s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ }
+}

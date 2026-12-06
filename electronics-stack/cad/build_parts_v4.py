@@ -13,13 +13,20 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 from layout_v4 import build  # noqa: E402
 
-LO = build()
+import os
+from layout_v4 import load as load_yaml  # noqa: E402
+# VARIANT=on_v3_base: the same tray without rails, bolted onto the already printed v3 base (print/v3) with its 4 M3 x 4
+VARIANT = os.environ.get("V4_VARIANT", "")
+_D = load_yaml()
+if VARIANT == "on_v3_base":
+    _D["v4"]["tray"]["floor"] = _D["v4"]["on_v3_base"]["floor"]
+LO = build(_D)
 D = LO["D"]
 F = LO["fits"]
 CLAMP = D["hardware"]["clamp"]
 TL, TW, RIM, FT, RT, IX, IY = LO["TL"], LO["TW"], LO["RIM"], LO["FT"], LO["RT"], LO["IX"], LO["IY"]
 CH = LO["channel"]
-OUT = HERE / "out_v4"
+OUT = HERE / ("out_v4_on_v3" if VARIANT == "on_v3_base" else "out_v4")
 OUT.mkdir(exist_ok=True)
 
 
@@ -142,6 +149,9 @@ def make_base():
     pd, ph = LO["cover"]["pin"]
     for x, y in LO["pins"]:
         adds.append(cyl(x, y, RT - 0.01, ph + 0.01, pd))
+    if VARIANT == "on_v3_base":
+        t = t.union(union_all(adds))
+        return finish_top(t, cuts, v3_mount=True)
     # rails under the floor, ribs every 18 mm, zip-tie tunnels just above the deck
     R = LO["rails"]
     zb = -R["h"]
@@ -153,6 +163,18 @@ def make_base():
     for tx in R["ties"]:
         cuts.append(gable(tx - tw_ / 2, tx + tw_ / 2, -R["y"][1] - 1, R["y"][1] + 1, zb + 0.5, th_))
     t = t.union(union_all(adds))
+    return finish_top(t, cuts)
+
+
+def v3_holes():
+    """The v3 base's 4 box-screw holes, in the v4 tray frame (both designs keep 3 mm from the arm base)."""
+    import layout as l3
+    L3 = l3.build()
+    dx = (L3["L"] / 2 + (D["car"]["deck"]["length"] - D["car"]["arm_base_gap"] - L3["L"])) - LO["deck_x"]
+    return [(x + dx, y) for x, y in L3["tabs"]], L3
+
+
+def finish_top(t, cuts, v3_mount=False):
     for g in LO["grooves"]:
         pts = g["pts"]
         for k in range(len(pts) - 1):
@@ -165,6 +187,14 @@ def make_base():
             cuts.append(box(IX - 1, TL / 2 + 1, c["u"] - w / 2, c["u"] + w / 2, c["z"], RT + 1))
     cuts.append(text_cut("DUNE HAULER", 5.0, 0.6, 0.0, -TW / 2, RT / 2, (0, -1, 0)))
     cuts.append(text_cut("CCQ", 5.0, 0.6, -30.0, TW / 2, RT / 2, (0, 1, 0)))
+    if v3_mount:
+        holes, L3 = v3_holes()
+        for x, y in holes:                        # M3 inserts from underneath, for the v3 base's four M3 x 4
+            cuts.append(cyl(x, y, -0.1, F["insert_depth"] + 0.1, F["insert_hole"]))
+        tw, td = D["v4"]["on_v3_base"]["tie_groove"]
+        dx = holes[0][0] - L3["tabs"][0][0]
+        for tx in L3["base"]["tie_x"]:            # the v3 base's zip ties cross its plate here
+            cuts.append(box(tx + dx - tw / 2, tx + dx + tw / 2, -TW / 2 - 1, TW / 2 + 1, -0.1, td))
     return cut_all(t, cuts)
 
 
@@ -187,7 +217,7 @@ PARTS = {
     "hub_clamp_3": (lambda: make_dog(2), "as built"),
 }
 # parts that need support, by design, with the reason (check_print reports them instead of failing them)
-SUPPORT_PLAN = {"base": "one piece by request: the floor spans the rails, so tree supports (build plate only) go under it"}
+SUPPORT_PLAN = {} if VARIANT == "on_v3_base" else {"base": "one piece by request: the floor spans the rails, so tree supports (build plate only) go under it"}
 
 
 def assembled():

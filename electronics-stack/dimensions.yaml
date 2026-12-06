@@ -264,6 +264,9 @@ v4:                              # print design v4 (2026-12-06): one flat tray o
   base:                          # one printed piece (team 2026-12-06): floor + rails, no separate saddle
     rail_tunnel: {value: [7.0, 2.0], status: assumed, note: "zip-tie tunnel through both (solid) rails just above the deck: width along the car, wall height before its 45-degree peaked roof; takes ties up to 4.8 x 1.4"}
     ties_deck_x: {value: [11.5, 107.5], status: assumed, note: "where the 2 ties cross the deck, from its rear edge. Not measured: check the tie can wrap the chassis there"}
+  on_v3_base:                     # variant (team 2026-12-07): the v4 tray, no rails, bolted onto the already printed v3 base
+    floor: {value: 6.6, status: assumed, note: "thicker floor: room for the zip-tie grooves underneath without thinning the wire grooves on top"}
+    tie_groove: {value: [6.5, 1.8], status: assumed, note: "width and depth of the 2 grooves underneath where the v3 base's zip ties cross its plate"}
   switch_bridge: {value: [16.0, 11.0, 16.0], status: assumed, note: "length, width, top height above the floor of the little bridge the toggle hangs from, lever up (the rim is too low to hold it)"}
   cover:
     wall: {value: 2.0, status: assumed}
