@@ -46,7 +46,7 @@ car:
     diameter: {value: null, status: to_confirm}
   tire_side_clearance: {value: 10.0, status: assumed, note: "v4: air kept between the base edge and the inner face of each rear tyre; the base never overlaps the tyres in width, so suspension travel does not matter"}
   arm_base_gap: {value: 3.0, status: assumed, note: "v4: air between the base's front edge and the arm base at deck x = 135"}
-  rear_overhang_max: {value: 17.0, status: to_confirm, note: "v4: how far the base may hang past the deck's rear edge (between the rear tyres, over the bumper). Not measured: check nothing behind the deck sits higher than about 16 mm above it"}
+  rear_overhang_max: {value: 17.0, status: to_confirm, note: "v4: how far the base may hang past the deck's rear edge (between the rear tyres, over the bumper). Not measured: check nothing behind the deck sits higher than about 13 mm above it (the floor's underside)"}
   arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
 
 # ----------------------------------------------------------------------------------------------------------
@@ -162,9 +162,9 @@ parts:
     name: "2-post power distribution block (team 2026-12-06): M3 bolt per post; feed wires soldered to a ring lug under the lower nut, output wires clamped on top by washer + nut"
     posts: {value: 2, status: measured, source: "team 2026-12-06"}
     pitch: {value: 15.0, status: assumed, note: "post to post"}
-    body: {value: [14.0, 30.0, 12.0], status: assumed, note: "width, length, height of the printed block; a rib between the posts keeps + and - apart"}
-    tunnel: {value: [7.0, 6.0], status: assumed, note: "width, height of the open pocket under each post for the lower nut, lug and solder joint"}
-    bolt: {value: "M3 x 20", status: assumed, note: "about 8 mm stands above the block for the output wires"}
+    body: {value: [14.0, 30.0, 14.0], status: assumed, note: "width, length, height of the printed block; a rib between the posts keeps + and - apart"}
+    tunnel: {value: [7.0, 6.0], status: assumed, note: "width, wall height of the open pocket under each post (45-degree roof above); a 7 mm round recess for the ring lug and a hex recess for the lower nut sit in its roof"}
+    bolt: {value: 14.0, status: assumed, note: "M3 x 14 hex-head bolt (x 16 would hit the cover) per post, pushed up from the pocket: head in the hex recess (can't spin), soldered feed lug between head and roof; lock nut on top, then up to 2 output lugs, washer, nut. About 9 mm stands above the block: 6.9 mm of hardware with 2 lugs"}
 
   lever_splitter:
     name: "3-way lever splitter (one +5 V, one GND): replaced in v4 by the 2-post power block"
@@ -210,6 +210,8 @@ power:                           # decisions 2026-12-03
   mpu_visible: {value: true, status: measured, source: "Mohammad 2026-12-03", note: "on the mainboard, where it can be seen through the lid"}
 
 hardware:
+  m3_nut: {value: [5.5, 2.4], status: assumed, source: "ISO 4032 M3 nut", note: "across flats, thickness; the 5.6 hex recess is the fit-test size for it"}
+  ring_lug: {value: [6.0, 0.8], status: assumed, note: "M3 ring terminal under each power-block post: outside diameter, thickness"}
   bolts: {value: "M3, any length available", status: measured, source: "Mohammad 2026-11-29"}
   screws_in_hand: {value: "M2.5 x 4 and M3 x 4 pan head (AliExpress), M2", status: measured, source: "Mohammad 2026-11-30"}
   clamp: {value: 1.6, status: assumed, note: "every screw clamps 1.6 mm of plastic or PCB, so a 4 mm screw gets 2.4 mm of thread"}
@@ -258,9 +260,9 @@ v4:                              # print design v4 (2026-12-06): one flat tray o
   hub_ledge: {value: 6.0, status: assumed, note: "hub board underside above the floor top (corner pads)"}
   buck_peg: {value: 5.0, status: assumed, note: "buck PCB underside above the floor top (its underside parts are about 2 mm)"}
   remote_post: {value: 5.0, status: assumed, note: "remote PCB underside above the floor top (underside parts 3 mm)"}
-  tie_bar: {value: [6.0, 3.0], status: assumed, note: "width and height of the low bars the fuse and splitters sit on; a small zip tie (3.6 mm or less) runs through a 4.2 x 1.8 tunnel in each bar and round the part"}
+  tie_bar: {value: [6.0, 5.0], status: assumed, note: "width and height of the low bars the fuse sits on; a small zip tie (3.6 mm or less) runs through a 4.2 mm tunnel with a 45-degree peaked roof (prints without support) and round the part"}
   base:                          # one printed piece (team 2026-12-06): floor + rails, no separate saddle
-    rail_tunnel: {value: [7.0, 2.6], status: assumed, note: "zip-tie tunnel through both rails just above the deck: width along the car, height; takes ties up to 4.8 x 1.4"}
+    rail_tunnel: {value: [7.0, 2.0], status: assumed, note: "zip-tie tunnel through both (solid) rails just above the deck: width along the car, wall height before its 45-degree peaked roof; takes ties up to 4.8 x 1.4"}
     ties_deck_x: {value: [11.5, 107.5], status: assumed, note: "where the 2 ties cross the deck, from its rear edge. Not measured: check the tie can wrap the chassis there"}
   switch_bridge: {value: [16.0, 11.0, 16.0], status: assumed, note: "length, width, top height above the floor of the little bridge the toggle hangs from, lever up (the rim is too low to hold it)"}
   cover:

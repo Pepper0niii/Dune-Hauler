@@ -14,6 +14,8 @@ build as an animated 3D guide: download it and open it in a browser).
 
 ## Print design v4 (2026-12-06): one flat base, optional cover
 
+**Status: print files v4 released in `print/v4/`** (PETG Translucent, Bambu P1S). Start with `print/v4/README.md`.
+
 A new design from scratch: **one printed base** holds every part flat on one floor (only the PCA9685 stands on 4 pegs),
 fixed to the car with 2 zip ties through tunnels in its rails. A 2-post power block (M3 bolts) in the rear-left corner
 replaces the 2 lever splitters. An optional sculpted cover sits on the 4 mm rim on 4 pins. Material: Bambu PETG
@@ -63,6 +65,10 @@ python electronics-stack/cad/build_preview.py
 ```
 
 ## Open questions
+
+v4 (see `print/v4/README.md`): where the 2 zip ties can wrap the chassis; whether anything behind the deck sits higher
+than 13 mm (the base hangs 17 mm past the rear edge); fuse holder and switch sizes. The v3 items below still apply where
+the parts are the same.
 
 1. Battery plug type (the box has a 7 x 4.6 mm lead slot either way).
 2. Fit-coupon results: insert holes, header pocket, and whether the remote PCB drops onto the two pins.

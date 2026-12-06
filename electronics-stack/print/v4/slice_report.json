@@ -1,0 +1,42 @@
+{
+ "base": {
+  "grams": 153.43,
+  "support_grams": 45.2,
+  "time_prusaslicer": "16h 45m 34s",
+  "supports": "organic, build plate only",
+  "warnings": [],
+  "ok": true
+ },
+ "cover": {
+  "grams": 168.06,
+  "support_grams": 71.6,
+  "time_prusaslicer": "16h 47m 24s",
+  "supports": "organic, build plate only",
+  "warnings": [],
+  "ok": true
+ },
+ "hub_clamp_1": {
+  "grams": 0.21,
+  "support_grams": null,
+  "time_prusaslicer": "2m 33s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ },
+ "hub_clamp_2": {
+  "grams": 0.21,
+  "support_grams": null,
+  "time_prusaslicer": "2m 33s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ },
+ "hub_clamp_3": {
+  "grams": 0.18,
+  "support_grams": null,
+  "time_prusaslicer": "1m 56s",
+  "supports": "off",
+  "warnings": [],
+  "ok": true
+ }
+}

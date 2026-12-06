@@ -7,7 +7,7 @@ Parts are placed as assembled (build_parts_v4.assembled, tray frame). Components
 than 0.5 mm3 is a FAIL. Printed parts may only touch. Each screw axis must pass a clear hole and end in an insert or
 pilot hole surrounded by plastic. The car (deck, battery lid, speaker bump) is checked against the base too.
 """
-import sys
+import math, sys
 import cadquery as cq
 import build_parts_v4 as bp
 
@@ -15,7 +15,18 @@ LO, F = bp.LO, bp.F
 A = {n: s.val() for n, s in bp.assembled().items()}
 fails, n = [], 0
 
-comps = [(c[0], cq.Solid.makeBox(c[3] - c[2], c[5] - c[4], c[7] - c[6], cq.Vector(c[2], c[4], c[6]))) for c in LO["comps"]]
+def comp_solid(c):
+    """A component's solid: a box, or its true shape when the layout names one (a disc, or a hex prism by across-flats)."""
+    x0, x1, y0, y1, z0, z1 = c[2:8]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if len(c) > 8 and c[8][0] == "disc":
+        return cq.Solid.makeCylinder(c[8][1] / 2, z1 - z0, cq.Vector(cx, cy, z0))
+    if len(c) > 8 and c[8][0] == "hex":
+        return cq.Workplane("XY").polygon(6, c[8][1] / math.cos(math.radians(30))).extrude(z1 - z0).translate((cx, cy, z0)).val()
+    return cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0))
+
+
+comps = [(c[0], comp_solid(c)) for c in LO["comps"]]
 # posts that sit under a board's own mounting holes overlap the "underside" boxes on purpose
 ALLOWED = {("PCA9685 underside", "base"), ("buck underside", "base"), ("remote underside", "base"), ("hub underside", "base")}
 for cname, c in comps:
@@ -72,9 +83,9 @@ for x, y in LO["remote"]["holes"]:
         fails.append(f"remote pilot missing at ({x:.1f}, {y:.1f})")
 # power block: each M3 bolt passes a clear hole down into a hex nut recess over an open pocket
 for x, y in LO["block"]["posts"]:
-    if not clear(x, y, FT + LO["power_block"]["tunnel"][1] + 2.7, LO["block"]["z1"] + 1, "base", r=1.4):
+    if not clear(x, y, FT + LO["power_block"]["tunnel"][1] + 3.0, LO["block"]["z1"] + 1, "base", r=1.4):
         fails.append(f"power block bolt hole at ({x:.1f}, {y:.1f}) is blocked")
-    if not clear(x, y, FT + 0.1, FT + LO["power_block"]["tunnel"][1] + 2.4, "base", r=2.7):
+    if not clear(x, y, FT + 0.1, FT + LO["power_block"]["tunnel"][1] + 3.2, "base", r=2.7):
         fails.append(f"power block pocket / nut recess at ({x:.1f}, {y:.1f}) is blocked")
 # switch bushing passes the bridge plate
 sx, sy = LO["switch"]["hole"]
@@ -115,8 +126,8 @@ if cov_path.exists():
     cl = LO["cover"]["clearance"]
     worst = []
     for c in LO["comps"]:
-        name, kind, x0, x1, y0, y1, z0, z1 = c
-        if "underside" in name or "lower nut" in name:
+        name, kind, x0, x1, y0, y1, z0, z1 = c[:8]
+        if "underside" in name or "bolt head" in name or "ring lug" in name:
             continue
         top = 0.0 if name in ("switch lever + nut", "USB-C plug") else cl
         side = 0.0 if name in ("switch lever + nut", "USB-C plug") else 0.5

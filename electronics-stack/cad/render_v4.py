@@ -46,7 +46,7 @@ def step_mesh(name):
 def comp_meshes():
     by = {}
     for c in LO["comps"]:
-        name, kind, x0, x1, y0, y1, z0, z1 = c
+        name, kind, x0, x1, y0, y1, z0, z1 = c[:8]
         if "underside" in name:
             continue
         b = trimesh.creation.box(extents=(x1 - x0, y1 - y0, z1 - z0))

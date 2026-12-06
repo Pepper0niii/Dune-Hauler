@@ -58,6 +58,17 @@ def slot(a, b, w, z0, z1):
     return s.rotate((0, 0, 0), (0, 0, 1), ang).translate(((x0 + x1) / 2, (y0 + y1) / 2, z0))
 
 
+def gable(x0, x1, y0, y1, z0, wall, axis="y"):
+    """A tunnel along `axis` with vertical walls `wall` high and a 45-degree peaked roof: prints without support."""
+    w = (x1 - x0) if axis == "y" else (y1 - y0)
+    prof = [(-w / 2, 0), (w / 2, 0), (w / 2, wall), (0, wall + w / 2), (-w / 2, wall)]
+    if axis == "y":
+        s = cq.Workplane("XZ").polyline(prof).close().extrude(-(y1 - y0))
+        return s.translate(((x0 + x1) / 2, y0, z0))
+    s = cq.Workplane("YZ").polyline(prof).close().extrude(x1 - x0)
+    return s.translate((x0, (y0 + y1) / 2, z0))
+
+
 def teardrop_y(x, z, d, y0, y1):
     """Horizontal hole along y with a 45-degree point on top, so it prints without support."""
     r = d / 2
@@ -103,7 +114,7 @@ def make_base():
     for m in LO["bars"]:
         adds.append(box(m["x0"], m["x1"], m["y0"], m["y1"], FT - 0.01, m["z1"]))
         cx_ = (m["x0"] + m["x1"]) / 2
-        cuts.append(box(cx_ - 2.1, cx_ + 2.1, m["y0"] - 1, m["y1"] + 1, FT + 0.5, FT + 2.3))
+        cuts.append(gable(cx_ - 2.1, cx_ + 2.1, m["y0"] - 1, m["y1"] + 1, FT + 0.5, 1.4))
     # dock: block with the 6-way housing pocket (housing ends rest on ledges, wires drop into groove G7)
     adds.append(box(dock["x0"], dock["x1"], dock["y0"], dock["y1"], FT - 0.01, dock["z1"]))
     hp = F["header_pocket"]
@@ -117,9 +128,10 @@ def make_base():
     tw, th = pb["tunnel"]
     xm = (blk["x0"] + blk["x1"]) / 2
     for x, y in blk["posts"]:
-        cuts.append(box(blk["x0"] + 2.0, blk["x1"] + 1, y - tw / 2, y + tw / 2, FT - CH["depth"], FT + th))
-        cuts.append(cq.Workplane("XY").polygon(6, F["m3_nut_pocket"] / math.cos(math.radians(30))).extrude(2.6).translate((x, y, FT + th - 0.01)))
-        cuts.append(cyl(x, y, FT + th, blk["z1"] - FT - th + 0.5, F["m3_clear"]))
+        cuts.append(gable(blk["x0"] + 2.0, blk["x1"] + 1, y - tw / 2, y + tw / 2, FT - CH["depth"], CH["depth"] + th, axis="x"))
+        cuts.append(cyl(x, y, FT + th - 0.01, 0.82, tw))                              # ring lug
+        cuts.append(cq.Workplane("XY").polygon(6, F["m3_nut_pocket"] / math.cos(math.radians(30))).extrude(2.42).translate((x, y, FT + th + 0.8)))
+        cuts.append(cyl(x, y, FT + th + 3.0, blk["z1"] - FT - th - 2.5, F["m3_clear"]))
     adds.append(box(blk["x0"] + 1.0, blk["x1"] - 1.0, (blk["y0"] + blk["y1"]) / 2 - 1.0, (blk["y0"] + blk["y1"]) / 2 + 1.0, blk["z1"] - 0.01, blk["z1"] + 6.0))
     # switch bridge: two legs and a plate with the 6.4 mm bushing hole; the toggle hangs underneath, lever up
     for leg in sb["legs"]:
@@ -134,17 +146,12 @@ def make_base():
     R = LO["rails"]
     zb = -R["h"]
     rx0, rx1 = R["x"]
-    for sg in (1, -1):
+    for sg in (1, -1):                       # solid rails: nothing hollow for support to get trapped in
         ya, yb = sorted((sg * R["y"][0], sg * R["y"][1]))
-        adds += [box(rx0, rx1, ya, ya + 1.6, zb, 0.01), box(rx0, rx1, yb - 1.6, yb, zb, 0.01)]
-        x = rx0
-        while x <= rx1 - 1.6:
-            adds.append(box(x, x + 1.6, ya, yb, zb, 0.01))
-            x += 18.0
-        adds.append(box(rx1 - 1.6, rx1, ya, yb, zb, 0.01))
+        adds.append(box(rx0, rx1, ya, yb, zb, 0.01))
     tw_, th_ = R["tunnel"]
     for tx in R["ties"]:
-        cuts.append(box(tx - tw_ / 2, tx + tw_ / 2, -R["y"][1] - 1, R["y"][1] + 1, zb + 0.5, zb + 0.5 + th_))
+        cuts.append(gable(tx - tw_ / 2, tx + tw_ / 2, -R["y"][1] - 1, R["y"][1] + 1, zb + 0.5, th_))
     t = t.union(union_all(adds))
     for g in LO["grooves"]:
         pts = g["pts"]

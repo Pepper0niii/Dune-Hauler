@@ -31,9 +31,9 @@ OUT = HERE / "out_v4"
 LEVELS = np.array([
     (RT,    74.5, 74.5, 65.0,  4.5, 0.0),
     (20.0,  74.5, 74.5, 65.0,  4.5, 0.0),
-    (27.0,  74.4, 74.1, 64.8,  8.0, 0.6),
-    (33.0,  74.1, 72.9, 64.2, 12.0, 1.6),
-    (38.0,  73.7, 70.0, 62.8, 16.0, 3.0),
+    (27.0,  74.4, 74.3, 64.8,  7.0, 0.6),
+    (33.0,  74.1, 73.5, 64.3, 10.0, 1.6),
+    (38.0,  73.7, 71.0, 62.9, 15.0, 3.0),
     (42.0,  72.9, 64.5, 60.0, 20.0, 4.0),
     (45.5,  70.5, 55.0, 55.0, 22.0, 4.0),
     (48.0,  63.0, 42.0, 46.0, 22.0, 2.5),
@@ -174,7 +174,7 @@ if __name__ == "__main__":
     from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing, BRepBuilderAPI_MakeSolid
     from OCP.TopoDS import TopoDS
     from OCP.ShapeFix import ShapeFix_Solid
-    simp = tm.simplify_quadric_decimation(face_count=min(len(tm.faces), 24000)) if hasattr(tm, "simplify_quadric_decimation") else tm
+    simp = tm.simplify_quadric_decimation(face_count=min(len(tm.faces), 8000)) if hasattr(tm, "simplify_quadric_decimation") else tm
     tmp = OUT / "_cover_step.stl"
     (simp if simp.is_watertight else tm).export(tmp)
     sh = TopoDS_Shape()

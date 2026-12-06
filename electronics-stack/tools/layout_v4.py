@@ -147,7 +147,6 @@ def build(D=None):
     usb_y = hub["y0"] + hubp["esp_across"]
     usb_z = hz + E["female_header_height"] + E["pcb"] + 1.6
     esp_y0 = usb_y - E["width"] / 2
-    nut = 2.4
     comps = [
         ("hub board", "hub", hub["x0"], hub["x1"], hub["y0"], hub["y1"], hub["z0"], hub["z1"]),
         ("hub underside", "hub", hub["x0"] + 7, hub["x1"] - 7, hub["y0"] + 7, hub["y1"] - 7, hub["z0"] - hubp["underside"], hub["z0"]),
@@ -172,8 +171,13 @@ def build(D=None):
         ("switch lever + nut", "switch", sw["hole"][0] - 4.0, sw["hole"][0] + 4.0, sw["hole"][1] - 4.0, sw["hole"][1] + 4.0, sb["z1"], sb["z1"] + 20.0),
     ]
     for k, (x, y) in enumerate(blk["posts"]):
-        comps.append((f"power post {k + 1}: bolt, washers, top nut, wires", "pdb", x - 4.5, x + 4.5, y - 4.5, y + 4.5, blk["z1"], blk["z1"] + 8.0))
-        comps.append((f"power post {k + 1}: lower nut + lug", "pdb", x - 3.0, x + 3.0, y - 3.0, y + 3.0, FT + pb["tunnel"][1] - nut, FT + pb["tunnel"][1]))
+        stud = pb["bolt"] - (blk["z1"] - (FT + pb["tunnel"][1] + D["hardware"]["ring_lug"][1] + 2.0))      # length above the block (hex head 2.0 tall)
+        comps.append((f"power post {k + 1}: stud, lock nut, lugs, washer, nut", "pdb", x - 4.5, x + 4.5, y - 4.5, y + 4.5, blk["z1"], blk["z1"] + stud))
+        lug_d, lug_t = D["hardware"]["ring_lug"]
+        nut_af, nut_t = D["hardware"]["m3_nut"]
+        # the fit check builds these two as their true shapes (a disc and a hex prism), not as boxes
+        comps.append((f"power post {k + 1}: ring lug", "pdb", x - lug_d / 2, x + lug_d / 2, y - lug_d / 2, y + lug_d / 2, FT + pb["tunnel"][1], FT + pb["tunnel"][1] + lug_t, ("disc", lug_d)))
+        comps.append((f"power post {k + 1}: bolt head", "pdb", x - nut_af / 2, x + nut_af / 2, y - nut_af / 2, y + nut_af / 2, FT + pb["tunnel"][1] + lug_t, FT + pb["tunnel"][1] + lug_t + nut_t, ("hex", nut_af)))
     tallest = max(c[7] for c in comps)
     cover = dict(seat=RT, **V["cover"])
     return dict(D=D, TL=TL, TW=TW, RIM=RIM, IX=IX, IY=IY, FT=FT, RT=RT, corner_r=T["corner_r"], deck_x=deck_x,
