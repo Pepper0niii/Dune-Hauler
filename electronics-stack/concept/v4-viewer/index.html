@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dune Hauler base v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop bench sheet: clear, factual, made for a student showing professors.
+   IDEA: a CAD review screen; the part turns on the bench, the drawing notes sit beside it.
+   PICTURE: the live 3D model of the base on the car deck, explodable, every layer switchable.
+   COLOUR and TYPE: white bench, ink, CCQ maroon as the one accent; Manrope throughout.
+   LAYOUT: model takes the first screen; controls under it on phones, beside it on wide screens. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181c,#eceff1);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#e3e6e9,#2a2f35);--panel:light-dark(#f6f7f8,#1a1d21);--acc:#8a1538;--acc2:light-dark(#8a1538,#e0587e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+h2{font-size:18px;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+.top p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:3px 9px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;border-top:1px solid var(--line)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(74vh,720px);min-height:380px;background:radial-gradient(120% 90% at 50% 35%,light-dark(#fbfbfc,#1d2126),light-dark(#e9ecef,#0e1013))}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.views button,.seg button{font:600 14px Manrope,sans-serif;min-height:40px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.views button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px;transform:translate(12px,-28px);display:none;white-space:nowrap}
+.hint{position:absolute;right:12px;bottom:10px;color:var(--mute);font-size:13px}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:18px 18px 22px}
+@media(max-width:900px){aside{border-left:0;border-top:1px solid var(--line)}}
+.lay{display:grid;gap:2px;margin:0 0 18px}
+.lay label{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-size:15px}
+.lay input{width:20px;height:20px;accent-color:var(--acc)}
+.sw{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.range{margin:0 0 18px}
+.range input{width:100%;accent-color:var(--acc);height:32px}
+.range .v{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px;margin:0}
+.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<header class="top">
+  <div>
+    <span class="tag">Print design v4 · revision 2 for review</span>
+    <h1>Dune Hauler electronics base</h1>
+    <p>One printed piece holds every part on one floor; only the PCA9685 stands on 4 pegs. The remote moved forward, a 2-post power block sits in the rear-left corner, the rim is down to 4 mm, and an optional sculpted cover sits on top. Turn off the cover to see inside.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="load" id="load">Loading the model…</div>
+    <div class="views" role="group" aria-label="Camera">
+      <button data-v="iso" aria-pressed="true">Iso</button><button data-v="top" aria-pressed="false">Top</button><button data-v="side" aria-pressed="false">Side</button><button data-v="front" aria-pressed="false">Front</button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="hint">Drag to turn · scroll or pinch to zoom · hover a part for its name</div>
+  </div>
+  <aside>
+    <h2>Layers</h2>
+    <div class="lay" id="layers"></div>
+    <div class="range">
+      <h2>Explode <span class="v" id="exv">0 mm</span></h2>
+      <input type="range" id="ex" min="0" max="70" value="0" aria-label="Explode distance">
+    </div>
+    <h2>Key sizes</h2>
+    <dl class="facts">
+      <dt>Base, outside</dt><dd>149 × 130 mm</dd>
+      <dt>Floor / rim above it</dt><dd>5 mm / 4 mm</dd>
+      <dt>Wire grooves</dt><dd>8 wide × 3 deep</dd>
+      <dt>Floor underside above deck</dt><dd>13.5 mm</dd>
+      <dt>Rim top above deck</dt><dd>22.5 mm</dd>
+      <dt>Cover top above deck</dt><dd>64 mm</dd>
+      <dt>Air to each rear tyre</dt><dd>10 mm</dd>
+      <dt>Past the deck's rear edge</dt><dd>17 mm</dd>
+      <dt>Gap to the arm base</dt><dd>3 mm</dd>
+    </dl>
+    <p style="color:var(--mute);font-size:13.5px;margin:14px 0 0">Parts are shown as boxes at their measured or assumed sizes. Not measured: where the zip ties can wrap the chassis, what sits behind the deck, and the tyres' size (drawn only for scale).</p>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="models.js"></script>
+<script>
+{
+const LAYERS = [
+  {id:"car", name:"Car deck, battery lid, arm base", col:"#cdbfb3", items:["car_deck","car_arm_base"], on:true},
+  {id:"tyres", name:"Rear tyres (scale only)", col:"#3a3f44", items:["car_tyres"], on:false},
+  {id:"base", name:"Base (one piece, rails underneath)", col:"#eef1f3", items:["base","hub_clamp_1","hub_clamp_2","hub_clamp_3"], on:true, lift:0},
+  {id:"comps", name:"Electronics", col:"#2e7d32", items:["comp_hub","comp_esp","comp_mpu","comp_opto","comp_port","comp_usb","comp_pca","comp_buck","comp_remote","comp_dock","comp_fuse","comp_pdb","comp_switch"], on:true, lift:2},
+  {id:"wires", name:"Wires in the grooves", col:"#e57373", items:["comp_wires"], on:true, lift:0},
+  {id:"cover", name:"Cover (optional)", col:"#8a1538", items:["cover"], on:true, lift:3},
+];
+const COL = {car_deck:"#d7ccc8",car_arm_base:"#8d6e63",car_tyres:"#3a3f44",base:"#eef1f3",cover:"#8a1538",hub_clamp_1:"#37474f",hub_clamp_2:"#37474f",hub_clamp_3:"#37474f",comp_pdb:"#c9a227",
+  comp_hub:"#2e7d32",comp_esp:"#1f2326",comp_mpu:"#1565c0",comp_opto:"#f2f2f2",comp_port:"#f9c80e",comp_usb:"#9e9e9e",comp_pca:"#6a1b9a",comp_buck:"#1e88e5",
+  comp_remote:"#0d47a1",comp_dock:"#00838f",comp_fuse:"#c62828",comp_splitter:"#ff8f00",comp_switch:"#5f6368",comp_wires:"#e57373"};
+const NAME = {car_deck:"Car deck with battery lid and speaker bump",car_arm_base:"Arm base (the arm stands here)",car_tyres:"Rear tyre (size not measured)",base:"Base, one piece: floor with wire grooves, pegs, posts, power block, 4 mm rim, rails with zip-tie tunnels",
+  cover:"Optional cover: sits on the rim on 4 pins",comp_pdb:"Power block posts: M3 bolts, nuts, washers, wires",hub_clamp_1:"Hub clamp dog (M3 × 4)",hub_clamp_2:"Hub clamp dog (M3 × 4)",hub_clamp_3:"Hub clamp dog (M3 × 4)",comp_hub:"Hub perfboard 90 × 70",comp_esp:"ESP32 DevKit in female headers",
+  comp_mpu:"MPU-6050",comp_opto:"4 optocouplers + resistors",comp_port:"Hub ports A–D and 5 V terminal (with plugs)",comp_usb:"USB-C cable plug",comp_pca:"PCA9685 on 4 pegs (plugs shown as a block)",
+  comp_buck:"LM2596 buck, 5 V",comp_remote:"Car remote PCB (LED and slide switch stick out)",comp_dock:"6-pin remote link dock",comp_fuse:"Fuse holder, T5A",
+  comp_switch:"Box switch under its bridge, lever up through the cover",comp_wires:"Wires lying in the floor grooves"};
+const stage = document.getElementById("stage"), tip = document.getElementById("tip");
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true; ctl.target.set(0, 10, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(220, 380, 160); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-260, 120, -200); scene.add(fill);
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);   // model is z-up
+const groups = {}, meshes = [];
+const loader = new THREE.STLLoader();
+const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+for (const L of LAYERS) {
+  const g = new THREE.Group(); g.visible = L.on; groups[L.id] = g; root.add(g);
+  for (const k of L.items) {
+    if (!window.MODELS || !MODELS[k]) continue;
+    const geo = loader.parse(b64(MODELS[k])); geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({color: new THREE.Color(COL[k]).convertSRGBToLinear(), roughness: 0.62, metalness: 0.04, flatShading: true,
+      transparent: k === "car_tyres", opacity: k === "car_tyres" ? 0.35 : 1});
+    const m = new THREE.Mesh(geo, mat); m.userData.key = k; g.add(m); meshes.push(m);
+    if (["base","cover"].includes(k)) {
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({color: 0x37424a, transparent: true, opacity: 0.55}));
+      g.add(e);
+    }
+  }
+}
+document.getElementById("load").remove();
+// layer toggles
+document.getElementById("layers").innerHTML = LAYERS.map(L =>
+  `<label><input type="checkbox" data-l="${L.id}" ${L.on ? "checked" : ""}><span class="sw" style="background:${L.col}"></span>${L.name}</label>`).join("");
+document.getElementById("layers").addEventListener("change", e => { const id = e.target.dataset.l; if (id) groups[id].visible = e.target.checked; });
+// explode: electronics and the cover lift off the base
+const ex = document.getElementById("ex"), exv = document.getElementById("exv");
+ex.addEventListener("input", () => {
+  const d = +ex.value; exv.textContent = d + " mm";
+  const LIFT = {0:0, 2:0.7, 3:1.6};
+  for (const L of LAYERS) if (L.lift !== undefined) groups[L.id].position.z = d * (LIFT[L.lift] || 0);
+});
+// views
+const VIEWS = {iso:[[205,185,225],[0,10,0]], top:[[0,390,0.01],[0,0,0]], side:[[0,30,-330],[0,10,0]], front:[[340,50,0],[0,10,0]]};
+function setView(v) {
+  const [p, t] = VIEWS[v]; cam.position.set(...p); ctl.target.set(...t); ctl.update();
+  document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+}
+document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+setView("iso");
+// hover names
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+renderer.domElement.addEventListener("pointermove", e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, cam);
+  const hit = ray.intersectObjects(meshes.filter(m => m.parent.visible), false)[0];
+  if (hit) { tip.textContent = NAME[hit.object.userData.key] || hit.object.userData.key; tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.style.display = "block"; }
+  else tip.style.display = "none";
+});
+renderer.domElement.addEventListener("pointerleave", () => tip.style.display = "none");
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); });
+ro.observe(stage);
+(function loop() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

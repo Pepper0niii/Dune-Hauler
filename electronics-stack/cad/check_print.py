@@ -1,6 +1,7 @@
 """Printability checks on the exported STLs (print orientation).
 
-    python electronics-stack/cad/check_print.py
+    python electronics-stack/cad/check_print.py            # print design v3 parts in cad/out
+    python electronics-stack/cad/check_print.py out_v4     # print design v4 parts in cad/out_v4
 
 For each part: closed mesh, fits the Bambu P1S bed (256 x 256 x 256), lies flat on the bed, and how much surface faces
 down more steeply than 45 degrees above the bed (would need support). Short bridges are listed separately: flat
@@ -10,11 +11,13 @@ import json, pathlib, sys
 import numpy as np
 import trimesh
 
-OUT = pathlib.Path(__file__).resolve().parent / "out"
+OUT = pathlib.Path(__file__).resolve().parent / (sys.argv[1] if len(sys.argv) > 1 else "out")
 BED = (256, 256, 256)
 MAX_BRIDGE = 20.0       # mm
 fails = []
 report = {}
+# a part may need support by design; build_parts writes why into support_plan.json. Those are reported, not failed.
+PLAN = json.loads((OUT / "support_plan.json").read_text()) if (OUT / "support_plan.json").exists() else {}
 for stl in sorted(OUT.glob("*.stl")):
     m = trimesh.load(stl)
     name = stl.stem
@@ -47,9 +50,15 @@ for stl in sorted(OUT.glob("*.stl")):
     r["support_needed"] = overhangs
     report[name] = r
     footprint_cm2 = ext[0] * ext[1] / 100
-    ok = r["watertight"] and r["fits_bed"] and (r["bed_contact_cm2"] > 5 or r["bed_contact_cm2"] > 0.5 * footprint_cm2) and not overhangs
+    planned = name in PLAN
+    ok = r["watertight"] and r["fits_bed"] and (r["bed_contact_cm2"] > 5 or r["bed_contact_cm2"] > 0.5 * footprint_cm2) and (not overhangs or planned)
+    sup = ""
+    if overhangs:
+        a = sum(o["area_mm2"] for o in overhangs)
+        sup = f"  needs support: {len(overhangs)} areas, {a / 100:.1f} cm2" + (f" (planned: {PLAN[name]})" if planned else f": {overhangs}")
+    r["support_planned"] = PLAN.get(name)
     print(("ok   " if ok else "FAIL ") + f"{name:16} {r['size']} vol {r['volume_cm3']} cm3, on bed {r['bed_contact_cm2']} cm2, bridges {r['bridges_mm2']} mm2"
-          + ("" if r["watertight"] else "  NOT CLOSED") + ("" if not overhangs else f"  needs support: {overhangs}"))
+          + ("" if r["watertight"] else "  NOT CLOSED") + sup)
     if not ok:
         fails.append(name)
 (OUT / "print_report.json").write_text(json.dumps(report, indent=1))

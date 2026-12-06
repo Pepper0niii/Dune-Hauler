@@ -44,6 +44,9 @@ car:
     x_from_rear: {value: null, status: assumed, note: "team 2026-12-03: anywhere on the left is fine; the box takes the lead through a 12 x 10 slot low in its left wall, rear half, and we extends the lead with a connector"}
     y_from_edge: {value: null, status: to_confirm, note: "distance in from the deck's left edge"}
     diameter: {value: null, status: to_confirm}
+  tire_side_clearance: {value: 10.0, status: assumed, note: "v4: air kept between the base edge and the inner face of each rear tyre; the base never overlaps the tyres in width, so suspension travel does not matter"}
+  arm_base_gap: {value: 3.0, status: assumed, note: "v4: air between the base's front edge and the arm base at deck x = 135"}
+  rear_overhang_max: {value: 17.0, status: to_confirm, note: "v4: how far the base may hang past the deck's rear edge (between the rear tyres, over the bumper). Not measured: check nothing behind the deck sits higher than about 16 mm above it"}
   arm_sweep_clear: {value: true, status: measured, source: "Mohammad 2026-11-29", note: "arm never reaches over the stack"}
 
 # ----------------------------------------------------------------------------------------------------------
@@ -127,6 +130,7 @@ parts:
     pin_rows_y: {value: [-11.30, -8.76, -6.22], status: repo, note: "GND, V+, PWM, from the board centre line"}
     pin_groups_x: {value: [6.985, 19.685, 34.925, 47.625], status: repo, note: "first pin of each group of four channels"}
     holes: {value: [[3.175, -9.525], [3.175, 9.525], [59.055, -9.525], [59.055, 9.525]], status: repo, note: "d 2.5"}
+    bent_header: {value: 8.4, status: repo, note: "the channel-0 end's bent control header reaches this far past the board edge"}
     ctl_x: {value: [1.905, 60.325], status: repo, note: "6-pin control headers; the channel-0 end has a bent header that reaches 8.4 mm past the edge"}
     mounting: {value: "flat at the front on 4 standoffs, servo pins under a window in the lid", status: assumed, source: "design 2026-12-01", note: "replaces the upright idea: its posts clashed with the corner headers and the screw terminal faced the wall"}
 
@@ -140,6 +144,34 @@ parts:
     output_voltage: {value: 5.0, status: measured, source: "Mohammad 2026-11-29"}
     feeds: {value: "ESP32 VIN and PCA9685 V+ (5 V); the remote takes 3.3 V from the ESP32", status: measured, source: "Mohammad 2026-12-03"}
 
+  hub_board:
+    name: "hub perfboard, 9 x 7 cm (ESP32 in female headers, MPU-6050, 4 optos + resistors, ports A-D, 5 V terminal)"
+    length: {value: 90.0, status: assumed, source: "ELECTRONICS-SPEC 2026-12-03", note: "standard 9 x 7 cm board"}
+    width:  {value: 70.0, status: assumed}
+    thickness: {value: 1.6, status: assumed}
+    underside: {value: 2.5, status: assumed, note: "solder joints and wire ends under the board"}
+    esp_across: {value: 51.0, status: assumed, source: "ASSEMBLY-GUIDE hub layout (v3)", note: "ESP32 centre line from the board's right-hand long edge; USB-C at the rear short edge, ports A-D along the front short edge, 5 V terminal on the left long edge"}
+    tallest: {value: 23.6, status: derived, note: "8.5 female header + 1.6 ESP32 PCB + 3.5 parts on the ESP32 + 10 for Dupont plugs on the ports"}
+
+  fuse_holder:
+    name: "inline 5 x 20 mm fuse holder with a T5A slow-blow fuse"
+    length: {value: 40.0, status: assumed, note: "body only, wires leave both ends; typical inline holders are 35-45 long"}
+    diameter: {value: 12.0, status: assumed, note: "typical 11-13; held by two zip ties, so the exact size is not critical"}
+
+  power_block:
+    name: "2-post power distribution block (team 2026-12-06): M3 bolt per post; feed wires soldered to a ring lug under the lower nut, output wires clamped on top by washer + nut"
+    posts: {value: 2, status: measured, source: "team 2026-12-06"}
+    pitch: {value: 15.0, status: assumed, note: "post to post"}
+    body: {value: [14.0, 30.0, 12.0], status: assumed, note: "width, length, height of the printed block; a rib between the posts keeps + and - apart"}
+    tunnel: {value: [7.0, 6.0], status: assumed, note: "width, height of the open pocket under each post for the lower nut, lug and solder joint"}
+    bolt: {value: "M3 x 20", status: assumed, note: "about 8 mm stands above the block for the output wires"}
+
+  lever_splitter:
+    name: "3-way lever splitter (one +5 V, one GND): replaced in v4 by the 2-post power block"
+    length: {value: 21.0, status: assumed, source: "WAGO 221-413 class: about 0.83 x 0.9 x 0.39 in", note: "wire direction; held by a zip tie, so a slightly bigger one still fits its pad"}
+    width:  {value: 23.0, status: assumed}
+    height: {value: 10.0, status: assumed}
+
   mpu6050:
     name: "GY-521 MPU-6050"
     length: {value: 21.0, status: assumed}
@@ -149,12 +181,16 @@ parts:
 
   power_switch:
     name: "on/off switch"
+    body: {value: [13.0, 10.0, 13.0], status: assumed, note: "inside the wall: depth behind the panel (body + solder tags), width, height of a 6 mm-bushing mini toggle (MTS-102 class); the bushing goes through a 6.4 mm hole"}
+    panel_max: {value: 4.0, status: assumed, note: "thickest panel the bushing's nuts still grip (bushing about 9 long)"}
     model: {value: "mini toggle, 6 mm bushing", status: assumed, note: "not bought yet; rear-wall hole 6.2 mm. One switch after the battery for everything, car included (Mohammad 2026-12-02), so it must be rated 10 A DC or more: many 6 mm mini toggles are only 3-6 A, check before buying (a bigger switch may need a bigger hole)"}
 
   header_6pin:
     name: "2.54 mm female header, 6 pins (GND, 3V3, CH3, CH4, CH5, CH6)"
     pitch: {value: 2.54, status: measured, source: "standard AliExpress headers"}
     jumper: {value: "male-male Dupont, 6 wires", status: measured}
+    housing: {value: [15.5, 2.75, 8.5], status: assumed, note: "6-way Dupont housing: length, thickness, height (same pocket as fits.header_pocket)"}
+    dock: {value: [21.0, 7.0, 10.0], status: assumed, note: "v4 dock block around the housing pocket: length, width, height"}
 
   servo_cable:
     diameter: {value: 1.0, status: assumed, source: "Mohammad 2026-11-29", note: "per wire, 3 wires per servo; 2 servos"}
@@ -203,3 +239,36 @@ clearances:                      # design choices, not measurements
   part_gap: {value: 3.0, status: assumed, note: "room around each board for wires and changes (Mohammad wants some leg room)"}
   over_bump: {value: 2.0, status: assumed, note: "air between the bump top and the underside of the base"}
   wall: {value: 2.0, status: assumed, note: "print v2: 5 perimeters of 0.4 mm, lighter than v1's 2.4 and still stiff in PETG"}
+
+# ----------------------------------------------------------------------------------------------------------
+v4:                              # print design v4 (2026-12-06): one flat tray on a saddle, optional hat cover. Design choices, not measurements.
+  tray:
+    length: {value: 149.0, status: assumed, note: "outside, along the car; limit = deck length - arm_base_gap + rear_overhang_max = 149"}
+    width:  {value: 130.0, status: assumed, note: "outside, across the car; limit = rear_tire_gap - 2 x tire_side_clearance = 130"}
+    rim: {value: 2.4, status: assumed, note: "rim wall thickness: 6 perimeters of 0.4 mm"}
+    rim_height: {value: 4.0, status: assumed, note: "above the floor top; kept to the minimum (team 2026-12-06): stiffens the edge and carries the cover's 4 locating pins"}
+    floor: {value: 5.0, status: assumed, note: "thick enough for the 3 mm wire grooves with a 2 mm skin under them"}
+    corner_r: {value: 5.0, status: assumed, note: "outside corner radius in plan (the hub and remote sit close into the rear corners)"}
+  pca_peg_height: {value: 14.0, status: assumed, note: "the 4 pegs raise the PCA9685 board underside this far above the floor top: clears the buck (13.2) and lets ribbons pass under"}
+  channel:
+    width: {value: 8.0, status: assumed, note: "inside width of a floor channel: an 8-wire Dupont ribbon lies flat, or two 18 AWG leads"}
+    wall: {value: 1.6, status: assumed}
+    depth: {value: 3.0, status: assumed, note: "grooves are sunk into the floor, so wires pass under the hub (6 mm up) and the raised PCA9685"}
+    lead_width: {value: 6.0, status: assumed, note: "battery-lead groove: two 18 AWG wires side by side"}
+  hub_ledge: {value: 6.0, status: assumed, note: "hub board underside above the floor top (corner pads)"}
+  buck_peg: {value: 5.0, status: assumed, note: "buck PCB underside above the floor top (its underside parts are about 2 mm)"}
+  remote_post: {value: 5.0, status: assumed, note: "remote PCB underside above the floor top (underside parts 3 mm)"}
+  tie_bar: {value: [6.0, 3.0], status: assumed, note: "width and height of the low bars the fuse and splitters sit on; a small zip tie (3.6 mm or less) runs through a 4.2 x 1.8 tunnel in each bar and round the part"}
+  base:                          # one printed piece (team 2026-12-06): floor + rails, no separate saddle
+    rail_tunnel: {value: [7.0, 2.6], status: assumed, note: "zip-tie tunnel through both rails just above the deck: width along the car, height; takes ties up to 4.8 x 1.4"}
+    ties_deck_x: {value: [11.5, 107.5], status: assumed, note: "where the 2 ties cross the deck, from its rear edge. Not measured: check the tie can wrap the chassis there"}
+  switch_bridge: {value: [16.0, 11.0, 16.0], status: assumed, note: "length, width, top height above the floor of the little bridge the toggle hangs from, lever up (the rim is too low to hold it)"}
+  cover:
+    wall: {value: 2.0, status: assumed}
+    clearance: {value: 4.0, status: assumed, note: "air between the cover's inside and the tallest part under it"}
+    pin: {value: [1.6, 2.0], status: assumed, note: "diameter and height of the 4 locating pins on the rim top, 1.6 in from the outside edge; the cover's holes are 2.0"}
+    printer: {value: "Bambu Lab P1S, 0.4 mm nozzle (256 x 256 x 256)", status: assumed, note: "COVER_PRINTER was left blank: designed for our P1S. A resin printer needs the cover split"}
+  saddle:
+    plate: {value: 3.0, status: assumed, note: "top frame of the saddle; the tray screws down onto it"}
+    tie_width: {value: 5.0, status: assumed, note: "zip tie up to 4.8 mm wide; the saddle's tie grooves and slots are 5.6 wide"}
+    tie_thickness: {value: 1.4, status: assumed}

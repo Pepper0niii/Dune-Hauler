@@ -78,6 +78,15 @@ check(b["rail_y"][0] > v("car.bump_rect.width") / 2 and b["rail_y"][1] < W / 2, 
 check(Lo["channel"] >= 10.0, f"wiring channel {Lo['channel']:.1f} mm wide (10+)")
 notes.append(f"info box {Lo['L']} x {Lo['W']} x {Lo['H']} + lid {Lo['lid']['h']}, lid top {Lo['total_height']:.1f} mm above the deck")
 
+# print design v4 (tools/layout_v4.py): one-piece base, parts flat, fits the car
+from layout_v4 import build as build_v4, check as check_v4
+L4 = build_v4()
+p4, r4 = check_v4(L4)
+check(not p4, "layout v4: parts inside the rim, gaps kept, grooves clear of mounts" + ("" if not p4 else ": " + "; ".join(p4)))
+notes += ["info v4 " + x for x in r4]
+check(L4["TW"] <= v("car.rear_tire_gap") - 2 * v("car.tire_side_clearance"), f"v4 base {L4['TW']} wide keeps {v('car.tire_side_clearance')} mm to each rear tyre")
+check(L4["TL"] <= L - v("car.arm_base_gap") + v("car.rear_overhang_max"), f"v4 base {L4['TL']} long fits deck - arm gap + rear overhang")
+
 print("\n".join(notes + fails))
 print("\nOpen items:")
 for s, p, n in open_items:

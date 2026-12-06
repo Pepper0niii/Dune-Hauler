@@ -12,6 +12,26 @@ The battery stays in the car. Checked: meshes, bed fit, PrusaSlicer slice, assem
 **Start here to build it:** `ASSEMBLY-GUIDE.md` (written, step by step) and `concept/assembly-guide.html` (the same
 build as an animated 3D guide: download it and open it in a browser).
 
+## Print design v4 (2026-12-06): one flat base, optional cover
+
+A new design from scratch: **one printed base** holds every part flat on one floor (only the PCA9685 stands on 4 pegs),
+fixed to the car with 2 zip ties through tunnels in its rails. A 2-post power block (M3 bolts) in the rear-left corner
+replaces the 2 lever splitters. An optional sculpted cover sits on the 4 mm rim on 4 pins. Material: Bambu PETG
+Translucent.
+
+- **See it in 3D:** download `concept/v4-viewer/` (index.html + models.js) and open index.html in a browser.
+- Renders: `concept/v4-renders/`. Layout options considered: `concept/v4-option-A/B/C.png` (A chosen).
+- Build and check:
+  ```bash
+  python electronics-stack/tools/check_dimensions.py
+  python electronics-stack/tools/layout_v4.py --check
+  python electronics-stack/cad/build_parts_v4.py && python electronics-stack/cad/build_cover_v4.py
+  python electronics-stack/cad/check_print.py out_v4 && (cd electronics-stack/cad && python check_fit_v4.py)
+  python electronics-stack/cad/render_v4.py && python electronics-stack/tools/build_viewer_v4.py
+  ```
+- v4 files: `tools/layout_v4.py` (positions, mounts, grooves), `cad/build_parts_v4.py` (base, clamp dogs),
+  `cad/build_cover_v4.py` (cover), `cad/check_fit_v4.py`, `cad/render_v4.py`. Sizes stay in `dimensions.yaml` (`v4:`).
+
 ## Files
 
 | Path | What it is |
