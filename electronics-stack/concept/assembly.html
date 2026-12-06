@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dune Hauler electronics box: interactive assembly</title>
+<style>
+:root{--bg:#0f1114;--panel:rgba(22,25,30,.86);--line:rgba(255,255,255,.09);--ink:#eef1f5;--quiet:#9aa3ad;--acc:#f2994a;--ok:#57d38c;
+ --hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08z M14 32.33v16.17' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(rgba(15,17,20,.92),rgba(15,17,20,0));pointer-events:none;z-index:3}
+header .logo{width:34px;height:34px;flex:none;border-radius:9px;background:var(--hex),linear-gradient(135deg,#f2994a,#eb5757);display:grid;place-items:center;font-weight:800;font-size:13px;color:#1b1206}
+header h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+header p{margin:0;font-size:12.5px;color:var(--quiet)}
+#stages{display:flex;gap:6px;margin-left:auto;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+#stages button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--quiet);border-radius:999px;padding:4px 10px;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer}
+#stages button.on{color:#111;background:var(--c);border-color:transparent}
+#card{position:fixed;right:16px;top:70px;width:372px;max-height:calc(100% - 190px);overflow:auto;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;z-index:3}
+#card .kicker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--c)}
+#card .kicker i{width:9px;height:9px;border-radius:3px;background:var(--c);display:inline-block}
+#card .num{margin-left:auto;color:var(--quiet);font-weight:600;letter-spacing:0}
+#card h2{margin:6px 0 10px;font-size:21px;line-height:1.2}
+#card ol{margin:0 0 12px;padding-left:20px}
+#card li{margin:4px 0}
+#card .check{display:flex;gap:8px;align-items:flex-start;background:rgba(87,211,140,.09);border:1px solid rgba(87,211,140,.25);border-radius:10px;padding:8px 10px;font-size:13.5px}
+#card .check b{color:var(--ok)}
+#card .warn{margin-top:8px;display:flex;gap:8px;background:rgba(235,87,87,.1);border:1px solid rgba(235,87,87,.3);border-radius:10px;padding:8px 10px;font-size:13.5px}
+#card .warn b{color:#ff8a8a}
+#card .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--quiet);background:rgba(255,255,255,.03)}
+#bar{position:fixed;left:16px;right:404px;bottom:16px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:3}
+#bar button{flex:none;height:38px;min-width:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0 12px}
+#bar button:hover{background:rgba(255,255,255,.1)}
+#bar button.primary{background:var(--acc);color:#1b1206;border-color:transparent}
+#bar button.tog.on{background:rgba(242,153,74,.18);border-color:rgba(242,153,74,.5);color:#ffc58f}
+#track{flex:1;display:flex;gap:3px;align-items:flex-end;height:38px;position:relative;min-width:120px}
+#track div{flex:1;height:12px;border-radius:4px;background:var(--c);opacity:.28;cursor:pointer;transition:height .2s,opacity .2s}
+#track div.done{opacity:.6}
+#track div.cur{opacity:1;height:24px}
+#track div:hover{opacity:.9}
+#tip{position:absolute;bottom:42px;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:#000c;padding:4px 8px;border-radius:6px;pointer-events:none;display:none}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:600;white-space:nowrap;padding:3px 8px;border-radius:7px;background:rgba(10,12,15,.78);border:1px solid rgba(255,255,255,.14);color:#fff;transition:opacity .3s}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(255,255,255,.5)}
+.lab::before{content:"";position:absolute;left:calc(50% - 3px);top:calc(100% + 13px);width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.lab{margin-top:-18px}
+#hud{position:fixed;left:18px;top:76px;display:flex;flex-direction:column;gap:8px;z-index:3;pointer-events:none}
+.meter{width:228px;background:#14181c;border:1px solid #2c333b;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0008}
+.meter .t{font-size:11.5px;color:var(--quiet);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.meter .v{font:700 34px/1.1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;color:#c8f7a0;background:#0b1a0e;border-radius:8px;padding:4px 10px;margin-top:6px;text-align:right;letter-spacing:1px}
+.meter .v small{font-size:16px;color:#7fbf62;margin-left:4px}
+.tick{display:flex;align-items:center;gap:8px;background:rgba(20,24,28,.9);border:1px solid #2c333b;border-radius:10px;padding:7px 11px;font-size:13px;opacity:0;transform:translateX(-10px);transition:all .35s}
+.tick.on{opacity:1;transform:none}
+.tick i{width:18px;height:18px;border-radius:50%;background:var(--ok);color:#06210f;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:11px;flex:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:var(--bg);font-size:14px;color:var(--quiet)}
+#fail{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:var(--bg);padding:30px;text-align:center}
+@media (max-width:860px){
+ header{padding:10px 12px}header p{display:none}#stages{display:none}
+ #card{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:38%;padding:14px}
+ #card h2{font-size:18px}
+ #bar{left:10px;right:10px;bottom:10px;padding:8px;gap:6px}
+ #bar .hide-s{display:none}
+ #hud{top:58px;left:10px}.meter{width:180px}.meter .v{font-size:26px}.tick{font-size:12px;padding:5px 9px}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+<header>
+  <div class="logo">DH</div>
+  <div><h1>Dune Hauler electronics box</h1><p>Interactive assembly · CCQ graduation project · drag to turn, scroll to zoom</p></div>
+  <nav id="stages"></nav>
+</header>
+<div id="hud"></div>
+<aside id="card"></aside>
+<div id="bar">
+  <button id="prev" title="Previous step (←)">◀</button>
+  <button id="play" class="primary" title="Play all (space)">▶ Play</button>
+  <button id="next" title="Next step (→)">▶</button>
+  <button id="replay" class="hide-s" title="Replay this step (R)">↻</button>
+  <div id="track"><span id="tip"></span></div>
+  <button id="xray" class="tog hide-s" title="See-through parts (X)">X-ray</button>
+  <button id="labs" class="tog on hide-s" title="Labels (L)">Labels</button>
+</div>
+<div id="loading">Loading the parts…</div>
+<div id="fail"><div><h2>The 3D view needs WebGL</h2><p>This browser has it turned off. Open the page in Chrome, Edge or Safari.</p></div></div>
+
+<script>const DATA=/*__DATA__*/null;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+let R=null;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){}
+if(!R||!window.THREE){$('#loading').style.display='none';$('#fail').style.display='grid';return}
+
+/* ---------- coordinates: box frame (x along the car, y to the left, z up, mm) -> three (x, z, -y) ---------- */
+const V=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const LO=DATA.lay;
+
+/* ---------- renderer, scene ---------- */
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+$('#stage').appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0f1114');scene.fog=new THREE.Fog('#0f1114',900,2200);
+const cam=new THREE.PerspectiveCamera(34,1,2,5000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=60;ctl.maxDistance=1400;
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x22252a,.95));
+const key=new THREE.DirectionalLight(0xffffff,1.0);key.position.set(220,520,260);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:50,far:1600});key.shadow.bias=-.0004;scene.add(key);
+const rim=new THREE.DirectionalLight(0xffb070,.45);rim.position.set(-380,200,-300);scene.add(rim);
+const fill=new THREE.DirectionalLight(0x8fb8ff,.3);fill.position.set(-200,120,380);scene.add(fill);
+
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const mats=[];
+const M=(c,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.55,metalness:.05},o));if(o.emissive)m.emissive=lin(o.emissive);mats.push(m);return m};
+
+/* ---------- bench mat and ground ---------- */
+const BENCH_Z=-16.5;
+const matCanvas=document.createElement('canvas');matCanvas.width=matCanvas.height=1024;{const g=matCanvas.getContext('2d');g.fillStyle='#1d3b33';g.fillRect(0,0,1024,1024);
+ for(let i=0;i<=64;i++){g.strokeStyle=i%8?'rgba(255,255,255,.07)':'rgba(255,255,255,.18)';g.lineWidth=i%8?1:2;g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16,1024);g.stroke();g.beginPath();g.moveTo(0,i*16);g.lineTo(1024,i*16);g.stroke()}}
+const matTex=new THREE.CanvasTexture(matCanvas);matTex.encoding=THREE.sRGBEncoding;matTex.anisotropy=8;
+const bench=new THREE.Mesh(new THREE.PlaneGeometry(760,560),new THREE.MeshStandardMaterial({map:matTex,roughness:.92}));
+bench.rotation.x=-Math.PI/2;bench.position.copy(V(-20,-10,BENCH_Z-.3));bench.receiveShadow=true;scene.add(bench);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:.35}));ground.rotation.x=-Math.PI/2;ground.position.y=-92;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(3000,60,0x262b31,0x1a1e23);grid.position.y=-91.8;scene.add(grid);
+
+/* ---------- STL ---------- */
+function stlGeo(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const dv=new DataView(u.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+ for(let i=0;i<n;i++){const o=84+i*50+12;for(let v=0;v<3;v++){const x=dv.getFloat32(o+v*12,true),y=dv.getFloat32(o+v*12+4,true),z=dv.getFloat32(o+v*12+8,true);pos.set([x,z,-y],i*9+v*3)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const PRINT=[];
+function printed(name,tint){const g=stlGeo(DATA.stl[name]);const m=new THREE.MeshStandardMaterial({color:lin(tint||'#cfe5ff'),roughness:.18,metalness:0,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
+ const mesh=new THREE.Mesh(g,m);mesh.renderOrder=3;mesh.castShadow=true;
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:lin('#bfe0ff'),transparent:true,opacity:.6}));e.renderOrder=4;mesh.add(e);
+ const grp=new THREE.Group();grp.add(mesh);PRINT.push({m,e:e.material});grp.userData.mats=[m,e.material];return grp}
+
+/* ---------- builders (box-frame bounds) ---------- */
+const box=(x0,x1,y0,y1,z0,z1,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);o.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));o.castShadow=o.receiveShadow=true;return o};
+const cylZ=(x,y,z0,z1,r,m,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,seg),m);o.position.copy(V(x,y,(z0+z1)/2));o.castShadow=true;return o};
+const cylX=(x0,x1,y,z,r,m,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,x1-x0,seg),m);o.rotation.z=Math.PI/2;o.position.copy(V((x0+x1)/2,y,z));o.castShadow=true;return o};
+const cylY=(x,y0,y1,z,r,m,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,seg),m);o.rotation.x=Math.PI/2;o.position.copy(V(x,(y0+y1)/2,z));o.castShadow=true;return o};
+const G=(...k)=>{const g=new THREE.Group();k.forEach(c=>g.add(c));return g};
+
+const MT={brass:M('#d4a84a',{metalness:.9,roughness:.28}),steel:M('#c9ced6',{metalness:.9,roughness:.25}),black:M('#1b1d21',{roughness:.6}),dark:M('#2b2f36'),
+ pcbBlue:M('#1f56b3'),pcbGreen:M('#1d6b3a'),pcbPurple:M('#5b3fb8'),pcbBlack:M('#17191d'),can:M('#b8bec6',{metalness:.75,roughness:.3}),gold:M('#d9b441',{metalness:.85,roughness:.3}),
+ term:M('#2a6fd6'),termG:M('#2e8b57'),red:M('#d23a3a'),cream:M('#efe9da',{roughness:.6}),res:M('#d8c39a'),orange:M('#f08c00',{roughness:.4}),clearOr:M('#ffb45a',{transparent:true,opacity:.55,roughness:.2}),
+ grey:M('#8b939c'),white:M('#e9edf1'),rubber:M('#1a1a1b',{roughness:.95}),rimO:M('#f0891d',{roughness:.4,metalness:.2}),chassis:M('#121315',{roughness:.35,metalness:.2}),
+ ledR:M('#ff3b30',{emissive:'#ff2a1f',emissiveIntensity:0}),ledB:M('#3b8bff',{emissive:'#2a7bff',emissiveIntensity:0}),ledG:M('#3bff7a',{emissive:'#2aff6a',emissiveIntensity:0}),
+ armGrey:M('#a7adb3',{roughness:.7}),fuseGlass:M('#e8e2c8',{roughness:.2,metalness:.3}),zip:M('#f4f4f2',{roughness:.7})};
+const LEDS={esp:MT.ledR,buck:MT.ledB,pca:MT.ledG,remote:MT.ledR};
+
+const perfCanvas=document.createElement('canvas');perfCanvas.width=360;perfCanvas.height=280;{const g=perfCanvas.getContext('2d');g.fillStyle='#c9a35c';g.fillRect(0,0,360,280);
+ for(let i=0;i<35;i++)for(let j=0;j<27;j++){const x=8+i*10.1,y=8+j*10.1;g.fillStyle='#b98a3e';g.beginPath();g.arc(x,y,3.4,0,7);g.fill();g.fillStyle='#3a2a12';g.beginPath();g.arc(x,y,1.5,0,7);g.fill()}}
+const perfTex=new THREE.CanvasTexture(perfCanvas);perfTex.encoding=THREE.sRGBEncoding;
+const perfMat=M('#ffffff',{map:perfTex,roughness:.8});
+
+function header(x0,x1,y0,y1,z0,z1){return box(x0,x1,y0,y1,z0,z1,MT.black)}
+function screw(x,y,z,dir,size){/* dir: -1 points down (head on top), +1 points up */const g=new THREE.Group();const r=size==='m3'?1.5:size==='m25'?1.25:1;const hr=r*1.9,hh=r*1.3;
+ const head=new THREE.Mesh(new THREE.CylinderGeometry(hr,hr,hh,20),MT.steel);head.position.y=-dir*hh/2;head.castShadow=true;g.add(head);
+ const slot=new THREE.Mesh(new THREE.BoxGeometry(hr*1.6,.4,.5),MT.dark);slot.position.y=-dir*(hh+.05);g.add(slot);const slot2=slot.clone();slot2.rotation.y=Math.PI/2;g.add(slot2);
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(r*.85,r*.85,4,12),MT.steel);sh.position.y=dir*2;g.add(sh);g.position.copy(V(x,y,z));g.userData.spin=true;return g}
+function insert(x,y,z0,z1,r){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,18,1,true),MT.brass);c.castShadow=true;g.add(c);
+ const cap=new THREE.Mesh(new THREE.RingGeometry(r*.55,r,18),MT.brass);cap.rotation.x=-Math.PI/2;cap.position.y=(z1-z0)/2+.01;g.add(cap);
+ const knurl=new THREE.Mesh(new THREE.CylinderGeometry(r*1.04,r*1.04,(z1-z0)*.45,9,1,true),MT.brass);g.add(knurl);g.position.copy(V(x,y,(z0+z1)/2));return g}
+function zip(x,y,z,len,ax){const o=ax==='x'?box(x-len/2,x+len/2,y-1.6,y+1.6,z,z+1,MT.zip):box(x-1.6,x+1.6,y-len/2,y+len/2,z,z+1,MT.zip);return o}
+
+/* ---------- objects ---------- */
+const H=LO.hub,P=LO.pca,SH=LO.shelf,RC=LO.remote_carrier,TAB=LO.tabs;
+const OBJ={};/* id -> {o, rig, show, hide, from, d, dur, spin, wire} */
+const RIGS={};const rigGroup=id=>RIGS[id]||(RIGS[id]=(()=>{const g=new THREE.Group();scene.add(g);return g})());
+function add(id,o,rig,show,opt={}){const leds=Object.values(LEDS);o.traverse(c=>{if(c.isMesh){c.castShadow=true;if(!o.userData.mats&&c.material&&!leds.includes(c.material))c.material=c.material.clone()}});rigGroup(rig).add(o);OBJ[id]=Object.assign({id,o,rig,show,base:o.position.clone()},opt);return o}
+
+/* printed parts */
+add('box',printed('box'),'box','layout',{from:[0,0,80]});
+add('base',printed('base','#dcebff'),'base','layout',{from:[0,0,80],d:.15});
+add('lid',printed('lid'),'lid','layout',{from:[0,0,80],d:.3});
+add('shelf',printed('shelf'),'shelf','layout',{from:[0,0,80],d:.45});
+add('carrier',printed('remote_carrier'),'carrier','layout',{from:[0,0,80],d:.6});
+add('bplate',printed('buck_plate'),'bplate','layout',{from:[0,0,80],d:.7});
+add('clampL',printed('hub_clamp_left'),'clampL','layout',{from:[0,0,80],d:.8});
+add('clampR',printed('hub_clamp_right'),'clampR','layout',{from:[0,0,80],d:.85});
+add('coupon',printed('coupon','#d8ecff'),'coupon','layout',{from:[0,0,80],d:.95,hide:'hub_hdr'});
+
+/* inserts */
+TAB.forEach(([x,y],i)=>add('insT'+i,insert(x,y,48,53,2.4),'box','ins_top',{from:[0,0,7],d:.4+i*.9,dur:.75,iron:1}));
+TAB.forEach(([x,y],i)=>add('insB'+i,insert(x,y,0,5,2.4),'box','ins_bot',{from:[0,0,-7],d:1.8+i*.9,dur:.75,iron:-1}));
+LO.clamps.forEach((c,i)=>add('insC'+i,insert(c.x,c.y,4.6,9.6,2.4),'box','ins_floor',{from:[0,0,7],d:.4+i*.75,dur:.6,iron:1}));
+LO.pca_holes.forEach(([x,y],i)=>add('insP'+i,insert(x,y,3,8,1.9),'box','ins_floor',{from:[0,0,7],d:1.9+i*.75,dur:.6,iron:1}));
+LO.cols.forEach((c,i)=>add('insS'+i,insert(c.x,c.y,32,37,1.9),'box','ins_floor',{from:[0,0,7],d:4.9+i*.75,dur:.6,iron:1}));
+
+/* hub (on the bench first) */
+add('hubBoard',G(box(H.x0,H.x1,H.y0,H.y1,H.z,H.z+1.6,perfMat)),'hub','hub_hdr',{from:[0,0,60]});
+const hz=H.z+1.6;
+add('hubHeaders',G(header(-58,-55.5,-2.25,28.75,hz,hz+8.5),header(-36.5,-34,-2.25,28.75,hz,hz+8.5)),'hub','hub_hdr',{from:[0,0,30],d:.6});
+add('hubMpuHdr',G(header(-4,-1.5,-4,10,hz,hz+8.5)),'hub','hub_hdr',{from:[0,0,30],d:1.0});
+add('hubSockets',G(...[0,1,2,3].map(i=>box(-9+i*7,-4+i*7,-31,-25,hz,hz+3.5,MT.black)),...[0,1,2,3].map(i=>header(-9+i*7,-4+i*7,-23,-21,hz,hz+3))),'hub','hub_hdr',{from:[0,0,30],d:1.3});
+add('hubPorts',G(header(23.5,26,15.5,25.7,hz,hz+8.5),header(23.5,26,4,14.2,hz,hz+8.5),header(23.5,26,-9,3.7,hz,hz+8.5),header(23.5,26,-25,-9.8,hz,hz+8.5),header(16,18.5,-35,-19,hz,hz+8.5)),'hub','hub_hdr',{from:[0,0,30],d:1.7});
+add('hubTerm',G(box(4,15,25,32,hz,hz+10,MT.term),box(5.5,7.5,25.5,31.5,hz+10,hz+11,MT.steel),box(11.5,13.5,25.5,31.5,hz+10,hz+11,MT.steel)),'hub','hub_hdr',{from:[0,0,30],d:2.1});
+/* hub wiring (thin wires on the board) */
+const HUBW=[];
+function boardWire(id,pts,col,step,d){const p=pts.map(q=>[q[0],q[1],hz+.6]);HUBW.push(id);addWire(id,p.map(q=>[...q,'hub']),col,.55,step,{d,dur:.9,straight:true})}
+
+/* ESP32, MPU, optos */
+const espG=G(box(-60,-8.2,-2.25,28.75,hz+8.5,hz+10.1,MT.pcbBlack),box(-46,-26,1,19,hz+10.1,hz+13.2,MT.can),box(-62,-55,9,17.5,hz+10.1,hz+13.3,MT.steel),box(-24,-14,8,18,hz+10.1,hz+11.2,MT.dark),cylZ(-19,24,hz+10.1,hz+11,1.1,MT.ledR));
+add('esp',espG,'hub','hub_plug',{from:[0,0,45],d:.2});
+add('mpu',G(box(-6.5,14.5,-5.75,10.25,hz+8.5,hz+10.1,MT.pcbPurple),box(1,7,0,6,hz+10.1,hz+11.1,MT.black)),'hub','hub_plug',{from:[0,0,45],d:.9});
+add('optos',G(...[0,1,2,3].map(i=>box(-8.5+i*7,-4.5+i*7,-30.5,-25.5,hz+3.5,hz+7,MT.black)),...[0,1,2,3].map(i=>cylY(-6.5+i*7,-23.5,-20.5,hz+5,1,MT.res))),'hub','hub_plug',{from:[0,0,40],d:1.6});
+add('usb',G(),'hub','hub_plug',{});
+
+/* buck on its plate */
+const bk=[-51.6,-7.6,6.15,27.35];
+add('buck',G(box(bk[0],bk[1],bk[2],bk[3],44.4,46,MT.pcbBlue),cylZ(-26,17,46,53,6,MT.dark),cylZ(-44,12,46,56,4,MT.black),cylZ(-14,12,46,56,4,MT.black),box(-38,-33,20,26,46,55,MT.term),box(-49,-45,8,13,46,50,MT.term),box(-49,-45,20,25,46,50,MT.term),cylZ(-10,24,46,47,1,MT.ledB)),'bplate','sh_buck',{from:[0,0,40],d:1.1});
+add('buckLeads',G(),'bplate','sh_buck',{});
+[[-54.6,16.75],[-4.6,16.75]].forEach(([x,y],i)=>add('scrBuck'+i,screw(x,y,46,-1,'m25'),'bplate','sh_buck',{from:[0,0,18],d:2.0+i*.5,dur:.8,spin:1}));
+add('zipPlate',G(zip(-56,10,46.5,22,'y'),zip(-3,10,46.5,22,'y')),'bplate','sh_buck',{from:[0,0,10],d:3.6,dur:.6});
+/* splitters, dock */
+add('split',G(box(2,30,6.75,14.75,39.4,48,MT.clearOr),box(2,30,16.75,24.75,39.4,48,MT.clearOr),...[0,1,2].map(i=>box(4+i*9.3,10+i*9.3,7.5,14,48,49.5,MT.orange)),...[0,1,2].map(i=>box(4+i*9.3,10+i*9.3,17.5,24,48,49.5,MT.orange))),'shelf','sh_split',{from:[0,0,35],d:.2});
+add('zipSplit',G(zip(16,15.75,39.6,26,'y')),'shelf','sh_split',{from:[0,0,10],d:1.2,dur:.5});
+add('dock',G(box(25,32,-27,-11.6,40.6,43.2,MT.black)),'shelf','sh_split',{from:[30,0,10],d:1.8});
+/* remote on its carrier */
+const rz=SH.top+RC.t+RC.post_h;
+add('remote',G(box(-57,14.9,-32.35,-6.35,rz,rz+1.6,MT.pcbGreen),...[0,1,2,3].map(i=>cylZ(-40+i*12,-19,rz+1.6,rz+4,2.4,MT.black)),box(4,8.5,-8,2.6,rz+1.6,rz+5,MT.white),cylZ(-9,-1,rz+1.6,rz+4.5,1.4,MT.ledR),box(-20,-6,-28,-20,rz+1.6,rz+3,MT.black)),'carrier','sh_remote',{from:[0,0,40],d:.2});
+RC.holes.forEach(([x,y],i)=>add('scrRem'+i,screw(x,y,rz+1.6,-1,'m2'),'carrier','sh_remote',{from:[0,0,16],d:1.2+i*.5,dur:.8,spin:1}));
+
+/* base screws, switch, battery lead, fuse */
+TAB.forEach(([x,y],i)=>add('scrBase'+i,screw(x,y,-3,1,'m3'),'box','base',{from:[0,0,-22],d:2.6+i*.4,dur:.8,spin:1}));
+const sw=G(box(-36,-28,30.75,43.75,23,36,MT.dark),cylY(-32,43.75,49,29.5,3,MT.steel),cylY(-32,46,47.2,29.5,5,MT.steel),cylY(-32,48.5,56,29.5,1.1,MT.steel),box(-34,-30,28,31,27,32,MT.gold));
+sw.children[3].rotation.z=.35;
+add('switch',sw,'box','power_in',{from:[0,25,0],d:.2,dur:1});
+add('fuse',G(box(-36,-8,33.5,42.5,2,10,MT.black),cylX(-30,-14,38,8,3.1,MT.fuseGlass),box(-38,-34,34,42,4,11,MT.gold),box(-10,-6,34,42,4,11,MT.gold)),'box','power_in',{from:[0,0,35],d:1.2});
+add('zipFuse',G(zip(-26,38,2,14,'y'),zip(-46,44,8,8,'y')),'box','power_in',{from:[0,0,8],d:2.0,dur:.5});
+LO.clamps.forEach((c,i)=>add('scrClamp'+i,screw(c.x,c.y,11.2,-1,'m3'),'box','hub_in',{from:[0,0,18],d:2.6+i*.5,dur:.8,spin:1}));
+/* PCA9685 */
+const pz=P.z+1.6;const pcaG=G(box(P.x0,P.x1,P.y0,P.y1,P.z,pz,MT.pcbBlue),box(44,52,-12,-2,pz,pz+1.4,MT.black),box(37,43,-11,-1,pz,pz+9,MT.termG),box(39,41,-14,-12,pz,pz+.8,MT.ledG));
+for(let ch=0;ch<16;ch++){const y=-34+ch*2.54+(ch>=8?2.54:0);pcaG.add(box(54,61,y-1.1,y+1.1,pz,pz+8.5,ch%4===3?MT.black:MT.dark));pcaG.add(box(54,55.4,y-.4,y+.4,pz+8.5,pz+14,MT.gold));pcaG.add(box(57,58.4,y-.4,y+.4,pz+8.5,pz+14,MT.red));pcaG.add(box(59.6,61,y-.4,y+.4,pz+8.5,pz+14,MT.black))}
+pcaG.add(box(41,51,21,24,pz,pz+8.5,MT.black));
+add('pca',pcaG,'box','pca_in',{from:[0,0,60],d:.2,dur:1.4});
+LO.pca_holes.forEach(([x,y],i)=>add('scrPca'+i,screw(x,y,pz,-1,'m25'),'box','pca_in',{from:[0,0,16],d:1.8+i*.4,dur:.7,spin:1}));
+add('cap',G(cylZ(43.5,-6,pz+9,pz+22,4,M('#2b4fa0')),cylZ(43.5,-6,pz+22,pz+22.4,3.6,MT.steel)),'box','out5v',{from:[0,0,30],d:4.6});
+/* shelf screws, lid screws */
+LO.cols.forEach((c,i)=>add('scrShelf'+i,screw(c.x,c.y,SH.top,-1,'m25'),'shelf','shelf_down',{from:[0,0,18],d:2.0+i*.4,dur:.7,spin:1}));
+TAB.forEach(([x,y],i)=>add('scrLid'+i,screw(x,y,54.6,-1,'m3'),'lid','lid',{from:[0,0,22],d:2.2+i*.4,dur:.7,spin:1}));
+/* car */
+const car=new THREE.Group();
+car.add(box(-110,300,-52,52,-34,-16.5,MT.chassis));car.add(box(-110,300,-60,-46,-44,-34,MT.chassis));car.add(box(-110,300,46,60,-44,-34,MT.chassis));
+car.add(box(-39,39,-31,31,-16.5,-5,MT.dark));
+[[-86,1],[-86,-1],[220,1],[220,-1]].forEach(([x,s])=>{const t=cylY(x,s*76,s*120,-38,54,MT.rubber,40);car.add(t);car.add(cylY(x,s*(s>0?118:118),s*121,-38,30,MT.rimO,24))});
+car.add(box(64,92,-16,16,-16.5,6,MT.armGrey));car.add(cylZ(78,0,6,40,9,MT.armGrey));car.add(box(70,190,-6,6,34,46,MT.armGrey));car.add(box(180,200,-14,14,20,46,MT.armGrey));
+add('car',car,'car','car',{from:[0,0,0]});
+add('ties',G(box(-46,-42,-60,60,-34,-31,MT.zip),box(42,46,-60,60,-34,-31,MT.zip)),'car','car',{from:[0,0,-12],d:2.2,dur:.7});
+
+/* ---------- wires (tubes that follow their rigs) ---------- */
+const WIRES=[];
+function addWire(id,pts,col,r,show,opt={}){const mesh=new THREE.Mesh(new THREE.BufferGeometry(),M(col,{roughness:.45}));mesh.castShadow=true;scene.add(mesh);
+ const w=Object.assign({id,pts,r,mesh,show,col},opt);WIRES.push(w);OBJ[id]={id,o:mesh,rig:null,show,wire:w,d:opt.d||0,dur:opt.dur||1.4,hide:opt.hide};return w}
+const RB=['#6d4c41','#e03131','#f08c00','#fcc419','#2f9e44','#1c7ed6','#7048e8','#868e96'];
+function ribbon(id,pts,n,side,show,opt={},colors){for(let i=0;i<n;i++){const k=(i-(n-1)/2)*1.35;addWire(id+i,pts.map(p=>[p[0]+side[0]*k,p[1]+side[1]*k,p[2]+side[2]*k,p[3]]),(colors||RB)[i%8],.62,show,Object.assign({},opt,{d:(opt.d||0)+i*.06}))}}
+const RED='#d8342c',BLK='#1c1c1e';
+/* battery lead + to fuse, fuse to switch */
+addWire('wBatP',[[-38,90,9,'world'],[-38,52,10,'box'],[-38,45,10,'box'],[-40,40,8,'box'],[-36.5,38,7,'box']],RED,1.15,'power_in',{d:.6,dur:1.2});
+addWire('wBatN',[[-43,90,9,'world'],[-43,52,10,'box'],[-43,45,10,'box'],[-47,42,12,'box']],BLK,1.15,'power_in',{d:.7,dur:1.2});
+addWire('wFuseSw',[[-6.5,38,7,'box'],[-8,40,16,'box'],[-20,36,26,'box'],[-30,32,28,'box']],RED,1.0,'power_in',{d:2.4,dur:1});
+/* buck input from the switch and the battery minus */
+addWire('wSwBuck',[[-34,32,31,'box'],[-44,40,36,'box'],[-54,40,40,'box'],[-54,33,44,'bplate'],[-47,22.5,48,'bplate']],RED,1.0,'buck_in',{d:2.0,dur:1.4});
+addWire('wBatBuck',[[-47,42,12,'box'],[-52,41,22,'box'],[-57,40,36,'box'],[-58,32,45,'bplate'],[-47,10.5,48,'bplate']],BLK,1.0,'buck_in',{d:2.6,dur:1.4});
+/* 5 V side */
+addWire('wOutP',[[-11,22.5,48,'bplate'],[-4,23,49,'bplate'],[3,21,46,'shelf']],RED,.95,'out5v',{d:.3,dur:.8});
+addWire('wOutN',[[-11,10.5,48,'bplate'],[-4,10,49,'bplate'],[3,11,46,'shelf']],BLK,.95,'out5v',{d:.6,dur:.8});
+addWire('wPcaP',[[29,21,46,'shelf'],[34,27,46,'shelf'],[38,26,34,'box'],[38,2,22,'box'],[40,-4,pz+8,'box']],RED,.95,'out5v',{d:1.3,dur:1.2});
+addWire('wPcaN',[[29,10,46,'shelf'],[35,8,44,'shelf'],[37,0,30,'box'],[38,-7,22,'box'],[40,-8,pz+8,'box']],BLK,.95,'out5v',{d:1.7,dur:1.2});
+addWire('wHubP',[[29,23,46,'shelf'],[35,31,44,'shelf'],[30,34,26,'box'],[15,32,24,'hub'],[6.5,28.5,hz+10.5,'hub']],RED,.7,'out5v',{d:2.6,dur:1.2});
+addWire('wHubN',[[29,8,46,'shelf'],[36,30,42,'shelf'],[28,36,24,'box'],[18,33,23,'hub'],[12.5,28.5,hz+10.5,'hub']],BLK,.7,'out5v',{d:3.0,dur:1.2});
+/* hub board wiring */
+boardWire('bw1',[[-57,30.5],[13.5,30.5],[13.5,27]],RED,'hub_wire',.2);
+boardWire('bw2',[[-35,-4],[-35,-36],[22,-36]],BLK,'hub_wire',.5);
+boardWire('bw3',[[-34,8],[-10,8],[-10,12],[22,12],[22,9]],'#f08c00','hub_wire',.8);
+boardWire('bw4',[[-34,5],[-12,5],[-12,-8],[22,-8],[22,-5]],'#fcc419','hub_wire',1.1);
+boardWire('bw5',[[-6.5,-22],[-6.5,-14],[22,-14]],'#2f9e44','hub_wire',1.4);
+boardWire('bw6',[[-6,-27],[-6,-34],[22,-34],[22,-20]],'#1c7ed6','hub_wire',1.7);
+boardWire('bw7',[[-57,-1],[-57,-6],[-2,-6],[-2,-4]],'#e03131','hub_wire',2.0);
+/* ribbons */
+ribbon('rA',[[24.7,20.5,hz+9,'hub'],[29,21,hz+16,'box'],[40,25,pz+16,'box'],[46,22.5,pz+9,'box']],4,[0,1,0],'rib_ac',{dur:1.2});
+ribbon('rC',[[54.7,-20,pz+14.5,'box'],[54,-20,pz+26,'box'],[38,-12,pz+24,'box'],[24.7,-3,hz+9,'hub']],5,[0,1,0],'rib_ac',{d:1.6,dur:1.3});
+ribbon('rD',[[24.7,-17,hz+9,'hub'],[30,-24,hz+18,'box'],[36,-20,30,'box'],[34,-19.3,41.5,'shelf'],[30,-19.3,42,'shelf']],6,[0,1,0],'rib_d',{dur:1.4});
+ribbon('rRem',[[10,-19,rz+2,'carrier'],[18,-19,rz+3,'carrier'],[24,-19.3,43,'carrier']],6,[0,1,0],'remote_in',{d:2.4,dur:.8});
+/* servos */
+addWire('srvL',[[57.5,-28.9,pz+14.5,'box'],[57,-28,70,'box'],[66,-25,92,'world'],[110,-25,100,'world']],'#5a3a22',1.1,'rib_d',{d:1.8,dur:1.2});
+addWire('srvG',[[57.5,-26.4,pz+14.5,'box'],[56,-24,72,'box'],[64,-20,94,'world'],[110,-20,104,'world']],'#5a3a22',1.1,'rib_d',{d:2.1,dur:1.2});
+/* USB cable for flashing */
+addWire('wUsb',[[-58,13.3,hz+11.6,'hub'],[-75,13.3,hz+12,'hub'],[-110,20,hz+6,'hub'],[-150,30,hz-5,'hub']],'#e8e8e8',1.4,'hub_plug',{d:2.4,dur:1,hide:'sh_buck'});
+
+/* ---------- rigs: where each group sits, step by step (box frame offsets) ---------- */
+const RIGK={
+ world:[['layout',[0,0,0]]],
+ box:[['layout',[0,0,BENCH_Z]],['ins_bot',[0,0,BENCH_Z+53],{rx:180,dur:1.6}],['ins_floor',[0,0,BENCH_Z],{rx:0,dur:1.6}],['base',[0,0,0],{dur:1.2}]],
+ base:[['layout',[0,-150,0]],['base',[0,0,0],{d:1.0,dur:1.5}]],
+ lid:[['layout',[0,150,BENCH_Z-50]],['lid',[0,0,0],{d:.2,dur:1.8}]],
+ coupon:[['layout',[-210,-10,BENCH_Z]]],
+ shelf:[['layout',[185,75,BENCH_Z-37]],['buck_in',[0,0,48],{d:.2,dur:1.8}],['shelf_down',[0,0,0],{d:.2,dur:1.6}]],
+ bplate:[['layout',[185,-130,BENCH_Z-39.4]],['sh_buck',[185,75,BENCH_Z-37],{d:2.6,dur:1.2}],['buck_in',[0,0,48],{d:.2,dur:1.8}],['shelf_down',[0,0,0],{d:.2,dur:1.6}]],
+ carrier:[['layout',[185,-55,BENCH_Z-39.4]],['remote_in',[0,0,0],{d:.2,dur:2}]],
+ clampL:[['layout',[150,-185,BENCH_Z-9.6]],['hub_in',[0,0,0],{d:1.6,dur:1}]],
+ clampR:[['layout',[195,-122,BENCH_Z-9.6]],['hub_in',[0,0,0],{d:1.8,dur:1}]],
+ hub:[['layout',[-210,0,BENCH_Z-5.5]],['hub_in',[0,0,0],{d:.2,dur:1.8}]],
+ car:[['layout',[-520,0,0]],['car',[0,0,0],{d:.3,dur:1.8}]]};
+
+/* ---------- the steps ---------- */
+const STAGES={prep:['Prepare','#8ec5ff'],ins:['Inserts','#f2c94c'],hub:['Hub board','#6fcf97'],shelf:['Shelf','#bb86fc'],floor:['Box floor','#56ccf2'],power:['Power','#ff6b6b'],sig:['Signals','#f2994a'],close:['Test & close','#a0e7b8']};
+const S=[
+ {id:'layout',st:'prep',t:'Lay everything out',cam:[[60,-560,430],[0,-10,-20],.72],
+  do:['Peel every part off the plate once it is cold.','Clean strings off the holes, the switch hole and the USB window.','Lay the eight printed parts, the coupon, the screws and the inserts on the mat.'],
+  ok:'Box, lid, shelf, base, remote carrier, buck plate, 2 hub clamps and the fit coupon.',chips:['Print files v3','PETG translucent'],
+  labels:[['Box',[0,0,58],'box'],['Lid',[0,0,66],'lid'],['Base',[0,0,6],'base'],['Shelf',[-10,-5,48],'shelf'],['Remote carrier',[-20,-19,50],'carrier'],['Buck plate',[-30,17,48],'bplate'],['Fit coupon',[0,0,12],'coupon'],['Hub clamps',[-1,33,14],'clampL']]},
+ {id:'coupon',st:'prep',t:'Check the fit coupon first',cam:[[-150,-150,110],[-210,-10,-14]],hl:['coupon'],
+  do:['Melt one insert into each test hole: M3 at 4.8 / 4.9 / 5.0 mm, M2.5 at 3.7 / 3.9 / 4.1 mm. The box uses 4.9 and 3.9.','Try the switch in the 6.4 mm hole, a 6-way Dupont housing in the dock slots, and the press tab.','Screw pilots: M2 and M2.5 bite firmly, M3 passes freely.'],
+  ok:'Inserts sink flush with light pressure, the switch fits, the housing holds.',warn:'If a fit is off, stop and fix it now: a tight hole can be drilled by hand, a loose one needs a reprint.',chips:['Iron 230–245 °C','Calipers'],
+  labels:[['Insert holes · screw pilots · switch · dock slots',[0,0,12],'coupon']]},
+ {id:'ins_top',st:'ins',t:'Inserts: top of the corner tabs',cam:[[150,-190,170],[0,0,0]],hl:['box'],
+  do:['Iron at 230–245 °C. Set the M3 insert on the hole, knurled end down.','Let the tip sink it slowly and straight until it is flush.','Flatten it with a cold steel tool while the plastic is soft. The lid screws into these four.'],
+  ok:'Four flush inserts; a screw threads in by hand and the insert does not spin.',chips:['4 × M3 insert 5 mm','Soldering iron'],labels:[['M3 inserts for the lid',[54,50.35,56],'box']]},
+ {id:'ins_bot',st:'ins',t:'Inserts: bottom of the tabs',cam:[[150,-190,150],[0,0,10]],hl:['box'],
+  do:['Turn the box upside down on a flat board so the walls cannot sag.','Melt four more M3 inserts into the bottom of the corner tabs.','The base screws up into these.'],
+  ok:'Eight tab inserts in total, all flush.',chips:['4 × M3 insert 5 mm'],labels:[['Box upside down: bottom of the tabs',[54,50.35,-3],'box']]},
+ {id:'ins_floor',st:'ins',t:'Inserts: hub clamps, PCA9685 posts, shelf supports',cam:[[70,-150,210],[0,0,0]],hl:['box'],
+  do:['Box upright again. Two M3 inserts in the hub clamp posts.','Four M2.5 inserts in the PCA9685 posts at the front.','Four M2.5 inserts on top of the shelf supports: two corbels on the rear wall, two columns in front of the hub.'],
+  ok:'All 18 inserts in, every one takes a screw without spinning.',chips:['2 × M3 insert','8 × M2.5 insert 4 mm'],
+  labels:[['Hub clamp posts',[-31.5,-41.25,12],'box'],['PCA9685 posts',[49,-34.6,11],'box'],['Shelf supports',[32.1,29.25,40],'box']]},
+ {id:'hub_hdr',st:'hub',t:'Hub: headers and sockets',cam:[[-150,-140,120],[-225,-2,-14]],
+  do:['On the 9 × 7 cm perfboard, solder the lowest parts first: two 15-pin rows for the ESP32 (USB-C to the rear edge), the MPU-6050 header, the opto and resistor sockets.','Ports A, B, C, D and the spare GPIO strip along the front edge; the 5 V screw terminal by the left edge.','Tape each header so it stays square while you solder the first pin. Leave the four corners empty.'],
+  ok:'Everything sits flat and square; port names written beside each strip.',chips:['Perfboard 9 × 7','Female headers','Screw terminal'],
+  labels:[['ESP32 rows',[-35,13,22],'hub'],['MPU-6050',[-3,3,22],'hub'],['Opto sockets',[3,-28,16],'hub'],['Ports A–D',[25,0,22],'hub'],['5 V in',[9.5,28.5,24],'hub']]},
+ {id:'hub_wire',st:'hub',t:'Hub: rails and links',cam:[[-170,-60,150],[-215,-2,-14]],
+  do:['Bare tinned wire along the edges for the 5 V and GND rails.','Short links: SDA to GPIO21, SCL to GPIO22, port C through each resistor to an opto anode, opto collectors to port D.','Never replace a resistor with a wire: the opto and the PCA9685 pin would both fail.'],
+  ok:'Every link matches the wiring table at the end of the written guide.',chips:['Solder, flux','Tinned wire']},
+ {id:'hub_meter',st:'hub',t:'Check it cold with the meter',cam:[[-150,-150,130],[-215,-2,-14]],hud:'meter',
+  do:['Nothing plugged in yet. Multimeter on continuity.','Every port pin must beep to its ESP32 header pin.','No beep between 5 V and GND, 3V3 and GND, or 5 V and 3V3.'],
+  ok:'All links beep, no shorts.',chips:['Multimeter']},
+ {id:'hub_plug',st:'hub',t:'Plug in the modules and flash',cam:[[-140,-150,120],[-215,0,-10]],hud:'i2c',hl:['esp','mpu','optos'],
+  do:['Plug in the ESP32, the MPU-6050, the four PC817s and their resistors.','USB only: flash the firmware and run an I2C scan.','The MPU answers at 0x68. The PCA9685 is tested later, with real 5 V.'],
+  ok:'ESP32 flashes, MPU found at 0x68.',chips:['USB cable','ESP32','MPU-6050','4 × PC817'],
+  labels:[['ESP32',[-34,13,26],'hub'],['MPU-6050',[4,2,24],'hub'],['Optos + resistors',[3,-28,20],'hub']]},
+ {id:'sh_buck',st:'shelf',t:'Shelf: buck on its plate',cam:[[300,-150,140],[185,-15,-15]],hl:['buck'],
+  do:['Solder 18 AWG leads to the buck first: IN+ / IN− about 15 cm, OUT+ / OUT− about 8 cm. Mark IN and OUT.','Two M2.5 × 4 screws hold the buck on the plate (they tap into the posts).','Set the plate in the shelf\'s buck bay and zip-tie it through the slots, trim pot reachable from above.'],
+  ok:'Buck firm on its plate, plate tied into the bay.',warn:'Swapping IN and OUT destroys the buck. Mark the wires.',chips:['LM2596','2 × M2.5 × 4','2 zip ties'],
+  labels:[['Buck bay',[-30,17,58],'shelf'],['Trim pot',[-35.5,23,57],'bplate']]},
+ {id:'sh_split',st:'shelf',t:'Shelf: splitters and the remote dock',cam:[[290,-30,150],[195,60,-12]],hl:['split','dock'],
+  do:['Zip-tie the two lever splitters between the buck bay and the front edge, levers up. Mark one + and one −.','Push the 6-way housing of ribbon D into the dock slot from the rear, wires down through the opening.','Note which colour is pin 1 (GND).'],
+  ok:'Splitters can\'t move; the housing holds snugly in the dock.',chips:['2 × lever splitter','6-wire ribbon'],
+  labels:[['Splitters + / −',[16,15.75,52],'shelf'],['Dock',[28.5,-19.35,46],'shelf']]},
+ {id:'sh_remote',st:'shelf',t:'Remote onto its carrier',cam:[[270,-170,110],[170,-75,-14]],hl:['remote'],
+  do:['Two M2 self-tapping screws hold the remote PCB on the carrier posts. Leave its slide switch on.','Tie its six wires through the carrier slots so a pull never reaches the solder pads.','Its plug must be male pins, in port D order: GND, 3V3, right, left, front, back.'],
+  ok:'Remote firm on the carrier, plug in the right order.',chips:['Car remote PCB','2 × M2'],labels:[['Car remote',[-20,-19,57],'carrier']]},
+ {id:'base',st:'floor',t:'Base onto the box',cam:[[190,-230,30],[0,0,-6]],hl:['base'],
+  do:['While the box is still empty, set it on the base.','Four M3 × 4 screws go up through the base into the bottom tab inserts.','Snug, not tight: PETG cracks if you crank it.'],
+  ok:'Base and box are one piece and don\'t rock.',chips:['4 × M3 × 4'],labels:[['M3 from below',[54,-50.35,-6],'box']]},
+ {id:'power_in',st:'floor',t:'Switch, battery lead and fuse',cam:[[-70,210,95],[-25,30,12]],hl:['switch','fuse'],
+  do:['Solder two red wires to the switch (middle tag and one outer tag), then push it out through the left-wall hole beside CCQ. Up = ON.','Feed the battery lead in through the low slot; your car connector stays outside. Tie it to the anchor inside.','Fuse holder on the channel floor: battery + to one end, switch middle tag to the other. Battery − stays loose for now.'],
+  ok:'Switch tight in the wall, lead tied, fuse holder tied down.',warn:'Keep the fuse out and the battery unplugged.',chips:['Voltaat mini toggle 6 A','T5A fuse holder','18 AWG red / black'],
+  labels:[['Switch',[-32,50,36],'box'],['Battery lead in',[-40,47,14],'box'],['Fuse holder',[-22,38,14],'box']]},
+ {id:'hub_in',st:'floor',t:'Hub board into the box',cam:[[60,-280,230],[-60,0,6]],hl:['hubBoard'],
+  do:['Lay the hub on its four corner ledges, the ESP32\'s USB-C facing the rear window.','Put the two clamp dogs over its front and rear edges, one M3 × 4 each into the clamp inserts.','Check a USB cable reaches the ESP32 through the rear wall.'],
+  ok:'Board can\'t move; USB reachable.',chips:['2 hub clamps','2 × M3 × 4'],labels:[['Clamp dogs',[-31.5,-41.25,14],'box'],['USB window',[-66,13,32],'box']]},
+ {id:'pca_in',st:'floor',t:'PCA9685 onto its posts',cam:[[170,-150,150],[46,-6,8]],hl:['pca'],
+  do:['Four M2.5 × 4 screws into the posts at the front.','Servo pin rows face up, right under where the lid window will be.','V+ terminal on the side facing the hub, so the power wires stay short.'],
+  ok:'Board flat and screwed down.',chips:['PCA9685','4 × M2.5 × 4'],labels:[['Servo pins',[57.5,-6,24],'box'],['V+ terminal',[40,-6,22],'box']]},
+ {id:'buck_in',st:'power',t:'Rest the shelf above, wire the buck input',cam:[[-150,240,170],[-25,15,40]],hl:['buck'],
+  do:['Hold the finished shelf above the box (in real life, rest it on the edge or beside it).','Switch outer tag to buck IN+, battery − to buck IN−. Heat-shrink both.','Leave enough slack that the shelf can still lift out and lie beside the box.'],
+  ok:'Only the input is wired. OUT+ and OUT− touch nothing.',chips:['Heat-shrink']},
+ {id:'set5v',st:'power',t:'Set the buck to 5.0 V',cam:[[-90,150,175],[-32,15,80]],hud:'set5v',hl:['buck'],led:['buck'],
+  do:['Fuse in, battery in, switch ON. The buck LED lights.','Meter on the buck output. Turn the trim pot until it reads 5.0–5.1 V (it can take 10+ turns; counter-clockwise usually lowers it).','Switch OFF.'],
+  ok:'5.0–5.1 V with nothing connected to the output.',warn:'A new LM2596 can come set to 12 V or more. That would kill the ESP32 and the PCA9685 at once.',chips:['Multimeter','Small screwdriver'],
+  labels:[['Trim pot',[-35.5,23,105],'bplate']]},
+ {id:'out5v',st:'power',t:'Wire the 5 V side',cam:[[150,170,170],[10,5,40]],
+  do:['Buck OUT+ / OUT− into the + and − splitters. Push fully in, close the lever, tug to check.','Thick wire (18–20 AWG) from the splitters to the PCA9685 V+ and GND terminal: the servo current runs here.','Thin wire (22 AWG) to the hub 5 V terminal. 1000 µF capacitor across PCA9685 V+ and GND, stripe to GND.'],
+  ok:'Splitters feed the PCA9685 and the hub; capacitor polarity right.',warn:'The stripe on the capacitor is the minus leg.',chips:['2 splitters','1000 µF 16 V','18–20 & 22 AWG'],
+  labels:[['Servo rail (thick)',[38,2,24],'box'],['Hub 5 V (thin)',[20,33,26],'box'],['1000 µF',[43.5,-6,35],'box']]},
+ {id:'check5v',st:'power',t:'Check the 5 V side',cam:[[170,-180,170],[0,0,30]],hud:'check5v',led:['buck','esp','pca'],
+  do:['USB unplugged. Switch ON.','Measure 5.0 V at the PCA9685 V+ terminal and at the hub terminal. The ESP32 power LED lights from the battery.','Switch OFF and unplug the battery before the next stage.'],
+  ok:'5 V at both ends, ESP32 alive.',chips:['Multimeter']},
+ {id:'rib_ac',st:'sig',t:'Ribbons A and C on the floor',cam:[[180,-130,170],[32,0,16]],
+  do:['Ribbon A (4 wires): hub port A to the PCA9685 control header. GND, 3V3 → VCC, SDA, SCL; leave V+ and OE empty.','Ribbon C (5 wires): PCA9685 CH4, CH5, CH6, CH7 signal pins + one GND to port C1–C5.','Only the signal (PWM) pins: a wire on the V+ row puts 5 V into the opto line.'],
+  ok:'CH4–CH7, not CH3–CH6.',chips:['4-wire ribbon','5-wire ribbon'],labels:[['Ribbon A · I2C',[38,25,30],'box'],['Ribbon C · CH4–CH7',[46,-14,44],'box']]},
+ {id:'rib_d',st:'sig',t:'Ribbon D to the hub, servos on',cam:[[190,-190,170],[20,-10,40]],
+  do:['Plug the loose end of the dock ribbon into hub port D, pin 1 (GND) the same colour as in the dock.','Lift servo on CH2, grip servo on CH3, brown wire on the GND row.','Run the ribbons and 5 V wires along the left channel; nothing crosses the servo pins or the USB socket.'],
+  ok:'Every ribbon seated, no plug at an angle.',chips:['6-wire ribbon','2 servos'],labels:[['Ribbon D → dock',[34,-21,30],'box'],['Lift CH2 · Grip CH3',[62,-25,90],'world']]},
+ {id:'shelf_down',st:'sig',t:'Lower the shelf and screw it down',cam:[[160,-220,180],[0,0,30]],hl:['shelf'],
+  do:['Lower the shelf onto the two rear corbels and the two front columns.','Look under it from every side: no wire trapped, no ribbon bent hard at a plug.','Four M2.5 × 4 screws into the support inserts.'],
+  ok:'Shelf flat, nothing pinched.',chips:['4 × M2.5 × 4'],labels:[['M2.5 into the supports',[32.1,-40.75,44],'shelf']]},
+ {id:'remote_in',st:'sig',t:'Remote in',cam:[[210,-210,190],[50,-30,30]],hl:['carrier','remote'],
+  do:['Press the carrier into its pocket on the shelf until it sits flat.','Plug the remote into the dock, pin 1 to pin 1.','The LED and the slide switch overhang the gap beside the pocket: nothing may press on them.'],
+  ok:'Carrier flat, plug fully home.',chips:['Remote on carrier']},
+ {id:'tests',st:'close',t:'Bench tests, in order',cam:[[190,-210,200],[0,0,30]],hud:'tests',led:['buck','esp','pca','remote'],
+  do:['Lid off, box on the bench. Battery in, switch ON.','Run the six tests on the left. Stop at the first one that fails.','Flash or use the serial monitor only with the box switch OFF.'],
+  ok:'All six pass before the lid goes on.',chips:['Web app','Car on']},
+ {id:'lid',st:'close',t:'Glue the plugs, lid on',cam:[[210,-230,220],[0,0,30]],hl:['lid'],
+  do:['A small dab of hot glue where each ribbon housing meets its header; glue the remote cable to its carrier.','Feed the servo leads up through the lid window, drop the lid\'s skirt over the walls.','Four M3 × 4 into the top tab inserts; zip-tie the servo leads beside the window.'],
+  ok:'No wire pinched at the rim.',chips:['Hot glue','4 × M3 × 4']},
+ {id:'car',st:'close',t:'Onto the car',cam:[[420,-460,260],[60,0,-30],.8],
+  do:['Base rails on the flat strips beside the battery lid; lead notch on the left, over the cable hole.','Two wide zip ties through the base slots and round the chassis, pulled tight.','Battery lead into the pack, car switch ON, box switch ON. Drive hard while moving the arm.'],
+  ok:'Box doesn\'t rock; no ESP32 reset when driving hard.',chips:['2 × zip tie ≥ 4.8 mm'],labels:[['Zip ties round the chassis',[44,-60,-28],'car']]},
+ {id:'done',st:'close',t:'Done',cam:[[250,-300,190],[30,0,10]],spin:true,led:['buck','esp','pca','remote'],
+  do:['The finished box: hub and PCA9685 on the floor, buck and remote on the shelf, rainbow ribbons in between.','Turn on X-ray to see everything inside, or pick any step to replay it.'],
+  ok:'Dune Hauler · CCQ graduation project.',chips:['X-ray','Replay any step']}];
+const IDX={};S.forEach((s,i)=>IDX[s.id]=i);
+const si=id=>id==null?Infinity:IDX[id];
+Object.values(OBJ).forEach(o=>{o.showI=si(o.show);o.hideI=si(o.hide)});
+const RIGI={};for(const k in RIGK)RIGI[k]=RIGK[k].map(([s,v,o])=>({i:IDX[s],v,o:o||{}}));
+
+/* ---------- state ---------- */
+function rigState(id,s){const ks=RIGI[id];if(!ks)return{v:[0,0,0],rx:0};let k=ks[0];for(const q of ks)if(q.i<=s)k=q;let rx=0;for(const q of ks){if(q.i<=s&&q.o.rx!=null)rx=q.o.rx}return{v:k.v,rx}}
+function rigKey(id,s){const ks=RIGI[id];return ks&&ks.find(q=>q.i===s)}
+const vis=(o,s)=>s>=o.showI&&s<o.hideI;
+
+/* ---------- hud ---------- */
+const hud=$('#hud');
+function hudFor(step){hud.innerHTML='';const h=step.hud;if(!h)return null;
+ const meter=(t)=>{const d=document.createElement('div');d.className='meter';d.innerHTML=`<div class="t">${t}</div><div class="v">--.--<small>V</small></div>`;hud.appendChild(d);return d.querySelector('.v')};
+ const ticks=a=>a.map(([t,at])=>{const d=document.createElement('div');d.className='tick';d.innerHTML=`<i>✓</i>${t}`;hud.appendChild(d);return{d,at}});
+ if(h==='meter'){const v=meter('Continuity');return{ticks:ticks([['Port A → GPIO21 / 22',1],['Port C → resistors → optos',1.8],['Port D → opto collectors',2.6],['5 V ↔ GND: no short',3.4],['3V3 ↔ GND: no short',4.2]]),f:t=>{v.innerHTML=t<.8?'OL':(Math.floor(t*3)%2?'0.2<small>Ω</small>':'BEEP')}}}
+ if(h==='i2c')return{ticks:ticks([['Firmware flashed',3.2],['I2C scan: 0x68 (MPU-6050)',4.2]])};
+ if(h==='set5v'){const v=meter('Buck output');return{ticks:ticks([['5.0–5.1 V, nothing connected',4.8]]),f:t=>{const u=Math.min(1,Math.max(0,(t-1.2)/3.2)),x=u<=0?(t<.8?0:12.62):12.62-(12.62-5.04)*ease(u);v.innerHTML=x.toFixed(2)+'<small>V</small>'}}}
+ if(h==='check5v'){const a=meter('PCA9685 V+'),b=meter('Hub 5 V terminal');return{ticks:ticks([['ESP32 power LED on',2.6]]),f:t=>{a.innerHTML=(t<.8?0:5.03).toFixed(2)+'<small>V</small>';b.innerHTML=(t<1.6?0:5.02).toFixed(2)+'<small>V</small>'}}}
+ if(h==='tests')return{ticks:ticks([['1 · Power: 5.0 V, ESP32 on',.8],['2 · I2C: 0x40 and 0x68',1.6],['3 · Servos CH2 / CH3 move',2.4],['4 · Remote buttons CH4–CH7',3.2],['5 · MPU reads level, tilt changes',4.0],['6 · Both servos hard: no reset',4.8]])};
+ return null}
+
+/* ---------- labels ---------- */
+const labelsEl=$('#labels');let LABS=[];let showLabels=true;
+function makeLabels(step){labelsEl.innerHTML='';LABS=(step.labels||[]).map(([t,p,rig])=>{const d=document.createElement('div');d.className='lab';d.textContent=t;labelsEl.appendChild(d);return{d,p,rig}})}
+const tmpV=new THREE.Vector3();
+function placeLabels(){const w=innerWidth,h=innerHeight;for(const L of LABS){const g=rigGroup(L.rig);tmpV.copy(V(...L.p));g.localToWorld(tmpV);tmpV.project(cam);
+ const on=showLabels&&tmpV.z<1&&anim.t>.6;L.d.style.opacity=on?1:0;L.d.style.left=((tmpV.x+1)/2*w)+'px';L.d.style.top=((1-tmpV.y)/2*h)+'px'}}
+
+/* ---------- wires: rebuild a tube from rig positions ---------- */
+function wirePoints(w){return w.pts.map(p=>{const v=V(p[0],p[1],p[2]);rigGroup(p[3]).localToWorld(v);return v})}
+function buildWire(w,frac){const pts=wirePoints(w);let curve;
+ if(w.straight){curve=new THREE.CurvePath();for(let i=0;i<pts.length-1;i++)curve.add(new THREE.LineCurve3(pts[i],pts[i+1]))}else curve=new THREE.CatmullRomCurve3(pts,false,'centripetal',.5);
+ const seg=Math.max(24,pts.length*18);const g=new THREE.TubeGeometry(curve,seg,w.r,7,false);w.mesh.geometry.dispose();w.mesh.geometry=g;
+ const n=g.index.count;g.setDrawRange(0,Math.floor(n*Math.min(1,Math.max(0,frac))/42)*42)}
+
+/* ---------- iron (heat-set tool) ---------- */
+const iron=new THREE.Group();{const tip=new THREE.Mesh(new THREE.ConeGeometry(1.6,9,18),MT.steel);tip.rotation.x=Math.PI;tip.position.y=4.5;iron.add(tip);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,26,18),MT.steel);shaft.position.y=22;iron.add(shaft);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(5,4.2,46,24),M('#2a2f37',{roughness:.8}));grip.position.y=58;iron.add(grip);
+ const glow=new THREE.PointLight(0xff7a2a,0,40);glow.position.y=1;iron.add(glow);iron.userData.glow=glow}
+iron.visible=false;scene.add(iron);
+
+/* ---------- animation engine ---------- */
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const clamp01=u=>Math.max(0,Math.min(1,u));
+const anim={s:0,t:0,len:3,running:false,camFrom:null,camTo:null,hudObj:null};
+let cur=0,playing=false,holdUntil=0,xray=false;
+
+function setRig(id,v,rx){const g=rigGroup(id);g.position.copy(V(v[0],v[1],v[2]));g.rotation.set(rx*Math.PI/180,0,0)}
+function setOpacity(o,a){o.o.traverse(c=>{if(c.material&&!o.wire){const ms=Array.isArray(c.material)?c.material:[c.material];ms.forEach(m=>{if(m.userData.base==null)m.userData.base=m.opacity;})}});o.alpha=a;o.o.visible=a>0.01}
+
+function stepLength(s){let len=2.2;for(const o of Object.values(OBJ)){if(o.showI===s)len=Math.max(len,(o.d||0)+(o.dur||1.2))}
+ for(const k in RIGI){const q=rigKey(k,s);if(q)len=Math.max(len,(q.o.d||0)+(q.o.dur||1.4))}
+ const st=S[s];if(st.hud)len=Math.max(len,5.4);return len+.3}
+
+function startStep(s){cur=s;anim.s=s;anim.t=0;anim.len=stepLength(s);anim.running=true;
+ anim.camFrom=[cam.position.clone(),ctl.target.clone()];const c=S[s].cam,k=(c[2]||1)*1.4*(innerWidth>860?1:Math.min(3,Math.max(1,1.9/(innerWidth/(innerHeight*.58))))),tg=V(...c[1]),ps=V(...c[0]).sub(tg).multiplyScalar(k).add(tg);anim.camTo=[ps,tg];
+ anim.hudObj=hudFor(S[s]);makeLabels(S[s]);renderCard();updateTrack();frameAt(0)}
+
+function frameAt(t){const s=anim.s;
+ /* rigs */
+ for(const id in RIGI){const a=rigState(id,s-1),b=rigState(id,s),q=rigKey(id,s);let u=1;
+  if(q&&s>0){u=ease(clamp01((t-(q.o.d||0))/(q.o.dur||1.4)))}
+  const v=[0,1,2].map(i=>a.v[i]+(b.v[i]-a.v[i])*u);const dist=Math.hypot(b.v[0]-a.v[0],b.v[1]-a.v[1],b.v[2]-a.v[2]);
+  const arc=(dist>30||a.rx!==b.rx)?Math.sin(Math.PI*u)*Math.min(70,30+dist*.25):0;v[2]+=arc;
+  setRig(id,v,a.rx+(b.rx-a.rx)*u)}
+ /* objects */
+ let ironTarget=null;
+ for(const o of Object.values(OBJ)){const was=s>0&&vis(o,s-1),now=vis(o,s);let a=now?1:0,off=[0,0,0],grow=now?1:0;
+  if(now&&!was){const u=clamp01((t-(o.d||0))/(o.dur||1.2)),e=ease(u);a=Math.min(1,u*2.2);grow=e;const f=o.from||[0,0,40];off=f.map(x=>x*(1-e));
+   if(o.iron&&u>0&&u<1)ironTarget={o,u};if(o.spin&&!o.wire)o.o.rotation.y=(1-e)*Math.PI*6}
+  else if(!now&&was){a=1-clamp01(t/.5)}
+  if(o.wire){o.o.visible=a>0.01||(!was&&now&&t>(o.d||0));o.wire.frac=grow;o.wire.alpha=a}
+  else{o.o.position.copy(o.base).add(V(off[0],off[1],off[2]));o.o.visible=a>0.01;o.alpha=a}}
+ /* iron */
+ if(ironTarget){const{o,u}=ironTarget;iron.visible=true;const p=o.o.getWorldPosition(new THREE.Vector3());const dir=o.iron;
+  iron.rotation.set(dir<0?0:0,0,0);iron.position.copy(p).add(new THREE.Vector3(0,(1-u)*4+2.5,0));iron.userData.glow.intensity=1.2}
+ else{iron.visible=false}
+ /* hud */
+ const h=anim.hudObj;if(h){if(h.f)h.f(t);(h.ticks||[]).forEach(k=>k.d.classList.toggle('on',t>=k.at))}
+ /* camera */
+ if(anim.camFrom){const u=ease(clamp01(t/1.5));cam.position.lerpVectors(anim.camFrom[0],anim.camTo[0],u);ctl.target.lerpVectors(anim.camFrom[1],anim.camTo[1],u);if(u>=1)anim.camFrom=null}
+ /* bench fades for the car */
+ const carI=IDX.car;bench.material.opacity=s<carI?1:(s===carI?1-clamp01(t/1):0);bench.material.transparent=bench.material.opacity<.999;bench.visible=bench.material.opacity>.01;
+ /* LEDs */
+ const leds=S[s].led||[];for(const k in LEDS)LEDS[k].emissiveIntensity=leds.includes(k)?(t>(k==='esp'?1.6:.8)?2.2:0):0;
+ applyOpacity()}
+
+function applyOpacity(){for(const o of Object.values(OBJ)){const a=o.wire?o.wire.alpha:o.alpha;if(a==null)continue;
+  o.o.traverse(c=>{if(!c.material)return;const ms=Array.isArray(c.material)?c.material:[c.material];ms.forEach(m=>{if(m.userData.base==null)m.userData.base=m.transparent?m.opacity:1;
+   const isPrint=PRINT.some(p=>p.m===m||p.e===m);const base=isPrint?(m.isLineBasicMaterial?(xray?.25:.6):(xray?.12:.42)):m.userData.base;
+   const target=base*a;if(!isPrint){m.transparent=target<.999||m.userData.base<1}m.opacity=target})})}}
+
+/* highlight pulse */
+function pulse(time){const hl=new Set(S[cur].hl||[]);for(const o of Object.values(OBJ)){if(o.wire)continue;const on=hl.has(o.id)&&anim.t>.4;
+  o.o.traverse(c=>{if(!c.material||!c.material.emissive)return;const m=c.material;if(Object.values(LEDS).includes(m))return;
+   if(m.userData.em==null)m.userData.em=m.emissive.clone();if(on){const k=.07+.07*Math.sin(time*4);m.emissive.setRGB(k*1.0,k*.6,k*.2)}else m.emissive.copy(m.userData.em)})}}
+
+/* ---------- UI ---------- */
+const card=$('#card'),track=$('#track'),tip=$('#tip');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderCard(){const s=S[cur],[sn,sc]=STAGES[s.st];card.style.setProperty('--c',sc);
+ card.innerHTML=`<div class="kicker"><i></i>${esc(sn)}<span class="num">Step ${cur+1} of ${S.length}</span></div><h2>${esc(s.t)}</h2><ol>${s.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ol>
+ <div class="check"><b>✓</b><span>${esc(s.ok)}</span></div>${s.warn?`<div class="warn"><b>!</b><span>${esc(s.warn)}</span></div>`:''}<div class="chips">${(s.chips||[]).map(c=>`<span>${esc(c)}</span>`).join('')}</div>`;
+ document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.st===s.st))}
+S.forEach((s,i)=>{const d=document.createElement('div');d.style.setProperty('--c',STAGES[s.st][1]);d.onclick=()=>{stop();go(i)};
+ d.onmouseenter=()=>{tip.textContent=`${i+1}. ${s.t}`;tip.style.display='block';tip.style.left=(d.offsetLeft+d.offsetWidth/2)+'px'};d.onmouseleave=()=>tip.style.display='none';track.appendChild(d)});
+function updateTrack(){[...track.querySelectorAll('div')].forEach((d,i)=>{d.className=i<cur?'done':i===cur?'cur':''})}
+const nav=$('#stages');Object.entries(STAGES).forEach(([k,[n,c]])=>{const b=document.createElement('button');b.textContent=n;b.dataset.st=k;b.style.setProperty('--c',c);b.onclick=()=>{stop();go(S.findIndex(s=>s.st===k))};nav.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(S.length-1,i));
+ /* jump: settle everything at the previous step, then animate this one */
+ anim.s=i;frameSettle(i-1);startStep(i)}
+function frameSettle(s){if(s<0){for(const o of Object.values(OBJ)){o.alpha=0;if(o.wire){o.wire.alpha=0;o.wire.frac=0}o.o.visible=false}for(const id in RIGI){const b=rigState(id,0);setRig(id,b.v,b.rx)}applyOpacity();rebuildWires();return}
+ const keep=anim.s;anim.s=s;frameAt(99);anim.s=keep;rebuildWires()}
+function rebuildWires(){for(const w of WIRES)if(w.mesh.visible||w.frac>0)buildWire(w,w.frac||0)}
+const playBtn=$('#play');
+function stop(){playing=false;playBtn.textContent='▶ Play'}
+playBtn.onclick=()=>{if(playing){stop();return}playing=true;playBtn.textContent='❚❚ Pause';if(cur>=S.length-1)go(0);else if(!anim.running)go(cur+1)};
+$('#next').onclick=()=>{stop();go(cur+1)};$('#prev').onclick=()=>{stop();go(cur-1)};$('#replay').onclick=()=>go(cur);
+$('#xray').onclick=e=>{xray=!xray;e.currentTarget.classList.toggle('on',xray);applyOpacity()};
+$('#labs').onclick=e=>{showLabels=!showLabels;e.currentTarget.classList.toggle('on',showLabels)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();go(cur+1)}else if(e.key==='ArrowLeft'){stop();go(cur-1)}else if(e.key===' '){e.preventDefault();playBtn.click()}else if(e.key==='r'||e.key==='R')go(cur);else if(e.key==='x'||e.key==='X')$('#xray').click();else if(e.key==='l'||e.key==='L')$('#labs').click()});
+let userMoved=false;ctl.addEventListener('start',()=>{userMoved=true;if(anim.running&&anim.t<1.6)anim.camFrom=null});
+
+/* ---------- loop ---------- */
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(w>860)cam.setViewOffset(w+390,h+70,390,70,w,h);else cam.setViewOffset(w,h+Math.round(h*.42),0,Math.round(h*.42),w,h);cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(anim.running){anim.t+=dt;frameAt(anim.t);for(const w of WIRES)if(w.mesh.visible)buildWire(w,w.frac);if(anim.t>=anim.len){anim.running=false;holdUntil=now+Math.max(3800,S[cur].do.join(' ').length*28)}}
+ else if(playing&&now>holdUntil){if(cur<S.length-1)go(cur+1);else stop()}
+ if(S[cur].spin&&!anim.running){ctl.autoRotate=true;ctl.autoRotateSpeed=.8}else ctl.autoRotate=false;
+ pulse(now/1000);ctl.update();placeLabels();R.render(scene,cam);requestAnimationFrame(loop)}
+cam.position.copy(V(160,-700,520));ctl.target.copy(V(0,0,-10));
+frameSettle(-1);$('#loading').style.display='none';startStep(0);requestAnimationFrame(loop);
+window.__guide={go,S,seek:t=>{anim.t=t},rig:id=>{const g=RIGS[id];return [g.position.toArray(),g.rotation.x]},rk:(id,s)=>[rigState(id,s),RIGI[id]],get cur(){return cur},get anim(){return anim}};
+})();
+</script>
+</body>
+</html>
