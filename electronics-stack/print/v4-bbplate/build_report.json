@@ -1,0 +1,67 @@
+{
+ "part": "breadboard_plate",
+ "volume_mm3": 11365.9,
+ "solids": 1,
+ "bbox": [
+  -71.3,
+  18.7,
+  -61.8,
+  8.2,
+  11.0,
+  15.6
+ ],
+ "breadboard_pocket": {
+  "x": [
+   -64.1,
+   6.28
+  ],
+  "y": [
+   -59.2,
+   -13.08
+  ],
+  "each": [
+   34.69,
+   46.12
+  ],
+  "nib_gap": 1.0
+ },
+ "mpu_pocket": {
+  "x": [
+   -46.0,
+   -24.6
+  ],
+  "y": [
+   -11.48,
+   4.92
+  ]
+ },
+ "top_of_breadboards_z": 22.0,
+ "checks": [
+  "ok   breadboard frame inside the plate",
+  "ok   breadboard frame is 15.7 mm from clamp dog 1 (need 6.0)",
+  "ok   breadboard frame is 15.7 mm from clamp dog 2 (need 6.0)",
+  "ok   breadboard frame is 6.9 mm from clamp dog 3 (need 6.0)",
+  "ok   breadboard frame clear of the corner hole at (-68.3, -58.8)",
+  "ok   breadboard frame clear of the corner hole at (15.7, -58.8)",
+  "ok   breadboard frame clear of the corner hole at (-68.3, 5.2)",
+  "ok   breadboard frame clear of the corner hole at (15.7, 5.2)",
+  "ok   MPU frame inside the plate",
+  "ok   MPU frame is 7.9 mm from clamp dog 1 (need 6.0)",
+  "ok   MPU frame is 8.5 mm from clamp dog 2 (need 6.0)",
+  "ok   MPU frame is 41.2 mm from clamp dog 3 (need 6.0)",
+  "ok   MPU frame clear of the corner hole at (-68.3, -58.8)",
+  "ok   MPU frame clear of the corner hole at (15.7, -58.8)",
+  "ok   MPU frame clear of the corner hole at (-68.3, 5.2)",
+  "ok   MPU frame clear of the corner hole at (15.7, 5.2)",
+  "ok   tie slot for 5 V lead (where the base's power groove ends)",
+  "ok   tie slot for 5 V lead (where the base's power groove ends)",
+  "ok   tie slot for ribbons to the PCA9685 and the remote dock, 1",
+  "ok   tie slot for ribbons to the PCA9685 and the remote dock, 1",
+  "ok   tie slot for ribbons to the PCA9685 and the remote dock, 2",
+  "ok   tie slot for ribbons to the PCA9685 and the remote dock, 2",
+  "info corner pad -71.3..-65.3 x -61.8..-55.8 under a plain corner",
+  "info corner pad 12.7..18.7 x -61.8..-55.8 under a plain corner",
+  "info corner pad -71.3..-65.3 x 2.2..8.2 under a plain corner",
+  "info corner pad 12.7..18.7 x 2.2..8.2 under a plain corner"
+ ]
+}

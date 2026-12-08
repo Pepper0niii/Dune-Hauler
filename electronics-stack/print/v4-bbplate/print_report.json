@@ -1,0 +1,16 @@
+{
+ "breadboard_plate": {
+  "watertight": true,
+  "volume_cm3": 11.4,
+  "size": [
+   90.0,
+   70.0,
+   4.6
+  ],
+  "fits_bed": true,
+  "bed_contact_cm2": 62.3,
+  "bridges_mm2": 0.0,
+  "support_needed": [],
+  "support_planned": null
+ }
+}
