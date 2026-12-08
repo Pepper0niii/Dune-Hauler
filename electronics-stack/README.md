@@ -15,6 +15,8 @@ build as an animated 3D guide: download it and open it in a browser).
 ## Print design v4 (2026-12-06): one flat base, optional cover
 
 **Status: print files v4 released in `print/v4/`** (PETG Translucent, Bambu P1S). Start with `print/v4/README.md`.
+Assembly: `ASSEMBLY-GUIDE-v4.md`, and the animated guide `concept/assembly-guide-v4.html` (option A one-piece base,
+option B tray on the printed v3 base: `print/v4-on-v3/`).
 
 A new design from scratch: **one printed base** holds every part flat on one floor (only the PCA9685 stands on 4 pegs),
 fixed to the car with 2 zip ties through tunnels in its rails. A 2-post power block (M3 bolts) in the rear-left corner
