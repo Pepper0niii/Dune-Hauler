@@ -1,4 +1,4 @@
-"""Breadboard plate for print design v4: takes the place of the 9 x 7 cm hub perfboard (team 2026-12-08).
+"""Hub plates for print design v4 (hub_plate_flat: plain flat plate; breadboard_plate: with pockets): takes the place of the 9 x 7 cm hub perfboard (team 2026-12-08).
 
     python electronics-stack/cad/build_bbplate_v4.py      # writes cad/out_bbplate/breadboard_plate.stl / .step / report
 
@@ -139,7 +139,19 @@ def make():
     return plate
 
 
+def make_flat():
+    """team 2026-12-08: just a flat plate, the perfboard's outline and thickness, 4 corner holes, nothing else."""
+    plate = (cq.Workplane("XY").rect(x1 - x0, y1 - y0).extrude(T).edges("|Z").fillet(1.0)
+             .translate(((x0 + x1) / 2, (y0 + y1) / 2, z0)))
+    for (hx, hy) in corner_holes:
+        plate = plate.cut(cyl(hx, hy, z0 - 0.1, T + 0.2, HOLE_D))
+    return plate
+
+
 if __name__ == "__main__":
+    flat = make_flat()
+    cq.exporters.export(flat, str(OUT / "hub_plate_flat.step"))
+    cq.exporters.export(flat.translate((0, 0, -z0)), str(OUT / "hub_plate_flat.stl"), tolerance=0.02, angularTolerance=0.1)
     ok, rep = check()
     print("\n".join(rep))
     if not ok:
