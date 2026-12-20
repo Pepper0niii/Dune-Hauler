@@ -104,7 +104,15 @@ remote showed that the steering wheel and trigger only press **four on/off push-
 full left / centre / full right, full forward / stop / full reverse. That finding is what made one-controller driving
 simple.
 
-<p align="center"><img src="docs/images/transmitter-teardown.jpg" width="80%" alt="Transmitter teardown"></p>
+<p align="center">
+  <img src="docs/images/rc-car-as-bought.jpg" width="90%" alt="The RC car as sold and with the body shell lifted">
+</p>
+<p align="center"><sub>The car as sold (left) and with the body shell lifted to show the chassis (right)</sub></p>
+
+<p align="center">
+  <img src="docs/images/car-with-arm-cad.png" width="90%" alt="CAD model of the car with its main parts and the arm">
+</p>
+<p align="center"><sub>Simplified CAD model of the car with its main parts (C1–C10) and the arm (M): about 394 × 255 mm, 230 mm wheelbase, 205 mm track, deck about 100 mm above the ground</sub></p>
 
 ### 2. The arm (`clamp-arm` branch)
 
