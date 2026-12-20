@@ -82,16 +82,17 @@ branch name for the others).
 
 ```mermaid
 flowchart LR
-    PS4["PS4 DualShock 4"] -. Bluetooth .-> ESP["ESP32<br/>firmware 4.1.0"]
-    PHONE["Phone web app<br/>192.168.4.1"] -. Wi-Fi .-> ESP
-    ESP -- I2C --> PCA["PCA9685<br/>servo driver"]
+    PS4["PS4 DualShock 4"] -. "Bluetooth" .-> ESP["ESP32<br/>firmware 4.1.0"]
+    PHONE["Phone web app<br/>192.168.4.1"] -. "Wi-Fi" .-> ESP
+    ESP -- "I2C" --> PCA["PCA9685<br/>servo driver"]
     PCA --> LIFT["Lift servo<br/>RDS3225"]
     PCA --> GRIP["Grip servo<br/>RDS3225"]
     PCA --> OPTO["4 optocouplers"]
     OPTO --> REM["Car remote PCB"]
-    REM -. 2.4 GHz .-> CAR["Car: drive + steering"]
+    REM -. "2.4 GHz radio" .-> CAR["Car: drive + steering"]
     BAT["7.2 V NiMH + one switch"] --> CAR
-    BAT --> BUCK["Buck 5 V"] --> ESP
+    BAT --> BUCK["Buck 5 V"]
+    BUCK --> ESP
     BUCK --> PCA
 ```
 
