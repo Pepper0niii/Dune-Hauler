@@ -1,165 +1,145 @@
-# 16 Channel Servo Tester
+# Dune Hauler – Electronics
 
-**Drive up to 16 servos from your phone or a PS4 controller. An ESP32 makes its own Wi-Fi - no app to install, no
-internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
-**Project Clamp** robot arm.
+**How the arm and the car are wired so that one ESP32 and one PS4 controller drive everything.** The ESP32 talks to a
+PCA9685 servo driver; two of its channels move the arm's servos, four more light four optocouplers that "press" the
+buttons of the car's own remote PCB. One 7.2 V battery and one switch power the whole vehicle.
 
-![Version](https://img.shields.io/badge/version-4.0.0-2ea44f)
-![Firmware](https://img.shields.io/badge/firmware-MicroPython%201.29%20%2B%20ROMFS%20%2B%20Bluepad32-2b2728)
-![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685%20%2B%20DualShock%204-0a7bbb)
-![Checks](https://img.shields.io/badge/checks-541%20automated%20%2B%20on--board-6f42c1)
-![Wi-Fi test](https://img.shields.io/badge/Wi--Fi%20load%20test-0%20drops-2ea44f)
-
-> This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): the ESP32
-> software only. The 3D-printed arm is on [`Clamp-Arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm), the
-> voice robot on [`AI-Robot`](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot), and the project overview on
-> [`main`](https://github.com/Pepper0niii/Dune-Hauler).
+> **Download this branch:** [electronics.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/electronics.zip)
+> · Project overview, final report and videos: [`main`](https://github.com/Pepper0niii/Dune-Hauler)
+> · Arm: [`clamp-arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm)
+> · Firmware: [`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control)
 
 <p align="center">
-  <img src="docs/img/app-channels.png" width="19%" alt="All 16 channels">
-  <img src="docs/img/calibrate.png" width="19%" alt="Guided calibration with Set HOME">
-  <img src="docs/img/clamp-phone.png" width="19%" alt="Project Clamp v19 page">
-  <img src="docs/img/controller.png" width="19%" alt="PS4 controller page">
-  <img src="docs/img/controller-buttons.png" width="19%" alt="Choose the function of every button">
+  <img src="docs/images/electronics-on-car-top.jpg" height="320" alt="Electronics base on the car, from above">
+  <img src="docs/images/electronics-closeup.jpg" height="320" alt="Remote PCB, optocoupler breadboard, ESP32, buck and PCA9685">
 </p>
-<p align="center"><sub>Channels &middot; guided calibration &middot; Project Clamp v19 &middot; PS4 controller &middot; choose every button (4.0)</sub></p>
 
-## Start here
+## What is in this branch
 
-| You are... | Read | Time |
-|---|---|---|
-| **New user** - you have a board and want servos moving | [Getting started](docs/GETTING-STARTED.md), then the [User guide](docs/USER-GUIDE.md) | 15 min |
-| **Driving with the PS4 controller** | [PS4 controller](docs/CONTROLLER.md) (buttons, speeds, light colours) | 5 min |
-| **A colleague** - you want to know what this is and where it stands | [One-page overview](docs/OVERVIEW.md) | 3 min |
-| **A developer** - you will change the code | [Developer notes](docs/DEVELOPER.md) and [Architecture](docs/ARCHITECTURE.md) (diagrams) | 30 min |
-| **Looking for a feature or a version** | [Feature list](docs/FEATURES.md), [Versions](docs/VERSIONS.md), [Changelog](CHANGELOG.md) | - |
-| **Something is wrong** | [Troubleshooting](docs/TROUBLESHOOTING.md) - a blinking red controller light means "look here" | - |
+| Path | Contents |
+|---|---|
+| [`docs/images/electrical-diagram.jpg`](docs/images/electrical-diagram.jpg) | **Full electrical diagram** of the finished car |
+| [`docs/full-circuit-2026-12-02.png`](docs/full-circuit-2026-12-02.png) / [`.html`](docs/full-circuit-2026-12-02.html) | Circuit drawing with net list, parts and calculations (open the .html in a browser) |
+| [`docs/opto-wiring-2026-12-01.png`](docs/opto-wiring-2026-12-01.png) / [`.html`](docs/opto-wiring-2026-12-01.html) | Breadboard view of the four optocouplers between the PCA9685 and the remote (tap a button in the .html to follow its path) |
+| [`docs/ELECTRONICS-SPEC.md`](docs/ELECTRONICS-SPEC.md) | Parts, net list, channel map, measurements and calculations in plain text |
+| [`ASSEMBLY-GUIDE.md`](ASSEMBLY-GUIDE.md) | Step-by-step build of the printed electronics base |
+| [`print/`](print/) | **Print files** (STL + STEP) for the electronics base, PETG on a Bambu Lab P1S |
+| [`viewer/`](viewer/) | Animated 3D assembly guide and a 3D model viewer: download and open `index.html` / `assembly-guide.html` in a browser |
+| [`cad-source/`](cad-source/) | Python (CadQuery) scripts that generate and check the base |
 
-All documents: [docs/README.md](docs/README.md).
-
-## How it fits together
+## Block diagram
 
 ```mermaid
 flowchart LR
-    P["Phone browser<br/>(up to 2 with Bluetooth on)"] -- "Wi-Fi hotspot, WPA2<br/>http://192.168.4.1" --> E
-    C["PS4 DualShock 4"] -- "Bluetooth Classic" --> E
-    subgraph E["ESP32 (MicroPython 1.29 + ROMFS + Bluepad32)"]
-        W["Web server + WebSocket"] --> A["App: limits, calibration,<br/>profiles, controller"]
-        A --> G["Engine (20 ms loop)"]
-    end
-    G -- "I2C 400 kHz" --> D["PCA9685<br/>16 channels"]
-    D --> S["Servos<br/>(own 6 V supply)"]
+    B["Duratrax 7.2 V NiMH<br/>1600 mAh"] --> SW["Power switch"]
+    SW --> CAR["Car board<br/>(drive + steering motors)"]
+    SW --> BUCK["LM2596 buck<br/>set to 5.0 V"]
+    BUCK -- "5 V" --> ESP["ESP32-WROOM-32"]
+    BUCK -- "5 V servo power" --> PCA["PCA9685<br/>16-ch PWM, 0x40"]
+    ESP -- "I2C: GPIO21 SDA, GPIO22 SCL" --> PCA
+    ESP -- "3.3 V" --> REM["Car remote PCB<br/>XX-326T"]
+    PCA -- "out 1" --> L["Lift servo<br/>RDS3225"]
+    PCA -- "out 2" --> G["Grip servo<br/>RDS3225"]
+    PCA -- "out 3-6, 330 Ω" --> OPTO["4 × PC817<br/>optocouplers"]
+    OPTO -- "close the button pads" --> REM
+    REM -. "2.4 GHz radio" .-> CAR
+    PS4["PS4 DualShock 4"] -. "Bluetooth" .-> ESP
+    PHONE["Phone"] -. "Wi-Fi 192.168.4.1" .-> ESP
 ```
 
-Everything a phone or the controller does goes through the same checks: every value is clipped to the joint's
-min..max, and nothing moves until the joint and the master OUTPUT are on. More diagrams:
-[Architecture](docs/ARCHITECTURE.md).
+![Electrical diagram](docs/images/electrical-diagram.jpg)
 
-## What it does
+## Connections
 
-| Area | In short | Details |
-|---|---|---|
-| **Safety** | Everything starts OFF; E-STOP on every page, the PS button and the board's BOOT button; controller lost = all off; failsafe and idle auto-off | [Features](docs/FEATURES.md#safety) |
-| **Channels** | 16 channels: servo (&micro;s), PWM %, raw counts or on/off; sliders, fine steps, trim, travel time, angle units, presets | [User guide](docs/USER-GUIDE.md#channels-tab) |
-| **Limits + calibration** | Min / Home / Max checked as one set and saved all-or-nothing; guided calibration with **Set HOME here**, Reverse and factory-limit unlock | [User guide](docs/USER-GUIDE.md#calibrate-a-joint) |
-| **Motion** | Sync groups, mirrored moves, sweeps, scenes and sequences; reversed joints keep the **same speed on both sides of home** | [Features](docs/FEATURES.md#motion) |
-| **Profiles** | Whole setups saved on the board; one loads at power-up | [User guide](docs/USER-GUIDE.md#profiles-tab) |
-| **PS4 controller** | Sticks, triggers, D-pad; **5 speeds** (times set in the app), rumble at the limits, glide-to-HOME, light bar = speed, **blinking red = problem**; **4.0: any function on any button, four couplers, unlimited recordings (Record / Play)**; ready to drive without a phone | [Controller](docs/CONTROLLER.md) |
-| **Wi-Fi** | Own hotspot with your password, captive portal, compressed pages, memory guard; 0 drops in the 2-phone load test | [Features](docs/FEATURES.md#wi-fi-and-web-app) |
-| **Project Clamp** | Add-on page for the v19 arm with its calibrated profile | [Clamp page](docs/CLAMP.md) |
+| Net | Connection |
+|---|---|
+| Battery | Duratrax 7.2 V NiMH + → **one power switch** → car board + and buck converter IN+ (one switch turns the whole vehicle off) |
+| +5 V | Buck OUT+ (set to 5.0 V **before** connecting anything) → ESP32 VIN and PCA9685 V+ screw terminal (servo power) |
+| +3.3 V | ESP32 3V3 → PCA9685 VCC (logic) → car remote PCB + |
+| GND | **One common ground**: battery −, car board −, buck, ESP32, PCA9685, optocouplers and remote − |
+| I2C | ESP32 GPIO21 → SDA, GPIO22 → SCL; PCA9685 at address 0x40 |
+| Servos | Lift servo on output 1, grip servo on output 2 (app CH2 and CH3) |
+| Optocoupler inputs | PCA9685 outputs 3 / 4 / 5 / 6 (app CH4–CH7) → 330 Ω resistors R1–R4 → PC817 pin 1 (anode); pin 2 (cathode) to GND |
+| Optocoupler outputs | Pin 4 (collector) → the right / left / front / back button pad that sits at about 3 V; pin 3 (emitter) → the 0 V pad |
+| Optional | ESP32 GPIO23 → PCA9685 OE with 2.2 kΩ pull-up (output-enable line); MPU-6050 on the same I2C bus (planned) |
 
-## The PS4 controller at a glance
+### Car functions switched by the optocouplers
 
-| Control | Does | | Light bar | Means |
+The car's transmitter (board XX-326T) has no potentiometers: the steering wheel and the trigger only press four
+push-switches (K1–K4). So each car function is simply on or off, and an optocoupler across a switch can press it.
+
+| App channel | PCA9685 output | Optocoupler | Remote button | Car function |
 |---|---|---|---|---|
-| Left stick &uarr;&darr; | Lift | | blue / cyan / green / yellow / **red** | speed: very slow ... **very fast** |
-| L2 / R2, D-pad &larr; &rarr; | Grip open / close | | dim white | joints off (hold SHARE 1 s) |
-| D-pad &uarr; &darr;, R1 / L1 | faster / slower (5 levels) | | purple | calibrating |
-| &#x2715; | glide to HOME | | white | E-STOP |
-| SHARE 1 s | joints ON / OFF | | **blinking red** | **problem**: driver board missing or safe mode |
-| PS | E-STOP | | | |
-| Circle / Square / Triangle / L3 | right / left / front / back coupler (4.0) | | | |
-| R3 (stick click) | Record; a Play button per recording (4.0) | | | |
+| CH4 | 3 | U1 | Right (K3/K4 rocker) | Steer right, full lock |
+| CH5 | 4 | U2 | Left | Steer left, full lock |
+| CH6 | 5 | U3 | Front (K1/K2 trigger) | Drive forward, full throttle |
+| CH7 | 6 | U4 | Back | Drive backward, full throttle |
 
-These are the defaults: every button can be changed on the controller page ([CONTROLLER.md](docs/CONTROLLER.md#choosing-the-buttons-40)).
+When a channel is fully on, about **3.8 mA** flows through the optocoupler LED ((3.3 V − 1.2 V) / (330 Ω + the
+PCA9685's 220 Ω)). With a CTR of at least 50 % the output can pass about 1.9 mA, while the remote's button needs less
+than 0.1 mA. The remote PCB draws only 70–97 µA, so the ESP32's 3.3 V regulator powers it easily (no more AA cells).
 
-## In numbers
+![Transmitter teardown](docs/images/transmitter-teardown.jpg)
 
-| | |
-|---|---|
-| Version | **4.0.0** - 13 releases since 1.0.0 ([Versions](docs/VERSIONS.md)) |
-| Code on the board | 19 Python files (4,223 lines) + 5 web pages (1,459 lines, 46 KB sent compressed) |
-| Automated checks | **541** in 13 test suites on the PC, plus `board_check.py` on the real board |
-| Wi-Fi load test (2 phones + Bluetooth, 4 min) | 0 drops, 233 / 233 pings, 20 / 20 page loads |
-| Memory | network memory free stays 17-24 KB under the 2-phone load; Python heap 80 KB, grows only while 16 KB stay free for Wi-Fi |
+## Parts list
 
-<p align="center">
-  <img src="docs/img/stats-wifi.svg" width="49%" alt="Wi-Fi load test by version">
-  <img src="docs/img/stats-tests.svg" width="49%" alt="Automated checks per suite">
-</p>
+| # | Part | Qty | Notes |
+|---|---|---|---|
+| 1 | ESP32 dev board (ESP-WROOM-32, classic ESP32) | 1 | Not an ESP32-C3/S3: the PS4 controller needs classic Bluetooth |
+| 2 | PCA9685 16-channel PWM servo driver | 1 | I2C address 0x40 |
+| 3 | LM2596 buck converter module, 3 A | 1 | Set to 5.0 V with a meter first |
+| 4 | DSServo RDS3225 digital servo, 25 kg·cm, 270° | 2 | Lift and grip |
+| 5 | PC817 optocoupler | 4 | One per remote button |
+| 6 | 330 Ω resistor, ¼ W | 4 | One per optocoupler LED |
+| 7 | Duratrax DTXC2192 7.2 V NiMH, 1600 mAh | 1 | Powers the car and the electronics (a 3S LiPo + buck was used during testing) |
+| 8 | Mini toggle switch | 1 | Must carry the car current too: 10 A DC rating |
+| 9 | 1000 µF / 16 V electrolytic capacitor | 1 | Across PCA9685 V+ and GND |
+| 10 | 2 × 170-point mini breadboards | 2 | ESP32 and optocouplers, on the printed breadboard plate |
+| 11 | Dupont jumper wires (rainbow ribbon), servo extensions, M3 ring lugs | – | |
+| 12 | Heat-set inserts M3 (5 mm OD × 4) and M2.5 (4 mm OD × 4), M3 / M2.5 × 4 screws | – | Electronics base |
+| 13 | PS4 DualShock 4 controller | 1 | |
+| 14 | Recommended: inline 5 × 20 mm fuse holder + 4–5 A slow-blow fuse | 1 | **Not fitted on our car**, see Safety |
 
-All charts and the code map: [docs/STATS.md](docs/STATS.md) (made by `python tools/stats.py`).
+ESP32, PCA9685, buck converter, optocouplers and hardware are available from Voltaat (Doha).
 
-## Versions
+## Build it
 
-```mermaid
-timeline
-    title 16 Channel Servo Tester
-    v1 (Nov 8) : 1.0.0 the servo tester : 1.1.0 add-ons, Project Clamp
-    v2 (Nov 11-13) : 2.0.0 limits that never change by accident : 2.0.1 calibration saves, Reverse in calibration
-    v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems
-    v4 (Nov 24) : 4.0.0 choose every button, four couplers, unlimited recordings
-```
+1. **Set the buck converter to 5.0 V** with a multimeter before anything is connected to its output.
+2. **Print the electronics base** in PETG (we used Bambu PETG Translucent, P1S):
+   - Option A, one piece: [`print/v4-base/base.stl`](print/v4-base/) + 3 hub clamp dogs (`hub_clamp_1..3.stl`),
+     fixed to the chassis with 2 zip ties through the rail tunnels. The sculpted `cover.stl` is optional.
+   - Option B: the same tray ([`print/v4-tray-on-v3-base/`](print/v4-tray-on-v3-base/)) bolted onto a lower saddle
+     base (`v3-base/base.stl`) that clears the battery-lid bump.
+   - [`print/breadboard-plate/`](print/breadboard-plate/): carries the two mini breadboards (ESP32 + optocouplers).
+   - Optional first: [`print/petg_fit_coupon.stl`](print/) to check insert and screw fits.
+3. **Press the heat-set inserts**, mount the PCA9685 on its pegs, the buck on its pegs and the remote PCB on its posts.
+4. **Solder the remote PCB:** take the board out of the car's remote and solder two wires across each of the four
+   buttons (identify the ~3 V pad and the 0 V pad with a meter), plus + and − for its supply. The remote's own power
+   switch stays on.
+5. **Breadboard the optocouplers:** PCA9685 output → 330 Ω → PC817 pin 1; pin 2 → GND; pin 4 → button's 3 V pad; pin 3
+   → button's 0 V pad. Test each channel with the app's on/off switch before closing anything up.
+6. **Power:** battery → switch → car board and buck IN; buck OUT → ESP32 VIN and PCA9685 V+; ESP32 3V3 → PCA9685 VCC
+   and remote +; tie every ground together.
+7. **Plug the servos** into PCA9685 outputs 1 (lift) and 2 (grip). Use the header pins, not permanent wiring, so the
+   arm can be removed.
+8. **Flash the firmware** and set up the channels: [`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control#using-it-on-dune-hauler).
+9. Tidy the wiring with zip ties and test on a stand (wheels off the ground) before driving.
 
-Which firmware each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Every change in detail:
-[CHANGELOG.md](CHANGELOG.md).
+Full build with every step and part position: [ASSEMBLY-GUIDE.md](ASSEMBLY-GUIDE.md).
 
-## What you need
+![Single-controller wiring before the base was printed](docs/images/single-controller-wiring.jpg)
 
-| Part | Notes |
-|---|---|
-| ESP32 dev board | classic ESP32-WROOM-32 with USB, 4 MB flash (tested: CH340 USB chip) |
-| PCA9685 board | the common 16-channel I2C breakout (address 0x40) |
-| Servo power supply | sized for your servos (RDS3225: 6.0-6.8 V, 8 A or more). **Never** power servos from the ESP32 or USB |
-| PS4 DualShock 4 (optional) | pairs once, then just press PS |
-| 4 jumper wires + a USB **data** cable | 3V3, GND, SDA (GPIO21), SCL (GPIO22) - see [docs/WIRING.md](docs/WIRING.md) |
+## Safety
 
-## Quick start (Windows)
+- **Never power the servos from the ESP32 or its USB port.** A moving servo pulls the rail down and resets the board.
+- **Fuse:** our finished circuit has **no fuse**. If you build it, put a 4–5 A slow-blow fuse on the electronics lead
+  (and about 10 A on the car branch) right at the battery. Two stalled RDS3225 servos can pull over 4 A at 5 V.
+- The power switch carries the car motors' current: use a switch rated 10 A DC or more.
+- The LM2596 needs about 6.5 V in; a nearly flat 7.2 V NiMH pack makes the 5 V rail sag. Run on a fresh pack.
+- E-STOP (PS button) and a lost controller release all four car channels and the servos. Test this on a stand.
+- Do not leave the grip servo squeezing a bottle: it overheats and softens PLA.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\start.ps1
-```
+## Authors
 
-It installs the tools, finds the board, loads the app, checks it on the board and prints the Wi-Fi name, password and
-address. A **brand-new board** needs the project firmware once (this erases it):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1 -ManualBoot
-```
-
-(hold **BOOT**, tap **EN**, release BOOT when it says `Connecting...`). Then on your phone: join
-**`16 Channel Servo Tester`** (password **`servotester`** the first time), open **http://192.168.4.1/** and choose your
-own password. macOS / Linux and every detail: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
-
-No board yet? `tools\setup.ps1 -Dev`, then `tools\sim.ps1` and open http://localhost:8080 - the same app with a
-simulated driver.
-
-## Repository layout
-
-```
-16-channel-servo-tester/      the app
-  src/                        what runs on the ESP32 (19 Python modules - code map in docs/STATS.md)
-    www/                      index.html (app), cal.html (calibration), pad.html (controller), setup.html, addons/clamp/
-  dev/                        simulator, fake controller, test suites, screenshots, on-board check and load test
-firmware/                     ready-to-flash images + how to rebuild them (MicroPython patches, Bluepad32 module)
-tools/                        start / flash / deploy / test / sim (PowerShell) + stats.py - see tools/README.md
-docs/                         guides, diagrams, statistics, images
-CHANGELOG.md                  every change, newest first
-```
-
-## Status
-
-**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** 4.0.0 is tested on the PC only
-(all 13 test suites pass; no board was connected when it was written, so it is not deployed yet). `board_check.py` passed on the real board after every change up to 3.7. The Wi-Fi drops of 3.0 were found and fixed in
-3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
-[docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-v370-2026-11-16).
+Mohammed Ali Alahmad and Mubarak Al Kuwari, Mechanical Engineering Technology, Community College of Qatar (Fall 2026),
+supervised by Dr. Faysal Fayez Eliyan. Licence: see [LICENSE](LICENSE).

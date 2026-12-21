@@ -1,5 +1,0 @@
--r requirements.txt
-# simulator tests
-websockets>=12
-# screenshot script (dev/make_screenshots.py); uses the Google Chrome you already have
-playwright>=1.45
