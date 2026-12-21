@@ -2,7 +2,7 @@
 # Analog Servo Tester: design notes (v8)
 
 How it works, what we decided and why, what is measured and what is assumed, what the CAD checks, how it got
-here, and how to change it. Written so we, a colleague, or a new the team session can pick it up cold. Back to
+here, and how to change it. Written so we or a colleague can pick it up cold. Back to
 the [README](../README.md); to build one, the [build guide](BUILD.md).
 
 **Contents**: [1. What it must do](#1-what-it-must-do) · [2. How it works](#2-how-it-works) ·
@@ -317,7 +317,7 @@ python cad/viewer.py                  # viewer/analog_servo_tester.html
 python cad/docs.py                    # README.md, docs/BUILD.md, docs/DESIGN.md
 ```
 
-**Rules** (the full list is in [the project notes](../the project notes)): never hand-edit generated files; every change must pass
+**Rules:** never hand-edit generated files; every change must pass
 the checks; every part must fit the plate flat; M3 bolts and nuts only; no clear parts; never hold the pot's shaft in
 anything but its own bushing (keep the coupling's float); keep the assembly stacking from above.
 
@@ -333,8 +333,5 @@ anything but its own bushing (keep the coupling's float); keep the assembly stac
 | The coupling's float | `FLOAT` | full rebuild; the knob's bore, its recess and the spigot grow with it |
 | A measurement of the tester | the `BOARD` block | only from a new measurement; note where it came from |
 
-**The 3D viewer** is published as a private artifact (the link in the README); after a rebuild it is republished to the
-same link from `viewer/analog_servo_tester.html`. Its source is `tools/viewer_template.html`.
+**The 3D viewer** is `viewer/analog_servo_tester.html`; rebuild it after a CAD change. Its source is `tools/viewer_template.html`.
 
-**With the team**: start a session on the repository `Pepper0niii/Dune-Hauler`, name the branch `Analog-Servo-Tester` and
-the task. The session reads the project notes on the branch and on `main` first.

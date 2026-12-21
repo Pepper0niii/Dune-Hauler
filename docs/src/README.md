@@ -28,10 +28,10 @@ underneath. Everything is 3D-printed in resin and held together with M3 bolts an
 |---|---|
 | **See the other designs** | [`track/README.md`](track/README.md): captive sliding stops ([3D viewer]({{TRACK_VIEWER}})); [`kelvin/README.md`](kelvin/README.md): our pick, revised as v12 ([3D viewer]({{KELVIN_VIEWER}})); [`chrono/README.md`](chrono/README.md): hairspring capture stops ([3D viewer]({{CHRONO_VIEWER}})). Each has its own print kit and checks |
 | **Print it, wire it and put it together** | **[Build guide](docs/BUILD.md)**: parts to buy, the two print plates, wiring, assembly in pictures, first power-up, troubleshooting |
-| **Turn it around in 3D** | [3D viewer]({{VIEWER}}): turn the knobs and watch them stop at the pins, move the pins, see through the lid, pull it apart. Private link (it opens for us and people we shares it with); anyone can download [`viewer/analog_servo_tester.html`](viewer/analog_servo_tester.html) and open it in a browser |
+| **Turn it around in 3D** | [3D viewer]({{VIEWER}}): turn the knobs and watch them stop at the pins, move the pins, see through the lid, pull it apart. Download [`viewer/analog_servo_tester.html`](viewer/analog_servo_tester.html) and open it in a browser |
 | **Get the files to print** | [`print_kit/`](print_kit): {{N_FILES}} STL files, already in their printing pose, and the [print list](print_kit/PRINT_LIST.md) |
 | **Know why it is like this** | **[Design notes](docs/DESIGN.md)**: how it works, every decision and why, the version history, what is measured and what is assumed, the checks, how to change the CAD |
-| **Work on it (people and the team)** | [the project notes](the project notes): the rules for this branch; the Project-Clamp guide is on [`main`](https://github.com/Pepper0niii/Dune-Hauler/tree/main) |
+| **See the whole project** | The Dune Hauler overview, final report and videos are on [`main`](https://github.com/Pepper0niii/Dune-Hauler) |
 
 ## At a glance
 

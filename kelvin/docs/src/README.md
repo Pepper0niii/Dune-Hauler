@@ -166,7 +166,7 @@ and direction; the PCB thickness.
 
 ## Working on it
 
-Same tools and rules as v8 ([the project notes](../the project notes)); the renderer and the viewer template are the repository's
+Same tools and rules as v8 ; the renderer and the viewer template are the repository's
 [`tools/`](../tools). The CAD is in [`cad/`](cad), every number in [`cad/params.py`](cad/params.py). Rebuild from this
 folder (`kelvin/`):
 

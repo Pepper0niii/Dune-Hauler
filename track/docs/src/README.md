@@ -128,7 +128,7 @@ v8 could not check either (the PCB thickness, the pot's travel and direction, th
 
 ## Working on it
 
-Same tools and rules as v8 ([the project notes](../the project notes)). The CAD is in [`cad/`](cad), every number in
+Same tools and rules as v8 . The CAD is in [`cad/`](cad), every number in
 [`cad/params.py`](cad/params.py). Rebuild from this folder (`track/`):
 
 ```bash

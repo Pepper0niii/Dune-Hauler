@@ -124,7 +124,7 @@ is drawn with its turns spread evenly; a real one spreads them a little unevenly
 
 ## Working on it
 
-Same tools and rules as the other designs ([the project notes](../the project notes)); the renderer and the viewer template are the
+Same tools and rules as the other designs ; the renderer and the viewer template are the
 repository's [`tools/`](../tools). The CAD is in [`cad/`](cad), every number in [`cad/params.py`](cad/params.py).
 Rebuild from this folder (`chrono/`):
 
