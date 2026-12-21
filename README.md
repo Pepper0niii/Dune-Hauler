@@ -72,7 +72,8 @@ logo are in the **[`poster`](poster)** folder.
 ## Repository map
 
 The project is split into **branches**, one per subsystem. Switch branches with the drop-down at the top left of the
-file list, or use the links below. Each branch has its own README and can be downloaded on its own as a ZIP.
+file list, or use the links below. Each branch has its own README, can be downloaded on its own as a ZIP, and keeps its **full commit history**
+(click the commit count on the branch page) so you can follow how each part was developed, step by step.
 
 | Branch | What is inside | Download |
 |---|---|---|
@@ -81,6 +82,7 @@ file list, or use the links below. Each branch has its own README and can be dow
 | **[`clamp-arm-detailed`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm-detailed)** | My **full design log of the arm**: every version v1 → v20 with renders, CAD scripts, STL/STEP output, 3D viewers, animated assembly guides, Arduino test sketches and the measurements and checks behind each change (large: about 1.5 GB) | [clamp-arm-detailed.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/clamp-arm-detailed.zip) |
 | **[`electronics`](https://github.com/Pepper0niii/Dune-Hauler/tree/electronics)** | **Electrical diagram**, connections, optocoupler wiring to the car remote, parts list, printed electronics base (STL + STEP) and its assembly guide | [electronics.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/electronics.zip) |
 | **[`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control)** | **ESP32 firmware** (MicroPython) and phone web app: 16-channel servo control, calibration, PS4 DualShock 4 over Bluetooth, car control through the optocouplers; ready-to-flash images and one-click Windows scripts | [esp32-control.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip) |
+| **[`analog-servo-tester`](https://github.com/Pepper0niii/Dune-Hauler/tree/analog-servo-tester)** | Side tool: a 3D-printed box holding two analog servo testers with adjustable hard stops, used to test the arm's servos safely; designs v1 "Clamp Duo" to v12 "Kelvin" | [analog-servo-tester.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/analog-servo-tester.zip) |
 
 With git: `git clone --branch clamp-arm --single-branch https://github.com/Pepper0niii/Dune-Hauler.git` (change the
 branch name for the others).
