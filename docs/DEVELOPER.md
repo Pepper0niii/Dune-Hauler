@@ -1,6 +1,6 @@
 # Developer notes
 
-For contributors, for us coming back months later, and for anyone picking the project up later.
+For contributors and for anyone picking the project up later.
 Read this first, then the code. Last updated for version **4.0.0** (the `VERSION` constant in `app.py`).
 Diagrams of everything below: [ARCHITECTURE.md](ARCHITECTURE.md). Line counts per file: [STATS.md](STATS.md#code-map).
 Feature list: [FEATURES.md](FEATURES.md). Releases and firmware per release: [VERSIONS.md](VERSIONS.md).
@@ -148,7 +148,7 @@ costs the board TWO sockets, so it is harsher than real phones.)
 - **Persistence:** `store.py` writes JSON files under `/data` (`settings.json`, `channels.json`, `scenes.json`, `seqs.json`,
   `profiles.json`, `presets.json`, `pad.json` (controller, v3; v4.0 adds `bm`, `cp` only when not default), `rec<N>.json` (one per recording, v4.0), `undo.json` and the add-on `seeded.json` list) atomically (write `.tmp`, read it back and compare with `store.same()`, keep `.bak`, rename) and debounced, because flash writes are slow. Use
   `mark(name)` then let it flush, or `save_now(name)` for things that must survive an immediate power cut.
-- **Memory (measured on our board, v2.0.0 final: project firmware + ROMFS + 80 KB heap + GC every 12 KB):**
+- **Memory (measured on the team's board, v2.0.0 final: project firmware + ROMFS + 80 KB heap + GC every 12 KB):**
   normal cold boot, idle with the hotspot up: Python heap **82 KB free**, Wi-Fi / network (ESP-IDF) memory **83 KB
   free** (the serial console prints a `[mem]` line every minute; the System panel shows the lowest values seen).
   The app needs ~45 KB of Python heap (its code runs from flash). Before these fixes: 44 KB / ~26 KB, and a 3-phone
@@ -187,8 +187,8 @@ Verified:
 - Wi-Fi on the real board, measured with a second (USB) Wi-Fi card on the laptop as two phones: 3.0 lost most
   traffic while the controller search ran and had an 8 s outage every ~60 s (Windows log: WPA2 "security stopped /
   started"); 3.1 final: 0 WebSocket drops, 233 / 233 pings, 20 / 20 pages in 240 s with Bluetooth on. Tools in the
-  our `backup\` folder (not in git): `run_probe.ps1`, `probe.py`, `rekey_test.ps1`, `wifitool.py`.
-- We drive the Project Clamp v19 arm with the DualShock 4 and reported 3.2 working by hand ("the app is
+  team's local backup folder (not in git): `run_probe.ps1`, `probe.py`, `rekey_test.ps1`, `wifitool.py`.
+- The team drives the Project Clamp v19 arm with the DualShock 4 and reported 3.2 working by hand ("the app is
   perfect"). The 3.3-3.7 controller features (even speed, D-pad speed, 5 speeds, colours, blinking red) are covered by
   `test_pad.py` and deployed with `board_check.py` OK, but not yet confirmed by hand.
 - Backup download (`/api/export`) complete and valid JSON on the board (3.2).
@@ -357,16 +357,6 @@ Not covered by any automated test: real servo motion, a real phone over the real
 - Generated files (`docs/img/*.png`) come from `make_screenshots.py`; `wiring.svg` is edited by hand.
 - Logs and test data are ignored (`.gitignore`): do not commit `dev/*.log`, `dev/testdata*`, `dev/data`.
 - Commit messages: short imperative subject, then a paragraph on the why.
-
-## Environment notes for assistants
-
-- The repository is private. Work happens on our Windows laptop (`Documents\Project-Clamp-ESP`), where `git`
-  is authenticated. Cloud sandboxes have no GitHub access.
-- Use the file-write tool in whole-file mode for existing files; write `.svg`/`.png` through a text extension and
-  rename, because some tools treat image extensions as binary.
-- Inline PowerShell via `-Command` loses `$` variables in some tool wrappers: put the script in a `.ps1` file and run
-  it with `-File`.
-- Board hardware notes and our own board are in [ESP-NOTES.md](ESP-NOTES.md).
 
 ## How the firmware is wired (event hub)
 

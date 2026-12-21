@@ -55,17 +55,17 @@ You do not need the hardware wired to flash the board. Flash first, wire after, 
 
 ## 2. Get the files
 
-The code is on the **`ESP-Web-Apps`** branch of `github.com/Pepper0niii/Dune-Hauler`. The repository is private, so you
-need to be added as a collaborator by its owner first.
+The code is on the **`esp32-control`** branch of [github.com/Pepper0niii/Dune-Hauler](https://github.com/Pepper0niii/Dune-Hauler) (public).
 
-**Easiest (ZIP):** open the repository on GitHub, switch the branch drop-down to `ESP-Web-Apps`, click **Code**, then
-**Download ZIP**. Unzip it somewhere simple such as `C:\Users\you\Documents\`. Or ask we for a ready-made ZIP.
+**Easiest (ZIP):** download [github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip)
+(or open the repository, switch the branch drop-down to `esp32-control`, click **Code**, then **Download ZIP**). Unzip it
+somewhere simple such as `C:\Users\you\Documents\`.
 
 **With git:**
 
 ```powershell
-git clone --branch ESP-Web-Apps --single-branch https://github.com/Pepper0niii/Dune-Hauler.git Project-Clamp-ESP
-cd Project-Clamp-ESP
+git clone --branch esp32-control --single-branch https://github.com/Pepper0niii/Dune-Hauler.git Dune-Hauler-ESP32
+cd Dune-Hauler-ESP32
 ```
 
 Open **PowerShell** in the folder that contains `README.md` and the `tools` folder. (In File Explorer: open the folder,

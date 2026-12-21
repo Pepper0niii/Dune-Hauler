@@ -31,7 +31,7 @@ as a general servo tester for any project.
 
 | | |
 |---|---|
-| Runs on | our ESP32-WROOM-32 + PCA9685 + Project Clamp v19 arm + DualShock 4 (3.7.0; **4.0.0 is tested on the PC and not yet deployed**) |
+| Runs on | the team's ESP32-WROOM-32 + PCA9685 + Project Clamp v19 arm + DualShock 4 (3.7.0; **4.0.0 is tested on the PC and not yet deployed**) |
 | Tested | 541 automated checks in 13 suites on a PC simulator; on-board check after every change up to 3.7; Wi-Fi load test on the real board (3.1) |
 | Wi-Fi | 0 drops in a 4-minute 2-phone load test with Bluetooth on (3.0 had drops every ~60 s; fixed in 3.1) |
 | Open points | a long soak test with real phones; macOS / Linux install is untested; see [Developer notes](DEVELOPER.md#verified--not-verified-v400-2026-11-24) |
@@ -61,7 +61,7 @@ Then open http://localhost:8080 - the same app with a simulated driver board.
 | What changed when | [Versions](VERSIONS.md), [Changelog](../CHANGELOG.md) |
 | Every feature | [Features](FEATURES.md) |
 | Numbers and charts | [Statistics](STATS.md) |
-| The arm itself (CAD, prints) | [`Clamp-Arm` branch](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm) |
+| The arm itself (CAD, prints) | [`clamp-arm` branch](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm) |
 
 ## Working on it together
 

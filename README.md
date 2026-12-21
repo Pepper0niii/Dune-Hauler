@@ -4,16 +4,18 @@
 internet, no cloud.** Join the hotspot, open `http://192.168.4.1/`, move servos. It is also the controller for the
 **Project Clamp** robot arm.
 
-![Version](https://img.shields.io/badge/version-4.0.0-2ea44f)
+![Version](https://img.shields.io/badge/version-4.1.0-2ea44f)
 ![Firmware](https://img.shields.io/badge/firmware-MicroPython%201.29%20%2B%20ROMFS%20%2B%20Bluepad32-2b2728)
 ![Hardware](https://img.shields.io/badge/hardware-ESP32%20%2B%20PCA9685%20%2B%20DualShock%204-0a7bbb)
 ![Checks](https://img.shields.io/badge/checks-541%20automated%20%2B%20on--board-6f42c1)
 ![Wi-Fi test](https://img.shields.io/badge/Wi--Fi%20load%20test-0%20drops-2ea44f)
 
-> This is the **`ESP-Web-Apps` branch** of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler): the ESP32
-> software only. The 3D-printed arm is on [`Clamp-Arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/Clamp-Arm), the
-> voice robot on [`AI-Robot`](https://github.com/Pepper0niii/Dune-Hauler/tree/AI-Robot), and the project overview on
-> [`main`](https://github.com/Pepper0niii/Dune-Hauler).
+> This is the **`esp32-control` branch** of **[Dune Hauler](https://github.com/Pepper0niii/Dune-Hauler)**, our CCQ graduation project (Fall 2026): the ESP32
+> firmware and phone app that drive the arm **and** the car from one PS4 controller. The 3D-printed arm is on
+> [`clamp-arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm), the wiring and electronics base on [`electronics`](https://github.com/Pepper0niii/Dune-Hauler/tree/electronics), and the
+> project overview, final report and videos on [`main`](https://github.com/Pepper0niii/Dune-Hauler).
+>
+> **Download this branch:** [esp32-control.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip)
 
 <p align="center">
   <img src="docs/img/app-channels.png" width="19%" alt="All 16 channels">
@@ -108,11 +110,34 @@ timeline
     v1 (Nov 8) : 1.0.0 the servo tester : 1.1.0 add-ons, Project Clamp
     v2 (Nov 11-13) : 2.0.0 limits that never change by accident : 2.0.1 calibration saves, Reverse in calibration
     v3 (Nov 15-16) : 3.0.0 PS4 controller : 3.1.0 Wi-Fi that stays up : 3.2.0 controller-only driving, Set HOME : 3.3.0 same speed both sides : 3.4 - 3.6 speed buttons, 5 speeds, speed colours : 3.7.0 blinking red on problems
-    v4 (Nov 24) : 4.0.0 choose every button, four couplers, unlimited recordings
+    v4 (Nov 24-29) : 4.0.0 choose every button, four couplers, unlimited recordings : 4.1.0 couplers held to press (car optocouplers)
 ```
 
 Which firmware each version needs and how to update: [docs/VERSIONS.md](docs/VERSIONS.md). Every change in detail:
 [CHANGELOG.md](CHANGELOG.md).
+
+## Using it on Dune Hauler
+
+| App channel | PCA9685 output | Connected to | Job |
+|---|---|---|---|
+| CH2 | 1 | Lift servo (RDS3225) | Raise / lower the arm |
+| CH3 | 2 | Grip servo (RDS3225) | Open / close the crab claws |
+| CH4 | 3 | Optocoupler U1 (330 Ω) | Car remote **Right** button: steer right |
+| CH5 | 4 | Optocoupler U2 (330 Ω) | Car remote **Left** button: steer left |
+| CH6 | 5 | Optocoupler U3 (330 Ω) | Car remote **Front** button: drive forward |
+| CH7 | 6 | Optocoupler U4 (330 Ω) | Car remote **Back** button: drive backward |
+
+1. Flash and start the app (Quick start below), join the Wi-Fi and open `http://192.168.4.1/`.
+2. Open the Clamp page and load the calibrated profile, or calibrate both joints yourself
+   ([docs/CLAMP.md](docs/CLAMP.md)). Our limits: lift 1250 / **1777** / 1951 µs, grip 1241 / **1773** / 1835 µs
+   (min / **home** / max), both Reverse.
+3. Give CH4-CH7 the **Relay / on-off switch** preset (mode *Digital*). On the controller page, card **Couplers**, set them as the four couplers (right, left, front,
+   back) and give each one a PS4 button. A coupler "presses" its car button only while you hold the PS4 button, and
+   opposite buttons (left + right, front + back) are never pressed together.
+4. Pair the DualShock 4 ([docs/CONTROLLER.md](docs/CONTROLLER.md)) and drive.
+
+Wiring for the whole car (battery, buck converter, optocouplers, remote PCB) is on the
+[`electronics`](https://github.com/Pepper0niii/Dune-Hauler/tree/electronics) branch.
 
 ## What you need
 
@@ -159,7 +184,16 @@ CHANGELOG.md                  every change, newest first
 
 ## Status
 
-**3.7.0 runs on our board with the Project Clamp v19 arm and a DualShock 4.** 4.0.0 is tested on the PC only
-(all 13 test suites pass; no board was connected when it was written, so it is not deployed yet). `board_check.py` passed on the real board after every change up to 3.7. The Wi-Fi drops of 3.0 were found and fixed in
-3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
+**4.1.0 runs on the finished Dune Hauler** (ESP32-WROOM-32 + PCA9685 + two RDS3225 servos + the car's remote PCB on
+four optocouplers + a DualShock 4). One driver drives the car and works the arm from the PS4 controller; field-tested in
+December 2026. The PC test suites pass, and `board_check.py` passes on the real board. The Wi-Fi drops of 3.0 were found
+and fixed in 3.1 (the hotspot's WPA2 re-keying, measured with a second Wi-Fi card). What is and is not verified:
 [docs/DEVELOPER.md](docs/DEVELOPER.md#verified--not-verified-v370-2026-11-16).
+
+Note: E-STOP (PS) and SHARE release every coupler, so the car stops with the arm. What the car does when the controller
+connection is lost has not been tested on the real car yet; test it on a stand (wheels off the ground) before relying on it.
+
+## Authors
+
+Mohammed Ali Alahmad and Mubarak Al Kuwari, Mechanical Engineering Technology, Community College of Qatar (Fall 2026),
+supervised by Dr. Faysal Fayez Eliyan, with thanks to Sultan for his help. Licence: see [LICENSE](LICENSE).

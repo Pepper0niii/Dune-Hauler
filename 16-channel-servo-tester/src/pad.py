@@ -352,7 +352,7 @@ class PadMixin:
         self.cp_rest()                                     # v4.1: a lost controller releases every coupler
         if not ds4 or ds4.read() is None:
             st['con'] = False
-        if any(c['en'] for c in self.ch):                  # our rule: lost controller = all outputs off
+        if any(c['en'] for c in self.ch):                  # team's rule: lost controller = all outputs off
             self.do_estop(why)
         else:
             self.log(why)

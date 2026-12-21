@@ -1,5 +1,5 @@
 """v3 PS4 controller tests (pad.py) with the fake 'ds4' module (dev/ds4.py) and the real App + fake PCA9685.
-Every condition we asked for: connect / reconnect, buttons held while connecting, joints off, Share hold,
+Every condition the team asked for: connect / reconnect, buttons held while connecting, joints off, Share hold,
 speed and position mode, dead zone, limits (+ buzz), L2 / R2, D-pad repeat, HOME, L1 / R1 levels, E-STOP (also during
 calibration), calibration lock-out, disconnect, signal frozen + back, failsafe, Reverse, phone + controller together,
 settings validation + saved across a restart, controller switched off in the app, pairing / forget, mapping changes,
@@ -529,7 +529,7 @@ async def main():
     check('v3.2: HOME speed + auto-arm saved across a restart', f.pad['hs'] == 5 and f.pad['arm'] is False, f.pad)
     ds4.reset()
 
-    # ===== v3.3: no slow-down near the end close to home (Reverse), our NEW profile 2026-11-16 =====
+    # ===== v3.3: no slow-down near the end close to home (Reverse), team's NEW profile 2026-11-16 =====
     shutil.rmtree(DATA, ignore_errors=True)
     ds4.reset()
     g = make_app()

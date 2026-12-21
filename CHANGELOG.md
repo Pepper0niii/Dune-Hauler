@@ -94,7 +94,7 @@ App-only update (no firmware change, `/data` untouched). Two new modules, `padma
 
 ## 3.4.0 (2026-11-16) - D-pad up / down change the speed
 
-Team: the up and down buttons should change the speed of the controls.
+Team request: the up and down buttons should change the speed of the controls.
 - **D-pad up = faster, D-pad down = slower** (slow / normal / fast, the same levels as R1 / L1, which still work).
   One press = one level with a short buzz; already at the fastest / slowest = a longer buzz. No auto-repeat.
 - The lift no longer steps with D-pad up / down (left stick still drives it); D-pad left / right still step the grip.
@@ -102,9 +102,9 @@ Team: the up and down buttons should change the speed of the controls.
 
 ## 3.3.0 (2026-11-16) - reversed joints keep the same speed all the way
 
-Team: "when the servo is near the min or the max it gets slower - turn this off and put the option in the app".
+Team request: "when the servo is near the min or the max it gets slower - turn this off and put the option in the app".
 Cause: Reverse mirrors a joint around its home and scales each side to fit, so on the side between home and the
-closer end one value-us was less than one real us. With our new profile (Lift home 1777 in 1250..1951, Grip
+closer end one value-us was less than one real us. With the team's new profile (Lift home 1777 in 1250..1951, Grip
 home 1773 in 1241..1835) the joint moved 3x (Lift) and 8.6x (Grip) slower there.
 - New setting **Settings > Movement > Reversed joints: same speed all the way** (`rveven`, default ON): steps and
   speeds are real us on both sides of home - controller sticks, D-pad, HOME glide, position-mode glide, the Clamp
@@ -135,11 +135,11 @@ not touched by the update; the Clamp add-on's built-in profile now carries the n
   position of the joint; the change now keeps the real output still (main page and calibration).
 - Fixed: the calibration page's *Go to neutral* button never worked (it shared its id with a marker on the bar).
 - Fixed: the backup download (`/api/export`) stopped after ~2.7 KB; it now sends one channel / profile at a time.
-- Tests: 25 new checks in `dev/test_pad.py` (with our calibration) and 14 in `dev/test_calib.py`.
+- Tests: 25 new checks in `dev/test_pad.py` (with the team's calibration) and 14 in `dev/test_calib.py`.
 
 ## 3.1.0 (2026-11-15) - Wi-Fi that stays up with Bluetooth on
 
-We reported: the Wi-Fi does not connect, and when it does it barely works, drops and comes back. Found on the
+The team reported: the Wi-Fi does not connect, and when it does it barely works, drops and comes back. Found on the
 real board with a second (USB) Wi-Fi card on the laptop and a phone-like load test (`backup`-style tools: page loads,
 a WebSocket sending 10 slider moves a second, pings) - four causes:
 
@@ -187,9 +187,9 @@ Major version: the **PS4 DualShock 4** drives the joints over Bluetooth, next to
 - **Buttons**: left stick = lift, L2 / R2 = grip, D-pad = one step, Cross = HOME, OPTIONS = speed / position mode,
   L1 / R1 = slower / faster, SHARE held 1 s = joints on / off, PS = E-STOP. Light bar shows the state, a buzz marks a
   limit.
-- **Both stick modes with a toggle** (our choice): speed (let go = stays) and position (let go = back to neutral;
+- **Both stick modes with a toggle** (team's choice): speed (let go = stays) and position (let go = back to neutral;
   it then lets go of the joint, so phone commands are not pulled back).
-- **Controller lost = all outputs off** (our choice): Bluetooth gone or no report for 1 s = E-STOP; nothing moves
+- **Controller lost = all outputs off** (team's choice): Bluetooth gone or no report for 1 s = E-STOP; nothing moves
   again until SHARE is held. Connecting never switches anything on; buttons held while connecting are ignored.
 - **Calibration**: the controller is locked out (purple light) except E-STOP.
 - **Controller page** `/pad` (icon in the header, link on the Clamp page): status, battery, pairing on/off, forget,

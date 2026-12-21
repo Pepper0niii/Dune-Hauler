@@ -24,7 +24,7 @@ below did not change.
 
 ## The profile "Project Clamp v19" - current calibration
 
-Calibrated on the real arm by us (state of the board on 2026-11-16, kept through every update since). Both
+Calibrated on the real arm by the team (state of the board on 2026-11-16, kept through every update since). Both
 servos are mounted so that they turn the other way, so both have **Reverse** on.
 
 | Joint | Factory limits | Min | Home | Max | Notes |
@@ -57,7 +57,7 @@ calibration.
 |---|---|---|---|
 | 2.0.0 (design) | 1300 / 1500 / 1700 | 1402 / 1500 / 1625 | from the CAD: safe under both turning directions |
 | 3.0.0 (2026-11-15) | 1305 / 1500 / 1915 | 1002 / 1500 / 1872 | first guided calibration on the arm, Reverse on |
-| 2026-11-16 (before 3.3.0) | 1250 / 1777 / 1951 | 1241 / 1773 / 1835 | recalibrated by us, new homes |
+| 2026-11-16 (before 3.3.0) | 1250 / 1777 / 1951 | 1241 / 1773 / 1835 | recalibrated by the team, new homes |
 
 ## Calibrating again
 

@@ -16,7 +16,7 @@ for a in sys.argv[1:] if hasattr(sys, 'argv') else []:
     if a.isdigit():
         SECS = int(a)
 
-# --- keep our data safe ---
+# --- keep the team's data safe ---
 BK = '/soakbak'
 try:
     os.mkdir(BK)

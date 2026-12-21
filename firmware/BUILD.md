@@ -42,7 +42,7 @@ switched on, and the partition table has a 128 KB `romfs` partition. `tools\depl
 `.mpy` and writes them into that partition (`mpremote romfs deploy`); MicroPython then runs them **from flash in place**
 instead of copying them into RAM.
 
-Why: the app's code took about 70 KB of the ~115 KB Python heap. Measured on our board with
+Why: the app's code took about 70 KB of the ~115 KB Python heap. Measured on the team's board with
 `dev/board_soak.py` (3 phones + page loads, 3 minutes): with the stock firmware the network memory fell to a few hundred
 bytes and page loads failed; with this firmware see docs/DEVELOPER.md ("Memory") for the numbers.
 
