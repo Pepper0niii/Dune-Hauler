@@ -239,8 +239,8 @@ electronics in the [electronics README](https://github.com/Pepper0niii/Dune-Haul
 | Supervisor | Dr. Faysal Fayez Eliyan |
 | Reviewer | Dr. Nadhir |
 
-We thank our supervisor for his guidance, Dr. Nadhir for reviewing our progress, the Engineering Club and the
-Mechanical Engineering Technology program at CCQ, and Sultan for his help with the earlier resin-printed version of
+We thank our supervisor for his guidance, Dr. Nadhir for reviewing our progress, the Mechanical Engineering
+Technology program at CCQ, and Sultan for his help with the earlier resin-printed version of
 the arm, which this project continued and adapted for FDM printing.
 
 **Licence:** designs, drawings and documentation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
