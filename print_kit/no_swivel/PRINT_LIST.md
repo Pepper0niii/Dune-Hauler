@@ -28,14 +28,14 @@ Phrozen doesn't publish a shrinkage figure for TR300, so measure your own. Print
 
 - **Shrinkage, X/Y:** crossbar back face to the end of the block is drawn **62.00 mm**. If you measure M, set the slicer's X and Y scale to 62.00 / M × 100 %.
 - **Shrinkage, Z:** the outside of the two gauge pads is drawn **59.00 mm**. If you measure M, set Z scale = 59.00 / M × 100 %.
-- **v20, metal discs: use the disc gauge to check the span.** Put the two METAL discs on the lift servo and slide the gauge over them: the parts assume 52.0 mm across the servo and both discs, as measured with the plastic discs. If the metal discs make it tighter or looser, tell me the measurement before printing the arm. The gauge's holes are still Ø2.6 (the plastic discs' screws): an M3 will not pass, which is expected.
+- **v20, metal discs: use the disc gauge to check the span.** Put the two METAL discs on the lift servo and slide the gauge over them: the parts assume 52.0 mm across the servo and both discs, as measured with the plastic discs. If the metal discs make it tighter or looser, note the measurement and change the fork span before printing the arm. The gauge's holes are still Ø2.6 (the plastic discs' screws): an M3 will not pass, which is expected.
 - **Disc gauge:** built like the real fork: two flat pads whose inside faces are 52.00 mm apart (your measured servo + both discs). Put both discs on a servo and slide the gauge over them: it should go on snugly, with a little flex at most, and the 4 holes line up. Drop one of the servo's 2 × 7 screws through each hole: it must reach the disc's hole without touching the sides (don't screw it in here).
-- **Screw depth gauge** (only for the swivel servo's plastic disc in v20; the half ring at the far end, five holes with 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head): sit it flat on a real servo disc, drive the servo's own 2 × 7 screws into the holes and note which depths bite well and still let the head sit flat. The parts use **3.3 mm**; if the 3.0 mm hole is clearly better, tell me and the constant `UNDER_HEAD` is changed. The 2.6 mm hole is for information only: with 7 mm under the head the tip would come out of the disc by 0.4 mm and meet the housing plate.
+- **Screw depth gauge** (only for the swivel servo's plastic disc in v20; the half ring at the far end, five holes with 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head): sit it flat on a real servo disc, drive the servo's own 2 × 7 screws into the holes and note which depths bite well and still let the head sit flat. The parts use **3.3 mm**; if the 3.0 mm hole is clearly better, change the constant `UNDER_HEAD`. The 2.6 mm hole is for information only: with 7 mm under the head the tip would come out of the disc by 0.4 mm and meet the housing plate.
 - **Bearing pockets** (1-3 notches = 8.05 / 8.15 / 8.25 mm): the parts use the **2-notch** pocket. Push a 3×8×3 into each with a flat screwdriver handle and note the one that is a firm push.
 - **Nut pockets** (1-3 dimples = 5.6 / 5.7 / 5.8 mm across flats): the parts use **5.7**. A nut must drop in and stay.
 - **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.
 
-If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.
+If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide (`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note of the values to re-export the kit with.
 
 ## 2. Print
 
@@ -102,14 +102,3 @@ The 3D assembly guide (`viewer/assembly_v19.1.html`) shows every one of these st
 - Optional: a little PTFE dry lube or silicone grease on the claw teeth.
 - 6.0–6.8 V BEC rated at least 6 A; Arduino/ESP32 with `firmware/clamp_arm_v19_1/clamp_arm_v19_1.ino` (v19's hard-coded lift and grip limits; its `D` command uses the claws' grip table) (set `HAS_SWIVEL = false`, and `TEETH = true` if you fit the crab claws; then `D 59` closes on a 330 ml bottle and `D 48` on a 200 ml bottle)
 
-## Prompt for the session that runs the printer
-
-```
-I have a resin (MSLA) 3D printer. Attached is print_kit_v20_no_swivel.zip with STL files and manifest.json.
-1. Unzip it and read manifest.json (resin and orientation for each part; one of each).
-2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.
-3. The fit test is optional: skip it if my prints are already accurate; otherwise print it first on 3-5 mm supports and wait for my result.
-4. Print tough_resin/ plus the gripper folder I choose. TR300 parts and FLEX parts go on SEPARATE plates, as few plates as fit. Do not hollow anything.
-5. Tough parts are pre-oriented: keep their orientation and auto-support (medium), with supports off gear teeth, bearing pockets, disc faces and the jaw grooves. Apply the X/Y and Z scale I give you from the fit test. FLEX parts: upright on the flat bottom, no supports, rafts off.
-6. Slice, show me each plate and its print time, and only send to the printer after I confirm.
-```

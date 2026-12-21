@@ -1,4 +1,4 @@
-# Clamp-Arm branch: index
+# clamp-arm-detailed branch: index
 
 A map of this folder. The full design history, with measurements, is in [`README.md`](README.md) (long: one section per version, newest first).
 
@@ -7,13 +7,12 @@ A map of this folder. The full design history, with measurements, is in [`README
 | You want to | Go to |
 |---|---|
 | **Print it** | [`print_kit/`](print_kit/): `with_swivel/` (Design A, 3 servos) or `no_swivel/` (Design B, 2 servos). Each has `PRINT_LIST.md`. `fit_test` is optional (a calibration coupon; skip it if your printing is already accurate). |
-| **Look at it in 3D** | `viewer/v20.html` (online); assembly guide: `viewer/assembly_v20.html` (online) (v19.1 online: 3D viewer, assembly guide) |
+| **Look at it in 3D** | `viewer/v20.html`; assembly guide: `viewer/assembly_v20.html` |
 | **Change the design** | `cad/clamp_arm_v20.py` (builds on v19.2 → v19.1 → v19 → v18.1 → v18 → v17 → v16 → ... → `clamp_arm.py`) |
 | **Wire and run the servos** | `firmware/clamp_arm_v19_1/clamp_arm_v19_1.ino` (v19's hard-coded lift and grip limits; its `D` command uses the claws' grip table. v19 uses `clamp_arm_v19/`, v18 and v18.1 use `clamp_arm_v17/`) |
-| **Test the servos from a phone** | the `ESP-Web-Apps` branch has a clamp add-on with an emulator |
-| **Hand over to FDM printing** | [`docs/fdm_handover_prompt.md`](docs/fdm_handover_prompt.md): paste into a new the team session to set up the CAD tools, ask about the printer and filament, and make an FDM version from v19.1 (link joints locked). [`docs/fdm_print_prompt.md`](docs/fdm_print_prompt.md): slice and print a part with Bambu Studio on that computer, asking before it prints |
+| **Test the servos from a phone** | the [`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control) branch has a clamp page and a simulator |
 
-Current version: **v20** (v19.2 for metal servo discs with M3 screws; v19.2 = v19.1 with the claw gears re-cut to mesh properly; nothing printed or tested at v19, v19.1, v19.2 or v20 in resin. A v19.1-based FDM print of Design B worked after some fitting: that FDM work lives on the unpublished branch an earlier work branch, called the "v19.1 FDM edition"; its files say v20 but it is not this v20). Last version reported as printed and tested: **v18** (its arm fork was too wide for the real servo: fixed in v18.1; v19 is the answer to what broke on that print). Servos: RDS3225 (25 kg·cm). Resin printer: Phrozen TR300.
+Latest design in this log: **v20** (v19.2 for metal servo discs with M3 screws; v19.2 = v19.1 with the claw gears re-cut to mesh properly). These resin versions were designed and checked in CAD. **The arm that was printed and runs on the car is v20 FDM** (v19.1 refitted for my Bambu Lab P1S, printed in PLA): its print files, STEP parts, build guide and design notes are on the [`clamp-arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm) branch.
 Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 
 ## Folders
@@ -25,7 +24,7 @@ Hardware: one Doha online shop (Voltaat), see the kit's `PRINT_LIST.md`.
 | `out/`, `out_v2/` ... `out_v20/` | Output of each version's script: STL/STEP, viewer data, `report.json`. `out` is v1. | No: generated |
 | `viewer/` | Self-contained 3D viewers, one per version (`vN.html`), assembly guides (`assembly_v16/17/18/18.1/19/19.1.html`), `index.html` | No: generated |
 | `firmware/` | Arduino sketches (`clamp_arm_vN/`) for the versions that changed the control code | Yes |
-| `docs/` | Render images used by the README (`vN_*.png`), `session_prompts.md` (six parallel design briefs), `fdm_handover_prompt.md` and `fdm_print_prompt.md` (FDM handover and print prompts), `v16_a4_pack/` (A4 schematic sheets for the v16 no-swivel Design B) | Images: generated |
+| `docs/` | Render images used by the README (`vN_*.png`), `v16_a4_pack/` (A4 schematic sheets for the v16 no-swivel Design B) | Images: generated |
 
 ## Versions
 
@@ -77,17 +76,5 @@ Rebuilding rewrites `print_kit/`. Each version's README section lists the checks
 ## Not obvious
 
 - The folder names `out_vN` are the output of `cad/clamp_arm_vN.py`. They are not release folders.
-- `docs/session_prompts.md` tells six parallel sessions to work in `designs/<name>/`. That folder convention is historical and no such
-  folders exist; for experiments use a branch instead (see [CONTRIBUTING.md](https://github.com/Pepper0niii/Dune-Hauler/blob/main/CONTRIBUTING.md)).
-
-## Dropped options and old files
-
-Things that were removed on purpose, and where to get them back (all still in git history):
-
-| What | Where |
-|---|---|
-| The v17 option "left claw straight on the servo's 25-tooth spline": `jaw_left_spline.stl` (silicone and crab, both builds) and `spline_test.stl` | `git show 9043f81:print_kit/with_swivel/tough_resin/spline_test.stl` (same commit, other paths under `print_kit/`). Description: the "Option: left claw straight on the servo's teeth" section of the v17 part of `README.md`. The generator `cad/clamp_arm_v17_spline.py` is still here. v18 dropped the option. |
-| The v17-era README and kits as they were when v17 was current | commit `9043f81` (the tip of the former an earlier work branch branch) |
-| The v18 branch as it was before this reorganisation | commit `6aed307` (the former an earlier work branch tip) |
 - `cad/clamp_arm_v17.py` reads optional overrides (`OVR_DISC_SPAN`, `OVR_RECESS_D`, `OVR_COLLAR_D`, `OVR_HUB_T`) from `clamp_arm_v13`
   before it builds anything. v18.1 sets the measured 52.0 mm span and flat plates through them; without overrides v17 builds exactly as before.

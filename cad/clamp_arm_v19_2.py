@@ -2,7 +2,7 @@
 """
 Project Clamp v19.2 - v19.1 with ONE change: the claw gears mesh properly. Not printed or tested.
 
-We: "the gearing of the two claws, there is so much empty space in them. I need to mesh properly."
+What I wanted: the claws' gears had too much empty space between them and needed to mesh properly.
 
 Why there was room: since v12 the teeth were cut for the nominal 24.0 mm between the claw axes (module 2 x 12 teeth), then
 thinned 0.25 mm each AND the axes were set 0.3 mm further apart (24.3) to stop resin teeth binding (v9 bound at 0.24 mm).

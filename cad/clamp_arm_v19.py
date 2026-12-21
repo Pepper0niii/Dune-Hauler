@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Project Clamp v19 - v18.1 made rugged, after our print test of v18.
+Project Clamp v19 - v18.1 made rugged, after my print test of v18.
 
-Base: clamp_arm_v18_1 (the servo as measured: 52.0 mm across the servo and both discs, flat fork plates). The brief named
-v18; the branch's own the project notes says v18.1 is the current version, so v19 is built on that.
+Base: clamp_arm_v18_1 (the servo as measured: 52.0 mm across the servo and both discs, flat fork plates). v18.1 was the current
+version, so v19 is built on that.
 
 What broke on the printed v18 (nothing snapped fully; the servo was commanded past its limits and overturned):
   the lift servo's housing, the grip servo's housing, and the claw gear mesh.

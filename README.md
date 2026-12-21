@@ -1,6 +1,12 @@
 # Clamp Arm
 
-> Branch `Clamp-Arm` of [Project-Clamp](https://github.com/Pepper0niii/Dune-Hauler) (guide on `main`). Map of this branch and version table: [INDEX.md](INDEX.md).
+> **Branch `clamp-arm-detailed` of [Dune Hauler](https://github.com/Pepper0niii/Dune-Hauler)**, my CCQ graduation project (Fall 2026). This is my full design
+> log of the clamp arm: every version from v1 to v20 with its renders, CAD, STL/STEP output, 3D viewers, assembly guides,
+> firmware and checks, newest first. Map of this branch and version table: [INDEX.md](INDEX.md).
+>
+> The version that was finally printed in PLA and runs on the car is **v20 FDM** (v19.1 refitted for my Bambu Lab P1S):
+> its print files, build guide and design notes are on the [`clamp-arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm) branch. The project overview,
+> final report and videos are on [`main`](https://github.com/Pepper0niii/Dune-Hauler).
 
 A 3D-printed robot arm for an RC car that picks up water bottles and everyday objects.
 
@@ -17,23 +23,21 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
   - **Gripper:** each kit has both, silicone or crab claws (200 ml and 330 ml bottles); you print one.
   - Source: `cad/clamp_arm_v16.py`, built on `cad/clamp_arm_v14.py`. Firmware: `firmware/clamp_arm_v16/`.
 - Earlier: v15 (SmartQat hardware), v14 (slim, two grippers), v13 (disc-mounted, level parallelogram), v12, v11, v10, v9 and older.
-- New design sessions: six parallel prompts in `docs/session_prompts.md`.
 
 ## v20: metal servo discs, M3 screws (not printed or tested)
 
 ![v20 disc screws vs v19.2](docs/v20_m3_disc_screws.png)
 
 - Source: `cad/clamp_arm_v20.py`, built on v19.2. **One change: the disc-screw holes of the two Design B servo joints.** Firmware: `firmware/clamp_arm_v19_1/` (unchanged). Data: `out_v20/`. Print lists: `cad/make_print_kit_docs_v20.py`. Checks: `cad/check_assembly_v20.py`, `cad/check_interface.py clamp_arm_v20`. Picture: `cad/make_m3_figure_v20.py`. Viewer pages: `viewer/v20.html`, `viewer/assembly_v20.html`.
-- Pages: 3D viewer · assembly guide.
 - **Nothing has been printed or tested at v20.** The checks below are geometry checks.
 
-**The ask:** we replaced the round plastic discs (the adapters between the servo and the printed parts) on the **lift servo** (the arm) and the **grip servo** (the left claw's gear) with the standard **metal disc horns**, whose holes are threaded M3. So the holes in the printed parts are M3 now, not holes for the servos' small self-tapping screws. The housing and everything else stays as in v19.2.
+**What I changed:** I replaced the round plastic discs (the adapters between the servo and the printed parts) on the **lift servo** (the arm) and the **grip servo** (the left claw's gear) with the standard **metal disc horns**, whose holes are threaded M3. So the holes in the printed parts are M3 now, not holes for the servos' small self-tapping screws. The housing and everything else stays as in v19.2.
 
 | Joint | v19.2 (plastic disc) | v20 (metal disc) |
 |---|---|---|
 | Arm fork, both plates, on the lift servo (8 screws) | Ø2.6 hole, Ø5.4 counterbore, 2 × 7 self-tapping, 3.7 mm into the disc | **Ø3.4 hole, Ø6.3 × 90° countersink flush with the hub ring, countersunk M3 × 8, 3.0 mm into the disc's thread** (measured on the built arm; 4.9 mm from head top to disc) |
 | Left claw on the grip servo, both grippers (4 screws) | Ø2.6 hole, Ø5.8 pocket from below, flat seat 3.3 mm under the disc | **Ø3.4 hole, Ø6.3 pocket from below, countersink 4.5 mm under the disc, countersunk M3 × 8, 3.4 mm into the disc's thread** |
-| Swivel base on the swivel servo (Design A only) | 2 × 7 self-tapping | unchanged (we changed the two Design B joints) |
+| Swivel base on the swivel servo (Design A only) | 2 × 7 self-tapping | unchanged (I changed the two Design B joints) |
 
 - **The parts' outsides do not change:** the hub rings, the fork (52.0 mm inside), the hole circle (14 mm), the claw's knuckle and the disc's centre screw are v19.2's. The link interface check passes unchanged.
 - **Hardware:** 12 more countersunk M3 × 8 (Voltaat VT-4025, the same screw as the set screws): 4 for the claw, 8 for the arm. The servos' 2 × 7 screws are only needed for the swivel (Design A). A drop of medium threadlocker on each: the thread is in metal now.
@@ -61,7 +65,7 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 - Source: `cad/clamp_arm_v19_2.py`, built on v19.1. **One change: the claw gear teeth.** Firmware: `firmware/clamp_arm_v19_1/` (unchanged; the grip angles and fingertip point still match the CAD). Data: `out_v19.2/`. Print lists: `cad/make_print_kit_docs_v19_1.py v19.2`. Checks: `cad/check_assembly_v19_2.py`, `cad/check_interface.py clamp_arm_v19_2`. Picture: `cad/make_gear_figure_v19_2.py`.
 - **Nothing has been printed or tested at v19.2.** The numbers below are geometry checks.
 
-**The ask:** "the gearing of the two claws, there is so much empty space in them. I need to mesh properly."
+**What I wanted:** the two claws' gears had too much empty space between them; I needed them to mesh properly.
 
 **Why there was room:** since v12 the teeth were cut for the nominal 24.0 mm between the claw axes (module 2 × 12 teeth), then **both** thinned 0.25 mm each **and** the axes set 0.3 mm further apart (24.3) so resin teeth would not bind (v9 bound with 0.24 mm). The two allowances added up: **0.80 mm of free play** at the pitch circle, **3.8°** of the claws (about 7 mm of wobble at the fingertips), and the tooth tips stood 0.80 mm off the other gear's roots.
 
@@ -99,20 +103,19 @@ A 3D-printed robot arm for an RC car that picks up water bottles and everyday ob
 ![Crab claws: v19's V vs v19.1](docs/v19.1_claws.png)
 
 - Source: `cad/clamp_arm_v19_1.py`, built on v19. Firmware: `firmware/clamp_arm_v19_1/` (v19's sketch, same limits; the `D` command reads the claws' grip angles from a table, and the fingertip point moved with the longer tips). Data: `out_v19.1/`. Print lists: `cad/make_print_kit_docs_v19_1.py`. Checks: `cad/check_assembly_v19_1.py`, `cad/check_interface.py clamp_arm_v19_1`.
-- Pages: 3D viewer · assembly guide.
 - **Nothing has been printed or tested at v19.1, and strength was not analysed.** The checks below are geometry checks.
 
-Our asks:
+My asks:
 
-| # | Ask | What v19.1 does |
+| # | What I wanted | What v19.1 does |
 |---|---|---|
 | 1 | Arms more resistant to bending, round not square | The arm and the follower keep v19's bend (arm rises 24 mm, follower 20) but every corner is a **24 mm-radius curve**: no sharp knees. They are **deepest in the middle**, where a pin-jointed link bends most: arm **23 mm** (v19: 16), follower **18.5 mm** (v19: 11). Flanges **8 / 7 mm** wide (v19: 5 / 4), 3 mm deep, webs 3.2 / 3.0 mm (v19: 2.4 / 2.0), fewer and smaller windows. In-plane bending stiffness goes up roughly 2-3 times from the depth alone. The ends keep v19's size, and the joints are v19's (fixed interface). |
-| 2 | Claws reach lower | **Kept at v19's height** (finger z -12..3). A first v19.1 draft made the claws 20 mm taller; we then found the v19 claws had been fitted upside down (on top of the servo instead of below it), so the original height is right. |
+| 2 | Claws reach lower | **Kept at v19's height** (finger z -12..3). A first v19.1 draft made the claws 20 mm taller; I then found the v19 claws had been fitted upside down (on top of the servo instead of below it), so the original height is right. |
 | 3 | Thicker gears, tougher against overload | The claw gears are **16 mm thick** (v19: 11): both knuckles run z -8..8, and the head's bottom plate moved 5 mm down with them. Same module 2, 12 teeth, 25°, same axes, so the grip, the claw stops and the firmware are unchanged. The claws still stop on the M3 stop pins, not on the teeth. |
 | 4 | Claws stiffer, no thin points | Each finger is a **closed box**: 2.4 mm wall all round, a 3 mm wall behind the grip ridges (v19: 2.0), **five ribs** between them, 2.6 mm top and bottom skins (v19: 1.8), an 11 mm neck to the knuckle (v19: 6), **no windows in the gear hub**. About 18 cm³ a claw (v19: 10). Every hollow cell of the finger has a window through both skins, so resin drains (the first v19.1 claws had 3 sealed cells each). |
 | 5 | Remove the square shape that holds the bottle; make it a curve, then flatter, so the edge can hold things | The 90° V is gone. Each claw's inside is a **flatter pocket**: a **straight ramp** from the back into a **round seat** (radius 28 mm, **14 mm deep**; the V was 26 deep), with low grip ridges (0.8 mm) along it. The fingertips are **10 mm longer: an 18 mm flat edge** on each claw for boxes and small things, so the claws are 10 mm longer (claw 106 mm long). Pivots, gears, stops and firmware limits are unchanged. Grip angles come from the claws' real outline (`cradle_grip`); the firmware's `D` command uses a table of them. A first round, two-step cradle was drawn but not built. |
 
-**Why not completely flat:** the claws turn about pivots behind the bottle, so they close like scissors. With a flat inside, the closing claws push a round bottle out forward; only the pocket's front wall keeps it in. The three options drawn for us are in `docs/v19.1_flat_options.png`; we chose the one above. How far the claws would have to open before a held bottle slips out: 59 mm bottle **6.3°** (v19's V: 6.5°), 66 mm **4.0°** (V: 3.7°), 48 mm **8.8°** (V: 11.0°).
+**Why not completely flat:** the claws turn about pivots behind the bottle, so they close like scissors. With a flat inside, the closing claws push a round bottle out forward; only the pocket's front wall keeps it in. The three options drawn for me are in `docs/v19.1_flat_options.png`; I chose the one above. How far the claws would have to open before a held bottle slips out: 59 mm bottle **6.3°** (v19's V: 6.5°), 66 mm **4.0°** (V: 3.7°), 48 mm **8.8°** (V: 11.0°).
 
 - **Printed stops kept.** The deeper links were tuned in 2D against the real base so that the links still meet each other at **-33.25°** (bottom stop, as v19) and the follower meets the **bumper block at +29.75°** (v19: +29.25), now **3.5°** before it could reach the lift servo (v19: 1.25°). Firmware limits stay -31..+27.
 - **Hardware:** the right claw's axle is now **M3 × 35** (30 also fits; on 2026-11-13 Voltaat showed 30 mm sold out and 35 mm in stock). **M3 × 12** was also sold out that day: **14 mm** works for the claw stop pins and the car screws.
@@ -134,8 +137,8 @@ Our asks:
 
 ## v19: v18.1 made rugged (not printed or tested)
 
-- Source: `cad/clamp_arm_v19.py`, built on **v18.1** (the brief named v18; this branch's the project notes says v18.1 is current, and v18's 55.6 mm span was wrong). Firmware: `firmware/clamp_arm_v19/` (new). Data: `out_v19/`. Print lists: `cad/make_print_kit_docs_v19.py`.
-- **Nothing has been printed or tested at v19, and strength was not verified.** The checks below are geometry checks. Pages: 3D viewer · assembly guide.
+- Source: `cad/clamp_arm_v19.py`, built on **v18.1** (v18.1 was the current version, and v18's 55.6 mm span was wrong). Firmware: `firmware/clamp_arm_v19/` (new). Data: `out_v19/`. Print lists: `cad/make_print_kit_docs_v19.py`.
+- **Nothing has been printed or tested at v19, and strength was not verified.** The checks below are geometry checks.
 
 **Checked and completed in a second round.** v19 was rebuilt from its own source (the STL and STEP files came out identical to the ones first committed), its firmware was compiled, and every part was tested for whether it can actually be put together. That found two design faults, both fixed:
 
@@ -148,7 +151,7 @@ Our asks:
 
 **What failed on the printed v18:** the lift servo's housing, the grip servo's housing and the claw gear mesh were damaged by an overturned servo (commanded past its limits; it never stalled by itself). The teeth slipped because the two claws were tied together weakly with their axes far apart, and let go when fully open.
 
-| # | Ask | What v19 does |
+| # | What I wanted | What v19 does |
 |---|---|---|
 | 1 | Housing for every servo | Lift, grip and swivel servos slide into a pocket that wraps the whole case: back wall, two side walls the full length of the case, and a plate over each disc face. Walls are 2.4 mm (v18: 2.0). Fit: 0.2 mm per side across the width, 0.25 mm along the shaft. The housing is part of the structure (the base, the head and the pedestal). No door: the servo slides in from the front and a set screw holds it. |
 | 2 | Wire exit | A U-slot (15 mm wide) in the plate on the idler-boss side, next to the boss, open to the front; the output side has an 11 mm boss slot. Under the discs the plates are only 1.2 mm thick: the real servo leaves 1.5 mm between case and disc (thick 2.4 mm plates sit behind the discs). |
@@ -168,7 +171,7 @@ Our asks:
 ### The screw question
 
 - **The "extra 2 mm":** the v18 model had exactly 4.00 mm from head seat to disc face (measured), so it is not in the model's stack. It is in the model's disc position: v17/v18 used a 55.6 mm span, the real servo is 52.0 mm, so each plate sat 1.8 mm off its disc. 4.0 + 1.8 = 5.8, and 7 - 5.8 = **1.2 mm**, which is the "about 1 mm" measured. That also says the 7 mm is **under the head**. v18.1 fixed the span (4.0 plastic, 3.0 mm of thread).
-- **You report that even v18.1 does not reach far enough.** I cannot tell from the model why (screw length, disc hole depth and finish are not in it). v19 goes to 3.3 mm (3.7 mm of thread) and `fit_test` gets a **screw depth gauge**: a half ring that sits flat on a real disc with five holes of 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head. (Optional: skip it if you print without test prints.) Drive the servo's own screws into it; the constant `UNDER_HEAD` in `cad/clamp_arm_v19.py` is the one number to change. Do not go below 3.0 mm by changing the constant alone: with 7 mm under the head, 2.6 mm of plastic lets the tip come out of the disc's inner face by 0.4 mm, and only 0.3 mm of gap sits above the housing plate. If the 2.6 hole is the only one that works, the housing plate would have to change too.
+- **On my print even v18.1 did not reach far enough.** The model cannot show why (screw length, disc hole depth and finish are not in it). v19 goes to 3.3 mm (3.7 mm of thread) and `fit_test` gets a **screw depth gauge**: a half ring that sits flat on a real disc with five holes of 2.6 / 3.0 / 3.3 / 3.6 / 4.0 mm of plastic under the head. (Optional: skip it if you print without test prints.) Drive the servo's own screws into it; the constant `UNDER_HEAD` in `cad/clamp_arm_v19.py` is the one number to change. Do not go below 3.0 mm by changing the constant alone: with 7 mm under the head, 2.6 mm of plastic lets the tip come out of the disc's inner face by 0.4 mm, and only 0.3 mm of gap sits above the housing plate. If the 2.6 hole is the only one that works, the housing plate would have to change too.
 
 ### Bend
 
@@ -192,7 +195,6 @@ Our asks:
 
 ![v18.1](docs/v18.1_fit.png)
 
-- 3D viewer · assembly guide
 - Source: `cad/clamp_arm_v18_1.py`, built on v18. Firmware: `firmware/clamp_arm_v17/` (unchanged).
 
 **The problem in v18:** the lift servo with both discs measures **52.0 mm** across, but v17 and v18 used the seller drawing's 55.6 mm. So the arm's fork was 3.6 mm too wide: each plate sat 1.8 mm away from its disc, and the servo's 7 mm screws only reached 1.2 mm into the disc. v16 (51.6 mm) fitted with a little flex.
@@ -231,7 +233,6 @@ Our asks:
 
 ![v18](docs/v18_disc_joints.png)
 
-- 3D viewer · assembly guide
 - Source: `cad/clamp_arm_v18.py`, built on v17. Firmware: `firmware/clamp_arm_v17/` (unchanged).
 
 **Why:** each RDS3225 comes with round **plastic** discs and small **2 × 7 mm self-tapping screws** (round head; the thread cuts its own way into the disc's holes, which sit on a 14 mm circle). v17 was drawn for bought countersunk M3 screws into metal discs: the left claw had 9 mm of plastic under each head, so a 7 mm screw couldn't reach, and the M3 screws would not fit the plastic disc's small holes anywhere.
@@ -274,7 +275,6 @@ Our asks:
 
 ![v17](docs/v17_crab.png)
 
-- 3D viewer · assembly guide
 - Source: `cad/clamp_arm_v17.py`, built on v16. Firmware: `firmware/clamp_arm_v17/`.
 
 ### 1. Car clearance: longer, bent links
@@ -338,7 +338,7 @@ Our asks:
 - **Same height:** the hub fills exactly the space the disc used to. Its top sits on the same shoulder of the shaft, so the claw keeps its height and meshes with jaw_right as before.
 - **One screw:** a countersunk M3 × 12 from below into the shaft's centre hole replaces the 4 × M3 × 12 into the disc.
 - **The stub on the servo's other side** stays free: nothing of the head is within 12 mm of it.
-- **`spline_test.stl`** (in `tough_resin/`): three sockets, 0.00 / 0.05 / 0.10 mm looser (1–3 notches). Print it first and push each onto the bare shaft. The claws use 2 notches; if another one fits better, tell me and I'll re-export.
+- **`spline_test.stl`** (in `tough_resin/`): three sockets, 0.00 / 0.05 / 0.10 mm looser (1–3 notches). Print it first and push each onto the bare shaft. The claws use 2 notches; if another one fits better, change it in the script and re-export.
 - **Checks:**
   - the bare shaft sits in the socket with 0 contact;
   - the screw path is clear;
@@ -364,7 +364,7 @@ Our asks:
 
 ![v16 with crab claws](docs/v16_crab.png)
 
-SmartQat is closed until Saturday, so v16 is re-cut for hardware you can order online today. All of it comes from [Voltaat](https://www.voltaat.com) (Doha, delivers in Qatar), about QAR 33:
+SmartQat was closed, so I re-cut v16 for hardware that can be ordered online. All of it comes from [Voltaat](https://www.voltaat.com) (Doha, delivers in Qatar), about QAR 33:
 
 | Item | Swivel build | Fixed build | Link | Price |
 |---|---|---|---|---|
@@ -421,7 +421,7 @@ The toothed gripper is now a pair of crab claws: two curved pincer fingers with 
 
 - **3D assembly guide** (`viewer/assembly_v16.html`): every step animated, with each bearing, screw and nut drawn at its real size and place. It also has the parts list, the fits table and a shrinkage calculator.
 - **Shrinkage:** Phrozen doesn't publish a TR300 shrinkage figure, so `fit_test` is now a calibration coupon. Crossbar to block end is drawn 62.00 mm (X/Y); outside of the gauge pads is 56.60 mm (Z). Measure, then set the slicer scale to drawn / measured × 100 %.
-- **Fit choices on the coupon:** bearing pockets 8.05 / 8.15 / 8.25, nut pockets 5.6 / 5.7 / 5.8, M3 holes 3.3 / 3.4 / 3.5. The parts use the middle size of each. Tell me which one fit and I'll re-export.
+- **Fit choices on the coupon:** bearing pockets 8.05 / 8.15 / 8.25, nut pockets 5.6 / 5.7 / 5.8, M3 holes 3.3 / 3.4 / 3.5. The parts use the middle size of each. Use the one that fits and re-export.
 - **Polish:**
   - 0.4 mm lead-in chamfer on every bearing pocket.
   - Inner-ring rings reduced to Ø4.2, so they clear the bearing shields.
@@ -682,7 +682,7 @@ The disc numbers come from the drawing and seller listings, not from your servo.
 
 ![v12 holding a bottle](docs/v12_A.png)
 
-| | v9 (what you printed) | v12 |
+| | v9 (what I printed) | v12 |
 |---|---|---|
 | TR300 parts, swivel build | 13 | **5**: arm, jaw_left, jaw_right, base, pedestal |
 | TR300 parts, fixed build | 10 | **4**: arm, jaw_left, jaw_right, base |
@@ -744,7 +744,7 @@ The disc numbers come from the drawing and seller listings, not from your servo.
 
 ![v11 close-up](docs/v11_A.png)
 
-You picked style C from this board (`docs/v11_style_board.png`):
+I picked style C from this board (`docs/v11_style_board.png`):
 
 ![style board](docs/v11_style_board.png)
 
@@ -792,7 +792,7 @@ Phrozen TR300 datasheet, 30 min UV cure:
 - **Why the v9 snap barbs failed:** a barb has to bend 1.5–3 % to click in. That's most of TR300's limit, before counting print error, so the barbs either cracked or didn't close.
 - **v10 rule:** no printed TR300 feature flexes during assembly. Wherever something must bend, it's Tenacious Flex.
 - **Skip the heat post-cure:** it drops the elongation to about 2.6 %.
-- **Your 15 min cure is fine.** Cure dry, not under water.
+- **My 15 min cure is fine.** Cure dry, not under water.
 
 ### Why resin fits come out tight
 
@@ -1291,3 +1291,11 @@ top of `cad/clamp_arm.py` if they differ:
 | `SHAFT_FROM_END` | 10 | shaft axis to the near end of the case |
 | `HORN_FACE` | 7.0 | case top to the horn's outer face |
 | `HORN_PCD`, `HORN_N` | 14, 4 | horn screw circle |
+
+---
+
+## Authors
+
+Mohammed Ali Alahmad and Mubarak Al Kuwari, Mechanical Engineering Technology, Community College of Qatar (Fall 2026),
+supervised by Dr. Faysal Fayez Eliyan. The earlier resin-printed generation of the arm was finished with Sultan's help;
+this project continued it and adapted it for FDM. Licence: see [LICENSE](LICENSE).

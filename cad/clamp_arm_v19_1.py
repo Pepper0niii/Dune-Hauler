@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Project Clamp v19.1 - v19 made stiffer, after our four asks. Not printed or tested.
+Project Clamp v19.1 - v19 made stiffer, after my four asks. Not printed or tested.
 
 1. Arm and follower: v19's bend with every corner rounded (24 mm radius, no sharp knees), and deep where a pinned link
    bends most - in the middle: arm 23 mm deep (v19: 16), follower 18.5 (v19: 11). Wider flanges across the link (arm 8 mm,
@@ -8,7 +8,7 @@ Project Clamp v19.1 - v19 made stiffer, after our four asks. Not printed or test
    The ends keep v19's size, so nothing near the joints changes. The follower stays slim over the 40 % nearest the base:
    there it meets the bumper block (the top printed stop), now at +29.75 (v19: +29.25), with 3.5 deg to the lift servo
    (v19: 1.25). The links still meet each other at -33.25 (the bottom printed stop), as in v19. Firmware unchanged.
-2. Crab claws keep v19's height (finger z -12..3). A first v19.1 draft made them 20 mm taller to reach lower; we
+2. Crab claws keep v19's height (finger z -12..3). A first v19.1 draft made them 20 mm taller to reach lower; I
    then found the claws had simply been fitted upside down (on top of the servo instead of below it), so the original
    height is kept.
 3. Gears 16 mm thick (v19: 11): both knuckles are z -8..8; the head's bottom plate moves 5 mm down with them, and the
@@ -17,13 +17,13 @@ Project Clamp v19.1 - v19 made stiffer, after our four asks. Not printed or test
 4. Claws stiffer, no thin points: a closed 2.4 mm wall all round the finger, 2.6 mm top and bottom skins (v19: 1.8), a 3 mm wall behind the grip ridges (v19: 2.0), five ribs tying it to the back wall
    (v19: four 3 mm posts), an 11 mm neck from the knuckle to the finger (v19: 6), and no windows in the gear hub. Every hollow
    cell of the finger opens through both skins (the first v19.1 claws had 3 sealed cells each, which trap liquid resin).
-5. No 90 deg V inside the claws (we: "remove the square shape that holds the bottle, make it a curve", then "more flat,
+5. No 90 deg V inside the claws (I: "remove the square shape that holds the bottle, make it a curve", then "more flat,
    not too circular, so the edge can hold things"). Each claw's inside is a flatter pocket: a straight ramp from the rear into a
    round seat (radius 28, 14 mm deep; the V was 26 deep), whose front wall keeps the bottle in (the claws close like scissors, so a
    flat inside would squeeze it out forward). The flat fingertips are 10 mm longer (18 mm): an 18 mm flat edge for boxes and small
    things; the claws are 10 mm longer. A first round, two-step cradle was drawn, not built. Grip angles come from the real outline
    (cradle_grip) and the firmware's D command uses a table of them (firmware/clamp_arm_v19_1/).
-The link joints are the fixed interface (the project notes, cad/check_interface.py): unchanged.
+The link joints are the fixed interface (cad/check_interface.py): unchanged.
 
     python clamp_arm_v19_1.py      # writes out_v19.1/ and print_kit/with_swivel, print_kit/no_swivel
 """
@@ -148,9 +148,9 @@ Y.make_claw_teeth = make_claw_teeth
 V19.make_claw_teeth = make_claw_teeth
 
 # ============================== 5. FLATTER CRADLE + LONG FLAT FINGERTIPS (replaces the 90 deg V) ==============================
-# Our asks: no square V holding the bottle, a curve; then "more flat, not too circular, so the edge can hold things".
+# My asks: no square V holding the bottle, a curve; then "more flat, not too circular, so the edge can hold things".
 # The claws close like scissors (they turn about pivots behind the bottle), so a flat inside squeezes a round bottle out forward:
-# only the front wall of the pocket keeps it in. We chose (2026-11-13, of three drawn options): a flatter pocket that still
+# only the front wall of the pocket keeps it in. I chose (2026-11-13, of three drawn options): a flatter pocket that still
 # holds bottles like the V, and fingertips 10 mm longer so each claw ends in an 18 mm flat edge for boxes and small things.
 # Pocket: a straight ramp from the rear rim down into a round seat (radius SEAT_R, SCOOP_D deep; round cradle 17, V 26) whose
 # front wall rises to the fingertip. It spans the V's rim points; the finger's back follows the longer fingertip; pivots, gears,

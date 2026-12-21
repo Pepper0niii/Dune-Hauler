@@ -9,7 +9,7 @@ Each kit has:
 - `tough_resin/`: arm, follower, head, base (+ pedestal) - always print these. `fit_test` is optional (a calibration coupon with a screw depth gauge).
 - **one gripper of your choice**: `gripper_silicone/` (2 claws in TR300 + 2 FLEX pieces in Tenacious Flex) or `gripper_teeth/`
   (2 crab claws in TR300 for 200 ml and 330 ml bottles, 44-66 mm, no silicone). Same head, bearings and screws for both.
-- `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware by length, printer-session prompt) and `manifest.json`.
+- `PRINT_LIST.md` (fit test, bearings, orientation, assembly, M3 hardware by length, printer notes) and `manifest.json`.
 
 Hardware: ONE online shop, Voltaat (voltaat.com, Doha): 8 × 3×8×3 bearings, M3 countersunk (flat-head) screws in 8 / 12 / 20 / 25 mm 5-piece packs (8 mm only for the set screws), M3 nuts in 5-piece packs - about QAR 31. No washers. Every part that bolts to a servo disc uses the small 2 x 7 mm self-tapping screws that come with the servos: 16 with swivel (grip 4, lift 8, swivel 4), 12 without. Print `fit_test` first.
 

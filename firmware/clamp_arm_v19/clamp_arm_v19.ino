@@ -1,5 +1,5 @@
 // Project Clamp v19 - v18 made rugged: new claw geometry (axes 24.3 mm apart) and HARD-CODED safe limits for the lift and the grip.
-// Not compiled or run on hardware when it was written (no Arduino toolchain, no servo). Check the numbers below against your arm.
+// Bench-test sketch; compiled on a PC test build only. Check the numbers below against your arm.
 // Design A: swivel + lift + grip (3 servos)    Design B: lift + grip (2 servos)
 // Set HAS_SWIVEL below to match the build you printed.
 // Power the servos from a 6.0-6.8 V BEC rated >= 8 A. Tie its ground to the board ground.

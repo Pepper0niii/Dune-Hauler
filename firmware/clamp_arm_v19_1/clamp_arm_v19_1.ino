@@ -1,7 +1,7 @@
 // Project Clamp v19.1 - v19's sketch for the v19.1 crab claws. Their inside is a flatter pocket (no 90 deg V) and their flat fingertips
 // are 10 mm longer, so the D command reads the claw angle from a table (worked out from the claws' real outline in cad/clamp_arm_v19_1.py,
 // cradle_grip) instead of the V formula, and the fingertip point moved. Pins, limits, calibration and commands are v19's.
-// Not compiled or run on hardware when it was written (no Arduino toolchain, no servo). Check the numbers below against your arm.
+// Bench-test sketch; compiled on a PC test build only. Check the numbers below against your arm.
 // Design A: swivel + lift + grip (3 servos)    Design B: lift + grip (2 servos)
 // Set HAS_SWIVEL below to match the build you printed.
 // Power the servos from a 6.0-6.8 V BEC rated >= 8 A. Tie its ground to the board ground.

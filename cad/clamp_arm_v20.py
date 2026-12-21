@@ -3,7 +3,7 @@
 Project Clamp v20 - v19.2 with ONE change: metal servo discs on the lift and grip servos, held with M3 screws. Not printed
 or tested.
 
-We changed the round plastic discs (adapters) on the two servos of Design B - the lift servo (the arm's fork) and the
+I changed the round plastic discs (adapters) on the two servos of Design B - the lift servo (the arm's fork) and the
 grip servo (the left claw's gear) - for the standard metal disc horns, whose 4 holes are threaded M3. So the holes in the
 printed parts are now M3 clearance holes for countersunk M3 x 8 screws, not Ø2.6 holes for the servos' 2 x 7 self-tapping
 screws. The housings, the parts' outsides, the disc positions (52.0 mm across the lift servo and both discs, hole circle
@@ -13,7 +13,7 @@ screws. The housings, the parts' outsides, the disc positions (52.0 mm across th
     heads sat before). 4.9 mm from the head's top to the disc face, so an M3 x 8 countersunk goes 3.1 mm into the disc.
   Left claw (grip servo), both grippers: Ø3.4 through; the head goes up a Ø6.3 pocket from below (as before) and seats on a
     countersink 4.5 mm under the disc face, so an M3 x 8 countersunk goes 3.5 mm into the disc.
-  Swivel base (Design A only): unchanged, the plastic disc and 2 x 7 screws (we changed the two Design B joints).
+  Swivel base (Design A only): unchanged, the plastic disc and 2 x 7 screws (I changed the two Design B joints).
 
 The disc's centre screw (into the servo shaft) and its holes are unchanged. Not measured: the metal disc's thickness (taken
 as the plastic disc's 4 mm; with a thinner disc a through-threaded hole lets the tip out by 8 - plastic - disc, and the

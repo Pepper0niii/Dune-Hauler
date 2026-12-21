@@ -153,7 +153,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "- **M3 holes** (1-3 dimples = 3.3 / 3.4 / 3.5 mm): the parts use **3.4**. An M3 screw must slide through.",
           "",
           "If everything matches the drawn sizes, print the kit at 100 %. If not, the calculator in the assembly guide "
-          "(`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note you can send to have the kit re-exported.", "",
+          "(`viewer/assembly_v18.1.html`) turns your measurements into slicer scales and pocket sizes, plus a one-line note of the values to re-export the kit with.", "",
           "## 2. Print", "",
           "**The STLs are pre-oriented for a resin printer:** tilted, with every blind pocket opening upward (no suction cups), lowest point at z = 0. "
           "Import them without rotating, add auto supports (medium), and follow the support note in the table. "
@@ -167,7 +167,7 @@ for kit, title, servos in (("with_swivel", "Design A: with swivel (3 servos)", 3
           "the teeth are cut 0.25 mm thin each and the knuckles sit 0.3 mm further apart than a tight mesh.",
           "- **Tenacious Flex:** 2–3 min wash (ethanol preferred), then cure 10–15 min under water. Don't over-cure.", "",
           "## Hardware (not printed)", "", *hw, "",
-          "## Prompt for the session that runs the printer", "", "```",
+          "## Printer notes", "", "```",
           f"I have a resin (MSLA) 3D printer. Attached is print_kit_{VER}_{kit}.zip with STL files and manifest.json.",
           "1. Unzip it and read manifest.json (resin and orientation for each part; one of each).",
           "2. Ask me for my printer, slicer and resin profiles (TR300 for tough_resin/, Tenacious Flex 70A for flex_resin/), and confirm the build-plate size.",
