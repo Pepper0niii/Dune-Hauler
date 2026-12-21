@@ -29,6 +29,7 @@ buttons of the car's own remote board, so **one driver with one PS4 controller**
 
 - [Videos](#videos)
 - [Final report](#final-report)
+- [Posters and graphics](#posters-and-graphics)
 - [Repository map: what is in each branch](#repository-map)
 - [How it works](#how-it-works)
 - [Results](#results)
@@ -62,6 +63,11 @@ editable Word version: [Dune_Hauler_Final_Report.docx](report/Dune_Hauler_Final_
 water-bottle pick-and-place.* METE 4399 Graduation Project, December 2026. Chapters: introduction, literature review,
 car selection, reverse engineering of the car and its transmitter, design of the manipulator (calculations and FEA),
 prototyping and manufacturing, control system, testing and results, final status and conclusion.
+
+## Posters and graphics
+
+Four print-ready graduation posters (85 × 200 cm), the QR codes for the videos and this repository, and the project
+logo are in the **[`poster`](poster)** folder.
 
 ## Repository map
 
