@@ -279,7 +279,7 @@ code under the MIT licence; see [LICENSE](LICENSE). You may build, change and sh
 
 ## Honorable mention: AI promo videos
 
-As an experiment we also made three one-minute promo videos with **Higgsfield AI**, each from a single prompt. They
+As an experiment we also made three one-minute promo videos with **Higgsfield AI**, generated from a single prompt. They
 were not used in the project submission, but they were fun to make, so they have their own playlist
 ([Promo Videos](https://www.youtube.com/playlist?list=PLAFpftFo5vTM)) and branch ([`promo-videos`](https://github.com/Pepper0niii/Dune-Hauler/tree/promo-videos)).
 
