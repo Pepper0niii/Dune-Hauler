@@ -29,6 +29,7 @@ buttons of the car's own remote board, so **one driver with one PS4 controller**
 
 - [Videos](#videos)
 - [Final report](#final-report)
+- [Defense presentation](#defense-presentation)
 - [Posters and graphics](#posters-and-graphics)
 - [Repository map: what is in each branch](#repository-map)
 - [How it works](#how-it-works)
@@ -63,6 +64,14 @@ editable Word version: [Dune_Hauler_Final_Report.docx](report/Dune_Hauler_Final_
 water-bottle pick-and-place.* METE 4399 Graduation Project, December 2026. Chapters: introduction, literature review,
 car selection, reverse engineering of the car and its transmitter, design of the manipulator (calculations and FEA),
 prototyping and manufacturing, control system, testing and results, final status and conclusion.
+
+## Defense presentation
+
+The slides for the graduation defense (22 December 2026) are in the **[`presentation`](presentation)** folder:
+**[the presentation](presentation/Dune_Hauler_Defense_Presentation.pdf)** (19 slides, about 10 minutes),
+[a version with 6 backup slides](presentation/Dune_Hauler_Defense_Presentation_with_Backup_Slides.pdf) for questions,
+the [speaker script](presentation/Speaker_Script.md), and an
+[editable PowerPoint in the CCQ style](presentation/Dune_Hauler_Defense_CCQ_Style.pptx).
 
 ## Posters and graphics
 
