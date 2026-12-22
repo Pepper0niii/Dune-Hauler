@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/playlist?list=PLTJ28EFfwLLE"><img src="https://img.shields.io/badge/YouTube-9%20project%20videos-red?logo=youtube" alt="Videos"></a>
+  <a href="https://www.youtube.com/playlist?list=PLTJ28EFfwLLE"><img src="https://img.shields.io/badge/YouTube-project%20videos-red?logo=youtube" alt="Videos"></a>
+  <a href="https://www.youtube.com/watch?v=qf3KHGx51uw"><img src="https://img.shields.io/badge/Watch-project%20overview%20(6%3A50)-ffac28?logo=youtube&logoColor=white" alt="Overview video"></a>
   <a href="report/Dune_Hauler_Final_Report.pdf"><img src="https://img.shields.io/badge/Final%20report-PDF%2C%2051%20pages-8a1538" alt="Final report"></a>
   <a href="https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm"><img src="https://img.shields.io/badge/3D%20print%20files-STL%20%2B%20STEP-2ea44f" alt="Print files"></a>
   <a href="https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control"><img src="https://img.shields.io/badge/firmware-ESP32%20v4.1.0-0a7bbb" alt="Firmware"></a>
@@ -23,10 +24,24 @@ buttons of the car's own remote board, so **one driver with one PS4 controller**
 
 **Everything needed to build it is in this repository:** print files, CAD, wiring, firmware, the full report and videos.
 
+**Status: completed.** Designed, built and tested between October and December 2026; final report, posters and
+defense presentation done.
+
+## Watch the whole project in 7 minutes
+
+The **Completed Project Overview** goes through everything in order: the task, taking the RC car apart without
+breaking it, twenty versions of the arm, the electronics and the phone app, the switch to one PS4 controller, and the
+timed runs.
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=qf3KHGx51uw"><img src="docs/images/overview-video.jpg" width="80%" alt="Watch the Completed Project Overview on YouTube"></a>
+</p>
+
 ---
 
 ## Contents
 
+- [Watch the whole project in 7 minutes](#watch-the-whole-project-in-7-minutes)
 - [Videos](#videos)
 - [Final report](#final-report)
 - [Defense presentation](#defense-presentation)
@@ -38,13 +53,17 @@ buttons of the car's own remote board, so **one driver with one PS4 controller**
 - [Bill of materials](#bill-of-materials)
 - [Lessons learned and further work](#lessons-learned-and-further-work)
 - [Team](#team)
+- [Honorable mention: AI promo videos](#honorable-mention-ai-promo-videos)
 
 ## Videos
 
-All videos are in one playlist: **[Dune Hauler Graduation project - CCQ Fall 2026](https://www.youtube.com/playlist?list=PLTJ28EFfwLLE)**
+All videos are in one playlist: **[Dune Hauler Graduation project - CCQ Fall 2026](https://www.youtube.com/playlist?list=PLTJ28EFfwLLE)**.
+Start with the overview; the others follow the project as it happened, from the first gripper test to one controller
+for everything.
 
 | | Video | What it shows |
 |---|---|---|
+| <a href="https://www.youtube.com/watch?v=qf3KHGx51uw"><img src="docs/images/overview-video.jpg" width="200"></a> | **[Completed Project Overview](https://www.youtube.com/watch?v=qf3KHGx51uw)** (6:50) | **The whole project in one video** (start here) |
 | <a href="https://www.youtube.com/watch?v=FFJaIS__-Mc"><img src="https://img.youtube.com/vi/FFJaIS__-Mc/mqdefault.jpg" width="200"></a> | [Video 1](https://www.youtube.com/watch?v=FFJaIS__-Mc) (6:44) | Vehicle operation |
 | <a href="https://www.youtube.com/watch?v=NQhXm3hXNm4"><img src="https://img.youtube.com/vi/NQhXm3hXNm4/mqdefault.jpg" width="200"></a> | [Video 2](https://www.youtube.com/watch?v=NQhXm3hXNm4) (5:29) | Components and disassembly |
 | <a href="https://www.youtube.com/watch?v=5vGh2NjCp7I"><img src="https://img.youtube.com/vi/5vGh2NjCp7I/mqdefault.jpg" width="200"></a> | [Video 3](https://www.youtube.com/watch?v=5vGh2NjCp7I) (2:46) | Bottle pick-up, transport and release (timed run) |
@@ -86,12 +105,13 @@ file list, or use the links below. Each branch has its own README, can be downlo
 
 | Branch | What is inside | Download |
 |---|---|---|
-| **[`main`](https://github.com/Pepper0niii/Dune-Hauler)** (this page) | Project overview, final report (PDF + Word), videos, bill of materials | [main.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/main.zip) |
+| **[`main`](https://github.com/Pepper0niii/Dune-Hauler)** (this page) | Project overview, videos, final report (PDF + Word), defense presentation, posters, QR codes and logo, bill of materials | [main.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/main.zip) |
 | **[`clamp-arm`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm)** | The 3D-printed arm and car plate: **print-ready STL files**, STEP solids for SolidWorks, the parametric CAD source, build guide, design notes, FEA | [clamp-arm.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/clamp-arm.zip) |
 | **[`clamp-arm-detailed`](https://github.com/Pepper0niii/Dune-Hauler/tree/clamp-arm-detailed)** | My **full design log of the arm**: every version v1 → v20 with renders, CAD scripts, STL/STEP output, 3D viewers, animated assembly guides, Arduino test sketches and the measurements and checks behind each change (large: about 1.5 GB) | [clamp-arm-detailed.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/clamp-arm-detailed.zip) |
 | **[`electronics`](https://github.com/Pepper0niii/Dune-Hauler/tree/electronics)** | **Electrical diagram**, connections, optocoupler wiring to the car remote, parts list, printed electronics base (STL + STEP) and its assembly guide | [electronics.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/electronics.zip) |
 | **[`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control)** | **ESP32 firmware** (MicroPython) and phone web app: 16-channel servo control, calibration, PS4 DualShock 4 over Bluetooth, car control through the optocouplers; ready-to-flash images and one-click Windows scripts | [esp32-control.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip) |
 | **[`analog-servo-tester`](https://github.com/Pepper0niii/Dune-Hauler/tree/analog-servo-tester)** | Side tool: a 3D-printed box holding two analog servo testers with adjustable hard stops, used to test the arm's servos safely; designs v1 "Clamp Duo" to v12 "Kelvin" | [analog-servo-tester.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/analog-servo-tester.zip) |
+| **[`promo-videos`](https://github.com/Pepper0niii/Dune-Hauler/tree/promo-videos)** | Three short AI-generated promo videos (honorable mention, see the end of this page) | [promo-videos.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/promo-videos.zip) |
 
 With git: `git clone --branch clamp-arm --single-branch https://github.com/Pepper0niii/Dune-Hauler.git` (change the
 branch name for the others).
@@ -256,3 +276,17 @@ the arm, which this project continued and adapted for FDM printing.
 
 **Licence:** designs, drawings and documentation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
 code under the MIT licence; see [LICENSE](LICENSE). You may build, change and share it; please credit Dune Hauler.
+
+## Honorable mention: AI promo videos
+
+As an experiment we also made three one-minute promo videos with **Higgsfield AI**, each from a single prompt. They
+were not used in the project submission, but they were fun to make, so they have their own playlist
+([Promo Videos](https://www.youtube.com/playlist?list=PLAFpftFo5vTM)) and branch ([`promo-videos`](https://github.com/Pepper0niii/Dune-Hauler/tree/promo-videos)).
+
+| <a href="https://www.youtube.com/watch?v=wstoWqirqUw"><img src="https://img.youtube.com/vi/wstoWqirqUw/mqdefault.jpg" width="240"></a> | <a href="https://www.youtube.com/watch?v=uj3xH3U2iH8"><img src="https://img.youtube.com/vi/uj3xH3U2iH8/mqdefault.jpg" width="240"></a> | <a href="https://www.youtube.com/watch?v=Ut_kyfgrfpk"><img src="https://img.youtube.com/vi/Ut_kyfgrfpk/mqdefault.jpg" width="240"></a> |
+|:---:|:---:|:---:|
+| [1 · Mechanical Generations](https://www.youtube.com/watch?v=wstoWqirqUw) (1:00) | [2 · Electronics](https://www.youtube.com/watch?v=uj3xH3U2iH8) (1:00) | [3 · ESP32 Web App](https://www.youtube.com/watch?v=Ut_kyfgrfpk) (0:58) |
+
+---
+
+<p align="center"><sub>Dune Hauler · Mohammed Ali Alahmad &amp; Mubarak Al Kuwari · Community College of Qatar · Fall 2026</sub></p>
