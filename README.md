@@ -111,7 +111,6 @@ file list, or use the links below. Each branch has its own README, can be downlo
 | **[`electronics`](https://github.com/Pepper0niii/Dune-Hauler/tree/electronics)** | **Electrical diagram**, connections, optocoupler wiring to the car remote, parts list, printed electronics base (STL + STEP) and its assembly guide | [electronics.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/electronics.zip) |
 | **[`esp32-control`](https://github.com/Pepper0niii/Dune-Hauler/tree/esp32-control)** | **ESP32 firmware** (MicroPython) and phone web app: 16-channel servo control, calibration, PS4 DualShock 4 over Bluetooth, car control through the optocouplers; ready-to-flash images and one-click Windows scripts | [esp32-control.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/esp32-control.zip) |
 | **[`analog-servo-tester`](https://github.com/Pepper0niii/Dune-Hauler/tree/analog-servo-tester)** | Side tool: a 3D-printed box holding two analog servo testers with adjustable hard stops, used to test the arm's servos safely; designs v1 "Clamp Duo" to v12 "Kelvin" | [analog-servo-tester.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/analog-servo-tester.zip) |
-| **[`promo-videos`](https://github.com/Pepper0niii/Dune-Hauler/tree/promo-videos)** | Three short AI-generated promo videos (honorable mention, see the end of this page) | [promo-videos.zip](https://github.com/Pepper0niii/Dune-Hauler/archive/refs/heads/promo-videos.zip) |
 
 With git: `git clone --branch clamp-arm --single-branch https://github.com/Pepper0niii/Dune-Hauler.git` (change the
 branch name for the others).
@@ -280,8 +279,8 @@ code under the MIT licence; see [LICENSE](LICENSE). You may build, change and sh
 ## Honorable mention: AI promo videos
 
 As an experiment we also made three one-minute promo videos with **Higgsfield AI**, generated from a single prompt. They
-were not used in the project submission, but they were fun to make, so they have their own playlist
-([Promo Videos](https://www.youtube.com/playlist?list=PLAFpftFo5vTM)) and branch ([`promo-videos`](https://github.com/Pepper0niii/Dune-Hauler/tree/promo-videos)).
+were not used in the project submission, but they were fun to make, so they have their own playlist:
+**[Promo Videos](https://www.youtube.com/playlist?list=PLAFpftFo5vTM)**.
 
 | <a href="https://www.youtube.com/watch?v=wstoWqirqUw"><img src="https://img.youtube.com/vi/wstoWqirqUw/mqdefault.jpg" width="240"></a> | <a href="https://www.youtube.com/watch?v=uj3xH3U2iH8"><img src="https://img.youtube.com/vi/uj3xH3U2iH8/mqdefault.jpg" width="240"></a> | <a href="https://www.youtube.com/watch?v=Ut_kyfgrfpk"><img src="https://img.youtube.com/vi/Ut_kyfgrfpk/mqdefault.jpg" width="240"></a> |
 |:---:|:---:|:---:|
