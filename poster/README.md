@@ -18,6 +18,12 @@ All four are print-ready PDFs at **85 × 200 cm** (one page each).
 
 Small previews of each poster are in [`previews/`](previews).
 
+## Recording
+
+A recorded walk-through of the poster (8:24): **[Poster recording](https://www.youtube.com/watch?v=nOYHsUNXsg0)**. It is in the
+[Presentation & Poster Recordings](https://www.youtube.com/playlist?list=PLZL5XE__HMFI) playlist, together with the
+[presentation recording](../presentation#recordings).
+
 ## QR codes
 
 | Card | Opens | Files |

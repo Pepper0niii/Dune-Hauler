@@ -10,6 +10,16 @@ parallelogram lift, the calculations and stress analysis, the three build proble
 web app and PS4 controller, the remote with optocouplers, the full one-controller system, and the timed results.
 It runs about 10 minutes, which leaves time for questions inside the 15-minute slot.
 
+## Recordings
+
+As asked by our professor, we recorded ourselves presenting both the slides and the poster. Both videos are in the
+playlist **[Presentation & Poster Recordings](https://www.youtube.com/playlist?list=PLZL5XE__HMFI)**.
+
+| | Recording | What it is |
+|---|---|---|
+| <a href="https://www.youtube.com/watch?v=P3TW5xDRMX8"><img src="https://img.youtube.com/vi/P3TW5xDRMX8/mqdefault.jpg" width="240"></a> | [Presentation recording](https://www.youtube.com/watch?v=P3TW5xDRMX8) (10:29) | The defense presentation, slide by slide |
+| <a href="https://www.youtube.com/watch?v=nOYHsUNXsg0"><img src="https://img.youtube.com/vi/nOYHsUNXsg0/mqdefault.jpg" width="240"></a> | [Poster recording](https://www.youtube.com/watch?v=nOYHsUNXsg0) (8:24) | Walk-through of the graduation poster ([`../poster`](../poster)) |
+
 ## Files
 
 | File | What it is |
